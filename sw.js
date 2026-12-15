@@ -1,9 +1,11 @@
-const CACHE_NAME = 'telugu-bible-v6';
+const CACHE_NAME = 'telugu-bible-v7';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.json',
   './icon.svg',
+  './icon-192.png',
+  './icon-512.png',
   './styles.css',
   './daily-verses.json',
   './images/sunrise.jpg',

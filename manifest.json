@@ -1,18 +1,32 @@
 {
-  "name": "తెలుగు పరిశుద్ధ బైబిల్ (Telugu Holy Bible)",
-  "short_name": "తెలుగు బైబిల్",
-  "description": "Offline-ready Telugu Holy Bible Web App & PWA",
+  "id": "./index.html",
+  "name": "తెలుగు పరిశుద్ధ బైబిల్ (Telugu & English Holy Bible)",
+  "short_name": "Holy Bible",
+  "description": "Offline-ready Telugu & English Holy Bible Web App & PWA with Audio, Daily Verses, and Reading Plans",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#0F2544",
   "theme_color": "#0F2544",
   "icons": [
     {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
       "src": "./icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }
