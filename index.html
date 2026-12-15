@@ -346,7 +346,7 @@
 
           <p class="font-teluguSerif text-sm sm:text-lg leading-snug sm:leading-relaxed text-white mb-2 break-words" style="display: flow-root;">
             <span id="daily-verse-text">"దేవుడు లోకమును ఎంతో ప్రేమించెను. కాగా ఆయన తన అద్వితీయకుమారునిగా పుట్టిన వానియందు విశ్వాసముంచు ప్రతివాడును నశింపక నిత్యజీవము పొందునట్లు ఆయనను అనుగ్రహించెను."</span>
-            <span id="daily-verse-ref" class="text-gold-400 font-bold text-xs sm:text-sm whitespace-nowrap" style="float: right; margin-left: 8px; margin-top: 2px;">యోహాను సువార్త 3:16</span>
+            <button type="button" onclick="openDailyVerseChapter()" id="daily-verse-ref" title="Read full chapter & context" class="text-gold-400 hover:underline font-bold text-xs sm:text-sm whitespace-nowrap cursor-pointer" style="float: right; margin-left: 8px; margin-top: 2px;">యోహాను సువార్త 3:16 →</button>
           </p>
           <p id="daily-encouragement-text" class="text-[11px] sm:text-xs text-slate-200/95 leading-snug pt-1.5 mb-2.5 border-t border-white/15 italic"></p>
 
@@ -739,7 +739,21 @@
         </div>
         <div class="flex items-center gap-2 text-xs">
           <label for="daily-reminder-time" class="font-semibold text-slate-600 dark:text-slate-300" data-te="సమయము:" data-en="Time:">సమయము:</label>
-          <input type="time" id="daily-reminder-time" value="07:00" onchange="setDailyReminderTime(this.value)" class="px-2.5 py-1.5 rounded-lg bg-ivory dark:bg-navy-950 border border-slate-300 dark:border-slate-700 font-bold text-xs" />
+          <select id="daily-reminder-time" onchange="setDailyReminderTime(this.value)" class="px-2.5 py-1.5 rounded-lg bg-ivory dark:bg-navy-950 border border-slate-300 dark:border-slate-700 font-bold text-xs">
+            <option value="05:00">5:00 AM</option>
+            <option value="05:30">5:30 AM</option>
+            <option value="06:00">6:00 AM</option>
+            <option value="06:30">6:30 AM</option>
+            <option value="07:00" selected>7:00 AM</option>
+            <option value="07:30">7:30 AM</option>
+            <option value="08:00">8:00 AM</option>
+            <option value="09:00">9:00 AM</option>
+            <option value="12:00">12:00 PM</option>
+            <option value="18:00">6:00 PM</option>
+            <option value="19:00">7:00 PM</option>
+            <option value="20:00">8:00 PM</option>
+            <option value="21:00">9:00 PM</option>
+          </select>
         </div>
       </div>
 
@@ -791,6 +805,17 @@
             <p class="text-slate-400 mt-1">Project: `telugu-holy-bible` • Cloudinary: `llaiexhs`.</p>
           </div>
         </div>
+        <div class="p-3 rounded-xl bg-navy-900 border border-white/10 space-y-2 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <p class="font-bold text-gold-400">🎧 Bible Brain Audio API (Telugu & English MP3)</p>
+            <a href="https://4.dbt.io/api_key/request" target="_blank" rel="noopener" class="text-[11px] text-gold-400 underline">Get Free Key →</a>
+          </div>
+          <div class="flex gap-2">
+            <input type="text" id="dev-biblebrain-key" placeholder="Paste Bible Brain API key..." class="flex-1 min-w-0 px-3 py-1.5 rounded-lg bg-navy-950 border border-white/15 text-white text-xs" />
+            <button onclick="saveBibleBrainKey()" class="px-3 py-1.5 rounded-lg bg-gold-500 text-navy-900 font-bold text-xs shrink-0">Save & Test</button>
+          </div>
+          <p id="dev-biblebrain-status" class="text-[11px] text-slate-400"></p>
+        </div>
       </div>
     </section>
 
@@ -831,6 +856,7 @@
     </div>
   </div>
 
+  <audio id="bible-mp3-audio" preload="none" class="hidden"></audio>
   <!-- ==================== FLOATING AUDIO PLAYER BAR ==================== -->
   <div id="audio-player-bar" class="fixed bottom-16 left-1/2 -translate-x-1/2 z-30 w-[94%] max-w-2xl hidden">
     <div class="bg-navy-900 text-white rounded-2xl px-4 py-2.5 shadow-2xl border border-gold-500 space-y-2">
@@ -1519,18 +1545,35 @@
       return safeText;
     }
 
+    const UPLIFTING_DAILY_BOOK_IDS = new Set([19, 20, 23, 40, 42, 43, 45, 46, 49, 50, 51, 58, 60, 62]);
+
     async function load365DailyVerses() {
       try {
         const res = await fetch('./daily-verses.json');
         if (!res.ok) return;
         const list = await res.json();
-        if (Array.isArray(list) && list.length >= 365) {
-          DAILY_VERSES_POOL.length = 0;
-          DAILY_VERSES_POOL.push(...list);
-          initDailyVerse();
+        if (Array.isArray(list) && list.length > 0) {
+          const curated = list.filter((v) =>
+            v && UPLIFTING_DAILY_BOOK_IDS.has(v.bookId) &&
+            v.en && v.en.length <= 150 &&
+            v.text && v.text.length <= 155
+          );
+          if (curated.length >= 20) {
+            const builtIn = DAILY_VERSES_POOL.slice();
+            DAILY_VERSES_POOL.length = 0;
+            DAILY_VERSES_POOL.push(...builtIn, ...curated);
+            initDailyVerse();
+          }
         }
       } catch (e) {
         // Fallback to built-in pool silently
+      }
+    }
+
+    function openDailyVerseChapter() {
+      const d = STATE.dailyVerseObj;
+      if (d && d.bookId && d.ch) {
+        chooseChapterFromPicker(d.bookId, d.ch, d.v || null);
       }
     }
 
@@ -1541,7 +1584,7 @@
       const isEn = STATE.lang === 'en';
 
       document.getElementById('daily-verse-text').textContent = `"${isEn ? daily.en : daily.text}"`;
-      document.getElementById('daily-verse-ref').textContent = isEn ? daily.refEn : daily.ref;
+      document.getElementById('daily-verse-ref').textContent = `${isEn ? daily.refEn : daily.ref} →`;
       document.getElementById('daily-date-badge').textContent = today.toLocaleDateString(isEn ? 'en-IN' : 'te-IN', {
         day: 'numeric', month: 'long', year: 'numeric'
       });
@@ -2059,8 +2102,103 @@
       document.getElementById('audio-bar-ref').textContent = `${v.bookTe} ${v.chapter}:${v.verse}`;
     }
 
+    const USFM_BOOK_CODES_66 = [
+      'GEN','EXO','LEV','NUM','DEU','JOS','JDG','RUT','1SA','2SA','1KI','2KI','1CH','2CH','EZR','NEH','EST','JOB','PSA','PRO','ECC','SNG','ISA','JER','LAM','EZK','DAN','HOS','JOL','AMO','OBA','JON','MIC','NAM','HAB','ZEP','HAG','ZEC','MAL',
+      'MAT','MRK','LUK','JHN','ACT','ROM','1CO','2CO','GAL','EPH','PHP','COL','1TH','2TH','1TI','2TI','TIT','PHM','HEB','JAS','1PE','2PE','1JN','2JN','3JN','JUD','REV'
+    ];
+    const BIBLE_BRAIN_DEFAULT_KEY = '';
+    let isMp3AudioMode = false;
+    let mp3VerseTimings = [];
+
+    function getBibleBrainApiKey() {
+      return (localStorage.getItem('tb_biblebrain_key') || BIBLE_BRAIN_DEFAULT_KEY || '').trim();
+    }
+
+    async function discoverBibleBrainFilesets(apiKey) {
+      const cached = safeJsonParse(localStorage.getItem('tb_biblebrain_filesets'), null);
+      if (cached && cached.key === apiKey && (cached.te || cached.en)) return cached;
+
+      const pickAudioFileset = async (langCode) => {
+        try {
+          const res = await fetch(`https://4.dbt.io/api/bibles?language_code=${langCode}&v=4&key=${encodeURIComponent(apiKey)}`);
+          if (!res.ok) return null;
+          const json = await res.json();
+          const bibles = Array.isArray(json.data) ? json.data : [];
+          for (const b of bibles) {
+            const filesets = (b.filesets && (b.filesets['dbp-prod'] || Object.values(b.filesets).flat())) || [];
+            const audioSets = filesets.filter((f) => f && f.type && f.type.startsWith('audio'));
+            if (audioSets.length) {
+              const ot = audioSets.find((f) => f.size === 'C' || f.size === 'OT' || f.size === 'OTNT');
+              const nt = audioSets.find((f) => f.size === 'C' || f.size === 'NT' || f.size === 'OTNT');
+              return { ot: (ot || audioSets[0]).id, nt: (nt || audioSets[0]).id };
+            }
+          }
+        } catch (e) {}
+        return null;
+      };
+
+      const [te, en] = await Promise.all([pickAudioFileset('tel'), pickAudioFileset('eng')]);
+      const result = { key: apiKey, te, en };
+      if (te || en) localStorage.setItem('tb_biblebrain_filesets', JSON.stringify(result));
+      return result;
+    }
+
+    async function saveBibleBrainKey() {
+      const inp = document.getElementById('dev-biblebrain-key');
+      const statusEl = document.getElementById('dev-biblebrain-status');
+      const key = inp ? inp.value.trim() : '';
+      if (!key) {
+        localStorage.removeItem('tb_biblebrain_key');
+        localStorage.removeItem('tb_biblebrain_filesets');
+        if (statusEl) statusEl.textContent = 'Key cleared — using built-in TTS audio.';
+        return;
+      }
+      localStorage.setItem('tb_biblebrain_key', key);
+      localStorage.removeItem('tb_biblebrain_filesets');
+      if (statusEl) statusEl.textContent = 'Testing Bible Brain API key...';
+      const filesets = await discoverBibleBrainFilesets(key);
+      if (filesets && (filesets.te || filesets.en)) {
+        if (statusEl) statusEl.textContent = `Connected! TE: ${filesets.te ? filesets.te.nt : 'N/A'} • EN: ${filesets.en ? filesets.en.nt : 'N/A'}`;
+        showToast('Bible Brain MP3 Audio connected 🎧');
+      } else {
+        if (statusEl) statusEl.textContent = 'Could not verify key or no audio filesets found.';
+      }
+    }
+
+    async function fetchBibleBrainChapterAudio(bookId, chapter, lang) {
+      const apiKey = getBibleBrainApiKey();
+      if (!apiKey || !navigator.onLine) return null;
+      const usfm = USFM_BOOK_CODES_66[bookId - 1];
+      if (!usfm) return null;
+      const filesets = await discoverBibleBrainFilesets(apiKey);
+      const langSets = lang === 'en' ? filesets.en : filesets.te;
+      if (!langSets) return null;
+      const filesetId = bookId <= 39 ? (langSets.ot || langSets.nt) : (langSets.nt || langSets.ot);
+      if (!filesetId) return null;
+
+      try {
+        const res = await fetch(`https://4.dbt.io/api/bibles/filesets/${encodeURIComponent(filesetId)}/${usfm}/${chapter}?v=4&key=${encodeURIComponent(apiKey)}`);
+        if (!res.ok) return null;
+        const json = await res.json();
+        const mp3Url = json && Array.isArray(json.data) && json.data[0] && json.data[0].path;
+        if (!mp3Url) return null;
+
+        let timings = [];
+        try {
+          const tRes = await fetch(`https://4.dbt.io/api/timestamps/${encodeURIComponent(filesetId)}/${usfm}/${chapter}?v=4&key=${encodeURIComponent(apiKey)}`);
+          if (tRes.ok) {
+            const tJson = await tRes.json();
+            if (tJson && Array.isArray(tJson.data)) timings = tJson.data;
+          }
+        } catch (e) {}
+        return { mp3Url, timings };
+      } catch (e) {
+        return null;
+      }
+    }
+
     function hasSpeechEngine() {
-      return 'speechSynthesis' in window;
+      return 'speechSynthesis' in window || !!getBibleBrainApiKey();
     }
 
     function stepAudioVerse(delta) {
@@ -2074,6 +2212,16 @@
       if (!isAudioPlaying || !audioQueue.length) return;
       const idx = Math.max(0, Math.min(parseInt(idxVal, 10) || 0, audioQueue.length - 1));
       audioVerseIdx = idx;
+      if (isMp3AudioMode) {
+        const audioEl = document.getElementById('bible-mp3-audio');
+        const v = audioQueue[idx];
+        if (audioEl && audioEl.duration) {
+          const timing = v && mp3VerseTimings.find((t) => parseInt(t.verse_start, 10) === v.verse);
+          audioEl.currentTime = timing ? parseFloat(timing.timestamp) || 0 : (idx / Math.max(1, audioQueue.length)) * audioEl.duration;
+        }
+        updateAudioPlayerBar(audioQueue[audioVerseIdx]);
+        return;
+      }
       activeSpeechToken += 1;
       clearTimeout(audioNextTimer);
       if ('speechSynthesis' in window) {
@@ -2098,9 +2246,17 @@
     function stopChapterAudio() {
       isAudioPlaying = false;
       isAudioPaused = false;
+      isMp3AudioMode = false;
+      mp3VerseTimings = [];
       activeSpeechToken += 1;
       clearTimeout(audioNextTimer);
       releaseWakeLock();
+      const audioEl = document.getElementById('bible-mp3-audio');
+      if (audioEl) {
+        audioEl.pause();
+        audioEl.removeAttribute('src');
+        audioEl.load();
+      }
       if ('mediaSession' in navigator) {
         try { navigator.mediaSession.playbackState = 'none'; } catch (e) {}
       }
@@ -2117,6 +2273,21 @@
 
     function togglePauseAudio() {
       if (!isAudioPlaying || !hasSpeechEngine()) return;
+      if (isMp3AudioMode) {
+        const audioEl = document.getElementById('bible-mp3-audio');
+        if (!audioEl) return;
+        if (isAudioPaused) {
+          isAudioPaused = false;
+          acquireWakeLock();
+          audioEl.play().catch(() => {});
+        } else {
+          isAudioPaused = true;
+          releaseWakeLock();
+          audioEl.pause();
+        }
+        updateAudioPlayerBar();
+        return;
+      }
       if (isAudioPaused) {
         isAudioPaused = false;
         acquireWakeLock();
@@ -2186,8 +2357,16 @@
           nextB += 1;
           nextC = 1;
         }
+        const wasMp3 = isMp3AudioMode;
         await loadChapter(nextB, nextC);
         if (STATE.currentVerses.length > 0) {
+          if (wasMp3 && getBibleBrainApiKey() && navigator.onLine) {
+            const nextMp3 = await fetchBibleBrainChapterAudio(nextB, nextC, STATE.lang);
+            if (nextMp3 && nextMp3.mp3Url) {
+              startMp3ChapterAudio(STATE.currentVerses, nextMp3);
+              return;
+            }
+          }
           startAudioQueue(STATE.currentVerses, true);
           return;
         }
@@ -2199,21 +2378,17 @@
     function splitSpeechIntoPhrases(text) {
       const cleaned = String(text || '').trim();
       if (!cleaned) return [];
-      const segments = cleaned.split(/(?<=[,;:.!?])\s+/).filter(Boolean);
+      const segments = cleaned.split(/(?<=[;:.!?])\s+/).filter(Boolean);
       const chunks = [];
       segments.forEach((seg) => {
         const words = seg.trim().split(/\s+/).filter(Boolean);
-        if (words.length <= 4) {
+        if (words.length <= 18) {
           if (words.length) chunks.push(words.join(' '));
           return;
         }
-        let i = 0;
-        while (i < words.length) {
-          const remaining = words.length - i;
-          const size = remaining === 5 ? 3 : (remaining <= 4 ? remaining : 4);
-          chunks.push(words.slice(i, i + size).join(' '));
-          i += size;
-        }
+        const mid = Math.ceil(words.length / 2);
+        chunks.push(words.slice(0, mid).join(' '));
+        chunks.push(words.slice(mid).join(' '));
       });
       return chunks.length ? chunks : [cleaned];
     }
@@ -2263,12 +2438,11 @@
         utter.onend = () => {
           if (token !== activeSpeechToken || !isAudioPlaying || isAudioPaused) return;
           chunkIdx += 1;
-          const pauseMs = chunkIdx < chunks.length ? 260 : 280;
           if (chunkIdx < chunks.length) {
-            audioNextTimer = setTimeout(speakChunk, pauseMs);
+            audioNextTimer = setTimeout(speakChunk, 60);
           } else {
             audioVerseIdx += 1;
-            audioNextTimer = setTimeout(speakNextVerse, pauseMs);
+            audioNextTimer = setTimeout(speakNextVerse, 220);
           }
         };
         utter.onerror = (e) => {
@@ -2288,12 +2462,17 @@
       const rate = Math.max(0.25, Math.min(2, parseFloat(val) || 1));
       STATE.audioSpeed = rate;
       localStorage.setItem('tb_audio_speed', String(rate));
+      if (isMp3AudioMode) {
+        const audioEl = document.getElementById('bible-mp3-audio');
+        if (audioEl) audioEl.playbackRate = rate;
+        return;
+      }
       if (isAudioPlaying && !isAudioPaused) {
         seekAudioTo(audioVerseIdx);
       }
     }
 
-    function toggleChapterAudio() {
+    async function toggleChapterAudio() {
       if (!hasSpeechEngine()) {
         showToast('ఈ బ్రౌజర్‌లో ఆడియో సదుపాయం లేదు');
         return;
@@ -2303,7 +2482,86 @@
         return;
       }
       if (!STATE.currentVerses.length) return;
+
+      if (getBibleBrainApiKey() && navigator.onLine) {
+        const label = document.getElementById('audio-btn-label');
+        if (label) label.textContent = '...';
+        const mp3Data = await fetchBibleBrainChapterAudio(STATE.bookId, STATE.chapter, STATE.lang);
+        if (mp3Data && mp3Data.mp3Url) {
+          startMp3ChapterAudio(STATE.currentVerses, mp3Data);
+          return;
+        }
+      }
       startAudioQueue(STATE.currentVerses, true);
+    }
+
+    function startMp3ChapterAudio(verses, mp3Data) {
+      const audioEl = document.getElementById('bible-mp3-audio');
+      if (!audioEl || !verses.length) {
+        startAudioQueue(verses, true);
+        return;
+      }
+      stopChapterAudio();
+      isMp3AudioMode = true;
+      audioIsChapterMode = true;
+      audioQueue = verses;
+      mp3VerseTimings = Array.isArray(mp3Data.timings) ? mp3Data.timings : [];
+      isAudioPlaying = true;
+      isAudioPaused = false;
+      audioVerseIdx = 0;
+      acquireWakeLock();
+
+      const label = document.getElementById('audio-btn-label');
+      if (label) label.textContent = STATE.lang === 'en' ? 'Stop' : 'ఆపండి';
+
+      audioEl.src = mp3Data.mp3Url;
+      audioEl.playbackRate = STATE.audioSpeed || 1.0;
+
+      audioEl.ontimeupdate = () => {
+        if (!isAudioPlaying || !isMp3AudioMode) return;
+        const t = audioEl.currentTime || 0;
+        let activeIdx = 0;
+        if (mp3VerseTimings.length) {
+          for (let i = 0; i < mp3VerseTimings.length; i++) {
+            if (t >= (parseFloat(mp3VerseTimings[i].timestamp) || 0)) {
+              const vNum = parseInt(mp3VerseTimings[i].verse_start, 10);
+              const qIdx = audioQueue.findIndex((vq) => vq.verse === vNum);
+              if (qIdx >= 0) activeIdx = qIdx;
+            }
+          }
+        } else if (audioEl.duration) {
+          activeIdx = Math.min(audioQueue.length - 1, Math.floor((t / audioEl.duration) * audioQueue.length));
+        }
+        if (activeIdx !== audioVerseIdx) {
+          audioVerseIdx = activeIdx;
+          const v = audioQueue[audioVerseIdx];
+          document.querySelectorAll('.audio-speaking-verse').forEach((el) => {
+            el.classList.remove('audio-speaking-verse', 'ring-2', 'ring-gold-400');
+          });
+          const el = v && document.getElementById(`verse-${v.verse}`);
+          if (el) {
+            el.classList.add('audio-speaking-verse', 'ring-2', 'ring-gold-400');
+            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+          updateAudioPlayerBar(v);
+        }
+      };
+
+      audioEl.onended = () => {
+        if (!isAudioPlaying || !isMp3AudioMode) return;
+        handleAudioQueueFinished();
+      };
+
+      audioEl.onerror = () => {
+        if (!isAudioPlaying || !isMp3AudioMode) return;
+        showToast(STATE.lang === 'en' ? 'MP3 unavailable, switching to voice TTS' : 'MP3 అందుబాటులో లేదు — వాయిస్ TTS ప్రారంభమవుతోంది');
+        startAudioQueue(verses, true);
+      };
+
+      updateAudioPlayerBar(audioQueue[0]);
+      audioEl.play().catch(() => {
+        startAudioQueue(verses, true);
+      });
     }
 
     function startAudioQueue(verses, announceChapter = false) {
@@ -4257,9 +4515,15 @@
       if (timeInput) timeInput.value = cfg.time || '07:00';
       if (btn) {
         btn.textContent = cfg.enabled ? 'ON' : 'OFF';
-        btn.className = cfg.enabled
-          ? 'px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold shrink-0'
-          : 'px-3.5 py-2 rounded-xl bg-slate-200 dark:bg-navy-800 text-navy-900 dark:text-white text-xs font-bold shrink-0';
+        btn.className = 'px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 transition';
+        if (cfg.enabled) {
+          btn.style.backgroundColor = '#059669';
+          btn.style.color = '#ffffff';
+        } else {
+          btn.style.backgroundColor = '';
+          btn.style.color = '';
+          btn.classList.add('bg-slate-200', 'dark:bg-navy-800', 'text-navy-900', 'dark:text-white');
+        }
       }
     }
 
