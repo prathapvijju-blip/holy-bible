@@ -2829,6 +2829,44 @@
       chooseChapterFromPicker(bookId, chapter, verse);
     }
 
+    const BOOK_ALIAS_MAP = {
+      mathew: 40, matt: 40, mattayi: 40,
+      marku: 41,
+      luka: 42,
+      yohanu: 43,
+      acts: 44, apostalula: 44,
+      romiyulaku: 45,
+      keertana: 19, keertanalu: 19, psalm: 19,
+      sametalu: 20, proverb: 20,
+      adikandam: 1, adikandamu: 1,
+      nirgamakandam: 2,
+      yesaya: 23,
+      daniyelu: 27,
+      prakatan: 66, prakatana: 66, revelations: 66
+    };
+
+    function findBookByQuery(bookQuery) {
+      const q = bookQuery.trim().toLowerCase().replace(/\s+/g, ' ');
+      if (!q) return null;
+      if (BOOK_ALIAS_MAP[q]) return BOOKS_66.find((b) => b.id === BOOK_ALIAS_MAP[q]) || null;
+      return (
+        BOOKS_66.find((b) => b.te === bookQuery.trim() || b.en.toLowerCase() === q) ||
+        BOOKS_66.find((b) => b.te.includes(bookQuery.trim()) || b.en.toLowerCase().startsWith(q)) ||
+        BOOKS_66.find((b) => b.en.toLowerCase().includes(q)) ||
+        null
+      );
+    }
+
+    function parseScriptureReference(rawQuery) {
+      const m = rawQuery.trim().match(/^(.+?)\s+(\d{1,3})(?:[:\s.,-]+(\d{1,3}))?$/);
+      if (!m) return null;
+      const book = findBookByQuery(m[1]);
+      if (!book) return null;
+      const ch = Math.max(1, Math.min(parseInt(m[2], 10), book.ch));
+      const v = m[3] ? parseInt(m[3], 10) : null;
+      return { book, ch, v };
+    }
+
     async function performSearch() {
       const token = ++searchRequestToken;
       const q = document.getElementById('search-input').value.trim();
@@ -2841,8 +2879,72 @@
         return;
       }
 
-      const { teTerms, enTerms } = buildSearchTerms(q);
       const isEnUI = STATE.lang === 'en';
+
+      // 0. Check direct Book + Chapter (+ Verse) reference (e.g., "మత్తయి 10 11", "Matthew 10:11", "John 3 16")
+      const refMatch = parseScriptureReference(q);
+      if (refMatch) {
+        statusEl.textContent = isEnUI ? 'Loading verse reference...' : 'వాక్యమును లోడ్ చేస్తోంది...';
+        const { book, ch, v } = refMatch;
+        const [teBook, enBook] = await Promise.all([
+          fetchBookData(book.id, 'te').catch(() => null),
+          fetchBookData(book.id, 'en').catch(() => null)
+        ]);
+        if (token !== searchRequestToken) return;
+
+        const refCards = [];
+        const addRefCard = (langKey, bData) => {
+          if (!bData) return;
+          const chObj = bData.chapters.find((c) => parseInt(c.chapter, 10) === ch);
+          if (!chObj) return;
+          const targetVerses = v
+            ? chObj.verses.filter((vo) => parseInt(vo.verse, 10) === v)
+            : chObj.verses.slice(0, 3);
+          targetVerses.forEach((vo) => {
+            refCards.push({
+              lang: langKey,
+              bookId: book.id,
+              bookName: langKey === 'en' ? book.en : `${book.te} (${book.en})`,
+              chapter: ch,
+              verse: parseInt(vo.verse, 10),
+              text: vo.text
+            });
+          });
+        };
+
+        if (STATE.lang === 'en') {
+          addRefCard('en', enBook);
+          addRefCard('te', teBook);
+        } else {
+          addRefCard('te', teBook);
+          addRefCard('en', enBook);
+        }
+
+        if (refCards.length > 0) {
+          statusEl.textContent = isEnUI
+            ? `Found: ${book.en} ${ch}${v ? ':' + v : ''}`
+            : `కనుగొనబడింది: ${book.te} (${book.en}) ${ch}${v ? ':' + v : ''}`;
+          listEl.innerHTML = `
+            <div class="mb-2">
+              <button onclick="chooseChapterFromPicker(${book.id}, ${ch}, ${v || 'null'})" class="px-3.5 py-2 rounded-xl bg-navy-900 text-gold-400 text-xs font-bold">
+                📖 ${escapeHtml(isEnUI ? `${book.en} ${ch}${v ? ':' + v : ''}` : `${book.te} (${book.en}) ${ch}${v ? ':' + v : ''}`)} తెరవండి →
+              </button>
+            </div>
+            ${refCards.map((m) => `
+              <div role="button" tabindex="0" onclick="openSearchResult(${m.bookId}, ${m.chapter}, ${m.verse}, '${m.lang}')" class="cursor-pointer p-4 rounded-2xl bg-white dark:bg-navy-900 border border-gold-500/60 hover:border-gold-500 transition">
+                <div class="flex items-center justify-between gap-2 mb-1">
+                  <p class="font-bold text-sm text-navy-900 dark:text-gold-400">${escapeHtml(m.bookName)} ${m.chapter}:${m.verse}</p>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-gold-100 dark:bg-navy-800 text-navy-900 dark:text-gold-400">${m.lang === 'en' ? 'EN' : 'తెలుగు'}</span>
+                </div>
+                <p class="telugu-scripture text-base">${escapeHtml(m.text)}</p>
+              </div>
+            `).join('')}
+          `;
+          return;
+        }
+      }
+
+      const { teTerms, enTerms } = buildSearchTerms(q);
 
       // 1. Check matching Book Names across Telugu, English & Tenglish terms
       const matchedBooks = BOOKS_66.filter((b) =>
