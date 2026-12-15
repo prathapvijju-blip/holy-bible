@@ -1,0 +1,9 @@
+{
+  "appId": "com.teluguholybible.app",
+  "appName": "Telugu Holy Bible",
+  "webDir": "www",
+  "server": {
+    "url": "https://prathapvijju-blip.github.io/holy-bible/",
+    "androidScheme": "https"
+  }
+}

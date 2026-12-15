@@ -633,6 +633,9 @@
         <button onclick="quickSearch(this.textContent)" data-te="ప్రార్థన" data-en="prayer" class="px-3 py-1.5 rounded-full bg-gold-100 dark:bg-navy-800 text-navy-900 dark:text-gold-400 text-sm font-semibold">ప్రార్థన</button>
       </div>
 
+      <!-- Recent Search History Chips -->
+      <div id="search-history-wrap" class="hidden space-y-1.5"></div>
+
       <p id="search-status" class="text-sm font-semibold text-navy-900 dark:text-gold-400"></p>
       <div id="search-results-list" class="space-y-3"></div>
     </section>
@@ -873,6 +876,7 @@
             <option value="chapter" class="text-slate-900">End of Chapter</option>
             <option value="15" class="text-slate-900">15 min</option>
             <option value="30" class="text-slate-900">30 min</option>
+            <option value="45" class="text-slate-900">45 min</option>
           </select>
         </div>
         <button onclick="toggleAudioAutoNext()" id="btn-audio-autonext" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 font-bold text-slate-200">
@@ -1566,7 +1570,18 @@
     }
 
     // ==================== NAVIGATION ====================
-    function switchTab(tabName, smoothScroll = true) {
+    let isPopstateNav = false;
+    let currentActiveTab = 'home';
+    const tabNavStack = [];
+    let lastNativeBackAt = 0;
+
+    function switchTab(tabName, smoothScroll = true, fromBackNav = false) {
+      if (!fromBackNav && !isPopstateNav && currentActiveTab && currentActiveTab !== tabName) {
+        tabNavStack.push(currentActiveTab);
+        if (tabNavStack.length > 20) tabNavStack.shift();
+      }
+      currentActiveTab = tabName;
+
       ['home', 'bible', 'search', 'bookmarks', 'settings'].forEach((t) => {
         document.getElementById(`view-${t}`).classList.add('hidden');
         const navBtn = document.getElementById(`nav-${t}`);
@@ -1580,15 +1595,72 @@
       activeBtn.classList.add('text-navy-900', 'dark:text-gold-400', 'font-bold');
 
       localStorage.setItem('tb_active_tab', tabName);
-      if (history && history.replaceState) {
-        history.replaceState(null, '', `#${tabName}`);
+      if (!isPopstateNav && !fromBackNav && history && history.pushState && location.hash !== `#${tabName}`) {
+        history.pushState({ tab: tabName }, '', `#${tabName}`);
       }
+      if (tabName === 'search') renderSearchHistory();
 
       if (tabName === 'bible' && STATE.currentVerses.length === 0) {
         loadChapter(STATE.bookId, STATE.chapter);
       }
       if (smoothScroll) window.scrollTo({ top: 0, behavior: 'smooth' });
     }
+
+    window.handleNativeBack = function handleNativeBack() {
+      const modalIds = [
+        'modal-story-reader',
+        'modal-visual-study',
+        'modal-reading-progress',
+        'modal-status-card',
+        'modal-bookmark',
+        'modal-picker',
+        'modal-dev-login'
+      ];
+      for (const id of modalIds) {
+        const el = document.getElementById(id);
+        if (el && !el.classList.contains('hidden')) {
+          if (id === 'modal-story-reader' && typeof closeStoryModal === 'function') {
+            closeStoryModal();
+          } else {
+            closeModal(id);
+          }
+          return true;
+        }
+      }
+
+      if (STATE.selectedVerses && STATE.selectedVerses.size > 0 && typeof clearSelection === 'function') {
+        clearSelection();
+        return true;
+      }
+
+      if (tabNavStack.length > 0) {
+        const prevTab = tabNavStack.pop();
+        switchTab(prevTab, false, true);
+        return true;
+      }
+
+      if (currentActiveTab !== 'home') {
+        switchTab('home', false, true);
+        return true;
+      }
+
+      const now = Date.now();
+      if (now - lastNativeBackAt > 2000) {
+        lastNativeBackAt = now;
+        showToast(STATE.lang === 'en' ? 'Press back again to exit' : 'నిష్క్రమించడానికి మళ్ళీ బ్యాక్ నొక్కండి');
+        return true;
+      }
+      return false;
+    };
+
+    window.addEventListener('popstate', () => {
+      const hashTab = (location.hash || '').replace('#', '');
+      if (['home', 'bible', 'search', 'bookmarks', 'settings'].includes(hashTab)) {
+        isPopstateNav = true;
+        switchTab(hashTab, false, true);
+        isPopstateNav = false;
+      }
+    });
 
     function continueReading() {
       const hadVerses = STATE.currentVerses.length > 0;
@@ -1835,9 +1907,14 @@
       }
     }
 
+    function isMobileNativeApp() {
+      return !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+    }
+
     function renderVersesList(targetVerse = null) {
       const listEl = document.getElementById('verses-list');
       listEl.innerHTML = '';
+      const mobileApp = isMobileNativeApp();
 
       STATE.currentVerses.forEach((v) => {
         const key = `${v.bookId}:${v.chapter}:${v.verse}`;
@@ -1846,9 +1923,11 @@
 
         const div = document.createElement('div');
         div.id = `verse-${v.verse}`;
-        div.onclick = () => toggleVerseSelection(v.verse);
+        if (!mobileApp) {
+          div.onclick = () => toggleVerseSelection(v.verse);
+        }
         div.style.fontSize = `${STATE.fontSize}px`;
-        div.className = `telugu-scripture cursor-pointer px-2.5 py-1 rounded-xl transition select-none ${
+        div.className = `telugu-scripture px-2.5 py-1 rounded-xl transition ${mobileApp ? 'select-text' : 'cursor-pointer select-none'} ${
           isSelected ? 'ring-2 ring-gold-500 bg-gold-100/70 dark:bg-navy-800' : 'hover:bg-slate-100/70 dark:hover:bg-navy-800/40'
         }`;
 
@@ -1857,10 +1936,17 @@
           div.classList.add('dark:text-slate-900');
         }
 
-        div.innerHTML = `
-          <span class="font-bold text-navy-900 dark:text-gold-400 mr-2 text-sm align-top ${hlColor && !isSelected ? '!text-navy-900' : ''}">${v.verse}</span>
-          <span>${formatGodsWords(v.text, v.bookId, v.chapter, v.verse)}</span>
-        `;
+        if (mobileApp) {
+          div.innerHTML = `
+            <button type="button" onclick="toggleVerseSelection(${v.verse})" aria-label="Verse ${v.verse} options" class="inline-flex items-center gap-0.5 font-bold text-navy-900 dark:text-gold-400 mr-2 px-1.5 py-0.5 rounded-md bg-slate-200/75 dark:bg-navy-800 text-sm align-top select-none ${hlColor && !isSelected ? '!text-navy-900' : ''}">${v.verse}<span class="text-[11px] opacity-70">⋯</span></button>
+            <span class="select-text">${formatGodsWords(v.text, v.bookId, v.chapter, v.verse)}</span>
+          `;
+        } else {
+          div.innerHTML = `
+            <span class="font-bold text-navy-900 dark:text-gold-400 mr-2 text-sm align-top ${hlColor && !isSelected ? '!text-navy-900' : ''}">${v.verse}</span>
+            <span>${formatGodsWords(v.text, v.bookId, v.chapter, v.verse)}</span>
+          `;
+        }
         listEl.appendChild(div);
       });
 
@@ -2297,6 +2383,39 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    (function initChapterSwipeGestures() {
+      const readerView = document.getElementById('view-bible');
+      if (!readerView) return;
+      let startX = 0;
+      let startY = 0;
+      let startTime = 0;
+      let isMultiTouch = false;
+
+      readerView.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) {
+          isMultiTouch = true;
+          return;
+        }
+        isMultiTouch = false;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        startTime = Date.now();
+      }, { passive: true });
+
+      readerView.addEventListener('touchend', (e) => {
+        if (isMultiTouch || e.changedTouches.length !== 1) return;
+        const selectedText = window.getSelection ? window.getSelection().toString().trim() : '';
+        if (selectedText.length > 0) return;
+        const dx = e.changedTouches[0].clientX - startX;
+        const dy = e.changedTouches[0].clientY - startY;
+        const dt = Date.now() - startTime;
+        if (dt < 600 && Math.abs(dx) > 75 && Math.abs(dx) > Math.abs(dy) * 1.8) {
+          if (dx < 0) nextChapter();
+          else prevChapter();
+        }
+      }, { passive: true });
+    })();
+
     // ==================== BOOK & CHAPTER MODAL PICKER ====================
     function openBookSelector(testament = null) {
       const currBook = BOOKS_66.find((b) => b.id === STATE.bookId);
@@ -2650,9 +2769,13 @@
 
     function resetVoiceSearchBtn() {
       const btn = document.getElementById('btn-voice-search');
+      const statusEl = document.getElementById('search-status');
       if (btn) {
         btn.className = 'px-3.5 py-3 rounded-2xl bg-navy-900 hover:bg-navy-800 text-gold-400 font-bold text-base shrink-0 flex items-center justify-center shadow-sm transition';
         btn.textContent = '🎤';
+      }
+      if (statusEl && statusEl.textContent.startsWith('🎤')) {
+        statusEl.textContent = '';
       }
       activeRecognition = null;
     }
@@ -2689,14 +2812,24 @@
       rec.onresult = (event) => {
         const transcript = event.results && event.results[0] && event.results[0][0] ? event.results[0][0].transcript : '';
         if (transcript) {
-          document.getElementById('search-input').value = transcript.trim();
+          document.getElementById('search-input').value = transcript.replace(/[.,!?]+$/g, '').trim();
           performSearch();
         }
       };
 
       rec.onerror = (event) => {
-        if (event && event.error !== 'aborted') {
-          showToast(STATE.lang === 'en' ? 'Could not hear clearly. Please try again.' : 'స్వరం స్పష్టంగా వినబడలేదు. దయచేసి మళ్ళీ ప్రయత్నించండి.');
+        const err = event && event.error;
+        if (err && err !== 'aborted') {
+          let msgTe = 'స్వరం స్పష్టంగా వినబడలేదు. దయచేసి మళ్ళీ ప్రయత్నించండి.';
+          let msgEn = 'Could not hear clearly. Please try again.';
+          if (err === 'not-allowed' || err === 'service-not-allowed') {
+            msgTe = 'మైక్రోఫోన్ అనుమతి ఇవ్వండి (Allow Microphone)';
+            msgEn = 'Microphone permission denied. Please allow mic access.';
+          } else if (err === 'network') {
+            msgTe = 'వాయిస్ సెర్చ్ కోసం ఇంటర్నెట్ అవసరం';
+            msgEn = 'Internet connection required for voice search.';
+          }
+          showToast(STATE.lang === 'en' ? msgEn : msgTe);
         }
         resetVoiceSearchBtn();
       };
@@ -2830,54 +2963,276 @@
     }
 
     const BOOK_ALIAS_MAP = {
-      mathew: 40, matt: 40, mattayi: 40,
-      marku: 41,
-      luka: 42,
-      yohanu: 43,
-      acts: 44, apostalula: 44,
-      romiyulaku: 45,
-      keertana: 19, keertanalu: 19, psalm: 19,
-      sametalu: 20, proverb: 20,
-      adikandam: 1, adikandamu: 1,
-      nirgamakandam: 2,
-      yesaya: 23,
-      daniyelu: 27,
-      prakatan: 66, prakatana: 66, revelations: 66
+      mathew: 40, matt: 40, mattayi: 40, mattai: 40, matthai: 40, mathai: 40, 'మత్తై': 40, 'మత్తయ': 40, 'మత్తయ్య': 40,
+      marku: 41, mark: 41, 'మార్క్': 41,
+      luka: 42, looka: 42, luke: 42, 'లూక్': 42,
+      yohanu: 43, johanu: 43, john: 43, 'యోహాన్': 43,
+      acts: 44, apostalula: 44, apostalulu: 44,
+      romiyulaku: 45, romiyulu: 45, romans: 45,
+      keertana: 19, keertanalu: 19, kirtana: 19, kirtanalu: 19, psalm: 19, psalms: 19, 'కీర్తనలు': 19, 'కీర్తన': 19,
+      sametalu: 20, samethalu: 20, proverb: 20, proverbs: 20,
+      adikandam: 1, adikandamu: 1, genesis: 1,
+      nirgamakandam: 2, nirgamakandamu: 2, exodus: 2,
+      yesaya: 23, isaiah: 23,
+      daniyelu: 27, daniel: 27, 'దానియేల్': 27,
+      prakatan: 66, prakatana: 66, revelations: 66, revelation: 66, 'ప్రకటన': 66
     };
 
+    const SPOKEN_NUMBER_WORDS = {
+      // Telugu script
+      'ఒకటి': '1', 'ఒక': '1', 'రెండు': '2', 'మూడు': '3', 'నాలుగు': '4', 'ఐదు': '5',
+      'ఆరు': '6', 'ఏడు': '7', 'ఎనిమిది': '8', 'తొమ్మిది': '9', 'పది': '10',
+      'పదకొండు': '11', 'పన్నెండు': '12', 'పదమూడు': '13', 'పదునాలుగు': '14', 'పదిహేను': '15',
+      'పదహారు': '16', 'పదిహేడు': '17', 'పద్దెనిమిది': '18', 'పందొమ్మిది': '19', 'ఇరవై': '20',
+      'ముప్పై': '30', 'నలభై': '40', 'యాభై': '50',
+      // Tenglish
+      okati: '1', oka: '1', rendu: '2', mudu: '3', moodu: '3', nalugu: '4', aidu: '5', aidhu: '5',
+      aaru: '6', aru: '6', edu: '7', yedu: '7', enimidi: '8', tommidi: '9',
+      padi: '10', padhi: '10', padakondu: '11', padakundu: '11', padikundu: '11', pathakondu: '11', padhakondu: '11',
+      pannendu: '12', padamudu: '13', padamoodu: '13', padanalugu: '14', padihenu: '15',
+      padaharu: '16', palaharu: '16', padihedu: '17', parikhedu: '17', parihedu: '17', paddenimidi: '18', paddhenimidi: '18', pandommidi: '19',
+      iravai: '20', muppai: '30', nalabhai: '40', yabhai: '50',
+      // English
+      one: '1', two: '2', three: '3', four: '4', five: '5', six: '6', seven: '7', eight: '8', nine: '9', ten: '10',
+      eleven: '11', twelve: '12', thirteen: '13', fourteen: '14', fifteen: '15', sixteen: '16', seventeen: '17',
+      eighteen: '18', nineteen: '19', twenty: '20', thirty: '30', forty: '40', fifty: '50'
+    };
+
+    function convertSpokenNumbersToDigits(str) {
+      return str
+        .split(/\s+/)
+        .map((tok) => {
+          const clean = tok.replace(/[.,!?;:]+$/g, '');
+          const lower = clean.toLowerCase();
+          return SPOKEN_NUMBER_WORDS[lower] || SPOKEN_NUMBER_WORDS[clean] || clean;
+        })
+        .join(' ');
+    }
+
+    function normalizeTeluguFuzzy(str) {
+      return String(str || '')
+        .replace(/ీ/g, 'ి')
+        .replace(/ూ/g, 'ు')
+        .replace(/ే/g, 'ె')
+        .replace(/ో/g, 'ొ')
+        .replace(/ై/g, 'యి')
+        .replace(/ౌ/g, 'వు')
+        .replace(/[ఖ]/g, 'క')
+        .replace(/[ఘ]/g, 'గ')
+        .replace(/[ఛ]/g, 'చ')
+        .replace(/[ఝ]/g, 'జ')
+        .replace(/[ఠ]/g, 'ట')
+        .replace(/[ఢ]/g, 'డ')
+        .replace(/[థ]/g, 'త')
+        .replace(/[ధ]/g, 'ద')
+        .replace(/[ఫ]/g, 'ప')
+        .replace(/[భ]/g, 'బ')
+        .replace(/[శష]/g, 'స');
+    }
+
+    function normalizeEnglishFuzzy(str) {
+      return String(str || '')
+        .toLowerCase()
+        .replace(/ph/g, 'f')
+        .replace(/([a-z])\1+/g, '$1')
+        .replace(/s$/g, '')
+        .replace(/[^a-z0-9]/g, '');
+    }
+
+    function normalizeTeluguSkeleton(str) {
+      return normalizeTeluguFuzzy(str)
+        .replace(/[\u0C3E-\u0C4D\u0C01-\u0C03\s,.:;!?]/g, '');
+    }
+
+    function normalizeOrdinalsAndFillers(str) {
+      return String(str || '')
+        .replace(/[,.:;!?]+/g, ' ')
+        .replace(/\b(?:first|1st|modati|modhati|madhauti|madhati)\b/gi, '1')
+        .replace(/\b(?:second|2nd|rendava|rendova)\b/gi, '2')
+        .replace(/\b(?:third|3rd|mudava|moodava)\b/gi, '3')
+        .replace(/(?:మొదటి|1వ)/g, '1')
+        .replace(/(?:రెండవ|రెండో|2వ)/g, '2')
+        .replace(/(?:మూడవ|మూడో|3వ)/g, '3')
+        .replace(/\b(?:suvarta|suvartha|grandham|grandhamu|kandam|kandamu|gospel|epistle|letter|book|of|to|the)\b/gi, '')
+        .replace(/(?:సువార్త|గ్రంథము|కాండము|రాసిన|వ్రాసిన|పత్రిక)/g, '')
+        .replace(/\b(?:yulaku|ulaku|laku|ku)\b/gi, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function isSubsequence(needle, hay) {
+      let i = 0;
+      for (let j = 0; j < hay.length && i < needle.length; j++) {
+        if (needle[i] === hay[j]) i++;
+      }
+      return i === needle.length;
+    }
+
+    function bigramSimilarity(a, b) {
+      if (!a || !b) return 0;
+      if (a === b) return 1;
+      const getBigrams = (s) => {
+        const set = new Set();
+        for (let i = 0; i < s.length - 1; i++) set.add(s.slice(i, i + 2));
+        return set;
+      };
+      const bgA = getBigrams(a);
+      const bgB = getBigrams(b);
+      if (!bgA.size || !bgB.size) return 0;
+      let hit = 0;
+      bgA.forEach((g) => { if (bgB.has(g)) hit++; });
+      return (2 * hit) / (bgA.size + bgB.size);
+    }
+
+    function normalizeEnglishSkeleton(str) {
+      const s = normalizeEnglishFuzzy(str).replace(/k/g, 'c').replace(/q/g, 'c').replace(/z/g, 's').replace(/y/g, 'i');
+      if (!s) return '';
+      return s[0] + s.slice(1).replace(/[aeiou]/g, '');
+    }
+
+    function scoreBookMatch(rawQuery, book) {
+      const cleaned = normalizeOrdinalsAndFillers(rawQuery);
+      const q = cleaned.toLowerCase();
+      if (!q) return 0;
+      if (BOOK_ALIAS_MAP[q] === book.id || BOOK_ALIAS_MAP[cleaned] === book.id) return 1.0;
+      if (book.te === cleaned || book.en.toLowerCase() === q) return 1.0;
+      if (book.te.includes(cleaned) || book.en.toLowerCase().startsWith(q)) return 0.92;
+
+      const fuzzyTe = normalizeTeluguFuzzy(cleaned);
+      const skelQ = normalizeTeluguSkeleton(cleaned);
+      const skelB = normalizeTeluguSkeleton(book.te);
+      const fuzzyEnQ = normalizeEnglishFuzzy(cleaned);
+      const fuzzyEnB = normalizeEnglishFuzzy(book.en);
+      const skelEnQ = normalizeEnglishSkeleton(cleaned);
+      const skelEnB = normalizeEnglishSkeleton(book.en);
+
+      let score = 0;
+      if (normalizeTeluguFuzzy(book.te).includes(fuzzyTe)) score = Math.max(score, 0.88);
+      if (skelQ.length >= 3 && skelB.includes(skelQ)) score = Math.max(score, 0.85);
+      if (fuzzyEnQ.length >= 3 && fuzzyEnB.includes(fuzzyEnQ)) score = Math.max(score, 0.85);
+
+      // Subsequence & bigram similarity for STT variations
+      if (skelQ.length >= 3) {
+        const leadMatch = /^[123]/.test(skelQ) ? (skelB[0] === skelQ[0] ? 0.2 : -0.35) : 0;
+        if (isSubsequence(skelQ, skelB)) score = Math.max(score, 0.72 + leadMatch);
+        score = Math.max(score, bigramSimilarity(skelQ, skelB) + leadMatch);
+      }
+      if (fuzzyEnQ.length >= 3) {
+        const leadMatch = /^[123]/.test(fuzzyEnQ) ? (fuzzyEnB[0] === fuzzyEnQ[0] ? 0.2 : -0.2) : 0;
+        if (isSubsequence(fuzzyEnQ, fuzzyEnB)) score = Math.max(score, 0.72 + leadMatch);
+        score = Math.max(score, bigramSimilarity(fuzzyEnQ, fuzzyEnB) + leadMatch);
+        if (skelEnQ.length >= 3) {
+          score = Math.max(score, bigramSimilarity(skelEnQ, skelEnB) + leadMatch);
+          if (isSubsequence(skelEnQ, skelEnB)) score = Math.max(score, 0.68 + leadMatch);
+        }
+      }
+      return score;
+    }
+
+    function findTopMatchingBooks(bookQuery, limit = 3) {
+      return BOOKS_66
+        .map((book) => ({ book, score: scoreBookMatch(bookQuery, book) }))
+        .filter((x) => x.score >= 0.42)
+        .sort((a, b) => b.score - a.score)
+        .slice(0, limit)
+        .map((x) => x.book);
+    }
+
     function findBookByQuery(bookQuery) {
-      const q = bookQuery.trim().toLowerCase().replace(/\s+/g, ' ');
-      if (!q) return null;
-      if (BOOK_ALIAS_MAP[q]) return BOOKS_66.find((b) => b.id === BOOK_ALIAS_MAP[q]) || null;
-      return (
-        BOOKS_66.find((b) => b.te === bookQuery.trim() || b.en.toLowerCase() === q) ||
-        BOOKS_66.find((b) => b.te.includes(bookQuery.trim()) || b.en.toLowerCase().startsWith(q)) ||
-        BOOKS_66.find((b) => b.en.toLowerCase().includes(q)) ||
-        null
-      );
+      const top = findTopMatchingBooks(bookQuery, 1);
+      return top.length ? top[0] : null;
     }
 
     function parseScriptureReference(rawQuery) {
-      const m = rawQuery.trim().match(/^(.+?)\s+(\d{1,3})(?:[:\s.,-]+(\d{1,3}))?$/);
+      // Normalize spoken words like "chapter", "verse", "అధ్యాయము", "వచనము" and spoken number words
+      let normalized = rawQuery
+        .replace(/[\u0C66-\u0C6F]/g, (d) => String(d.charCodeAt(0) - 0x0C66))
+        .replace(/[.,!?]+$/g, '')
+        .replace(/\b(?:chapters?|ch|verses?|vs|v)\b/gi, ' ')
+        .replace(/(?:అధ్యాయము|అధ్యాయం|వచనము|వచనం)/g, ' ');
+      normalized = convertSpokenNumbersToDigits(normalized).replace(/\s+/g, ' ').trim();
+      const m = normalized.match(/^(.+?)\s+(\d{1,4})(?:[:/\s.,-]+(\d{1,3}))?$/);
       if (!m) return null;
       const book = findBookByQuery(m[1]);
       if (!book) return null;
-      const ch = Math.max(1, Math.min(parseInt(m[2], 10), book.ch));
-      const v = m[3] ? parseInt(m[3], 10) : null;
-      return { book, ch, v };
+
+      let ch = parseInt(m[2], 10);
+      let v = m[3] ? parseInt(m[3], 10) : null;
+
+      // Handle speech recognition merging chapter + verse into one number (e.g. "1012" -> 10:12, "316" -> 3:16)
+      if (!v && ch > book.ch && m[2].length >= 3) {
+        const s = m[2];
+        const ch2 = parseInt(s.slice(0, 2), 10);
+        const v2 = parseInt(s.slice(2), 10);
+        const ch1 = parseInt(s.slice(0, 1), 10);
+        const v1 = parseInt(s.slice(1), 10);
+        if (ch2 >= 1 && ch2 <= book.ch && v2 >= 1) {
+          ch = ch2;
+          v = v2;
+        } else if (ch1 >= 1 && ch1 <= book.ch && v1 >= 1) {
+          ch = ch1;
+          v = v1;
+        }
+      }
+
+      ch = Math.max(1, Math.min(ch, book.ch));
+      return { book, ch, v, bookQuery: m[1] };
+    }
+
+    function getSearchHistory() {
+      return safeJsonParse(localStorage.getItem('tb_search_history'), []);
+    }
+
+    function saveSearchHistory(term) {
+      const clean = (term || '').trim();
+      if (clean.length < 2) return;
+      const list = getSearchHistory().filter((x) => x.toLowerCase() !== clean.toLowerCase());
+      list.unshift(clean);
+      localStorage.setItem('tb_search_history', JSON.stringify(list.slice(0, 6)));
+      renderSearchHistory();
+    }
+
+    function clearSearchHistory() {
+      localStorage.removeItem('tb_search_history');
+      renderSearchHistory();
+    }
+
+    function renderSearchHistory() {
+      const wrap = document.getElementById('search-history-wrap');
+      if (!wrap) return;
+      const list = getSearchHistory();
+      if (!list.length) {
+        wrap.classList.add('hidden');
+        wrap.innerHTML = '';
+        return;
+      }
+      const isEn = STATE.lang === 'en';
+      wrap.classList.remove('hidden');
+      wrap.innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">${isEn ? 'Recent Searches' : 'ఇటీవలి శోధనలు'}</span>
+          <button onclick="clearSearchHistory()" class="text-[11px] font-semibold text-slate-400 hover:text-crimson-600">${isEn ? 'Clear' : 'తొలగించు'}</button>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          ${list.map((term) => `<button onclick="quickSearch(${JSON.stringify(term)})" class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-navy-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-navy-900 dark:text-slate-200 hover:border-gold-500 transition">🕒 ${escapeHtml(term)}</button>`).join('')}
+        </div>
+      `;
     }
 
     async function performSearch() {
       const token = ++searchRequestToken;
-      const q = document.getElementById('search-input').value.trim();
+      const q = document.getElementById('search-input').value.replace(/[.,!?]+$/g, '').trim();
+      const btn = document.getElementById('btn-voice-search');
       const statusEl = document.getElementById('search-status');
       const listEl = document.getElementById('search-results-list');
 
       if (q.length < 2) {
         statusEl.textContent = '';
         listEl.innerHTML = '';
+        renderSearchHistory();
         return;
       }
+      saveSearchHistory(q);
 
       const isEnUI = STATE.lang === 'en';
 
@@ -2921,14 +3276,20 @@
         }
 
         if (refCards.length > 0) {
+          const altBooks = findTopMatchingBooks(refMatch.bookQuery || '', 4).filter((b) => b.id !== book.id);
           statusEl.textContent = isEnUI
             ? `Found: ${book.en} ${ch}${v ? ':' + v : ''}`
             : `కనుగొనబడింది: ${book.te} (${book.en}) ${ch}${v ? ':' + v : ''}`;
           listEl.innerHTML = `
-            <div class="mb-2">
+            <div class="flex flex-wrap gap-2 mb-2">
               <button onclick="chooseChapterFromPicker(${book.id}, ${ch}, ${v || 'null'})" class="px-3.5 py-2 rounded-xl bg-navy-900 text-gold-400 text-xs font-bold">
-                📖 ${escapeHtml(isEnUI ? `${book.en} ${ch}${v ? ':' + v : ''}` : `${book.te} (${book.en}) ${ch}${v ? ':' + v : ''}`)} తెరవండి →
+                📖 ${escapeHtml(isEnUI ? `Open ${book.en} ${ch}${v ? ':' + v : ''}` : `${book.te} (${book.en}) ${ch}${v ? ':' + v : ''} తెరవండి`)} →
               </button>
+              ${altBooks.map((b) => `
+                <button onclick="chooseChapterFromPicker(${b.id}, ${Math.min(ch, b.ch)}, ${v || 'null'})" class="px-3 py-2 rounded-xl bg-gold-100 dark:bg-navy-800 text-navy-900 dark:text-gold-400 text-xs font-bold">
+                  ${escapeHtml(isEnUI ? b.en : `${b.te} (${b.en})`)} →
+                </button>
+              `).join('')}
             </div>
             ${refCards.map((m) => `
               <div role="button" tabindex="0" onclick="openSearchResult(${m.bookId}, ${m.chapter}, ${m.verse}, '${m.lang}')" class="cursor-pointer p-4 rounded-2xl bg-white dark:bg-navy-900 border border-gold-500/60 hover:border-gold-500 transition">
@@ -2946,29 +3307,35 @@
 
       const { teTerms, enTerms } = buildSearchTerms(q);
 
-      // 1. Check matching Book Names across Telugu, English & Tenglish terms
-      const matchedBooks = BOOKS_66.filter((b) =>
-        b.te.includes(q) ||
-        b.en.toLowerCase().includes(q.toLowerCase()) ||
-        teTerms.some((t) => b.te.includes(t)) ||
-        enTerms.some((e) => b.en.toLowerCase().includes(e.toLowerCase()))
-      );
+      // 1. Check matching Book Names across Telugu, English & Tenglish terms (with universal fuzzy similarity)
+      const strippedBookPart = convertSpokenNumbersToDigits(q).replace(/\s+\d+.*$/, '').trim();
+      const matchedBooks = findTopMatchingBooks(strippedBookPart || q, 4);
 
-      // 2. Load cached & core books in BOTH Telugu and English
-      const priorityBookIds = [19, 20, 40, 43, 45];
-      statusEl.textContent = isEnUI ? 'Searching Telugu & English...' : 'తెలుగు & ఇంగ్లీష్‌లో వెతుకుతోంది...';
+      // 2. Load ALL 66 books (from IndexedDB or network) in active language + cached books in other language
+      const activeLang = STATE.lang;
+      const otherLang = activeLang === 'en' ? 'te' : 'en';
+      statusEl.textContent = isEnUI ? 'Loading all 66 books for search...' : 'అన్ని 66 పుస్తకములలో శోధిస్తోంది...';
       await Promise.all([BookDB.loadAll('te'), BookDB.loadAll('en')]);
-      await Promise.all([
-        ...priorityBookIds.map((id) => fetchBookData(id, 'te').catch(() => null)),
-        ...priorityBookIds.map((id) => fetchBookData(id, 'en').catch(() => null))
-      ]);
+      const missingIds = BOOKS_66.map((b) => b.id).filter((id) => !BOOK_CACHE[activeLang][id]);
+      for (let i = 0; i < missingIds.length; i += 12) {
+        if (token !== searchRequestToken) return;
+        const batch = missingIds.slice(i, i + 12);
+        await Promise.all(batch.map((id) => fetchBookData(id, activeLang).catch(() => null)));
+        statusEl.textContent = isEnUI
+          ? `Searching all 66 books (${Object.keys(BOOK_CACHE[activeLang]).length}/66)...`
+          : `66 పుస్తకములలో వెతుకుతోంది (${Object.keys(BOOK_CACHE[activeLang]).length}/66)...`;
+      }
       if (token !== searchRequestToken) return;
 
       const matches = [];
-      const scanLangCache = (langKey, terms, caseInsensitive) => {
+      const scanLangCache = (langKey, terms, caseInsensitive, useFuzzyFallback = false) => {
         if (!terms.length) return;
         const langCache = BOOK_CACHE[langKey] || {};
         const lowerTerms = caseInsensitive ? terms.map((t) => t.toLowerCase()) : terms;
+        const fuzzyTerms = useFuzzyFallback
+          ? terms.map((t) => (langKey === 'en' ? normalizeEnglishFuzzy(t) : normalizeTeluguFuzzy(t))).filter((t) => t.length >= 3)
+          : [];
+
         Object.keys(langCache).forEach((bIdStr) => {
           const bId = parseInt(bIdStr, 10);
           const meta = BOOKS_66.find((b) => b.id === bId);
@@ -2979,7 +3346,12 @@
             chObj.verses.forEach((vObj) => {
               if (matches.length >= 90) return;
               const hay = caseInsensitive ? vObj.text.toLowerCase() : vObj.text;
-              const matchedTerm = terms.find((_, idx) => hay.includes(lowerTerms[idx]));
+              let matchedTerm = terms.find((_, idx) => hay.includes(lowerTerms[idx]));
+              if (!matchedTerm && useFuzzyFallback && fuzzyTerms.length) {
+                const fuzzyHay = langKey === 'en' ? normalizeEnglishFuzzy(vObj.text) : normalizeTeluguFuzzy(vObj.text);
+                const fIdx = fuzzyTerms.findIndex((ft) => fuzzyHay.includes(ft));
+                if (fIdx !== -1) matchedTerm = terms[fIdx] || q;
+              }
               if (matchedTerm) {
                 matches.push({
                   lang: langKey,
@@ -2996,13 +3368,12 @@
         });
       };
 
-      // Prioritize active language first, then the other language
-      if (STATE.lang === 'en') {
-        scanLangCache('en', enTerms, true);
-        scanLangCache('te', teTerms, false);
-      } else {
-        scanLangCache('te', teTerms, false);
-        scanLangCache('en', enTerms, true);
+      // Exact/term scan across all 66 books in active language + cached books in other language
+      scanLangCache(activeLang, activeLang === 'en' ? enTerms : teTerms, activeLang === 'en', false);
+      scanLangCache(otherLang, otherLang === 'en' ? enTerms : teTerms, otherLang === 'en', false);
+      // If few exact matches, run universal fuzzy fallback across all 66 books
+      if (matches.length < 5) {
+        scanLangCache(activeLang, activeLang === 'en' ? enTerms : teTerms, activeLang === 'en', true);
       }
 
       const totalBooksSearched = Object.keys(BOOK_CACHE.te || {}).length + Object.keys(BOOK_CACHE.en || {}).length;
@@ -3153,10 +3524,51 @@
       chooseChapterFromPicker(portion.bookId, portion.ch);
     }
 
+    function getTodayIsoDate() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function recordReadingStreak() {
+      const today = getTodayIsoDate();
+      const streak = safeJsonParse(localStorage.getItem('tb_reading_streak'), { count: 0, lastDate: '' });
+      if (streak.lastDate === today) return streak;
+      const yesterdayD = new Date();
+      yesterdayD.setDate(yesterdayD.getDate() - 1);
+      const yesterday = `${yesterdayD.getFullYear()}-${String(yesterdayD.getMonth() + 1).padStart(2, '0')}-${String(yesterdayD.getDate()).padStart(2, '0')}`;
+      const nextCount = streak.lastDate === yesterday ? (streak.count || 0) + 1 : 1;
+      const updated = { count: nextCount, lastDate: today };
+      localStorage.setItem('tb_reading_streak', JSON.stringify(updated));
+      return updated;
+    }
+
+    function getReadingStreak() {
+      const streak = safeJsonParse(localStorage.getItem('tb_reading_streak'), { count: 0, lastDate: '' });
+      const today = getTodayIsoDate();
+      const yesterdayD = new Date();
+      yesterdayD.setDate(yesterdayD.getDate() - 1);
+      const yesterday = `${yesterdayD.getFullYear()}-${String(yesterdayD.getMonth() + 1).padStart(2, '0')}-${String(yesterdayD.getDate()).padStart(2, '0')}`;
+      if (streak.lastDate !== today && streak.lastDate !== yesterday) return 0;
+      return streak.count || 0;
+    }
+
     function renderReadingPlans() {
       const container = document.getElementById('subview-plans');
       const isEn = STATE.lang === 'en';
-      container.innerHTML = STATE.plans.map((p, idx) => {
+      const streakCount = getReadingStreak();
+      const streakHtml = `
+        <div class="p-3.5 rounded-2xl bg-gradient-to-r from-navy-900 to-navy-800 text-white border border-gold-500/40 flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <span class="text-2xl">🔥</span>
+            <div>
+              <p class="text-xs font-bold text-gold-400 uppercase tracking-wider">${isEn ? 'Reading Streak' : 'పఠన ధారావాహికం (Streak)'}</p>
+              <p class="text-sm font-bold">${isEn ? `${streakCount} Day${streakCount === 1 ? '' : 's'} in a row` : `వరుసగా ${streakCount} రోజులు`}</p>
+            </div>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-gold-500 text-navy-900 font-bold text-xs">${streakCount} 🔥</span>
+        </div>
+      `;
+      container.innerHTML = streakHtml + STATE.plans.map((p, idx) => {
         const pct = Math.round((p.done / p.total) * 100);
         const portion = getPlanPortion(p);
         const isDone = p.done >= p.total;
@@ -3196,12 +3608,14 @@
         STATE.plans[index].done += 1;
         localStorage.setItem('tb_plans', JSON.stringify(STATE.plans));
         if (window.CloudSync) window.CloudSync.saveUserPrefs({ plans: STATE.plans });
+        recordReadingStreak();
         renderReadingPlans();
         showToast('అభినందనలు! నేటి బైబిల్ పఠన దినము పూర్తయింది 🎉');
       }
     }
 
     function recordHistory(bookMeta, ch) {
+      recordReadingStreak();
       const key = `${bookMeta.id}:${ch}`;
       STATE.history = STATE.history.filter((h) => h.key !== key);
       STATE.history.unshift({ key, bookId: bookMeta.id, te: bookMeta.te, ch });
