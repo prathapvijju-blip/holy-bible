@@ -25,8 +25,8 @@
       -webkit-tap-highlight-color: transparent;
     }
     .telugu-scripture {
-      line-height: 1.85 !important;
-      word-spacing: 0.04em;
+      line-height: 1.55 !important;
+      word-spacing: 0.03em;
     }
     /* Red Letter Edition: Words of Jesus Christ in distinct serif font & crimson red */
     .words-of-jesus {
@@ -278,10 +278,10 @@
           ✝
         </div>
         <div class="min-w-0">
-          <h1 class="font-teluguSerif font-bold text-base sm:text-xl leading-tight text-white truncate" data-te="తెలుగు పరిశుద్ధ బైబిల్" data-en="Holy Bible">
+          <h1 class="font-teluguSerif font-bold text-sm sm:text-xl leading-tight text-white truncate" data-te="తెలుగు పరిశుద్ధ బైబిల్" data-en="Holy Bible">
             తెలుగు పరిశుద్ధ బైబిల్
           </h1>
-          <p id="header-subtitle" class="text-xs text-gold-400 hidden truncate">Telugu & English (KJV)</p>
+          <p id="header-subtitle" class="text-[11px] sm:text-xs text-gold-400 hidden truncate">Telugu & English</p>
         </div>
       </div>
 
@@ -290,10 +290,10 @@
           🕒 --:--:--
         </span>
         <!-- Font Size Quick Controls -->
-        <button onclick="changeFontSize(-2)" aria-label="అక్షర పరిమాణం తగ్గించు" title="అక్షర పరిమాణం తగ్గించు" class="px-2 sm:px-2.5 py-1.5 rounded-lg bg-navy-800 hover:bg-navy-700 text-xs sm:text-sm font-bold border border-white/10">
+        <button onclick="changeFontSize(-2)" aria-label="అక్షర పరిమాణం తగ్గించు" title="అక్షర పరిమాణం తగ్గించు" class="px-1.5 sm:px-2.5 py-1.5 rounded-lg bg-navy-800 hover:bg-navy-700 text-xs sm:text-sm font-bold border border-white/10">
           A-
         </button>
-        <button onclick="changeFontSize(2)" aria-label="అక్షర పరిమాణం పెంచు" title="అక్షర పరిమాణం పెంచు" class="px-2 sm:px-2.5 py-1.5 rounded-lg bg-navy-800 hover:bg-navy-700 text-xs sm:text-sm font-bold border border-white/10">
+        <button onclick="changeFontSize(2)" aria-label="అక్షర పరిమాణం పెంచు" title="అక్షర పరిమాణం పెంచు" class="px-1.5 sm:px-2.5 py-1.5 rounded-lg bg-navy-800 hover:bg-navy-700 text-xs sm:text-sm font-bold border border-white/10">
           A+
         </button>
         <!-- Language Toggle (Telugu / English) -->
@@ -526,12 +526,12 @@
     <section id="view-bible" class="hidden space-y-4 animate-fade">
       <!-- Book & Chapter Selector Bar -->
       <div class="sticky top-16 z-20 bg-ivory/95 dark:bg-navy-950/95 backdrop-blur py-2.5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <button onclick="openBookSelector()" class="px-4 py-2 rounded-xl bg-navy-900 text-white font-bold text-base flex items-center gap-2 shadow-sm hover:bg-navy-800">
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="openBookSelector()" class="px-3 sm:px-4 py-2 rounded-xl bg-navy-900 text-white font-bold text-xs sm:text-base flex items-center gap-1.5 shadow-sm hover:bg-navy-800 whitespace-nowrap">
             <span id="reader-book-btn-label">యోహాను సువార్త</span>
             <span class="text-gold-400 text-xs">▼</span>
           </button>
-          <button onclick="openChapterGrid()" class="px-4 py-2 rounded-xl bg-gold-500 text-navy-900 font-bold text-base flex items-center gap-1.5 shadow-sm hover:bg-gold-400">
+          <button onclick="openChapterGrid()" class="px-3 sm:px-4 py-2 rounded-xl bg-gold-500 text-navy-900 font-bold text-xs sm:text-base flex items-center gap-1.5 shadow-sm hover:bg-gold-400 whitespace-nowrap">
             <span id="reader-chapter-btn-label">అధ్యాయము 3</span>
             <span class="text-xs">▼</span>
           </button>
@@ -578,11 +578,11 @@
           </div>
         </div>
 
-        <div class="p-5 sm:p-8 space-y-2">
-          <p id="chapter-subheading" class="text-xs text-slate-500 pb-3 border-b border-slate-200 dark:border-slate-800" data-te="వాక్యమును తాకి హైలైట్ చేయండి, సేవ్ చేయండి లేదా WhatsApp Status కార్డుగా షేర్ చేయండి." data-en="Tap any verse to highlight, save, or share as a WhatsApp Status card.">
+        <div class="p-4 sm:p-6 space-y-1.5">
+          <p id="chapter-subheading" class="text-xs text-slate-500 pb-2 border-b border-slate-200 dark:border-slate-800" data-te="వాక్యమును తాకి హైలైట్ చేయండి, సేవ్ చేయండి లేదా WhatsApp Status కార్డుగా షేర్ చేయండి." data-en="Tap any verse to highlight, save, or share as a WhatsApp Status card.">
             వాక్యమును తాకి హైలైట్ చేయండి, సేవ్ చేయండి లేదా WhatsApp Status కార్డుగా షేర్ చేయండి.
           </p>
-          <div id="verses-list" class="space-y-1.5 pt-2"></div>
+          <div id="verses-list" class="space-y-0.5 pt-1"></div>
         </div>
       </div>
 
@@ -670,7 +670,7 @@
 
       <!-- End-User Google Sign-In Cloud Sync Card -->
       <div class="rounded-2xl bg-white dark:bg-navy-900 p-5 border border-slate-200 dark:border-slate-800 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="min-w-0 flex-1">
             <h3 class="font-bold text-base text-navy-900 dark:text-gold-400" data-te="☁️ ఖాతా & క్లౌడ్ సింక్ (Google Sign-In)" data-en="☁️ Account & Cloud Sync (Google Sign-In)">☁️ ఖాతా & క్లౌడ్ సింక్ (Google Sign-In)</h3>
             <p id="user-auth-status" data-te="ఐచ్ఛికం — మీ బుక్‌మార్క్‌లు మరియు ప్రార్థన గమనికలను ఒకటి కంటే ఎక్కువ ఫోన్లలో సింక్ చేసుకోవడానికి లేదా ఫోన్ మార్చినప్పుడు భద్రంగా ఉంచుకోవడానికి మాత్రమే ఉపయోగపడుతుంది." data-en="Optional — Only needed if you want to sync your bookmarks and prayer notes across multiple devices (e.g., phone & tablet) or keep them safe if you change phones." class="text-xs text-slate-500 mt-0.5">ఐచ్ఛికం — మీ బుక్‌మార్క్‌లు మరియు ప్రార్థన గమనికలను ఒకటి కంటే ఎక్కువ ఫోన్లలో సింక్ చేసుకోవడానికి లేదా ఫోన్ మార్చినప్పుడు భద్రంగా ఉంచుకోవడానికి మాత్రమే ఉపయోగపడుతుంది.</p>
@@ -693,7 +693,7 @@
           <span class="font-bold text-base" data-te="తెలుగు అక్షర పరిమాణం (Font Size)" data-en="Scripture Font Size">తెలుగు అక్షర పరిమాణం (Font Size)</span>
           <span id="font-size-display" class="font-bold text-gold-600 dark:text-gold-400">20px</span>
         </div>
-        <input type="range" id="font-size-slider" min="16" max="34" value="20" oninput="setFontSize(this.value)" class="w-full accent-gold-500" />
+        <input type="range" id="font-size-slider" min="14" max="36" value="20" oninput="setFontSize(this.value)" class="w-full accent-gold-500" />
         <p id="font-preview-text" class="telugu-scripture p-3 rounded-xl bg-ivory dark:bg-navy-950 border border-slate-200 dark:border-slate-800" style="font-size: 20px;" data-te="ఆదియందు దేవుడు భూమ్యాకాశములను సృజించెను." data-en="In the beginning God created the heaven and the earth.">
           ఆదియందు దేవుడు భూమ్యాకాశములను సృజించెను.
         </p>
@@ -1847,7 +1847,7 @@
         div.id = `verse-${v.verse}`;
         div.onclick = () => toggleVerseSelection(v.verse);
         div.style.fontSize = `${STATE.fontSize}px`;
-        div.className = `telugu-scripture cursor-pointer px-3 py-2 rounded-xl transition select-none ${
+        div.className = `telugu-scripture cursor-pointer px-2.5 py-1 rounded-xl transition select-none ${
           isSelected ? 'ring-2 ring-gold-500 bg-gold-100/70 dark:bg-navy-800' : 'hover:bg-slate-100/70 dark:hover:bg-navy-800/40'
         }`;
 
@@ -2006,7 +2006,7 @@
         window.speechSynthesis.cancel();
       }
       const label = document.getElementById('audio-btn-label');
-      if (label) label.textContent = 'వినండి';
+      if (label) label.textContent = STATE.lang === 'en' ? 'Listen' : 'వినండి';
       document.querySelectorAll('.audio-speaking-verse').forEach((el) => {
         el.classList.remove('audio-speaking-verse', 'ring-2', 'ring-gold-400');
       });
@@ -3391,14 +3391,57 @@
     }
 
     function setFontSize(val, notify = true) {
-      STATE.fontSize = Math.max(16, Math.min(34, parseInt(val, 10)));
+      STATE.fontSize = Math.max(14, Math.min(36, parseInt(val, 10)));
       localStorage.setItem('tb_font_size', STATE.fontSize);
       document.getElementById('font-size-slider').value = STATE.fontSize;
       document.getElementById('font-size-display').textContent = `${STATE.fontSize}px`;
       document.getElementById('font-preview-text').style.fontSize = `${STATE.fontSize}px`;
       if (STATE.currentVerses.length > 0) renderVersesList();
-      if (notify) showToast(`అక్షర పరిమాణం: ${STATE.fontSize}px`);
+      if (notify) showToast(`${STATE.lang === 'en' ? 'Font Size' : 'అక్షర పరిమాణం'}: ${STATE.fontSize}px`);
     }
+
+    // Two-finger pinch gesture on Bible verses to resize font on mobile touch screens
+    (function initPinchFontResize() {
+      const versesEl = document.getElementById('verses-list');
+      if (!versesEl) return;
+      let startDist = 0;
+      let startFont = 20;
+      let pinching = false;
+
+      const getDist = (t1, t2) => Math.hypot(t1.clientX - t2.clientX, t1.clientY - t2.clientY);
+
+      versesEl.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 2) {
+          pinching = true;
+          startDist = getDist(e.touches[0], e.touches[1]);
+          startFont = STATE.fontSize;
+        }
+      }, { passive: true });
+
+      versesEl.addEventListener('touchmove', (e) => {
+        if (!pinching || e.touches.length !== 2 || !startDist) return;
+        e.preventDefault();
+        const scale = getDist(e.touches[0], e.touches[1]) / startDist;
+        const nextSize = Math.max(14, Math.min(36, Math.round(startFont * scale)));
+        if (nextSize !== STATE.fontSize) {
+          STATE.fontSize = nextSize;
+          versesEl.querySelectorAll('.telugu-scripture').forEach((el) => {
+            el.style.fontSize = `${nextSize}px`;
+          });
+          document.getElementById('font-size-display').textContent = `${nextSize}px`;
+          document.getElementById('font-size-slider').value = nextSize;
+          document.getElementById('font-preview-text').style.fontSize = `${nextSize}px`;
+        }
+      }, { passive: false });
+
+      versesEl.addEventListener('touchend', (e) => {
+        if (pinching && e.touches.length < 2) {
+          pinching = false;
+          localStorage.setItem('tb_font_size', STATE.fontSize);
+          showToast(`${STATE.lang === 'en' ? 'Font Size' : 'అక్షర పరిమాణం'}: ${STATE.fontSize}px`);
+        }
+      }, { passive: true });
+    })();
 
     function toggleDarkMode(forceVal = null) {
       STATE.darkMode = forceVal !== null ? forceVal : !STATE.darkMode;
