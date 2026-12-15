@@ -1595,53 +1595,6 @@
       if (smoothScroll) window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    window.handleNativeBack = function handleNativeBack() {
-      const modalIds = [
-        'modal-story-reader',
-        'modal-visual-study',
-        'modal-reading-progress',
-        'modal-status-card',
-        'modal-bookmark',
-        'modal-picker',
-        'modal-dev-login'
-      ];
-      for (const id of modalIds) {
-        const el = document.getElementById(id);
-        if (el && !el.classList.contains('hidden')) {
-          if (id === 'modal-story-reader' && typeof closeStoryModal === 'function') {
-            closeStoryModal();
-          } else {
-            closeModal(id);
-          }
-          return true;
-        }
-      }
-
-      if (STATE.selectedVerses && STATE.selectedVerses.size > 0 && typeof clearSelection === 'function') {
-        clearSelection();
-        return true;
-      }
-
-      if (tabNavStack.length > 0) {
-        const prevTab = tabNavStack.pop();
-        switchTab(prevTab, false, true);
-        return true;
-      }
-
-      if (currentActiveTab !== 'home') {
-        switchTab('home', false, true);
-        return true;
-      }
-
-      const now = Date.now();
-      if (now - lastNativeBackAt > 2000) {
-        lastNativeBackAt = now;
-        showToast(STATE.lang === 'en' ? 'Press back again to exit' : 'నిష్క్రమించడానికి మళ్ళీ బ్యాక్ నొక్కండి');
-        return true;
-      }
-      return false;
-    };
-
     window.addEventListener('popstate', () => {
       const hashTab = (location.hash || '').replace('#', '');
       if (['home', 'bible', 'search', 'bookmarks', 'settings'].includes(hashTab)) {
@@ -1896,14 +1849,14 @@
       }
     }
 
-    function isMobileNativeApp() {
-      return !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+    function isTouchMobile() {
+      return !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
     }
 
     function renderVersesList(targetVerse = null) {
       const listEl = document.getElementById('verses-list');
       listEl.innerHTML = '';
-      const mobileApp = isMobileNativeApp();
+      const mobileApp = isTouchMobile();
 
       STATE.currentVerses.forEach((v) => {
         const key = `${v.bookId}:${v.chapter}:${v.verse}`;
@@ -2088,24 +2041,8 @@
     }
 
     function hasSpeechEngine() {
-      return ('speechSynthesis' in window) || !!(window.AndroidTTS && typeof window.AndroidTTS.speak === 'function');
+      return 'speechSynthesis' in window;
     }
-
-    function useAndroidTTS() {
-      return !!(window.AndroidTTS && typeof window.AndroidTTS.speak === 'function' && (!('speechSynthesis' in window) || isMobileNativeApp()));
-    }
-
-    window.onAndroidTTSEnd = function onAndroidTTSEnd(utteranceId) {
-      if (String(utteranceId) !== String(activeSpeechToken) || !isAudioPlaying || isAudioPaused) return;
-      audioVerseIdx += 1;
-      audioNextTimer = setTimeout(speakNextVerse, 220);
-    };
-
-    window.onAndroidTTSError = function onAndroidTTSError(utteranceId) {
-      if (String(utteranceId) !== String(activeSpeechToken)) return;
-      isAudioPaused = true;
-      updateAudioPlayerBar();
-    };
 
     function seekAudioTo(idxVal) {
       if (!isAudioPlaying || !audioQueue.length) return;
@@ -2113,9 +2050,7 @@
       audioVerseIdx = idx;
       activeSpeechToken += 1;
       clearTimeout(audioNextTimer);
-      if (useAndroidTTS()) {
-        window.AndroidTTS.stop();
-      } else if ('speechSynthesis' in window) {
+      if ('speechSynthesis' in window) {
         window.speechSynthesis.cancel();
       }
       updateAudioPlayerBar(audioQueue[audioVerseIdx]);
@@ -2143,9 +2078,7 @@
       if ('mediaSession' in navigator) {
         try { navigator.mediaSession.playbackState = 'none'; } catch (e) {}
       }
-      if (useAndroidTTS()) {
-        window.AndroidTTS.stop();
-      } else if ('speechSynthesis' in window) {
+      if ('speechSynthesis' in window) {
         window.speechSynthesis.cancel();
       }
       const label = document.getElementById('audio-btn-label');
@@ -2162,9 +2095,7 @@
         isAudioPaused = false;
         acquireWakeLock();
         updateAudioPlayerBar();
-        if (useAndroidTTS()) {
-          speakNextVerse();
-        } else if (window.speechSynthesis.paused) {
+        if (window.speechSynthesis.paused) {
           window.speechSynthesis.resume();
         } else if (!window.speechSynthesis.speaking) {
           speakNextVerse();
@@ -2173,12 +2104,7 @@
         isAudioPaused = true;
         clearTimeout(audioNextTimer);
         releaseWakeLock();
-        if (useAndroidTTS()) {
-          activeSpeechToken += 1;
-          window.AndroidTTS.stop();
-        } else {
-          window.speechSynthesis.pause();
-        }
+        window.speechSynthesis.pause();
         updateAudioPlayerBar();
       }
     }
@@ -2264,11 +2190,6 @@
       const speechText = normalizeTeluguForSpeech(v.text);
       const speechLang = STATE.lang === 'en' ? 'en-US' : 'te-IN';
       const speechRate = STATE.audioSpeed || 1.0;
-
-      if (useAndroidTTS()) {
-        window.AndroidTTS.speak(speechText, speechLang, speechRate, String(token));
-        return;
-      }
 
       const utter = new SpeechSynthesisUtterance(speechText);
       const bestVoice = getBestSpeechVoice(STATE.lang);
@@ -2809,29 +2730,7 @@
       activeRecognition = null;
     }
 
-    window.onAndroidSpeechResult = function onAndroidSpeechResult(transcript) {
-      resetVoiceSearchBtn();
-      if (transcript) {
-        document.getElementById('search-input').value = String(transcript).replace(/[.,!?]+$/g, '').trim();
-        performSearch();
-      }
-    };
-
-    window.onAndroidSpeechCancel = function onAndroidSpeechCancel(isError) {
-      resetVoiceSearchBtn();
-      if (isError) {
-        showToast(STATE.lang === 'en' ? 'Voice search not available on this device' : 'ఈ ఫోన్‌లో వాయిస్ సెర్చ్ అందుబాటులో లేదు');
-      }
-    };
-
     function toggleVoiceSearch() {
-      if (window.AndroidSpeech && typeof window.AndroidSpeech.startVoiceSearch === 'function') {
-        const langTag = STATE.lang === 'en' ? 'en-IN' : 'te-IN';
-        const prompt = STATE.lang === 'en' ? 'Speak a Bible book or verse...' : 'బైబిల్ పుస్తకం లేదా వాక్యం చెప్పండి...';
-        window.AndroidSpeech.startVoiceSearch(langTag, prompt);
-        return;
-      }
-
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRec) {
         showToast(STATE.lang === 'en' ? 'Voice search is not supported in this browser' : 'ఈ బ్రౌజర్‌లో వాయిస్ సెర్చ్ అందుబాటులో లేదు');
@@ -3874,9 +3773,6 @@
       try {
         await renderStatusCanvas(`photo:${d.img || 'sunrise'}`);
         const canvas = document.getElementById('verse-canvas');
-        if (window.AndroidShare && typeof window.AndroidShare.sharePng === 'function') {
-          if (window.AndroidShare.sharePng(canvas.toDataURL('image/png'), caption)) return;
-        }
         const blob = await new Promise((res) => canvas.toBlob(res, 'image/png'));
         if (blob) {
           const file = new File([blob], 'daily_bible_verse.png', { type: 'image/png' });
@@ -4150,11 +4046,6 @@
       const canvas = document.getElementById('verse-canvas');
       const dataUrl = canvas.toDataURL('image/png');
       const fileName = `Telugu_Bible_Verse_${Date.now()}.png`;
-      if (window.AndroidShare && typeof window.AndroidShare.savePng === 'function') {
-        const ok = window.AndroidShare.savePng(dataUrl, fileName);
-        showToast(ok ? 'చిత్రం గ్యాలరీలో సేవ్ అయింది 🖼️ (Pictures/Telugu Holy Bible)' : 'చిత్రం సేవ్ చేయడంలో సమస్య ఏర్పడింది');
-        return;
-      }
       const link = document.createElement('a');
       link.download = fileName;
       link.href = dataUrl;
@@ -4166,10 +4057,6 @@
       const canvas = document.getElementById('verse-canvas');
       const p = STATE.statusCardPayload || {};
       const caption = `${p.textTe || p.text || ''}${p.textEn ? '\n\n' + p.textEn : ''}\n— ${p.refTe || p.ref || ''}`;
-      if (window.AndroidShare && typeof window.AndroidShare.sharePng === 'function') {
-        const ok = window.AndroidShare.sharePng(canvas.toDataURL('image/png'), caption);
-        if (ok) return;
-      }
       canvas.toBlob(async (blob) => {
         if (!blob) {
           showToast('చిత్రం తయారు చేయడంలో సమస్య ఏర్పడింది');
@@ -4306,9 +4193,6 @@
         };
         await renderStatusCanvas('photo:sunrise');
         const canvas = document.getElementById('verse-canvas');
-        if (window.AndroidShare && typeof window.AndroidShare.sharePng === 'function') {
-          if (window.AndroidShare.sharePng(canvas.toDataURL('image/png'), msg)) return;
-        }
         const blob = await new Promise((res) => canvas.toBlob(res, 'image/png'));
         if (blob) {
           const file = new File([blob], 'telugu_holy_bible_app.png', { type: 'image/png' });

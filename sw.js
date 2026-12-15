@@ -1,4 +1,4 @@
-const CACHE_NAME = 'telugu-bible-v15';
+const CACHE_NAME = 'telugu-bible-v16';
 const APP_SHELL = [
   './',
   './index.html',
@@ -51,7 +51,7 @@ self.addEventListener('fetch', (event) => {
   // Same-origin HTML navigation: network-first so updates appear immediately, fallback to cache offline
   if (url.origin === self.location.origin && (request.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname === '/')) {
     event.respondWith(
-      fetch(request)
+      fetch(request, { cache: 'no-cache' })
         .then((res) => {
           if (res && res.ok) {
             const copy = res.clone();

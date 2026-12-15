@@ -1,8 +1,2 @@
 server.js
 start-local.bat
-node_modules/
-www/
-android/.gradle/
-android/app/build/
-android/local.properties
-*.apk
