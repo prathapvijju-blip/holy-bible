@@ -510,19 +510,48 @@
         <div id="recent-history-chips" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
       </div>
 
-      <!-- Daily Topical Verses (Rotates Daily) -->
-      <div class="rounded-2xl bg-white dark:bg-navy-900 p-3.5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-2">
-        <div class="flex items-center justify-between gap-2">
-          <h3 class="font-bold text-sm sm:text-base text-navy-900 dark:text-gold-400" data-te="🙏 ప్రార్థనలు & అవసరాల వాక్యాలు" data-en="🙏 Short Prayers & Topical Verses">
-            🙏 ప్రార్థనలు & అవసరాల వాక్యాలు
+      <!-- Featured Daily Prayer Quick Entry Banner -->
+      <div role="button" tabindex="0" onclick="switchTab('prayers')" style="background: linear-gradient(135deg, #0F2544 0%, #1B3B6B 100%);" class="cursor-pointer rounded-2xl bg-navy-900 text-white p-4 border border-gold-500/40 shadow-sm flex items-center justify-between gap-3 hover:border-gold-400 transition">
+        <div class="min-w-0 space-y-1">
+          <span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-gold-500 text-navy-900" data-te="🙏 నేటి ప్రత్యేక ప్రార్థన" data-en="🙏 Prayer of the Day">
+            🙏 నేటి ప్రత్యేక ప్రార్థన
+          </span>
+          <h3 id="home-daily-prayer-title" class="font-teluguSerif text-base sm:text-lg font-bold text-white truncate">
+            ఉదయకాల ప్రార్థన (Morning Prayer)
           </h3>
-          <button onclick="toggleAllDailyTopics()" id="btn-topics-more" data-te="మరిన్ని →" data-en="More →" class="text-xs font-bold text-gold-600 dark:text-gold-400 hover:underline px-2 py-1 rounded-lg shrink-0">
-            మరిన్ని →
-          </button>
+          <p id="home-daily-prayer-desc" class="text-xs text-slate-300 line-clamp-1">
+            నూతన దినము కొరకు దేవునికి కృతజ్ఞతలు తెలుపుతూ ఆయన నడిపింపును కోరుట
+          </p>
         </div>
-        <div id="topical-pills" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
-        <div id="topical-subtopics" class="hidden flex flex-wrap gap-1.5 pt-1"></div>
-        <div id="topical-verse-card" class="hidden rounded-xl bg-ivory dark:bg-navy-950 border border-gold-500/30 p-3 space-y-2"></div>
+        <div class="w-10 h-10 shrink-0 rounded-2xl bg-gold-500/20 border border-gold-400/50 text-gold-400 flex items-center justify-center text-xl">
+          🙏
+        </div>
+      </div>
+
+      <!-- Topical Promises (Promises by Need) -->
+      <div id="home-topical-promises-card" class="rounded-2xl bg-white dark:bg-navy-900 p-4 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="font-bold text-sm sm:text-base text-navy-900 dark:text-gold-400 flex items-center gap-1.5">
+            <span>🕊️</span>
+            <span data-te="సందర్భానుసార వాక్యములు" data-en="Promises by Need">సందర్భానుసార వాక్యములు</span>
+          </h3>
+          <span class="text-[11px] text-slate-500 dark:text-slate-400" data-te="వాగ్దానం & ప్రార్థన" data-en="Verse & Prayer">వాగ్దానం & ప్రార్థన</span>
+        </div>
+        <div id="topical-promises-pills" class="flex flex-wrap gap-2"></div>
+        <div id="topical-promise-preview" class="hidden rounded-xl bg-ivory dark:bg-navy-950 p-3.5 border border-gold-500/30 space-y-2.5">
+          <p id="topical-promise-verse" class="font-teluguSerif text-sm sm:text-base text-navy-900 dark:text-slate-100 leading-relaxed"></p>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <span id="topical-promise-ref" class="text-xs font-bold text-gold-600 dark:text-gold-400"></span>
+            <div class="flex items-center gap-2">
+              <button id="topical-promise-read-btn" class="px-3 py-1.5 rounded-lg bg-navy-900 text-white text-xs font-bold hover:bg-navy-800 transition">
+                📖 Read
+              </button>
+              <button id="topical-promise-pray-btn" class="px-3 py-1.5 rounded-lg bg-gold-500 text-navy-900 text-xs font-bold hover:bg-gold-400 transition">
+                🙏 Pray
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
 
     </section>
@@ -820,6 +849,159 @@
       </div>
     </section>
 
+    <!-- ==================== 6. DAILY PRAYERS VIEW (5 CATEGORIES • 25 TOPICS • AUDIO) ==================== -->
+    <section id="view-prayers" class="hidden space-y-4 animate-fade">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="font-teluguSerif text-xl sm:text-2xl font-bold text-navy-900 dark:text-gold-400" data-te="అనుదిన ప్రార్థనలు" data-en="Daily Prayers">
+            అనుదిన ప్రార్థనలు
+          </h2>
+          <p class="text-xs text-slate-600 dark:text-slate-400" data-te="5 ప్రధాన విభాగములు • 25 జీవిత అవసరతల ప్రార్థనలు" data-en="5 Categories • 25 Bilingual Prayers with Audio">
+            5 ప్రధాన విభాగములు • 25 జీవిత అవసరతల ప్రార్థనలు
+          </p>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button onclick="setPrayerSubView('categories')" id="prayer-pill-all" data-te="అన్ని విభాగాలు" data-en="All Categories" class="px-3 py-1.5 rounded-full bg-navy-900 text-white text-xs font-bold">
+            అన్ని విభాగాలు
+          </button>
+          <button onclick="setPrayerSubView('favorites')" id="prayer-pill-fav" class="px-3 py-1.5 rounded-full bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-xs font-bold">
+            ❤️ <span data-te="ఇష్టమైనవి" data-en="Saved">ఇష్టమైనవి</span> (<span id="prayer-fav-count">0</span>)
+          </button>
+        </div>
+      </div>
+
+      <input
+        type="text"
+        id="prayer-search-input"
+        oninput="handlePrayerSearch(this.value)"
+        placeholder="ప్రార్థన అంశమును వెతకండి (ఉదా: ఆరోగ్యము, కుటుంబము, శాంతి, Peace)..."
+        data-placeholder-te="ప్రార్థన అంశమును వెతకండి (ఉదా: ఆరోగ్యము, కుటుంబము, శాంతి, Peace)..."
+        data-placeholder-en="Search prayer topics (e.g., Health, Family, Peace, Morning)..."
+        class="w-full px-4 py-3 rounded-2xl bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 focus:outline-none focus:border-gold-500 text-sm"
+      />
+
+      <!-- 6A. CATEGORIES + PRAYER OF THE DAY SCREEN -->
+      <div id="prayer-screen-categories" class="space-y-5">
+        <div id="prayer-of-day-card" style="background: linear-gradient(135deg, #081220 0%, #0F2544 55%, #1B3B6B 100%);" class="rounded-3xl bg-navy-900 text-white p-5 border border-gold-500/40 shadow-xl space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-gold-500 text-navy-900">
+              <span>✨</span>
+              <span data-te="నేటి ప్రార్థన" data-en="Prayer of the Day">నేటి ప్రార్థన</span>
+            </span>
+            <span id="potd-verse-badge" class="text-xs text-gold-400 font-semibold">కీర్తనలు 5:3</span>
+          </div>
+          <div class="flex items-start gap-3">
+            <div id="potd-icon" class="w-11 h-11 rounded-2xl bg-white/10 flex items-center justify-center text-2xl shrink-0">🌅</div>
+            <div class="min-w-0">
+              <h3 id="potd-title" class="font-teluguSerif text-lg sm:text-xl font-bold text-white">ఉదయకాల ప్రార్థన</h3>
+              <p id="potd-desc" class="text-xs text-slate-300 mt-0.5">నూతన దినము కొరకు దేవునికి కృతజ్ఞతలు తెలుపుతూ ఆయన నడిపింపును కోరుట.</p>
+            </div>
+          </div>
+          <p id="potd-excerpt" class="text-xs sm:text-sm text-slate-200 leading-relaxed line-clamp-2 italic"></p>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button onclick="openPrayerOfTheDay()" data-te="📖 పూర్తి ప్రార్థన & ఆడియో →" data-en="📖 Full Prayer & Audio →" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-900 font-bold text-xs shadow">
+              📖 పూర్తి ప్రార్థన & ఆడియో →
+            </button>
+            <button onclick="quickPlayPOTD()" data-te="🔊 వినండి" data-en="🔊 Listen" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold text-xs">
+              🔊 వినండి
+            </button>
+            <button onclick="sharePrayerById(STATE.prayerOfTheDayId)" data-te="📤 షేర్" data-en="📤 Share" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold text-xs">
+              📤 షేర్
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-2.5">
+          <h3 class="font-bold text-base text-navy-900 dark:text-gold-400" data-te="ప్రార్థనా విభాగములు (5 Categories)" data-en="Prayer Categories (5)">
+            ప్రార్థనా విభాగములు (5 Categories)
+          </h3>
+          <div id="prayer-categories-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+      </div>
+
+      <!-- 6B. TOPICS LIST SCREEN -->
+      <div id="prayer-screen-topics" class="hidden space-y-4">
+        <div class="flex items-center justify-between bg-white dark:bg-navy-900 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800">
+          <div class="flex items-center gap-3">
+            <button onclick="setPrayerSubView('categories')" data-te="← వెనుకకు" data-en="← Back" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-navy-800 font-bold text-xs">
+              ← వెనుకకు
+            </button>
+            <div>
+              <h3 id="topics-header-title" class="font-bold text-base text-navy-900 dark:text-gold-400">అనుదిన ప్రార్థనలు</h3>
+              <p id="topics-header-desc" class="text-xs text-slate-500">ప్రార్థనను ఎంచుకోండి</p>
+            </div>
+          </div>
+          <span id="topics-count-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-gold-100 dark:bg-navy-800 text-navy-900 dark:text-gold-400">4</span>
+        </div>
+        <div id="prayer-topics-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </div>
+
+      <!-- 6C. INDIVIDUAL PRAYER DETAIL SCREEN -->
+      <div id="prayer-screen-detail" class="hidden space-y-4">
+        <div class="flex items-center justify-between">
+          <button onclick="backFromPrayerDetail()" data-te="← ప్రార్థనల జాబితా" data-en="← Back to Prayers" class="px-3.5 py-2 rounded-xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 font-bold text-xs flex items-center gap-1.5">
+            ← ప్రార్థనల జాబితా
+          </button>
+          <div class="flex items-center gap-2">
+            <button onclick="togglePrayerFavorite(STATE.activePrayerId)" id="detail-fav-btn" class="px-3.5 py-2 rounded-xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 font-bold text-xs">
+              🤍 సేవ్
+            </button>
+            <button onclick="sharePrayerById(STATE.activePrayerId)" data-te="📤 షేర్" data-en="📤 Share" class="px-3.5 py-2 rounded-xl bg-navy-900 text-gold-400 font-bold text-xs">
+              📤 షేర్
+            </button>
+          </div>
+        </div>
+
+        <div class="rounded-3xl bg-white dark:bg-navy-900 p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3.5">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-center gap-3 min-w-0">
+              <div id="detail-prayer-icon" class="w-11 h-11 rounded-2xl bg-gold-100 dark:bg-navy-800 flex items-center justify-center text-2xl shrink-0">🌅</div>
+              <div class="min-w-0">
+                <span id="detail-prayer-cat" class="text-[11px] font-bold uppercase tracking-wider text-gold-600 dark:text-gold-400">Daily Prayers</span>
+                <h3 id="detail-prayer-title" class="font-teluguSerif text-xl font-bold text-navy-900 dark:text-white">ఉదయకాల ప్రార్థన</h3>
+                <p id="detail-prayer-subtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Morning Prayer</p>
+              </div>
+            </div>
+            <div class="flex rounded-xl bg-slate-100 dark:bg-navy-950 p-1 text-xs font-bold shrink-0">
+              <button onclick="setPrayerLang('te')" id="prayer-lang-te" class="px-2.5 py-1 rounded-lg bg-navy-900 text-white">తెలుగు</button>
+              <button onclick="setPrayerLang('en')" id="prayer-lang-en" class="px-2.5 py-1 rounded-lg text-slate-600 dark:text-slate-300">EN</button>
+            </div>
+          </div>
+
+          <p id="detail-prayer-desc" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 bg-ivory dark:bg-navy-950 p-3 rounded-xl border border-slate-200/70 dark:border-slate-800"></p>
+
+          <div class="rounded-2xl bg-navy-900 text-white p-3.5 space-y-2.5 border border-gold-500/40">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="text-gold-400 text-base">🔊</span>
+                <span class="text-xs font-bold" id="audio-status-label" data-te="ఆడియో ప్రార్థన (Audio Prayer)" data-en="Audio Prayer">ఆడియో ప్రార్థన (Audio Prayer)</span>
+              </div>
+              <button onclick="cycleAudioSpeed()" id="audio-speed-btn" class="px-2 py-0.5 rounded bg-white/15 font-bold text-gold-400 text-xs">1.0x</button>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="playOrResumePrayerAudio()" id="audio-play-btn" class="flex-1 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-900 font-bold text-xs flex items-center justify-center gap-1.5">
+                <span>▶</span> <span>వినండి (Play)</span>
+              </button>
+              <button onclick="pausePrayerAudio()" class="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 font-bold text-xs">⏸ Pause</button>
+              <button onclick="restartPrayerAudio()" class="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 font-bold text-xs">↺ Restart</button>
+            </div>
+          </div>
+
+          <div id="detail-prayer-body" class="telugu-scripture space-y-2 pt-1 text-slate-800 dark:text-slate-100" style="font-size: 19px;"></div>
+        </div>
+
+        <div class="rounded-2xl bg-white dark:bg-navy-900 p-4 border border-slate-200 dark:border-slate-800 space-y-2">
+          <h4 class="font-bold text-xs sm:text-sm text-navy-900 dark:text-gold-400" data-te="📖 సంబంధిత బైబిల్ వాక్యములు (Tap to Read)" data-en="📖 Related Bible Verses (Tap to Read)">📖 సంబంధిత బైబిల్ వాక్యములు (Tap to Read)</h4>
+          <div id="detail-prayer-verses" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <div class="rounded-2xl bg-gold-100/70 dark:bg-navy-800/80 p-4 border border-gold-500/40 space-y-1">
+          <h4 class="font-bold text-xs sm:text-sm text-navy-900 dark:text-gold-400" data-te="🕊️ నేటి ఆత్మీయ ధ్యానము (Daily Reflection)" data-en="🕊️ Daily Reflection">🕊️ నేటి ఆత్మీయ ధ్యానము (Daily Reflection)</h4>
+          <p id="detail-prayer-reflection" class="text-xs sm:text-sm text-navy-950 dark:text-slate-200 leading-relaxed"></p>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <!-- ==================== MULTI-VERSE FLOATING ACTION BAR ==================== -->
@@ -930,24 +1112,28 @@
 
   <!-- ==================== BOTTOM NAVIGATION BAR ==================== -->
   <nav class="fixed bottom-0 inset-x-0 z-30 bg-white dark:bg-navy-900 border-t border-slate-200 dark:border-slate-800 shadow-lg">
-    <div class="max-w-5xl mx-auto grid grid-cols-5">
-      <button onclick="switchTab('home')" id="nav-home" class="nav-btn py-2.5 flex flex-col items-center gap-1 text-navy-900 dark:text-gold-400 font-bold text-xs">
+    <div class="max-w-5xl mx-auto" style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));">
+      <button onclick="switchTab('home')" id="nav-home" class="nav-btn py-2.5 flex flex-col items-center gap-1 text-navy-900 dark:text-gold-400 font-bold text-[11px] sm:text-xs">
         <span class="text-lg">🏠</span>
         <span data-te="హోమ్" data-en="Home">హోమ్</span>
       </button>
-      <button onclick="switchTab('bible')" id="nav-bible" class="nav-btn py-2.5 flex flex-col items-center gap-1 text-slate-500 dark:text-slate-400 font-medium text-xs">
+      <button onclick="switchTab('bible')" id="nav-bible" class="nav-btn py-2.5 flex flex-col items-center gap-1 text-slate-500 dark:text-slate-400 font-medium text-[11px] sm:text-xs">
         <span class="text-lg">📖</span>
         <span data-te="బైబిల్" data-en="Bible">బైబిల్</span>
       </button>
-      <button onclick="switchTab('search')" id="nav-search" class="nav-btn py-2.5 flex flex-col items-center gap-1 text-slate-500 dark:text-slate-400 font-medium text-xs">
+      <button onclick="switchTab('prayers')" id="nav-prayers" class="nav-btn py-2.5 flex flex-col items-center gap-1 text-slate-500 dark:text-slate-400 font-medium text-[11px] sm:text-xs">
+        <span class="text-lg">🙏</span>
+        <span data-te="ప్రార్థనలు" data-en="Prayers">ప్రార్థనలు</span>
+      </button>
+      <button onclick="switchTab('search')" id="nav-search" class="nav-btn py-2.5 flex flex-col items-center gap-1 text-slate-500 dark:text-slate-400 font-medium text-[11px] sm:text-xs">
         <span class="text-lg">🔍</span>
         <span data-te="అన్వేషణ" data-en="Search">అన్వేషణ</span>
       </button>
-      <button onclick="switchTab('bookmarks')" id="nav-bookmarks" class="nav-btn py-2.5 flex flex-col items-center gap-1 text-slate-500 dark:text-slate-400 font-medium text-xs">
+      <button onclick="switchTab('bookmarks')" id="nav-bookmarks" class="nav-btn py-2.5 flex flex-col items-center gap-1 text-slate-500 dark:text-slate-400 font-medium text-[11px] sm:text-xs">
         <span class="text-lg">🔖</span>
         <span data-te="సేవ్" data-en="Saved">సేవ్</span>
       </button>
-      <button onclick="switchTab('settings')" id="nav-settings" class="nav-btn py-2.5 flex flex-col items-center gap-1 text-slate-500 dark:text-slate-400 font-medium text-xs">
+      <button onclick="switchTab('settings')" id="nav-settings" class="nav-btn py-2.5 flex flex-col items-center gap-1 text-slate-500 dark:text-slate-400 font-medium text-[11px] sm:text-xs">
         <span class="text-lg">⚙️</span>
         <span data-te="సెట్టింగ్‌లు" data-en="Settings">సెట్టింగ్‌లు</span>
       </button>
@@ -1439,7 +1625,14 @@
         { id: 'p365', te: '365 రోజుల సంపూర్ణ బైబిల్', en: '365-Day Complete Bible', total: 365, done: 0 }
       ]),
       statusCardPayload: { text: '', ref: '' },
-      deferredPrompt: null
+      deferredPrompt: null,
+      prayerFavorites: safeJsonParse(localStorage.getItem('tb_prayer_favs'), []),
+      prayerOfTheDayId: 'morning-prayer',
+      activePrayerCategory: null,
+      activePrayerId: null,
+      previousPrayerScreen: 'categories',
+      prayerLang: localStorage.getItem('tb_lang') === 'en' ? 'en' : 'te',
+      audioRate: 1.0
     };
     window.STATE = STATE;
 
@@ -1452,7 +1645,21 @@
       // Instant render from built-in pool, then upgrade to full 365-day pool
       initDailyVerse();
       renderDailyReminderUI();
-      renderTopicalPills();
+      STATE.prayerLang = STATE.lang === 'en' ? 'en' : 'te';
+      initDailyPrayersModule();
+      const prayerDetailEl = document.getElementById('prayer-screen-detail');
+      const prayerTopicsEl = document.getElementById('prayer-screen-topics');
+      if (prayerDetailEl && !prayerDetailEl.classList.contains('hidden') && STATE.activePrayerId) {
+        openPrayerDetail(STATE.activePrayerId);
+      } else if (prayerTopicsEl && !prayerTopicsEl.classList.contains('hidden')) {
+        if (STATE.previousPrayerScreen === 'favorites') {
+          setPrayerSubView('favorites');
+        } else if (STATE.previousPrayerScreen === 'search') {
+          handlePrayerSearch(document.getElementById('prayer-search-input')?.value || '');
+        } else if (STATE.activePrayerCategory) {
+          openPrayerCategory(STATE.activePrayerCategory);
+        }
+      }
       scheduleDailyReminderCheck();
       load365DailyVerses();
       updateContinueReadingCard();
@@ -1644,7 +1851,8 @@
       }
       currentActiveTab = tabName;
 
-      ['home', 'bible', 'search', 'bookmarks', 'settings'].forEach((t) => {
+      if (tabName !== 'prayers' && typeof stopPrayerAudio === 'function') stopPrayerAudio();
+      ['home', 'bible', 'prayers', 'search', 'bookmarks', 'settings'].forEach((t) => {
         document.getElementById(`view-${t}`).classList.add('hidden');
         const navBtn = document.getElementById(`nav-${t}`);
         navBtn.classList.remove('text-navy-900', 'dark:text-gold-400', 'font-bold');
@@ -1670,7 +1878,7 @@
 
     window.addEventListener('popstate', () => {
       const hashTab = (location.hash || '').replace('#', '');
-      if (['home', 'bible', 'search', 'bookmarks', 'settings'].includes(hashTab)) {
+      if (['home', 'bible', 'prayers', 'search', 'bookmarks', 'settings'].includes(hashTab)) {
         isPopstateNav = true;
         switchTab(hashTab, false, true);
         isPopstateNav = false;
@@ -4480,7 +4688,21 @@
       // Instant render from built-in pool, then upgrade to full 365-day pool
       initDailyVerse();
       renderDailyReminderUI();
-      renderTopicalPills();
+      STATE.prayerLang = STATE.lang === 'en' ? 'en' : 'te';
+      initDailyPrayersModule();
+      const prayerDetailEl = document.getElementById('prayer-screen-detail');
+      const prayerTopicsEl = document.getElementById('prayer-screen-topics');
+      if (prayerDetailEl && !prayerDetailEl.classList.contains('hidden') && STATE.activePrayerId) {
+        openPrayerDetail(STATE.activePrayerId);
+      } else if (prayerTopicsEl && !prayerTopicsEl.classList.contains('hidden')) {
+        if (STATE.previousPrayerScreen === 'favorites') {
+          setPrayerSubView('favorites');
+        } else if (STATE.previousPrayerScreen === 'search') {
+          handlePrayerSearch(document.getElementById('prayer-search-input')?.value || '');
+        } else if (STATE.activePrayerCategory) {
+          openPrayerCategory(STATE.activePrayerCategory);
+        }
+      }
       scheduleDailyReminderCheck();
       load365DailyVerses();
       updateContinueReadingCard();
@@ -4594,456 +4816,910 @@
       location.reload();
     }
 
+    // ==================== DAILY PRAYER TOPICS MODULE (5 CATEGORIES • 25 PRAYERS) ====================
     const PRAYER_CATEGORIES = [
-      { id: 'daily', te: '🌅 నిత్య ప్రార్థనలు', en: '🌅 Daily Prayers' },
-      { id: 'family', te: '❤️ కుటుంబం & బంధాలు', en: '❤️ Family & Relationships' },
-      { id: 'health', te: '🙏 ఆరోగ్యం & కాపుదల', en: '🙏 Health & Protection' },
-      { id: 'spiritual', te: '🕊️ ఆత్మీయ ఎదుగుదల', en: '🕊️ Spiritual Growth' },
-      { id: 'society', te: '🌍 సమాజం & దేశం', en: '🌍 Society & Nation' }
-    ];
-
-    const DAILY_TOPICS = [
-      // 1. Daily Prayers
       {
-        id: 'morning', cat: 'daily', te: '🌅 ఉదయ ప్రార్థన', en: '🌅 Morning Prayer',
-        descTe: 'నూతన దినమునకు వందనములు & నడిపింపు', descEn: 'Thank God for a new day and seek His guidance.',
-        prayersTe: [
-          'ప్రేమగల తండ్రీ, ఈ నూతన దినమును నాకు అనుగ్రహించినందుకు హృదయపూర్వక వందనములు. ఈ రోజంతా నేను వేయు ప్రతి అడుగులో నీ వెలుగుతో నడిపించుము. నాకు జ్ఞానమును, ఓర్పును, పరిశుద్ధ హృదయమును దయచేయుము. నేను కలుసుకొను ప్రతి ఒక్కరికి నీ ప్రేమను పంచుటకు సహాయము చేయుము, యేసు నామమున ఆమేన్.',
-          'యెహోవా, నీ కనికరము ప్రతి ఉదయమున నూతనముగా ఉన్నదని నీ వాక్యము చెప్పుచున్నది. నిన్నటి చింతలన్నిటిని విడిచిపెట్టి నీయందు నూతన నిరీక్షణతో ఈ రోజును ప్రారంభించుచున్నాను. అపాయముల నుండి మమ్మును తప్పించి నీ సమాధానముతో నింపుము. ప్రతి క్షణము నీ చిత్తానుసారము జీవించుటకు బలమునిమ్ము, ఆమేన్.'
-        ],
-        prayersEn: [
-          'Loving Father, thank You with all my heart for gifting me this brand-new day. Guide every step I take today with Your light and truth. Grant me wisdom, patience, and a gentle spirit in all my responsibilities. Help me reflect Your love to everyone I meet, in Jesus’ name, Amen.',
-          'Lord, Your Word reminds me that Your mercies are new every morning. I let go of yesterday’s worries and step into today with fresh hope in You. Shield us from harm and fill our hearts with Your lasting peace. Strengthen me to walk in Your will all day long, Amen.'
-        ],
-        refs: [{ b: 19, c: 5, v: 3 }, { b: 25, c: 3, v: 23 }, { b: 19, c: 118, v: 24 }, { b: 19, c: 143, v: 8 }]
+        id: 'daily-prayers',
+        icon: '🌅',
+        titleEn: 'Daily Prayers',
+        titleTe: 'అనుదిన ప్రార్థనలు',
+        descEn: 'Prayers for everyday life, gratitude and daily routines.',
+        descTe: 'ప్రతిరోజూ ఉదయము, సాయంత్రము, కృతజ్ఞత మరియు రాత్రి విశ్రాంతి కొరకు ప్రార్థనలు.'
       },
       {
-        id: 'evening', cat: 'daily', te: '🌇 సాయంకాల ప్రార్థన', en: '🌇 Evening Prayer',
-        descTe: 'ఈ దినపు ఆశీర్వాదములకు కృతజ్ఞతలు', descEn: 'Thank God for the day’s blessings.',
-        prayersTe: [
-          'ప్రేమగల ప్రభువా, ఈ రోజంతా నీవు మాతో ఉండి కాపాడినందుకు హృదయపూర్వక కృతజ్ఞతలు. ఈ దినములో నీవు ఇచ్చిన ప్రతి ఆశీర్వాదమునకును నడిపింపునకును వందనములు. ఈ రోజు అలసటను, భారములను నీ పాదముల వద్ద ఉంచుచున్నాను. సాయంకాలపు నీ సమాధానముతో మా హృదయములను నింపుము, ఆమేన్.'
-        ],
-        prayersEn: [
-          'Gracious Lord, thank You for walking beside me and keeping me safe throughout today. I am deeply grateful for every blessing, provision, and moment of strength You gave me. As evening settles in, I lay down all tiredness and stress at Your feet. Fill my home with Your quiet peace tonight, Amen.'
-        ],
-        refs: [{ b: 19, c: 141, v: 2 }, { b: 19, c: 92, v: 2 }, { b: 19, c: 103, v: 2 }]
+        id: 'family-relationships',
+        icon: '❤️',
+        titleEn: 'Family & Relationships',
+        titleTe: 'కుటుంబము & సంబంధములు',
+        descEn: 'Prayers for family members, marriages, children and personal relationships.',
+        descTe: 'కుటుంబ సభ్యులు, వివాహ బంధము, పిల్లలు మరియు స్నేహ సంబంధముల ఆశీర్వాదము కొరకు.'
       },
       {
-        id: 'night', cat: 'daily', te: '🌙 రాత్రి ప్రార్థన', en: '🌙 Night Prayer',
-        descTe: 'కృతజ్ఞతతోను విశ్వాసముతోను నిద్రించుట', descEn: 'End the day with gratitude and trust in God.',
-        prayersTe: [
-          'పరలోకపు తండ్రీ, ఈ దినమంతయు నన్ను, నా కుటుంబమును కాపాడినందుకు కృతజ్ఞతలు. ఈ రోజు తెలిసిగాని తెలియకగాని చేసిన తప్పులను క్షమించుము. రాత్రంతా నెమ్మదైన నిద్రను మరియు నీ దూతల కాపుదలను అనుగ్రహించుము. రేపటి నూతన ఉదయమున నీ కృపతో మేల్కొనుటకు సహాయము చేయుము, ఆమేన్.'
-        ],
-        prayersEn: [
-          'Heavenly Father, thank You for watching over me and my family all through today. Forgive any mistakes I made in thought, word, or deed. Grant us quiet, refreshing sleep and keep our home safe beneath Your wings. Help us wake up tomorrow renewed in strength and joy, Amen.'
-        ],
-        refs: [{ b: 19, c: 4, v: 8 }, { b: 19, c: 91, v: 1 }, { b: 19, c: 121, v: 3 }, { b: 19, c: 127, v: 2 }]
+        id: 'health-protection',
+        icon: '🙏',
+        titleEn: 'Health & Protection',
+        titleTe: 'ఆరోగ్యము & కాపుదల',
+        descEn: 'Prayers for physical health, emotional well-being, safety and financial needs.',
+        descTe: 'శారీరక స్వస్థత, మనశ్శాంతి, దైవ కాపుదల మరియు ఆర్థిక అవసరతల కొరకు.'
       },
       {
-        id: 'gratitude', cat: 'daily', te: '🙌 కృతజ్ఞతా ప్రార్థన', en: '🙌 Prayer of Gratitude',
-        descTe: 'దేవుని దీవెనలకు వందనములు', descEn: 'Express thankfulness for God’s blessings.',
-        prayersTe: [
-          'సర్వదా కృతజ్ఞతకు అర్హుడవైన దేవా, నీవు నా జీవితములో చేసిన ప్రతి మేలుకు వందనములు. నాకు ఉన్న జీవము, ఆరోగ్యము, ఆహారము, కుటుంబము అన్నీ నీ కృపా దానములే అని గుర్తించుచున్నాను. లేని వాటిని చూచి సణుగుకొనక, ఉన్న వాటిని బట్టి నిన్ను స్తుతించుటకు నేర్పించుము. నా జీవితమంతయు నీకు కృతజ్ఞతా స్తుతిగా ఉండును గాక, ఆమేన్.'
-        ],
-        prayersEn: [
-          'Thank You, Lord, for every blessing, seen and unseen, that You have poured into my life. Every breath, every meal, my health, and my loved ones are gifts of Your grace. Keep me from complaining, and teach me to rejoice with a thankful heart. May my life always be a song of praise to You, Amen.'
-        ],
-        refs: [{ b: 52, c: 5, v: 18 }, { b: 19, c: 107, v: 1 }, { b: 19, c: 118, v: 24 }, { b: 51, c: 3, v: 17 }]
+        id: 'spiritual-growth',
+        icon: '🕊️',
+        titleEn: 'Spiritual Growth',
+        titleTe: 'ఆత్మీయ ఎదుగుదల',
+        descEn: 'Prayers to strengthen faith, seek God\'s wisdom and grow spiritually.',
+        descTe: 'విశ్వాసములో బలపడుటకు, దైవ జ్ఞానము మరియు నడిపింపు పొందుటకు ప్రార్థనలు.'
       },
       {
-        id: 'guidance', cat: 'daily', te: '🧭 నడిపింపు ప్రార్థన', en: '🧭 Prayer for Guidance',
-        descTe: 'ముఖ్యమైన నిర్ణయాలలో దైవ నడిపింపు', descEn: 'Seek direction when making important decisions.',
-        prayersTe: [
-          'తండ్రీ, నా జీవితములో ముఖ్యమైన నిర్ణయములు తీసుకొను సమయములో నీ నడిపింపు కొరకు ప్రార్థించుచున్నాను. నా స్వంత జ్ఞానముపై ఆధారపడక, పూర్ణ హృదయముతో నిన్ను ఆశ్రయించుచున్నాను. ఏది నీ చిత్తమో దానిని స్పష్టముగా నాకు చూపుము. నీ సమాధానముతో కూడిన సరైన మార్గములో నన్ను నడిపించుము, ఆమేన్.'
-        ],
-        prayersEn: [
-          'Father, as I face important decisions, I earnestly seek Your clear direction. I choose not to lean on my own understanding, but to trust You with all my heart. Open the doors that align with Your will and gently close the ones that do not. Lead me in the path of peace and righteousness, Amen.'
-        ],
-        refs: [{ b: 20, c: 3, v: 5 }, { b: 19, c: 32, v: 8 }, { b: 23, c: 30, v: 21 }]
-      },
-      {
-        id: 'work', cat: 'daily', te: '💼 ఉద్యోగం & వృత్తి', en: '💼 Work & Career',
-        descTe: 'వృత్తి జీవితంలో ఆశీర్వాదం & జ్ఞానం', descEn: 'Seek blessings and guidance in professional life.',
-        prayersTe: [
-          'ప్రభువా, నా ఉద్యోగమును మరియు చేయు ప్రతి పనిని నీ చేతులకు అప్పగించుచున్నాను. పనిలో నిజాయితీగాను, శ్రద్ధగాను, నమ్మకముగాను ఉండుటకు సహాయము చేయుము. తోటి ఉద్యోగులతోను అధికారులతోను మంచి సంబంధములు ఉండునట్లు కృప చూపుము. నా చేతి కష్టమును ఆశీర్వదించి సఫలపరచుము, ఆమేన్.'
-        ],
-        prayersEn: [
-          'Lord, I dedicate my job, skills, and daily work to You. Help me work with honesty, excellence, and a positive spirit in everything I do. Grant me favor with my colleagues and leaders, and wisdom to solve every challenge. Bless the work of my hands and make it fruitful, Amen.'
-        ],
-        refs: [{ b: 51, c: 3, v: 23 }, { b: 19, c: 90, v: 17 }, { b: 20, c: 16, v: 3 }]
-      },
-      {
-        id: 'finances', cat: 'daily', te: '🪙 ఆర్థిక ఆశీర్వాదం', en: '🪙 Financial Blessings',
-        descTe: 'అవసరాల తీరుదల & ఆర్థిక స్థిరత్వం', descEn: 'Pray for provision and financial stability.',
-        prayersTe: [
-          'యెహోవా యీరే, మా సమస్త అవసరములను ఎరిగిన తండ్రీ, మా ఇంటి ఆర్థిక పరిస్థితిని నీ చేతులకు అప్పగించుచున్నాను. మా కష్టార్జితమును ఆశీర్వదించి అప్పుల నుండియు ఇబ్బందుల నుండియు విడిపించుము. ధనమును జ్ఞానముతో ఖర్చుచేయుటకును, అవసరములో ఉన్నవారికి సహాయము చేయుటకును మంచి హృదయమునిమ్ము. నీ సమృద్ధితో మమ్మును తృప్తిపరచుము, ఆమేన్.'
-        ],
-        prayersEn: [
-          'Jehovah Jireh, our Provider, I place our family’s finances into Your faithful hands. Bless our honest work, bring stability, and free us from financial stress and debt. Give us wisdom to manage every resource carefully and generosity to help others in need. Supply all our needs according to Your riches, Amen.'
-        ],
-        refs: [{ b: 50, c: 4, v: 19 }, { b: 39, c: 3, v: 10 }, { b: 19, c: 37, v: 25 }]
-      },
-
-      // 2. Family & Relationships
-      {
-        id: 'family', cat: 'family', te: '❤️ కుటుంబం', en: '❤️ Prayer for Family',
-        descTe: 'కుటుంబ సభ్యులు & ప్రియుల కొరకు', descEn: 'Pray for family members and loved ones.',
-        prayersTe: [
-          'ప్రేమగల దేవా, మా కుటుంబములోని ప్రతి ఒక్కరిని పేరుపేరున ఆశీర్వదించుము. మా మధ్య నిజమైన ప్రేమ, ఓర్పు, ఐక్యత ఉండునట్లు కృప చూపుము. మా ఇంటి పెద్దలకు ఆరోగ్యమును, పిల్లలకు భద్రతను అనుగ్రహించుము. నేనును నా యింటివారును నిత్యము నిన్ను సేవించుటకు సహాయము చేయుము, ఆమేన్.'
-        ],
-        prayersEn: [
-          'Gracious God, bless every member of my family by name today. Fill our home with genuine love, patience, unity, and mutual respect. Grant health to our elders and safety and wisdom to our young ones. As for me and my house, help us faithfully serve You, Amen.'
-        ],
-        refs: [{ b: 6, c: 24, v: 15 }, { b: 19, c: 127, v: 1 }, { b: 51, c: 3, v: 14 }]
-      },
-      {
-        id: 'marriage', cat: 'family', te: '💍 వివాహ బంధం', en: '💍 Prayer for Marriage',
-        descTe: 'దాంపత్య ప్రేమ, ఐక్యత & అవగాహన', descEn: 'Pray for love, unity and understanding.',
-        prayersTe: [
-          'ప్రేమకు మూలాధారమైన దేవా, మా దాంపత్య జీవితమును నీ ఆశీర్వాదముతో నింపుము. మా మధ్య ప్రేమ, గౌరవము, సహనము, లోతైన అవగాహన దినదినము పెరుగునట్లు చేయుము. ప్రతి అపార్థమును తొలగించి, ఒకరినొకరు క్షమించుకొనుచు ప్రోత్సహించుకొనుటకు సహాయము చేయుము. మా బంధమునకు నీవే మూడవ త్రాడుగా ఉండి బలపరచుము, ఆమేన్.'
-        ],
-        prayersEn: [
-          'Lord, You are the author of love and marriage. Bless our marriage with deep affection, mutual respect, patience, and clear understanding. Remove any pride or misunderstanding, and help us forgive quickly and encourage one another daily. Be the center of our union and keep us united, Amen.'
-        ],
-        refs: [{ b: 21, c: 4, v: 12 }, { b: 49, c: 5, v: 25 }, { b: 46, c: 13, v: 4 }]
-      },
-      {
-        id: 'children', cat: 'family', te: '🧒 పిల్లల కొరకు', en: '🧒 Prayer for Children',
-        descTe: 'పిల్లల భద్రత, చదువు & భవిష్యత్తు', descEn: 'Pray for children’s safety, education and future.',
-        prayersTe: [
-          'పరలోకపు తండ్రీ, నీవు మాకు అనుగ్రహించిన పిల్లలను నీ చేతులకు అప్పగించుచున్నాను. వారికి మంచి ఆరోగ్యమును, చెడు నుండి కాపుదలను, జ్ఞానమును దయచేయుము. వారి చదువులో ఏకాగ్రతను, మంచి స్నేహితులను, దైవభక్తిగల భవిష్యత్తును అనుగ్రహించుము. వారు నీ భయములోను ప్రేమలోను ఎదిగి ఆశీర్వాదకరముగా ఉండును గాక, ఆమేన్.'
-        ],
-        prayersEn: [
-          'Heavenly Father, I place our children safely into Your loving hands. Protect them from harm, grant them good health, and surround them with wise, godly friends. Bless their education with focus and understanding, and guide their future steps. May they grow in wisdom and in Your love all their days, Amen.'
-        ],
-        refs: [{ b: 20, c: 22, v: 6 }, { b: 23, c: 54, v: 13 }, { b: 19, c: 127, v: 3 }]
-      },
-      {
-        id: 'relationships', cat: 'family', te: '🤝 సంబంధాలు', en: '🤝 Prayer for Relationships',
-        descTe: 'సమాధానం, ప్రేమ & అవగాహన', descEn: 'Pray for reconciliation, love and understanding.',
-        prayersTe: [
-          'ప్రభువా, నా బంధువులతోను స్నేహితులతోను ఉన్న సంబంధములను నీ కృపతో దీవించుము. ఎక్కడైనా విడిపోయిన మనస్సులు లేదా అపార్థములు ఉన్నచో నీ సమాధానమును దయచేయుము. కఠినమైన మాటలను మాని, ప్రేమతోను దయతోను మాట్లాడుటకు నేర్పించుము. ఒకరినొకరు అర్థము చేసుకొని క్షమించుకొను హృదయమునిమ్ము, ఆమేన్.'
-        ],
-        prayersEn: [
-          'Lord, bless my relationships with friends, family, and neighbors. Where there has been hurt, distance, or misunderstanding, bring healing and reconciliation. Guard my words so I speak with grace, humility, and kindness. Help me love and forgive others just as You have loved me, Amen.'
-        ],
-        refs: [{ b: 49, c: 4, v: 32 }, { b: 45, c: 12, v: 18 }, { b: 62, c: 4, v: 7 }]
-      },
-
-      // 3. Health & Protection
-      {
-        id: 'health', cat: 'health', te: '🩺 ఆరోగ్యం & స్వస్థత', en: '🩺 Prayer for Health',
-        descTe: 'స్వస్థత, బలము & మంచి ఆరోగ్యము', descEn: 'Seek healing, strength and good health.',
-        prayersTe: [
-          'స్వస్థపరచు యెహోవా, నా శరీరమునకును మనస్సునకును నీ కనికరముగల తాకుదలను అనుగ్రహించుము. వ్యాధిని, నొప్పిని, బలహీనతను తొలగించి సంపూర్ణ ఆరోగ్యమును దయచేయుము. మా రోజువారీ ఆహారములోను విశ్రాంతిలోను నీ ఆశీర్వాదమును ఉంచుము. ఆరోగ్యవంతమైన శరీరముతో నిన్ను సేవించుటకు కృప చూపుము, ఆమేన్.'
-        ],
-        prayersEn: [
-          'Lord our Healer, touch my body and mind with Your renewing power. Remove sickness, fatigue, and pain, and restore complete health and energy. Bless our daily rest, nourishment, and habits so our bodies remain strong. With grateful, healthy lives, help us serve You joyfully, Amen.'
-        ],
-        refs: [{ b: 19, c: 103, v: 3 }, { b: 64, c: 1, v: 2 }, { b: 2, c: 15, v: 26 }]
-      },
-      {
-        id: 'protection', cat: 'health', te: '🛡️ రక్షణ & కాపుదల', en: '🛡️ Prayer for Protection',
-        descTe: 'ప్రయాణాలలోను ప్రతి చోట భద్రత', descEn: 'Ask God for safety and protection.',
-        prayersTe: [
-          'సర్వశక్తిగల దేవా, కీర్తనలు 91 ప్రకారము మేము నీ చాటున నివసించుచున్నాము. మా ప్రయాణములలోను, ఇంటను, పని స్థలములోను ప్రతి అపాయము నుండి మమ్మును కాపాడుము. కంటికి కనిపించే మరియు కనిపించని శత్రువుల నుండియు ప్రమాదముల నుండియు నీ దూతల ద్వారా భద్రపరచుము. నీ రెక్కల క్రింద మాకు సంపూర్ణ క్షేమమును దయచేయుము, ఆమేన్.'
-        ],
-        prayersEn: [
-          'Almighty God, we take refuge under the shadow of Your wings today. Protect us from every danger, accident, and unseen harm at home, at work, and on every journey. Command Your angels to guard our coming in and our going out. Keep our loved ones completely safe in Your care, Amen.'
-        ],
-        refs: [{ b: 19, c: 91, v: 11 }, { b: 19, c: 121, v: 7 }, { b: 53, c: 3, v: 3 }]
-      },
-      {
-        id: 'sick', cat: 'health', te: '🏥 రోగుల కొరకు', en: '🏥 Prayer for the Sick',
-        descTe: 'అనారోగ్యముతో ఉన్నవారి కొరకు', descEn: 'Pray for those suffering from illness.',
-        prayersTe: [
-          'కరుణామయుడవైన ప్రభువా, అనారోగ్యముతోను ఆసుపత్రులలోను బాధపడుచున్న ప్రతి ఒక్కరిని నీ కనికరముతో చూడుము. వారిపై నీ స్వస్థపరచు హస్తమును ఉంచి నొప్పిని తగ్గించుము. వైద్యులకు జ్ఞానమును, మందులకు తగిన ఫలితమును అనుగ్రహించుము. బాధపడువారికిని వారి కుటుంబములకును ధైర్యమును ఓదార్పును దయచేయుము, ఆమేన్.'
-        ],
-        prayersEn: [
-          'Merciful Lord, look with compassion on everyone suffering from illness or pain today. Lay Your healing hand upon them, ease their discomfort, and restore their bodies. Give wisdom to doctors and nurses, and make every treatment effective. Comfort their families with hope and peace, Amen.'
-        ],
-        refs: [{ b: 59, c: 5, v: 15 }, { b: 24, c: 17, v: 14 }, { b: 23, c: 53, v: 5 }]
-      },
-      {
-        id: 'peace', cat: 'health', te: '🕊️ శాంతి', en: '🕊️ Prayer for Peace',
-        descTe: 'ఆందోళన నుండి విముక్తి & నెమ్మది', descEn: 'Find peace, comfort and freedom from anxiety.',
-        prayersTe: [
-          'శాంతికి అధిపతివైన యేసయ్యా, నా మనస్సులోని చింతలు, కలవరము, భయము తొలగించుము. లోకము ఇవ్వలేని నీ సంపూర్ణ సమాధానముతో నా హృదయమును నింపుము. నేను మార్చలేని పరిస్థితులను నీ చేతులకు అప్పగించి నెమ్మదిగా ఉండుటకు నేర్పించుము. సమస్త జ్ఞానమునకు మించిన నీ శాంతి నన్ను కాపాడును గాక, ఆమేన్.'
-        ],
-        prayersEn: [
-          'Prince of Peace, please quiet every anxious thought and fear inside my heart. Fill me with Your deep peace that the world cannot give or take away. Teach me to place the things I cannot control into Your capable hands. Guard my heart and mind in Christ Jesus, Amen.'
-        ],
-        refs: [{ b: 43, c: 14, v: 27 }, { b: 50, c: 4, v: 7 }, { b: 23, c: 26, v: 3 }]
-      },
-      {
-        id: 'strength', cat: 'health', te: '💪 బలము', en: '💪 Prayer for Strength',
-        descTe: 'కష్ట సమయాలలో ధైర్యము & బలము', descEn: 'Ask God for courage during difficult times.',
-        prayersTe: [
-          'సర్వశక్తిగల దేవా, నేను బలహీనమైనప్పుడల్లా నీ కృపతో నన్ను బలపరచుము. కష్టములలోను పరీక్షలలోను వెనుకడుగు వేయక నిన్ను నమ్ముకొనుటకు ధైర్యమునిమ్ము. నీ కొరకు ఎదురుచూచు వారికి నీవు నూతన బలమునిచ్చుదువని నమ్ముచున్నాను. అలసట లేకుండా నీ మార్గములో పరుగెత్తుటకు సహాయము చేయుము, ఆమేన్.'
-        ],
-        prayersEn: [
-          'Almighty God, strengthen me with Your grace whenever I feel weak or overwhelmed. Give me courage to keep trusting You through every trial and challenge. I hold onto Your promise that those who wait on the Lord shall renew their strength. Help me walk forward without growing weary, Amen.'
-        ],
-        refs: [{ b: 23, c: 40, v: 31 }, { b: 50, c: 4, v: 13 }, { b: 23, c: 41, v: 10 }]
-      },
-      {
-        id: 'hope', cat: 'health', te: '🌟 నిరీక్షణ', en: '🌟 Prayer for Hope',
-        descTe: 'కష్ట పరిస్థితులలో ఆశ & నిరీక్షణ', descEn: 'Find hope during difficult situations.',
-        prayersTe: [
-          'నిరీక్షణకు ఆధారమైన దేవా, చీకటిగా అనిపించు పరిస్థితులలోను నీ వెలుగును నాకు చూపుము. మా భవిష్యత్తును గూర్చిన నీ ఆలోచనలు మేలుకరమైనవని నమ్ముచున్నాను. నిరుత్సాహము నన్ను కృంగదీయకుండ నీ వాగ్దానములతో నా ఆత్మను బలపరచుము. పరిశుద్ధాత్మ శక్తి ద్వారా నా హృదయము నిరీక్షణతో పొంగిపొర్లును గాక, ఆమేన్.'
-        ],
-        prayersEn: [
-          'God of hope, shine Your light into every dark or uncertain situation I am facing. Remind me that Your plans for my life are for good, to give me a future and a hope. Lift my spirit whenever discouragement tries to settle in. Fill me with joy, peace, and overflowing hope through Your Spirit, Amen.'
-        ],
-        refs: [{ b: 45, c: 15, v: 13 }, { b: 24, c: 29, v: 11 }, { b: 19, c: 42, v: 11 }]
-      },
-
-      // 4. Spiritual Growth
-      {
-        id: 'forgiveness', cat: 'spiritual', te: '💧 క్షమాపణ', en: '💧 Prayer for Forgiveness',
-        descTe: 'దేవుని క్షమాపణ & కనికరము కొరకు', descEn: 'Seek God’s forgiveness and mercy.',
-        prayersTe: [
-          'కనికరముగల తండ్రీ, తెలిసిగాని తెలియకగాని మాటలోను తలంపులోను ప్రవర్తనలోను నేను చేసిన పాపములను క్షమించుము. నా హృదయమును పవిత్రపరచి నూతనమైన స్థిర మనస్సును నాలో పుట్టించుము. ఇతరుల తప్పులను కూడ హృదయపూర్వకముగా క్షమించుటకు నాకు నీ ప్రేమను దయచేయుము. నీ క్షమాపణ ద్వారా నన్ను పరిశుద్ధునిగా మార్చుము, ఆమేన్.'
-        ],
-        prayersEn: [
-          'Merciful Father, I confess my sins and ask for Your complete forgiveness and cleansing. Wash away every wrong thought, word, or action, and create a clean heart within me. Just as You freely forgive me, help me forgive anyone who has hurt me. Restore the joy of Your salvation in my life, Amen.'
-        ],
-        refs: [{ b: 62, c: 1, v: 9 }, { b: 19, c: 51, v: 10 }, { b: 40, c: 6, v: 14 }]
-      },
-      {
-        id: 'wisdom', cat: 'spiritual', te: '🦉 జ్ఞానము', en: '🦉 Prayer for Wisdom',
-        descTe: 'దైవ జ్ఞానము & వివేచన కొరకు', descEn: 'Seek God’s wisdom and direction.',
-        prayersTe: [
-          'జ్ఞానమునకు ఊటయైన దేవా, నాకు కావలసిన దైవ జ్ఞానమును వివేచనను అనుగ్రహించుము. జ్ఞానము కొదువగా ఉన్నవారికి నీవు ధారాళముగా ఇచ్చుదువని నీ వాక్యము చెప్పుచున్నది. ఏది మంచిదో ఏది చెడుదో గ్రహించి సరైన మాటలు మాట్లాడుటకు సహాయము చేయుము. ఆపవిత్రత లేనిదై సమాధానకరమైన నీ జ్ఞానముతో నన్ను నింపుము, ఆమేన్.'
-        ],
-        prayersEn: [
-          'Lord, You are the source of all true wisdom. Your Word promises that if anyone lacks wisdom, You give generously without finding fault. Grant me discernment in my choices, humility in my heart, and grace in my speech. Guide me with the wisdom that is pure, peace-loving, and full of mercy, Amen.'
-        ],
-        refs: [{ b: 59, c: 1, v: 5 }, { b: 20, c: 2, v: 6 }, { b: 59, c: 3, v: 17 }]
-      },
-      {
-        id: 'faith', cat: 'spiritual', te: '✨ విశ్వాసము', en: '✨ Prayer for Faith',
-        descTe: 'విశ్వాసమును బలపరచుకొనుటకు', descEn: 'Ask God to strengthen your faith.',
-        prayersTe: [
-          'ప్రభువా, నాలోని అవిశ్వాసమును తొలగించి నీ వాక్యముపై స్థిరమైన విశ్వాసమును దయచేయుము. నా పరిస్థితులకంటే నీ శక్తి గొప్పదని ప్రతిరోజూ గుర్తుంచుకొనుటకు సహాయము చేయుము. ప్రార్థించినప్పుడు నీవు వినుదువని నిశ్చయముగా నమ్ముచున్నాను. కడవరకు విశ్వాసములో స్థిరముగా ఉండుటకు కృప చూపుము, ఆమేన్.'
-        ],
-        prayersEn: [
-          'Lord, remove any doubt from my heart and build a steady, unshakable faith in Your Word. Help me remember every day that Your power is greater than any problem I face. When I pray, help me truly believe that You hear and answer in Your wisdom. Keep me steadfast in faith until the end, Amen.'
-        ],
-        refs: [{ b: 58, c: 11, v: 1 }, { b: 45, c: 10, v: 17 }, { b: 42, c: 17, v: 5 }]
-      },
-      {
-        id: 'growth', cat: 'spiritual', te: '🌱 ఆత్మీయ ఎదుగుదల', en: '🌱 Spiritual Growth',
-        descTe: 'వాక్యము ద్వారా దేవునికి దగ్గరగుట', descEn: 'Grow closer to God through His Word.',
-        prayersTe: [
-          'తండ్రీ, నీ వాక్యముపై ఎక్కువ ఆకలియు దప్పికయు నాకు దయచేయుము. ప్రతిరోజూ ప్రార్థనలోను వాక్య ధ్యానములోను నీతో గడుపుటకు సమయమును ఇష్టమును ఇమ్ము. నాలో ఆత్మ ఫలములైన ప్రేమ, సంతోషము, సమాధానము, దీర్ఘశాంతము అభివృద్ధి చెందునట్లు చేయుము. క్రీస్తు స్వరూపములోనికి దినదినము నన్ను మార్చుము, ఆమేన్.'
-        ],
-        prayersEn: [
-          'Father, give me a deeper hunger and love for Your Holy Word. Help me set aside quiet time every day to read Scripture and walk closely with You in prayer. Grow the fruit of Your Spirit—love, joy, peace, patience, and kindness—within my life. Transform me more and more into the likeness of Christ, Amen.'
-        ],
-        refs: [{ b: 19, c: 119, v: 105 }, { b: 48, c: 5, v: 22 }, { b: 61, c: 3, v: 18 }]
-      },
-      {
-        id: 'temptation', cat: 'spiritual', te: '⚔️ శోధనపై జయం', en: '⚔️ Overcoming Temptation',
-        descTe: 'శోధనలను జయించుటకు బలము', descEn: 'Seek strength to overcome temptation.',
-        prayersTe: [
-          'ప్రభువా, మమ్మును శోధనలోనికి తేక దుష్టుని నుండి తప్పించుమని ప్రార్థించుచున్నాము. పాపము వైపు ఆకర్షించే ఆలోచనలు, చూపులు, అలవాట్ల నుండి నా మనస్సును కాపాడుము. శోధన కలిగినప్పుడు తప్పించుకొను మార్గమును చూపి సహించుటకు బలమును దయచేయుము. నీ వాక్యమును నా హృదయములో దాచుకొని పవిత్రముగా జీవించుటకు సహాయము చేయుము, ఆమేన్.'
-        ],
-        prayersEn: [
-          'Lord, lead me not into temptation, but deliver me from evil. Guard my eyes, mind, and desires against habits and thoughts that pull me away from You. When temptation arises, show me the way of escape and give me strength to stand firm. Help me hide Your Word in my heart so I may honor You, Amen.'
-        ],
-        refs: [{ b: 46, c: 10, v: 13 }, { b: 19, c: 119, v: 11 }, { b: 59, c: 4, v: 7 }]
-      },
-
-      // 5. Society & Nation
-      {
-        id: 'needy', cat: 'society', te: '🤲 బీదల కొరకు', en: '🤲 Prayer for the Needy',
-        descTe: 'పేదలు & అవసరతలో ఉన్నవారి కొరకు', descEn: 'Pray for the poor and people in need.',
-        prayersTe: [
-          'కరుణామయుడవైన దేవా, ఆహారము, వస్త్రము, ఆశ్రయము లేక బాధపడుచున్న పేదలను, అనాథలను, విధవరాండ్రను నీ కృపతో ఆదుకొనుము. వారి ప్రతి అవసరమును తీర్చుటకు సహాయకులను పంపించుము. అవసరతలో ఉన్నవారిని చూచి తల తిప్పుకొనక, నాకున్న దానిలో పంచుకొను దయగల హృదయమును నాకు ఇమ్ము. ప్రతి ఇంట నీ కనికరము ప్రవహించును గాక, ఆమేన్.'
-        ],
-        prayersEn: [
-          'Compassionate God, look after the poor, the hungry, the orphaned, and everyone struggling without basic needs today. Raise up caring hands and open doors to provide food, shelter, and dignity for them. Give me a generous, tender heart to share what I have with those in need. Let Your mercy shine in every community, Amen.'
-        ],
-        refs: [{ b: 20, c: 19, v: 17 }, { b: 40, c: 25, v: 40 }, { b: 19, c: 41, v: 1 }]
-      },
-      {
-        id: 'nation', cat: 'society', te: '🇮🇳 దేశము & నాయకులు', en: '🇮🇳 Prayer for the Nation',
-        descTe: 'దేశ శాంతి & నాయకుల కొరకు', descEn: 'Pray for peace, leaders and the nation.',
-        prayersTe: [
-          'సర్వలోకమునకు రాజువైన దేవా, మా దేశమును మా రాష్ట్రమును నీ చేతులకు అప్పగించుచున్నాము. దేశ నాయకులకును అధికారులకును జ్ఞానమును, న్యాయమును, నిజాయితీని దయచేయుము. మా దేశములో మత సామరస్యము, శాంతి, భద్రత, అభివృద్ధి ఉండునట్లు ఆశీర్వదించుము. ప్రజలందరు దైవభక్తితోను సమాధానముతోను జీవించుదురు గాక, ఆమేన్.'
-        ],
-        prayersEn: [
-          'Sovereign Lord, we lift up our nation and its leaders into Your hands. Grant our leaders wisdom, integrity, and a heart for justice and the welfare of all people. Pour out peace, harmony, and safety across every city and village in our land. Bless our nation so that righteousness and peace may flourish, Amen.'
-        ],
-        refs: [{ b: 54, c: 2, v: 2 }, { b: 14, c: 7, v: 14 }, { b: 19, c: 33, v: 12 }]
-      },
-      {
-        id: 'students', cat: 'society', te: '🎓 విద్యార్థుల కొరకు', en: '🎓 Prayer for Students',
-        descTe: 'చదువు, ఏకాగ్రత & విజయం కొరకు', descEn: 'Pray for learning, focus and success.',
-        prayersTe: [
-          'జ్ఞానదాతయైన ప్రభువా, చదువుచున్న విద్యార్థులందరిని నీ కృపతో దీవించుము. వారికి చదువులో మంచి ఏకాగ్రతను, జ్ఞాపకశక్తిని, గ్రహింపు శక్తిని దయచేయుము. పరీక్షల భయమును తొలగించి ప్రశాంతమైన మనస్సుతో మంచి ఫలితములు సాధించుటకు సహాయము చేయుము. వారు నేర్చుకొను జ్ఞానముతో సమాజమునకును నీకును ఉపయోగపడుదురు గాక, ఆమేన్.'
-        ],
-        prayersEn: [
-          'Lord of all wisdom, bless every student preparing for classes, projects, and exams. Grant them sharp focus, clear understanding, and strong memory as they study. Take away exam fear and anxiety, and reward their hard work with success. Help them use their education to serve others and honor You, Amen.'
-        ],
-        refs: [{ b: 27, c: 1, v: 17 }, { b: 20, c: 1, v: 7 }, { b: 51, c: 3, v: 23 }]
+        id: 'society-nation',
+        icon: '🌍',
+        titleEn: 'Society & Nation',
+        titleTe: 'సమాజము & దేశము',
+        descEn: 'Prayers for society, communities and people in need.',
+        descTe: 'ఉద్యోగము, విద్యార్థులు, పేదలు మరియు మన దేశ క్షేమము కొరకు ప్రార్థనలు.'
       }
     ];
-    let activeCategoryId = '';
-    let activeTopicId = '';
-    let activeTopicOffset = 0;
 
-    function toggleAllDailyTopics() {
-      if (activeCategoryId) {
-        activeCategoryId = '';
-        activeTopicId = '';
-        document.getElementById('topical-subtopics')?.classList.add('hidden');
-        document.getElementById('topical-verse-card')?.classList.add('hidden');
-        renderTopicalPills();
-      } else {
-        selectPrayerCategory(PRAYER_CATEGORIES[0].id);
+    const DAILY_PRAYERS_DATA = [
+      {
+        id: 'morning-prayer',
+        category: 'daily-prayers',
+        icon: '🌅',
+        titleEn: 'Morning Prayer',
+        titleTe: 'ఉదయకాల ప్రార్థన',
+        descEn: 'Thank God for a new day and seek His guidance.',
+        descTe: 'నూతన దినమును అనుగ్రహించిన దేవునికి కృతజ్ఞతలు తెలుపుతూ ఆయన నడిపింపును కోరుట.',
+        prayerEn: 'Loving Heavenly Father, thank You for waking me up to this brand-new morning and filling my lungs with the breath of life. As the sun rises, let Your light shine upon my path and remove every shadow of fear or doubt. Guide my thoughts, words, and actions today so that everything I do brings honor to Your holy name. Grant me wisdom for my decisions, patience with everyone I meet, and strength for every task ahead. Go before me, Lord, and keep me under the shadow of Your wings all day long. In Jesus’ mighty name I pray, Amen.',
+        prayerTe: 'ప్రేమగల పరలోకపు తండ్రీ, ఈ నూతన ఉదయకాలమును మాకు అనుగ్రహించి, జీవవాయువుతో మమ్మును లేపినందుకు మీకు హృదయపూర్వక వందనములు. సూర్యోదయపు వెలుగువలె మీ కృపాకిరణములు మా జీవిత మార్గముపై ప్రకాశింపజేసి, ప్రతి భయమును తొలగించండి. ఈ రోజంతా మా ఆలోచనలు, మాటలు మరియు క్రియలు మీ నామమునకు మహిమ తెచ్చునట్లు మమ్మును నడిపించండి. మేము చేయు ప్రతి పనిలో మీ జ్ఞానమును, తోటివారితో వ్యవహరించుటలో ఓర్పును దయచేయండి. ప్రభువా, మీరు మాకు ముందుగా నడిచి, మీ రెక్కల నీడలో మమ్మును భద్రపరచమని యేసు క్రీస్తు నామమున ప్రార్థిస్తున్నాము తండ్రీ, ఆమేన్.',
+        verses: [{ ref: 'కీర్తనలు 5:3', bookId: 19, ch: 5 }, { ref: 'విలాపవాక్యములు 3:22-23', bookId: 25, ch: 3 }],
+        reflectionEn: 'Beginning your morning in God’s presence aligns your heart with His peace before the busyness of the day starts.',
+        reflectionTe: 'దినపు పనులు ప్రారంభించుటకు ముందే దేవుని సన్నిధిలో గడుపుట వలన మన హృదయము ఆయన సమాధానముతో నింపబడును.'
+      },
+      {
+        id: 'evening-prayer',
+        category: 'daily-prayers',
+        icon: '🌇',
+        titleEn: 'Evening Prayer',
+        titleTe: 'సాయంకాల ప్రార్థన',
+        descEn: 'Thank God for the day\'s blessings.',
+        descTe: 'గడిచిన దినమంతటిలో దేవుడు చేసిన మేలులకు కృతజ్ఞతలు చెల్లించు ప్రార్థన.',
+        prayerEn: 'Gracious Lord, as this day draws to a close, I pause to thank You for Your faithfulness and unseen protection throughout the hours that have passed. Thank You for the strength You gave me to complete my responsibilities and for every blessing, both big and small. Where I fell short in word or deed today, please forgive me by Your abundant grace. Calm my restless thoughts and refresh my spirit as evening settles in. May my home be filled with Your gentle peace tonight. In Jesus’ name, Amen.',
+        prayerTe: 'కృపామయుడవైన ప్రభువా, ఈ దినము ముగుస్తున్న ఈ సాయంకాల వేళ, గడిచిన ప్రతి గడియలో మీరు చూపిన నమ్మకత్వమునకు, కాపుదలకు మీకు వందనములు చెల్లిస్తున్నాము. మా బాధ్యతలు నెరవేర్చుటకు మీరు ఇచ్చిన బలమును బట్టి, చిన్నవి పెద్దవి అయిన ప్రతి దీవెనను బట్టి స్తుతిస్తున్నాము. ఈ దినములో మాటల వలన గాని, క్రియల వలన గాని మేము చేసిన తప్పిదములను మీ మహాకృపతో క్షమించండి. సాయంకాలపు ప్రశాంతతలో మా అలసిన మనస్సును సేదదీర్చి, మా గృహమును మీ దివ్య సమాధానముతో నింపమని యేసు నామమున వేడుకొనుచున్నాము తండ్రీ, ఆమేన్.',
+        verses: [{ ref: 'కీర్తనలు 141:2', bookId: 19, ch: 141 }, { ref: 'కీర్తనలు 4:8', bookId: 19, ch: 4 }],
+        reflectionEn: 'Looking back at the end of the day with thanksgiving turns ordinary moments into reminders of God’s grace.',
+        reflectionTe: 'సాయంకాలమున కృతజ్ఞతతో వెనుదిరిగి చూసినప్పుడు ప్రతి చిన్న సంఘటనలో దేవుని కృప మనకు స్పష్టముగా కనిపించును.'
+      },
+      {
+        id: 'gratitude-prayer',
+        category: 'daily-prayers',
+        icon: '🙌',
+        titleEn: 'Prayer of Gratitude',
+        titleTe: 'కృతజ్ఞతా ప్రార్థన',
+        descEn: 'Express thankfulness for God\'s blessings.',
+        descTe: 'దేవుడు అనుగ్రహించిన సమస్త ఆశీర్వాదముల కొరకు హృదయపూర్వక కృతజ్ఞతా స్తుతి.',
+        prayerEn: 'Almighty God, source of every good and perfect gift, my heart overflows with gratitude for Your unfailing love. Thank You for the gift of salvation, for family and friends, for daily bread, and for carrying me through past trials. Teach me to maintain a thankful heart not only in seasons of abundance, but in every circumstance of life. May my life itself be a living song of praise to Your goodness. In Jesus’ name I offer my thanksgiving, Amen.',
+        prayerTe: 'సర్వశక్తిమంతుడవైన దేవా, శ్రేష్ఠమైన ప్రతి ఈవికి మూలకారణమైన తండ్రీ, మీ శాశ్వత ప్రేమను తలంచుకొని మా హృదయము కృతజ్ఞతతో పొంగిపొర్లుచున్నది. మీరు ఇచ్చిన రక్షణ భాగ్యము కొరకు, కుటుంబము కొరకు, అనుదిన ఆహారము కొరకు, గడిచిన శ్రమలలో మమ్మును మోసినందుకు మీకు స్తుతులు. సమృద్ధి కలిగినప్పుడే కాక, జీవితపు ప్రతి పరిస్థితిలో మీకు కృతజ్ఞతలు చెల్లించు హృదయమును మాకు అనుగ్రహించండి. మా జీవితమే మీకు స్తుతిగానముగా ఉండునట్లు దీవించమని యేసు నామమున ప్రార్థిస్తున్నాము తండ్రీ, ఆమేన్.',
+        verses: [{ ref: '1 థెస్సలొనీకయులకు 5:18', bookId: 52, ch: 5 }, { ref: 'కీర్తనలు 107:1', bookId: 19, ch: 107 }],
+        reflectionEn: 'A grateful heart shifts our focus from what we lack to the limitless goodness of the Giver.',
+        reflectionTe: 'కృతజ్ఞత కలిగిన హృదయము మన కొరతల వైపు కాక, సమస్తమును అనుగ్రహించు దేవుని మంచితనము వైపు మన దృష్టిని మరల్చును.'
+      },
+      {
+        id: 'night-prayer',
+        category: 'daily-prayers',
+        icon: '🌙',
+        titleEn: 'Night Prayer',
+        titleTe: 'రాత్రి నిద్రకు ముందు ప్రార్థన',
+        descEn: 'End the day with gratitude and trust in God.',
+        descTe: 'రోజువారీ చింతలన్నిటినీ దేవుని చేతులకు అప్పగించి ప్రశాంత నిద్ర కొరకు ప్రార్థన.',
+        prayerEn: 'Faithful Shepherd, as night falls and the world grows quiet, I place myself and my loved ones into Your loving hands. Watch over our home while we sleep and protect us from all harm and fear. Quiet every anxious thought within me and grant me peaceful, restorative rest. You neither slumber nor sleep, O Lord, so I can lay my head down in complete trust. Wake us tomorrow refreshed to serve You anew. In Jesus’ name, Amen.',
+        prayerTe: 'నమ్మకమైన మా కాపరీ, చీకటి కమ్ముకొని లోకమంతా నిశ్శబ్దమవుతున్న ఈ రాత్రి వేళ, మమ్మును మా ప్రియులను మీ ప్రేమగల చేతులకు అప్పగిస్తున్నాము. మేము నిద్రించుచుండగా మా ఇంటి చుట్టూ మీ దూతల కావలి ఉంచి, సమస్త కీడు నుండి భయము నుండి మమ్మును కాపాడండి. మాలోని ప్రతి ఆందోళనను తొలగించి, సేదదీర్చు ప్రశాంత నిద్రను అనుగ్రహించండి. ప్రభువా, మీరు కునుకరు నిద్రపోరు గనుక సంపూర్ణ విశ్వాసముతో నిద్రించుచున్నాము. రేపు ఉదయము నూతన బలముతో మమ్మును లేపమని యేసు నామమున ప్రార్థిస్తున్నాము తండ్రీ, ఆమేన్.',
+        verses: [{ ref: 'కీర్తనలు 121:3-4', bookId: 19, ch: 121 }, { ref: 'సామెతలు 3:24', bookId: 20, ch: 3 }],
+        reflectionEn: 'True rest begins when we release tomorrow’s worries into the hands of the God who never sleeps.',
+        reflectionTe: 'కునుకక నిద్రపోక కాపాడు దేవుని చేతులలో రేపటి చింతలను అప్పగించినప్పుడే నిజమైన విశ్రాంతి లభించును.'
+      },
+      {
+        id: 'family-prayer',
+        category: 'family-relationships',
+        icon: '🏡',
+        titleEn: 'Prayer for Family',
+        titleTe: 'కుటుంబ ఆశీర్వాద ప్రార్థన',
+        descEn: 'Pray for family members and loved ones.',
+        descTe: 'కుటుంబ సభ్యులందరి క్షేమము, ఐక్యత మరియు ఆత్మీయ వర్ధిల్లుదల కొరకు ప్రార్థన.',
+        prayerEn: 'Heavenly Father, thank You for the precious gift of my family. Bless each member of our household with good health, joy, and a deep love for Your Word. Let our home be a sanctuary of kindness, forgiveness, and mutual respect where Christ is honored above all else. Protect us when we go out and bring us safely back together. Unite our hearts in prayer and purpose. In Jesus’ name I pray, Amen.',
+        prayerTe: 'పరలోకపు తండ్రీ, మాకు అనుగ్రహించిన ఈ ప్రియమైన కుటుంబమును బట్టి మీకు వందనములు. మా ఇంటిలోని ప్రతి ఒక్కరిని మంచి ఆరోగ్యముతో, ఆనందముతో మరియు మీ వాక్యము పట్ల ప్రేమతో నింపండి. మా గృహము దయ, క్షమాపణ మరియు పరస్పర గౌరవముతో కూడిన ఆశీర్వాద నిలయముగా ఉండునట్లు చేయండి. మేము బయటకు వెళ్ళునప్పుడు లోపలికి వచ్చునప్పుడు మీ కాపుదల దయచేయండి. క్రీస్తు ప్రేమలో మా కుటుంబమును ఐక్యపరచమని యేసు నామమున ప్రార్థిస్తున్నాము తండ్రీ, ఆమేన్.',
+        verses: [{ ref: 'యెహోషువ 24:15', bookId: 6, ch: 24 }, { ref: 'కీర్తనలు 128:1-3', bookId: 19, ch: 128 }],
+        reflectionEn: 'A family that prays together builds a foundation that no storm in life can shake.',
+        reflectionTe: 'కలిసి ప్రార్థించు కుటుంబము జీవితములోని ఏ తుఫానుకైనా చెదరని బలమైన పునాదిని నిర్మించుకొనును.'
+      },
+      {
+        id: 'children-prayer',
+        category: 'family-relationships',
+        icon: '👶',
+        titleEn: 'Prayer for Children',
+        titleTe: 'పిల్లల భవిష్యత్తు & క్షేమ ప్రార్థన',
+        descEn: 'Pray for children\'s safety, education and future.',
+        descTe: 'పిల్లల భద్రత, చదువు, జ్ఞానము మరియు ఉజ్వల భవిష్యత్తు కొరకు తల్లిదండ్రుల ప్రార్థన.',
+        prayerEn: 'Lord Jesus, You welcomed little children into Your arms and blessed them. I lift up our children into Your loving care today. Surround them with Your angels, protect them from every danger and harmful influence, and give them sharp minds for their studies. Help them grow in wisdom, character, and reverence for You all the days of their lives. Guide their steps toward a bright, God-honoring future. In Jesus’ name, Amen.',
+        prayerTe: 'ప్రభువైన యేసయ్యా, చిన్నపిల్లలను మీ కౌగిలిలోనికి చేర్చుకొని దీవించిన దేవా, మా పిల్లలను మీ ప్రేమగల చేతులకు అప్పగిస్తున్నాము. వారి చుట్టూ మీ దూతల కావలి ఉంచి, సమస్త ప్రమాదముల నుండి చెడు స్నేహముల నుండి వారిని కాపాడండి. వారి చదువులలో మంచి జ్ఞానమును, ఏకాగ్రతను దయచేయండి. బాల్యము నుండే మీ యందలి భయభక్తులతో, ఉత్తమ నడవడికతో ఎదుగునట్లు సహాయము చేయండి. వారి భవిష్యత్తును మీ చిత్తప్రకారము ఆశీర్వదించమని యేసు నామమున వేడుకొనుచున్నాము తండ్రీ, ఆమేన్.',
+        verses: [{ ref: 'యెషయా 54:13', bookId: 23, ch: 54 }, { ref: 'సామెతలు 22:6', bookId: 20, ch: 22 }],
+        reflectionEn: 'Praying over our children plants seeds of faith and protection that bear fruit for generations.',
+        reflectionTe: 'పిల్లల కొరకు చేయు ప్రతి ప్రార్థన వారి జీవితములో విశ్వాసపు విత్తనములను నాటి తరతరములకు ఆశీర్వాదము తెచ్చును.'
+      },
+      {
+        id: 'marriage-prayer',
+        category: 'family-relationships',
+        icon: '💍',
+        titleEn: 'Prayer for Marriage',
+        titleTe: 'వివాహ బంధము & దాంపత్య ఐక్యత ప్రార్థన',
+        descEn: 'Pray for love, unity and understanding.',
+        descTe: 'భార్యాభర్తల మధ్య ప్రేమ, ఓర్పు, అవగాహన మరియు అనుబంధము బలపడుటకు ప్రార్థన.',
+        prayerEn: 'Loving Lord, You ordained marriage as a sacred covenant of love and companionship. Bless our marriage with patience, gentleness, and deep understanding. Help us to listen with empathy, speak with kindness, and forgive quickly just as Christ forgave us. Protect our bond from pride, misunderstanding, and external pressures, and let our love grow stronger with every passing year. In Jesus’ name I pray, Amen.',
+        prayerTe: 'ప్రేమస్వరూపియైన ప్రభువా, వివాహ బంధమును పవిత్రమైన నిబంధనగా నియమించిన దేవా, మా దాంపత్య జీవితమును మీ కృపతో దీవించండి. మా మధ్య ఓర్పు, మృదుత్వము మరియు లోతైన అవగాహనను దయచేయండి. క్రీస్తు మమ్మును క్షమించినట్లుగా మేము ఒకరినొకరు త్వరగా క్షమించుకొనుచు, ప్రేమతో మాటలాడుకొనుటకు సహాయము చేయండి. గర్వము, అపార్థములు మరియు సమస్త శోధనల నుండి మా బంధమును కాపాడి, ప్రతి సంవత్సరము మా ప్రేమను మరింత బలపరచమని యేసు నామమున ప్రార్థిస్తున్నాము తండ్రీ, ఆమేన్.',
+        verses: [{ ref: 'ఎఫెసీయులకు 5:25', bookId: 49, ch: 5 }, { ref: 'ప్రసంగి 4:12', bookId: 21, ch: 4 }],
+        reflectionEn: 'When Christ stands at the center of a marriage, two imperfect hearts learn to love with grace.',
+        reflectionTe: 'క్రీస్తు కేంద్రముగా గల వివాహ బంధములో రెండు హృదయములు కృపతో ఒకరినొకరు ప్రేమించుట నేర్చుకొనును.'
+      },
+      {
+        id: 'relationships-prayer',
+        category: 'family-relationships',
+        icon: '🤝',
+        titleEn: 'Prayer for Relationships',
+        titleTe: 'సంబంధములు & సమాధాన ప్రార్థన',
+        descEn: 'Pray for reconciliation, love and understanding.',
+        descTe: 'బంధుమిత్రుల మధ్య సమాధానము, క్షమాపణ మరియు ప్రేమపూర్వక సంబంధముల కొరకు ప్రార్థన.',
+        prayerEn: 'God of Peace, You call us to live in harmony with one another. Heal any broken or strained relationships in my life and replace bitterness with humility and grace. Give me the courage to apologize when I am wrong and the grace to forgive those who have hurt me. Surround me with godly friendships that encourage my walk with You. In Jesus’ name I pray, Amen.',
+        prayerTe: 'సమాధానకర్తయైన దేవా, ఒకరితోనొకరు సమాధానముగా జీవించమని మమ్మును పిలిచిన తండ్రీ, మా జీవితములో దెబ్బతిన్న సంబంధములను బాగుచేయండి. చేదుభావములను తొలగించి, దీనమనస్సును కృపను మాకు అనుగ్రహించండి. మేము తప్పు చేసినప్పుడు క్షమాపణ అడుగు ధైర్యమును, ఇతరులు బాధపెట్టినప్పుడు క్షమించు హృదయమును దయచేయండి. మీ మార్గములో నడుచుటకు ప్రోత్సహించు మంచి స్నేహితులను మాకు అనుగ్రహించమని యేసు నామమున ప్రార్థిస్తున్నాము తండ్రీ, ఆమేన్.',
+        verses: [{ ref: 'కొలొస్సయులకు 3:13-14', bookId: 51, ch: 3 }, { ref: 'రోమీయులకు 12:18', bookId: 45, ch: 12 }],
+        reflectionEn: 'Reconciliation begins with a humble prayer asking God to soften hearts—starting with our own.',
+        reflectionTe: 'మొదట మన హృదయమును మెత్తపరచమని దేవుని అడుగుట ద్వారానే సంబంధములలో సమాధానము ప్రారంభమగును.'
+      },
+      {
+        id: 'health-prayer',
+        category: 'health-protection',
+        icon: '🌿',
+        titleEn: 'Prayer for Health',
+        titleTe: 'ఆరోగ్యము & స్వస్థత ప్రార్థన',
+        descEn: 'Seek healing, strength and good health.',
+        descTe: 'శారీరక ఆరోగ్యము, బలము మరియు సంపూర్ణ స్వస్థత కొరకు దేవుని సన్నిధిలో ప్రార్థన.',
+        prayerEn: 'Jehovah Rapha, the Lord who heals us, I thank You for the gift of health and ask for Your sustaining touch upon my body and mind. Renew my physical strength, protect me from sickness, and guide me to care wisely for the body You have entrusted to me. Let Your life-giving Spirit flow through every cell, bringing vitality and wholeness. In Jesus’ name I pray, Amen.',
+        prayerTe: 'మమ్మును స్వస్థపరచు యెహోవా రాఫా, మీరు అనుగ్రహించిన ఆరోగ్యమును బట్టి వందనములు చెల్లిస్తూ, మా శరీరమునకు మనస్సునకు మీ జీవస్పర్శను కోరుచున్నాము. మా శారీరక బలమును నూతనపరచి, సమస్త వ్యాధుల నుండి మమ్మును కాపాడండి. మీరు మాకు అప్పగించిన ఈ శరీరమును జాగ్రత్తగా కాపాడుకొను జ్ఞానమును దయచేయండి. మీ జీవాత్మ శక్తి మాలో ప్రవహించి సంపూర్ణ ఆరోగ్యమును దయచేయమని యేసు నామమున ప్రార్థిస్తున్నాము తండ్రీ, ఆమేన్.',
+        verses: [{ ref: '3 యోహాను 1:2', bookId: 64, ch: 1 }, { ref: 'నిర్గమకాండము 15:26', bookId: 2, ch: 15 }],
+        reflectionEn: 'God cares deeply for both our spiritual vitality and our physical well-being.',
+        reflectionTe: 'దేవుడు మన ఆత్మీయ క్షేమముతో పాటు మన శారీరక ఆరోగ్యము పట్ల కూడా ఎంతో శ్రద్ధ వహించుచున్నాడు.'
+      },
+      {
+        id: 'protection-prayer',
+        category: 'health-protection',
+        icon: '🛡️',
+        titleEn: 'Prayer for Protection',
+        titleTe: 'దైవ కాపుదల & భద్రత ప్రార్థన',
+        descEn: 'Ask God for safety and protection.',
+        descTe: 'ప్రయాణములలో, పని స్థలములలో మరియు గృహములో దేవుని భద్రత కొరకు ప్రార్థన.',
+        prayerEn: 'Almighty Fortress and Refuge, I place my life, my travels, and my family under Your mighty protection. Shield us from accidents, sudden dangers, and unseen harm. Command Your angels concerning us to guard us in all our ways. No weapon formed against Your children shall prosper when we dwell in Your shelter. Keep us safe today and always. In Jesus’ name, Amen.',
+        prayerTe: 'మా ఆశ్రయదుర్గమా, మా కేడెమా, మా జీవితమును, ప్రయాణములను మరియు కుటుంబమును మీ బలమైన కాపుదల క్రింద ఉంచుచున్నాము. ప్రమాదముల నుండి, ఆకస్మిక ఆపదల నుండి మరియు కనిపించని కీడు నుండి మమ్మును తప్పించండి. మా మార్గములన్నిటిలో మమ్మును కాపాడుటకు మీ దూతలకు ఆజ్ఞాపించండి. మహోన్నతుని చాటున నివసించువారికి ఏ అపాయము రాదని వాగ్దానమిచ్చిన దేవా, మమ్మును భద్రపరచమని యేసు నామమున ప్రార్థిస్తున్నాము తండ్రీ, ఆమేన్.',
+        verses: [{ ref: 'కీర్తనలు 91:1-2', bookId: 19, ch: 91 }, { ref: '2 థెస్సలొనీకయులకు 3:3', bookId: 53, ch: 3 }],
+        reflectionEn: 'Dwelling in God’s shelter gives us unshakable confidence wherever we go.',
+        reflectionTe: 'సర్వశక్తుని నీడలో నివసించుట వలన మనం ఎక్కడికి వెళ్ళినా నిశ్చలమైన ధైర్యము కలిగియుందుము.'
+      },
+      {
+        id: 'peace-prayer',
+        category: 'health-protection',
+        icon: '🕊️',
+        titleEn: 'Prayer for Peace',
+        titleTe: 'మనశ్శాంతి & నెమ్మది ప్రార్థన',
+        descEn: 'Find peace, comfort and freedom from anxiety.',
+        descTe: 'ఆందోళన, భయము మరియు ఒత్తిడి తొలగి హృదయములో దైవ సమాధానము నిండుటకు ప్రార్థన.',
+        prayerEn: 'Prince of Peace, my heart often feels weighed down by worries and uncertainties. Speak Your calming word over the storms inside my mind just as You stilled the raging sea. Replace my anxiety with Your peace that surpasses all human understanding. Help me cast every burden upon You, knowing You care for me deeply. In Jesus’ name I pray, Amen.',
+        prayerTe: 'సమాధానకర్తయైన అధిపతీ, అనేక చింతలు మరియు అనిశ్చితి వలన మా హృదయము భారముగా ఉన్నది. తుఫాను సముద్రమును నిమ్మళపరచినట్లుగా, మా మనస్సులోని అలజడిని మీ ఒక్క మాటతో శాంతింపజేయండి. సమస్త జ్ఞానమునకు మించిన మీ దివ్య సమాధానముతో మా హృదయమును నింపండి. మీరు మమ్మును గూర్చి చింతించుచున్నారు గనుక మా భారమంతయు మీపై మోపుటకు సహాయము చేయమని యేసు నామమున ప్రార్థిస్తున్నాము తండ్రీ, ఆమేన్.',
+        verses: [{ ref: 'ఫిలిప్పీయులకు 4:6-7', bookId: 50, ch: 4 }, { ref: 'యోహాను 14:27', bookId: 43, ch: 14 }],
+        reflectionEn: 'God’s peace does not depend on calm circumstances; it flows from trusting Christ in the storm.',
+        reflectionTe: 'దేవుని సమాధానము బయటి పరిస్థితులపై ఆధారపడదు; తుఫాను మధ్యలో క్రీస్తును నమ్ముట వలన అది కలుగును.'
+      },
+      {
+        id: 'sick-prayer',
+        category: 'health-protection',
+        icon: '🩺',
+        titleEn: 'Prayer for the Sick',
+        titleTe: 'వ్యాధిగ్రస్తుల స్వస్థత కొరకు ప్రార్థన',
+        descEn: 'Pray for those suffering from illness.',
+        descTe: 'అనారోగ్యముతో బాధపడుచున్న ప్రియుల స్వస్థత మరియు ఓదార్పు కొరకు ప్రార్థన.',
+        prayerEn: 'Compassionate Healer, we lift up those who are suffering from pain, weakness, or chronic illness right now. Lay Your gentle, healing hand upon them and restore their strength. Give wisdom to the doctors and caregivers attending to them, and comfort their families with Your reassuring presence. Let Your miraculous healing power bring complete recovery. In Jesus’ name we pray, Amen.',
+        prayerTe: 'కనికరముగల వైద్యుడా, ప్రస్తుతం వ్యాధితో, నొప్పితో మరియు బలహీనతతో బాధపడుచున్న వారిని మీ సన్నిధికి తెచ్చుచున్నాము. మీ స్వస్థపరచు హస్తమును వారిపై ఉంచి, వారి శరీరమునకు నూతన బలమును అనుగ్రహించండి. చికిత్స చేయు వైద్యులకు జ్ఞానమును దయచేయండి, కుటుంబ సభ్యులను మీ సన్నిధితో ఆదరించండి. మీ అద్భుత శక్తితో వారికి సంపూర్ణ స్వస్థతను దయచేయమని యేసు నామమున వేడుకొనుచున్నాము తండ్రీ, ఆమేన్.',
+        verses: [{ ref: 'యాకోబు 5:15', bookId: 59, ch: 5 }, { ref: 'యిర్మీయా 30:17', bookId: 24, ch: 30 }],
+        reflectionEn: 'Interceding for the sick brings Christ’s comfort and healing hope into their darkest hours.',
+        reflectionTe: 'వ్యాధిగ్రస్తుల కొరకు చేయు విజ్ఞాపన ప్రార్థన వారి కష్టకాలములో క్రీస్తు ఓదార్పును స్వస్థత నిరీక్షణను తెచ్చును.'
+      },
+      {
+        id: 'strength-prayer',
+        category: 'health-protection',
+        icon: '💪',
+        titleEn: 'Prayer for Strength',
+        titleTe: 'ధైర్యము & ఆత్మీయ బలము కొరకు ప్రార్థన',
+        descEn: 'Ask God for courage during difficult times.',
+        descTe: 'కష్టకాలములో మరియు బలహీనతలలో దేవుని బలము, ధైర్యము పొందుటకు ప్రార్థన.',
+        prayerEn: 'Everlasting God, when my own strength feels exhausted and the road ahead seems steep, be my rock and my fortress. Fulfill Your promise to renew the strength of those who wait upon You so I may soar on wings like eagles. Fill me with holy courage to face today’s challenges without fear, knowing Your power is made perfect in my weakness. In Jesus’ name, Amen.',
+        prayerTe: 'నిత్యుడవైన దేవా, మా స్వంత బలము క్షీణించి ముందున్న మార్గము కఠినముగా కనిపించుచున్నప్పుడు, మీరు మా ఆశ్రయదుర్గముగా ఉండండి. మిమ్మును ఎదురుచూచువారు పక్షిరాజులవలె రెక్కలు చాపి పైకి ఎగురుదురని మీరు చేసిన వాగ్దానమును మా జీవితములో నెరవేర్చండి. మా బలహీనతలో మీ శక్తి పరిపూర్ణమగును గనుక ఏ భయము లేక సవాళ్లను ఎదుర్కొను ధైర్యమును దయచేయమని యేసు నామమున ప్రార్థిస్తున్నాము తండ్రీ, ఆమేన్.',
+        verses: [{ ref: 'యెషయా 40:31', bookId: 23, ch: 40 }, { ref: 'ఫిలిప్పీయులకు 4:13', bookId: 50, ch: 4 }],
+        reflectionEn: 'Our weakness is never a barrier to God; it is the very place where His strength shines brightest.',
+        reflectionTe: 'మన బలహీనత దేవునికి అడ్డంకి కాదు; అక్కడే ఆయన శక్తి మరింత ప్రకాశవంతముగా బయలుపరచబడును.'
+      },
+      {
+        id: 'financial-prayer',
+        category: 'health-protection',
+        icon: '🌾',
+        titleEn: 'Prayer for Financial Blessings',
+        titleTe: 'ఆర్థిక దీవెనలు & అవసరతల ప్రార్థన',
+        descEn: 'Pray for provision and financial stability.',
+        descTe: 'కుటుంబ అవసరతలు తీర్చబడుటకు, అప్పుల నుండి విముక్తికి మరియు ఆర్థిక స్థిరత్వమునకు ప్రార్థన.',
+        prayerEn: 'Jehovah Jireh, the Lord our Provider, You know every financial need and responsibility resting upon our shoulders. Open doors of honest opportunity, bless the work of our hands, and supply all our needs according to Your riches in glory. Grant us wisdom to manage our resources faithfully and a generous heart to help others in need. Remove financial anxiety and establish our household in stability. In Jesus’ name, Amen.',
+        prayerTe: 'యెహోవా యీరే, మా అవసరతలు చూచుకొను దేవా, మా కుటుంబముపై ఉన్న ప్రతి ఆర్థిక భారమును బాధ్యతను మీరు ఎరుగుదురు. న్యాయమైన ఆదాయ మార్గములను తెరిచి, మా చేతుల కష్టమును దీవించి, మీ మహిమైశ్వర్యము చొప్పున మా అవసరతలన్నిటిని తీర్చండి. కలిగినదానిని నమ్మకముగా నిర్వహించు జ్ఞానమును, ఇతరులకు సహాయపడు ఉదార హృదయమును దయచేయండి. ఆర్థిక చింతలను తొలగించి స్థిరత్వమును అనుగ్రహించమని యేసు నామమున ప్రార్థిస్తున్నాము తండ్రీ, ఆమేన్.',
+        verses: [{ ref: 'ఫిలిప్పీయులకు 4:19', bookId: 50, ch: 4 }, { ref: 'ద్వితీయోపదేశకాండము 28:12', bookId: 5, ch: 28 }],
+        reflectionEn: 'God promises to supply all our needs when we seek His kingdom first and steward what He gives.',
+        reflectionTe: 'మొదట దేవుని రాజ్యమును వెదకుచు నమ్మకముగా ఉన్నప్పుడు ఆయన మన అవసరతలన్నిటినీ తప్పక తీర్చును.'
+      },
+      {
+        id: 'hope-prayer',
+        category: 'health-protection',
+        icon: '🌈',
+        titleEn: 'Prayer for Hope',
+        titleTe: 'నిరీక్షణ & నూతన ఆశ కొరకు ప్రార్థన',
+        descEn: 'Find hope during difficult situations.',
+        descTe: 'నిరాశ నిస్పృహల సమయములో దేవుని వాగ్దానముల యందు నిరీక్షణ కలిగియుండుటకు ప్రార్థన.',
+        prayerEn: 'God of Hope, even when circumstances look dark, I anchor my soul in Your unfailing promises. You hold plans to prosper us and give us a hope and a future. Lift my spirit out of discouragement and remind me that weeping may endure for a night, but joy comes in the morning. Fill me with fresh expectation of Your goodness. In Jesus’ name I pray, Amen.',
+        prayerTe: 'నిరీక్షణకర్తయైన దేవా, పరిస్థితులు చీకటిగా కనిపించినప్పటికీ, మీ నమ్మకమైన వాగ్దానములపై మా ఆత్మను నిలుపుచున్నాము. మాకు మేలు చేయుటకును, నిరీక్షణగల భవిష్యత్తును ఇచ్చుటకును మీరు తలంపులు కలిగియున్నారని నమ్ముచున్నాము. నిరుత్సాహము నుండి మమ్మును లేవనెత్తి, రాత్రి వేళ ఏడ్పు వచ్చినను ఉదయమున ఆనందము కలుగునని జ్ఞాపకము చేయండి. నూతన ఆశతో మమ్మును నింపమని యేసు నామమున ప్రార్థిస్తున్నాము తండ్రీ, ఆమేన్.',
+        verses: [{ ref: 'యిర్మీయా 29:11', bookId: 24, ch: 29 }, { ref: 'రోమీయులకు 15:13', bookId: 45, ch: 15 }],
+        reflectionEn: 'Biblical hope is not wishful thinking; it is confident trust in a faithful God who keeps every promise.',
+        reflectionTe: 'బైబిల్ నిరీక్షణ అనగా కేవలము ఊహ కాదు; ప్రతి వాగ్దానమును నెరవేర్చు నమ్మకమైన దేవునిపై గల దృఢ విశ్వాసము.'
+      },
+      {
+        id: 'forgiveness-prayer',
+        category: 'spiritual-growth',
+        icon: '✝️',
+        titleEn: 'Prayer for Forgiveness',
+        titleTe: 'పాపక్షమాపణ & పశ్చాత్తాప ప్రార్థన',
+        descEn: 'Seek God\'s forgiveness and mercy.',
+        descTe: 'తెలిసి తెలియక చేసిన పాపముల నుండి క్షమాపణ, శుద్ధ హృదయము పొందుటకు ప్రార్థన.',
+        prayerEn: 'Merciful Father, I come before Your throne of grace with a humble and contrite heart. Forgive me for every sin I have committed in thought, word, or action. Wash me clean by the precious blood of Jesus Christ and create in me a clean heart, O God. Renew a steadfast spirit within me and help me walk in holiness and grace from this day forward. In Jesus’ name, Amen.',
+        prayerTe: 'కనికరముగల తండ్రీ, దీనమనస్సుతో పశ్చాత్తాప హృదయముతో మీ కృపాసనము ఎదుటకు వచ్చుచున్నాము. తలంపుల వలన, మాటల వలన, క్రియల వలన మేము చేసిన ప్రతి పాపమును క్షమించండి. యేసు క్రీస్తు అమూల్య రక్తముతో మమ్మును కడిగి పవిత్రపరచండి. దేవా, నాలో శుద్ధ హృదయమును కలుగజేసి, నా అంతరంగములో స్థిరమైన మనస్సును నూతనపరచండి. ఇకమీదట పరిశుద్ధతతో నడుచుటకు కృపనిమ్మని యేసు నామమున ప్రార్థిస్తున్నాము తండ్రీ, ఆమేన్.',
+        verses: [{ ref: '1 యోహాను 1:9', bookId: 62, ch: 1 }, { ref: 'కీర్తనలు 51:10', bookId: 19, ch: 51 }],
+        reflectionEn: 'When we confess our sins honestly, God’s mercy removes our guilt as far as the east is from the west.',
+        reflectionTe: 'మన పాపములను యథార్థముగా ఒప్పుకొన్నప్పుడు దేవుని కృప తూర్పుకు పడమరకు ఉన్నంత దూరముగా మన దోషములను తొలగించును.'
+      },
+      {
+        id: 'wisdom-prayer',
+        category: 'spiritual-growth',
+        icon: '💡',
+        titleEn: 'Prayer for Wisdom',
+        titleTe: 'దైవ జ్ఞానము & వివేచన ప్రార్థన',
+        descEn: 'Seek God\'s wisdom and direction.',
+        descTe: 'జీవితములో సరైన నిర్ణయములు తీసుకొనుటకు పరలోకపు జ్ఞానము కొరకు ప్రార్థన.',
+        prayerEn: 'All-Wise God, Your Word promises that if anyone lacks wisdom, we can ask You and You will give generously without finding fault. Grant me discernment to distinguish truth from deception and wisdom to handle every responsibility rightly. Let my choices reflect Your heavenly wisdom—pure, peace-loving, and full of mercy. In Jesus’ name I pray, Amen.',
+        prayerTe: 'సర్వజ్ఞానియైన దేవా, ఎవరికైనను జ్ఞానము కొదువగా ఉన్నయెడల మిమ్మును అడిగినప్పుడు గద్దింపక ధారాళముగా అనుగ్రహిస్తానని వాగ్దానమిచ్చావు. సత్యమునకు అసత్యమునకు భేదము గుర్తించు వివేచనను, ప్రతి బాధ్యతను సరిగా నెరవేర్చు జ్ఞానమును మాకు దయచేయండి. పైనుండి వచ్చు జ్ఞానమువలె పవిత్రమైనదియు, సమాధానకరమైనదియు, కనికరముతో నిండినదియునైన నిర్ణయములు తీసుకొనుటకు సహాయము చేయమని యేసు నామమున ప్రార్థిస్తున్నాము తండ్రీ, ఆమేన్.',
+        verses: [{ ref: 'యాకోబు 1:5', bookId: 59, ch: 1 }, { ref: 'సామెతలు 2:6', bookId: 20, ch: 2 }],
+        reflectionEn: 'Earthly knowledge informs the mind, but heavenly wisdom guards the soul and directs our steps.',
+        reflectionTe: 'లోక జ్ఞానము మనస్సుకు తెలివినిచ్చును, కాని పరలోకపు జ్ఞానము ఆత్మను కాపాడి మన అడుగులను స్థిరపరచును.'
+      },
+      {
+        id: 'faith-prayer',
+        category: 'spiritual-growth',
+        icon: '⛰️',
+        titleEn: 'Prayer for Faith',
+        titleTe: 'విశ్వాస బలము కొరకు ప్రార్థన',
+        descEn: 'Ask God to strengthen your faith.',
+        descTe: 'శ్రమలలో చెదరని స్థిరమైన విశ్వాసము కలిగియుండుటకు దేవుని వేడుకొను ప్రార్థన.',
+        prayerEn: 'Lord Jesus, Author and Finisher of our faith, strengthen my trust in You today. When doubts whisper and obstacles appear insurmountable, help me walk by faith and not by sight. Remind me of Your mighty works in the past and give me boldness to believe Your promises even before I see the answer. Increase my faith, Lord. In Jesus’ name, Amen.',
+        prayerTe: 'విశ్వాసమునకు కర్తయు దానిని కొనసాగించువాడునైన యేసయ్యా, మీ యందలి మా నమ్మకమును నేడు మరింత బలపరచండి. సందేహములు కలిగినప్పుడు, అడ్డంకులు కొండలవలె కనిపించినప్పుడు, కంటిచూపు వలన కాక విశ్వాసము వలన నడుచుకొనుటకు సహాయము చేయండి. గడిచిన కాలములో మీరు చేసిన అద్భుతములను జ్ఞాపకము చేసుకొని, జవాబు చూడకముందే మీ వాగ్దానములను నమ్ము ధైర్యమును దయచేయండి. ప్రభువా, మా విశ్వాసమును వృద్ధిచేయమని యేసు నామమున ప్రార్థిస్తున్నాము తండ్రీ, ఆమేన్.',
+        verses: [{ ref: 'హెబ్రీయులకు 11:1', bookId: 58, ch: 11 }, { ref: '2 కొరింథీయులకు 5:7', bookId: 47, ch: 5 }],
+        reflectionEn: 'Faith grows stronger every time we choose to trust God’s character over what our eyes see.',
+        reflectionTe: 'మన కళ్ళకు కనిపించు పరిస్థితుల కంటే దేవుని నమ్మకత్వమును విశ్వసించిన ప్రతిసారీ మన విశ్వాసము మరింత బలపడును.'
+      },
+      {
+        id: 'guidance-prayer',
+        category: 'spiritual-growth',
+        icon: '🧭',
+        titleEn: 'Prayer for Guidance',
+        titleTe: 'దైవ నడిపింపు & మార్గదర్శక ప్రార్థన',
+        descEn: 'Seek direction when making important decisions.',
+        descTe: 'జీవితములో ముఖ్యమైన మలుపుల వద్ద దేవుని చిత్తమును తెలుసుకొనుటకు ప్రార్థన.',
+        prayerEn: 'Good Shepherd, I stand at a crossroads and seek Your clear direction. Close every door that is not in Your will and open the right path before me. Make Your voice unmistakable in my spirit through Your Word and Your peace. Keep me from rushing ahead impulsively, and teach me to follow Your leading step by step. In Jesus’ name I pray, Amen.',
+        prayerTe: 'మంచి కాపరీ, జీవితపు ముఖ్యమైన మలుపు వద్ద నిలబడి మీ స్పష్టమైన నడిపింపును కోరుచున్నాము. మీ చిత్తము కాని ప్రతి తలుపును మూసివేసి, మీరు నియమించిన సరైన మార్గమును మా ఎదుట తెరవండి. మీ వాక్యము ద్వారాను, మీ సమాధానము ద్వారాను మా ఆత్మలో మీ స్వరమును స్పష్టముగా వినిపించండి. తొందరపాటు నిర్ణయములు తీసుకొనకుండా, అడుగు అడుగునా మిమ్మును వెంబడించుటకు నేర్పించమని యేసు నామమున ప్రార్థిస్తున్నాము తండ్రీ, ఆమేన్.',
+        verses: [{ ref: 'కీర్తనలు 32:8', bookId: 19, ch: 32 }, { ref: 'యెషయా 30:21', bookId: 23, ch: 30 }],
+        reflectionEn: 'God guides His children faithfully when we surrender our plans and listen patiently to His Word.',
+        reflectionTe: 'మన స్వంత ప్రణాళికలను అప్పగించి ఓర్పుతో దేవుని వాక్యమునకు చెవియొగ్గినప్పుడు ఆయన మనలను తప్పక నడిపించును.'
+      },
+      {
+        id: 'spiritual-growth-prayer',
+        category: 'spiritual-growth',
+        icon: '🌱',
+        titleEn: 'Prayer for Spiritual Growth',
+        titleTe: 'ఆత్మీయ ఎదుగుదల & వాక్య ధ్యాన ప్రార్థన',
+        descEn: 'Grow closer to God through His Word.',
+        descTe: 'దేవుని వాక్యములో లోతుగా వేరుపారి ఆత్మఫలము ఫలించుటకు ప్రార్థన.',
+        prayerEn: 'Heavenly Father, draw me closer to Your heart each day. Give me a deep hunger for Your Holy Word and joy in spending quiet time with You in prayer. Cultivate the fruit of Your Spirit within me—love, joy, peace, patience, kindness, goodness, faithfulness, gentleness, and self-control—so my life reflects Christ to everyone around me. In Jesus’ name, Amen.',
+        prayerTe: 'పరలోకపు తండ్రీ, ప్రతిరోజూ మమ్మును మీ హృదయమునకు మరింత సమీపముగా ఆకర్షించుకొనండి. మీ పరిశుద్ధ వాక్యము పట్ల లోతైన ఆకలిదప్పులను, ప్రార్థనలో మీతో గడుపు ఆనందమును మాకు అనుగ్రహించండి. ప్రేమ, ఆనందము, సమాధానము, దీర్ఘశాంతము, దయాళుత్వము, మంచితనము, విశ్వాస్యత, సాత్వికము, ఆశానిగ్రహము అను ఆత్మఫలములు మాలో ఫలించునట్లు చేసి, క్రీస్తు స్వరూపములో మమ్మును పెంచమని యేసు నామమున ప్రార్థిస్తున్నాము తండ్రీ, ఆమేన్.',
+        verses: [{ ref: '2 పేతురు 3:18', bookId: 61, ch: 3 }, { ref: 'గలతీయులకు 5:22-23', bookId: 48, ch: 5 }],
+        reflectionEn: 'Just as a tree thrives by streams of water, our soul flourishes when rooted daily in Scripture.',
+        reflectionTe: 'నీటి కాలువల యోరను నాటబడిన చెట్టు ఫలించునట్లు, అనుదిన వాక్య ధ్యానములో వేరుపారిన ఆత్మ ఆత్మీయముగా వర్ధిల్లును.'
+      },
+      {
+        id: 'temptation-prayer',
+        category: 'spiritual-growth',
+        icon: '⚔️',
+        titleEn: 'Prayer for Temptation',
+        titleTe: 'శోధనలను జయించు బలము కొరకు ప్రార్థన',
+        descEn: 'Seek strength to overcome temptation.',
+        descTe: 'పాపపు శోధనలను ఎదిరించి పవిత్ర జీవితము జీవించుటకు దైవ శక్తి కొరకు ప్రార్థన.',
+        prayerEn: 'Lord Jesus, You were tempted in every way yet remained without sin, so You understand our struggles. Guard my eyes, my mind, and my desires from every trap of the enemy. When temptation arises, remind me of Your promise to provide a way of escape so I can stand firm. Clothe me with the full armor of God to walk in purity and victory. In Jesus’ name, Amen.',
+        prayerTe: 'ప్రభువైన యేసయ్యా, మావలె సమస్త విషయములలో శోధింపబడినను పాపము లేనివారిగా నిలిచిన దేవా, మా పోరాటములను మీరు ఎరుగుదురు. శత్రువు యొక్క ప్రతి ఉరి నుండి మా కన్నులను, మనస్సును, ఆశలను కాపాడండి. శోధన ఎదురైనప్పుడు మేము దానిని సహించగలుగునట్లు తప్పించుకొను మార్గమును కలుగజేస్తానని చేసిన వాగ్దానమును జ్ఞాపకము చేయండి. దేవుని సర్వాంగ కవచమును ధరించుకొని విజయము పొందుటకు బలపరచమని యేసు నామమున ప్రార్థిస్తున్నాము తండ్రీ, ఆమేన్.',
+        verses: [{ ref: '1 కొరింథీయులకు 10:13', bookId: 46, ch: 10 }, { ref: 'మత్తయి 26:41', bookId: 40, ch: 26 }],
+        reflectionEn: 'Victory over temptation comes not by willpower alone, but by staying close to Christ in prayer.',
+        reflectionTe: 'శోధనలపై విజయము కేవలము మన స్వశక్తి వలన కాదు, ప్రార్థన ద్వారా క్రీస్తుకు సన్నిహితముగా ఉండుట వలన లభించును.'
+      },
+      {
+        id: 'work-career-prayer',
+        category: 'society-nation',
+        icon: '💼',
+        titleEn: 'Prayer for Work & Career',
+        titleTe: 'ఉద్యోగము & వృత్తి ఆశీర్వాద ప్రార్థన',
+        descEn: 'Seek blessings and guidance in professional life.',
+        descTe: 'ఉద్యోగ, వ్యాపార మరియు వృత్తి జీవితములో అభివృద్ధి, నిజాయితీ మరియు దీవెన కొరకు ప్రార్థన.',
+        prayerEn: 'Lord God, thank You for the abilities and opportunities You have given me to work. Bless my workplace, my colleagues, and the projects entrusted to my hands. Help me to work with integrity, diligence, and excellence as unto the Lord. Open doors of advancement for those seeking employment, and let our daily work be a testimony of Your grace. In Jesus’ name, Amen.',
+        prayerTe: 'ప్రభువైన దేవా, పనిచేయుటకు మీరు మాకు అనుగ్రహించిన సామర్థ్యములను, అవకాశములను బట్టి మీకు వందనములు. మా పని స్థలమును, సహోద్యోగులను మరియు మా చేతులకు అప్పగించిన బాధ్యతలను దీవించండి. మనుష్యుల నిమిత్తము కాక ప్రభువు నిమిత్తమే అన్నట్లు నిజాయితీతో, శ్రద్ధతో పనిచేయుటకు సహాయము చేయండి. ఉద్యోగము కొరకు ఎదురుచూచువారికి మంచి అవకాశములు తెరవండి. మా వృత్తి జీవితము ద్వారా మీ నామమునకు మహిమ కలుగునట్లు దీవించమని యేసు నామమున ప్రార్థిస్తున్నాము తండ్రీ, ఆమేన్.',
+        verses: [{ ref: 'కొలొస్సయులకు 3:23', bookId: 51, ch: 3 }, { ref: 'కీర్తనలు 90:17', bookId: 19, ch: 90 }],
+        reflectionEn: 'When we dedicate our daily work to God, even ordinary tasks become acts of worship.',
+        reflectionTe: 'మన అనుదిన పనిని దేవునికి సమర్పించినప్పుడు సాధారణమైన పనులు కూడా దేవునికి ఆరాధనగా మారును.'
+      },
+      {
+        id: 'needy-prayer',
+        category: 'society-nation',
+        icon: '🤲',
+        titleEn: 'Prayer for the Needy',
+        titleTe: 'పేదలు & అవసరతలో ఉన్నవారి కొరకు ప్రార్థన',
+        descEn: 'Pray for the poor and people in need.',
+        descTe: 'ఆకలితో, నిరాశ్రయులుగా మరియు కష్టములో ఉన్నవారికి సహాయము అందవలెనని ప్రార్థన.',
+        prayerEn: 'Compassionate Father, Defender of the widow, the orphan, and the poor, look with mercy upon those who lack food, shelter, or comfort today. Raise up generous hearts to meet their needs and bring justice and relief to the oppressed. Use my hands, my resources, and my voice to share Your love practically with those around me. In Jesus’ name I pray, Amen.',
+        prayerTe: 'కనికరముగల తండ్రీ, విధవరాండ్రకు, అనాథలకు, పేదలకు ఆధారమైన దేవా, నేడు ఆహారము లేక, నివాసము లేక, ఆదరణ లేక బాధపడుచున్న వారిపై మీ దయచూపండి. వారి అవసరతలు తీర్చుటకు ఉదార హృదయములను లేవనెత్తండి. అణగారిన వారికి న్యాయమును, ఉపశమనమును అనుగ్రహించండి. మా చుట్టూ ఉన్న అవసరతగల వారికి మీ ప్రేమను పంచుటకు మమ్మును సాధనములుగా వాడుకొనమని యేసు నామమున ప్రార్థిస్తున్నాము తండ్రీ, ఆమేన్.',
+        verses: [{ ref: 'సామెతలు 19:17', bookId: 20, ch: 19 }, { ref: 'మత్తయి 25:40', bookId: 40, ch: 25 }],
+        reflectionEn: 'Showing kindness to the poor is one of the clearest ways we reflect the heart of Jesus.',
+        reflectionTe: 'పేదలకు దయచూపుట ద్వారా మనం యేసు క్రీస్తు ప్రేమగల హృదయమును లోకమునకు స్పష్టముగా చూపించగలము.'
+      },
+      {
+        id: 'nation-prayer',
+        category: 'society-nation',
+        icon: '🇮🇳',
+        titleEn: 'Prayer for the Nation',
+        titleTe: 'దేశ క్షేమము & పాలకుల కొరకు ప్రార్థన',
+        descEn: 'Pray for peace, leaders and the nation.',
+        descTe: 'మన దేశములో శాంతి, సమృద్ధి, న్యాయము మరియు నాయకులకు జ్ఞానము కొరకు ప్రార్థన.',
+        prayerEn: 'Sovereign Lord of all nations, we lift up our beloved country and our communities into Your hands. Grant wisdom, integrity, and compassion to all leaders and authorities so they may govern with justice and promote peace. Heal divisions in our society, bless our farmers and workers, and let righteousness and harmony flourish across every town and village. In Jesus’ name we pray, Amen.',
+        prayerTe: 'సమస్త జనములకు అధిపతియైన ప్రభువా, మా ప్రియమైన దేశమును, సమాజమును మీ చేతులకు అప్పగిస్తున్నాము. పాలకులు మరియు అధికారులందరికీ న్యాయముతో, కనికరముతో పరిపాలించు జ్ఞానమును నిజాయితీని దయచేయండి. సమాజములోని విభేదములను తొలగించి, రైతులను, శ్రామికులను దీవించి, ప్రతి గ్రామములో పట్టణములో శాంతి సమాధానములు వర్ధిల్లునట్లు చేయండి. మా దేశమును మీ కృపతో ఆశీర్వదించమని యేసు నామమున ప్రార్థిస్తున్నాము తండ్రీ, ఆమేన్.',
+        verses: [{ ref: '1 తిమోతికి 2:1-2', bookId: 54, ch: 2 }, { ref: '2 దినవృత్తాంతములు 7:14', bookId: 14, ch: 7 }],
+        reflectionEn: 'Prayer for our nation invites God’s peace, justice, and healing over every community.',
+        reflectionTe: 'దేశము కొరకు చేయు ప్రార్థన ప్రతి సమాజముపై దేవుని సమాధానమును, న్యాయమును, ఆశీర్వాదమును ఆహ్వానించును.'
+      },
+      {
+        id: 'students-prayer',
+        category: 'society-nation',
+        icon: '🎓',
+        titleEn: 'Prayer for Students',
+        titleTe: 'విద్యార్థుల చదువు & విజయము కొరకు ప్రార్థన',
+        descEn: 'Pray for learning, focus and success.',
+        descTe: 'విద్యార్థులకు మంచి ఏకాగ్రత, జ్ఞాపకశక్తి, పరీక్షలలో విజయము కొరకు ప్రార్థన.',
+        prayerEn: 'Lord of all Knowledge, bless every student who is studying, preparing for exams, or planning their career. Remove exam fear and distraction, and grant clarity of thought, strong memory, and perseverance. Surround students with wise mentors and positive peers, and crown their hard work with success that glorifies You. In Jesus’ name I pray, Amen.',
+        prayerTe: 'సమస్త జ్ఞానమునకు మూలమైన ప్రభువా, చదువుకొనుచున్న, పరీక్షలకు సిద్ధపడుచున్న విద్యార్థులందరినీ దీవించండి. పరీక్షల భయమును, పరధ్యానమును తొలగించి, స్పష్టమైన అవగాహనను, మంచి జ్ఞాపకశక్తిని, పట్టుదలను అనుగ్రహించండి. మంచి ఉపాధ్యాయులను, ఉత్తమ స్నేహితులను వారికి తోడుగా ఉంచి, వారి కష్టమునకు తగిన విజయమును దయచేయుట ద్వారా మీ నామమునకు మహిమ తెచ్చుకొనమని యేసు నామమున ప్రార్థిస్తున్నాము తండ్రీ, ఆమేన్.',
+        verses: [{ ref: 'దానియేలు 1:17', bookId: 27, ch: 1 }, { ref: 'కీర్తనలు 119:99', bookId: 19, ch: 119 }],
+        reflectionEn: 'Diligent study paired with humble prayer unlocks wisdom far beyond human ability.',
+        reflectionTe: 'కష్టపడి చదువుటతో పాటు వినయముతో కూడిన ప్రార్థన తోడైనప్పుడు మానవ సామర్థ్యమునకు మించిన జ్ఞానము లభించును.'
       }
-    }
+    ];
 
-    function getDayOfYearIndex() {
-      const now = new Date();
-      const start = new Date(now.getFullYear(), 0, 0);
-      return Math.floor((now - start) / 86400000);
-    }
-
-    function renderTopicalPills() {
-      const el = document.getElementById('topical-pills');
-      const moreBtn = document.getElementById('btn-topics-more');
-      if (!el) return;
+    function initDailyPrayersModule() {
+      const today = new Date();
+      const dayOfYear = Math.floor((today - new Date(today.getFullYear(), 0, 0)) / 86400000);
+      const potd = DAILY_PRAYERS_DATA[dayOfYear % DAILY_PRAYERS_DATA.length];
+      STATE.prayerOfTheDayId = potd.id;
       const isEn = STATE.lang === 'en';
-      el.innerHTML = PRAYER_CATEGORIES.map((c) => {
-        const isActive = c.id === activeCategoryId;
-        return `<button onclick="selectPrayerCategory('${c.id}')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition ${
-          isActive
-            ? 'bg-navy-900 text-gold-400 border-navy-900'
-            : 'bg-gold-100/80 dark:bg-navy-800 text-navy-900 dark:text-gold-400 border-gold-500/30 hover:border-gold-500'
-        }">${isEn ? c.en : c.te}</button>`;
-      }).join('');
-      if (moreBtn) {
-        moreBtn.textContent = activeCategoryId ? (isEn ? 'Close ✕' : 'మూసివేయి ✕') : (isEn ? '25 Topics →' : '25 అంశాలు →');
-      }
-      renderCategorySubtopics();
+
+      const homeTitle = document.getElementById('home-daily-prayer-title');
+      const homeDesc = document.getElementById('home-daily-prayer-desc');
+      if (homeTitle) homeTitle.textContent = isEn ? potd.titleEn : `${potd.titleTe} (${potd.titleEn})`;
+      if (homeDesc) homeDesc.textContent = isEn ? potd.descEn : potd.descTe;
+
+      const potdIcon = document.getElementById('potd-icon');
+      const potdTitle = document.getElementById('potd-title');
+      const potdDesc = document.getElementById('potd-desc');
+      const potdExcerpt = document.getElementById('potd-excerpt');
+      const potdVerse = document.getElementById('potd-verse-badge');
+      if (potdIcon) potdIcon.textContent = potd.icon;
+      if (potdTitle) potdTitle.textContent = isEn ? potd.titleEn : potd.titleTe;
+      if (potdDesc) potdDesc.textContent = isEn ? potd.descEn : potd.descTe;
+      if (potdExcerpt) potdExcerpt.textContent = `"${(isEn ? potd.prayerEn : potd.prayerTe).slice(0, 140)}..."`;
+      if (potdVerse) potdVerse.textContent = potd.verses[0].ref;
+
+      updatePrayerFavBadge();
+      renderPrayerCategoriesGrid();
+      renderTopicalPromises();
     }
 
-    function renderCategorySubtopics() {
-      const subEl = document.getElementById('topical-subtopics');
-      if (!subEl) return;
-      if (!activeCategoryId) {
-        subEl.classList.add('hidden');
-        subEl.innerHTML = '';
+    const TOPICAL_PROMISES = [
+      {
+        id: 'peace',
+        icon: '🕊️',
+        labelTe: 'శాంతి',
+        labelEn: 'Peace',
+        verseTe: '"అప్పుడు సమస్త జ్ఞానమునకు మించిన దేవుని సమాధానము యేసుక్రీస్తు వలన మీ హృదయములకును మీ తలంపులకును కావలియుండును."',
+        verseEn: '"And the peace of God, which passeth all understanding, shall keep your hearts and minds through Christ Jesus."',
+        refTe: 'ఫిలిప్పీయులకు 4:7',
+        refEn: 'Philippians 4:7',
+        bookId: 50,
+        ch: 4,
+        prayerId: 'peace-prayer'
+      },
+      {
+        id: 'strength',
+        icon: '💪',
+        labelTe: 'బలం',
+        labelEn: 'Strength',
+        verseTe: '"యెహోవా కొరకు ఎదురు చూచువారు నూతన బలము పొందుదురు; వారు పక్షిరాజులవలె రెక్కలు చాపి పైకి ఎగురుదురు."',
+        verseEn: '"But they that wait upon the LORD shall renew their strength; they shall mount up with wings as eagles."',
+        refTe: 'యెషయా 40:31',
+        refEn: 'Isaiah 40:31',
+        bookId: 23,
+        ch: 40,
+        prayerId: 'strength-prayer'
+      },
+      {
+        id: 'healing',
+        icon: '🌿',
+        labelTe: 'స్వస్థత',
+        labelEn: 'Healing',
+        verseTe: '"ప్రియుడా, నీ ఆత్మ వర్ధిల్లుచున్న ప్రకారము నీవు అన్నిటిలోను వర్ధిల్లుచు సౌఖ్యముగా ఉండవలెనని ప్రార్థించుచున్నాను."',
+        verseEn: '"Beloved, I wish above all things that thou mayest prosper and be in health, even as thy soul prospereth."',
+        refTe: '3 యోహాను 1:2',
+        refEn: '3 John 1:2',
+        bookId: 64,
+        ch: 1,
+        prayerId: 'health-prayer'
+      },
+      {
+        id: 'protection',
+        icon: '🛡️',
+        labelTe: 'కాపుదల',
+        labelEn: 'Protection',
+        verseTe: '"మహోన్నతుని చాటున నివసించువాడే సర్వశక్తుని నీడను విశ్రమించువాడు. ఆయన నాకు ఆశ్రయము నా కోట."',
+        verseEn: '"He that dwelleth in the secret place of the most High shall abide under the shadow of the Almighty."',
+        refTe: 'కీర్తనలు 91:1-2',
+        refEn: 'Psalms 91:1-2',
+        bookId: 19,
+        ch: 91,
+        prayerId: 'protection-prayer'
+      },
+      {
+        id: 'family',
+        icon: '🏡',
+        labelTe: 'కుటుంబం',
+        labelEn: 'Family',
+        verseTe: '"నేనును నా యింటివారును యెహోవాను సేవించెదము."',
+        verseEn: '"But as for me and my house, we will serve the LORD."',
+        refTe: 'యెహోషువ 24:15',
+        refEn: 'Joshua 24:15',
+        bookId: 6,
+        ch: 24,
+        prayerId: 'family-prayer'
+      },
+      {
+        id: 'guidance',
+        icon: '✨',
+        labelTe: 'నడిపింపు',
+        labelEn: 'Guidance',
+        verseTe: '"నీ స్వబుద్ధిని ఆధారము చేసికొనక నీ పూర్ణహృదయముతో యెహోవాయందు నమ్మకముంచుము; ఆయన నీ త్రోవలను సరాళము చేయును."',
+        verseEn: '"Trust in the LORD with all thine heart; and lean not unto thine own understanding. He shall direct thy paths."',
+        refTe: 'సామెతలు 3:5-6',
+        refEn: 'Proverbs 3:5-6',
+        bookId: 20,
+        ch: 3,
+        prayerId: 'guidance-prayer'
+      },
+      {
+        id: 'gratitude',
+        icon: '🙌',
+        labelTe: 'కృతజ్ఞత',
+        labelEn: 'Gratitude',
+        verseTe: '"యెహోవా దయాళుడు, ఆయన కృప నిరంతరముండును; ఆయనకు కృతజ్ఞతాస్తుతులు చెల్లించుడి."',
+        verseEn: '"O give thanks unto the LORD, for he is good: for his mercy endureth for ever."',
+        refTe: 'కీర్తనలు 107:1',
+        refEn: 'Psalms 107:1',
+        bookId: 19,
+        ch: 107,
+        prayerId: 'gratitude-prayer'
+      },
+      {
+        id: 'rest',
+        icon: '🌙',
+        labelTe: 'విశ్రాంతి',
+        labelEn: 'Rest',
+        verseTe: '"ప్రయాసపడి భారము మోసికొనుచున్న సమస్త జనులారా, నా యొద్దకు రండి; నేను మీకు విశ్రాంతి కలుగజేతును."',
+        verseEn: '"Come unto me, all ye that labour and are heavy laden, and I will give you rest."',
+        refTe: 'మత్తయి 11:28',
+        refEn: 'Matthew 11:28',
+        bookId: 40,
+        ch: 11,
+        prayerId: 'night-prayer'
+      }
+    ];
+
+    function renderTopicalPromises() {
+      const pillsEl = document.getElementById('topical-promises-pills');
+      if (!pillsEl) return;
+      const isEn = STATE.lang === 'en';
+      const activeId = STATE.activeTopicalPromiseId || null;
+      pillsEl.innerHTML = TOPICAL_PROMISES.map((item) => {
+        const isActive = item.id === activeId;
+        return `
+          <button onclick="selectTopicalPromise('${item.id}')" class="${isActive ? 'bg-navy-900 text-gold-400 border-navy-900' : 'bg-gold-100 dark:bg-navy-800 text-navy-900 dark:text-slate-200 border-gold-500/30'} px-3 py-1.5 rounded-full border text-xs font-bold flex items-center gap-1.5 hover:border-gold-500 transition">
+            <span>${item.icon}</span>
+            <span>${escapeHtml(isEn ? item.labelEn : item.labelTe)}</span>
+          </button>
+        `;
+      }).join('');
+
+      const previewEl = document.getElementById('topical-promise-preview');
+      if (!previewEl) return;
+      const selected = activeId ? TOPICAL_PROMISES.find((x) => x.id === activeId) : null;
+      if (!selected) {
+        previewEl.classList.add('hidden');
         return;
       }
-      const isEn = STATE.lang === 'en';
-      const topics = DAILY_TOPICS.filter((t) => t.cat === activeCategoryId);
-      subEl.classList.remove('hidden');
-      subEl.innerHTML = topics.map((t) => {
-        const isActive = t.id === activeTopicId;
-        return `<button onclick="selectDailyTopic('${t.id}')" class="px-2.5 py-1 rounded-xl text-[11px] font-bold border transition ${
-          isActive
-            ? 'bg-gold-500 text-navy-900 border-gold-500 shadow-sm'
-            : 'bg-slate-100 dark:bg-navy-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-gold-500'
-        }">${isEn ? t.en : t.te}</button>`;
-      }).join('');
+      previewEl.classList.remove('hidden');
+      document.getElementById('topical-promise-verse').textContent = isEn ? selected.verseEn : selected.verseTe;
+      document.getElementById('topical-promise-ref').textContent = isEn ? selected.refEn : selected.refTe;
+      const readBtn = document.getElementById('topical-promise-read-btn');
+      const prayBtn = document.getElementById('topical-promise-pray-btn');
+      readBtn.textContent = isEn ? '📖 Read Chapter' : '📖 అధ్యాయము చదవండి';
+      readBtn.onclick = () => chooseChapterFromPicker(selected.bookId, selected.ch);
+      prayBtn.textContent = isEn ? '🙏 Open Prayer' : '🙏 ప్రార్థన చేయండి';
+      prayBtn.onclick = () => {
+        switchTab('prayers');
+        openPrayerDetail(selected.prayerId);
+      };
     }
 
-    function selectPrayerCategory(catId) {
-      if (activeCategoryId === catId) {
-        activeCategoryId = '';
-        activeTopicId = '';
-        document.getElementById('topical-verse-card')?.classList.add('hidden');
-        renderTopicalPills();
-        return;
-      }
-      activeCategoryId = catId;
-      const firstTopic = DAILY_TOPICS.find((t) => t.cat === catId);
-      activeTopicId = '';
-      renderTopicalPills();
-      if (firstTopic) selectDailyTopic(firstTopic.id);
+    function selectTopicalPromise(id) {
+      STATE.activeTopicalPromiseId = STATE.activeTopicalPromiseId === id ? null : id;
+      renderTopicalPromises();
     }
 
-    async function selectDailyTopic(topicId, offsetDelta = null) {
-      if (offsetDelta === null) {
-        if (activeTopicId === topicId) {
-          activeTopicId = '';
-          const card = document.getElementById('topical-verse-card');
-          if (card) card.classList.add('hidden');
-          renderCategorySubtopics();
-          return;
-        }
-        activeTopicId = topicId;
-        activeTopicOffset = 0;
-      } else {
-        activeTopicOffset += offsetDelta;
-      }
-      renderCategorySubtopics();
-      const topic = DAILY_TOPICS.find((t) => t.id === activeTopicId);
-      const card = document.getElementById('topical-verse-card');
-      if (!topic || !card) return;
+    function updatePrayerFavBadge() {
+      const el = document.getElementById('prayer-fav-count');
+      if (el) el.textContent = String((STATE.prayerFavorites || []).length);
+    }
 
+    function renderPrayerCategoriesGrid() {
+      const grid = document.getElementById('prayer-categories-grid');
+      if (!grid) return;
       const isEn = STATE.lang === 'en';
-      const idx = (getDayOfYearIndex() + activeTopicOffset) % topic.refs.length;
-      const refObj = topic.refs[idx];
-      const bookMeta = BOOKS_66.find((b) => b.id === refObj.b);
-      card.classList.remove('hidden');
-      card.innerHTML = `<p class="text-xs text-slate-400">${isEn ? 'Loading verse...' : 'వాక్యం లోడ్ అవుతోంది...'}</p>`;
-
-      try {
-        const bData = await fetchBookData(refObj.b, STATE.lang);
-        const chObj = bData && bData.chapters.find((c) => parseInt(c.chapter, 10) === refObj.c);
-        const vObj = chObj && chObj.verses.find((vo) => parseInt(vo.verse, 10) === refObj.v);
-        const bookLabel = bookMeta ? (isEn ? bookMeta.en : `${bookMeta.te} (${bookMeta.en})`) : '';
-        const verseText = vObj ? vObj.text : '';
-        const prayerPool = isEn ? topic.prayersEn : topic.prayersTe;
-        const prayerIdx = (getDayOfYearIndex() + activeTopicOffset) % (prayerPool ? prayerPool.length : 1);
-        const prayerText = Array.isArray(prayerPool) && prayerPool.length ? prayerPool[prayerIdx] : '';
-        const descText = isEn ? topic.descEn : topic.descTe;
-        window._activeTopicSharePayload = {
-          text: `"${verseText}"\n— ${bookLabel} ${refObj.c}:${refObj.v}\n\n🙏 ${isEn ? topic.en : topic.te}:\n${prayerText}\n\nhttps://holy-bible-umber.vercel.app/`
-        };
-        card.innerHTML = `
-          ${descText ? `<p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">${escapeHtml(descText)}</p>` : ''}
-          <p class="telugu-scripture text-sm sm:text-base text-slate-800 dark:text-slate-100 leading-relaxed">"${escapeHtml(verseText)}"</p>
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-            <span class="text-xs font-bold text-navy-900 dark:text-gold-400">${escapeHtml(bookLabel)} ${refObj.c}:${refObj.v}</span>
-            <div class="flex gap-1.5">
-              <button onclick="selectDailyTopic('${topic.id}', 1)" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-navy-800 text-[11px] font-bold">${isEn ? 'Another →' : 'మరొక వాక్యం →'}</button>
-              <button onclick="chooseChapterFromPicker(${refObj.b}, ${refObj.c}, ${refObj.v})" class="px-2.5 py-1 rounded-lg bg-navy-900 text-gold-400 text-[11px] font-bold">${isEn ? 'Read' : 'చదవండి'}</button>
+      grid.innerHTML = PRAYER_CATEGORIES.map((cat) => {
+        const count = DAILY_PRAYERS_DATA.filter((p) => p.category === cat.id).length;
+        return `
+          <div onclick="openPrayerCategory('${cat.id}')" class="cursor-pointer rounded-2xl bg-white dark:bg-navy-900 p-4 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-gold-500 transition flex items-start gap-3.5">
+            <div class="w-11 h-11 rounded-2xl bg-gold-100 dark:bg-navy-800 flex items-center justify-center text-2xl shrink-0">${cat.icon}</div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <h4 class="font-bold text-sm sm:text-base text-navy-900 dark:text-white truncate">${escapeHtml(isEn ? cat.titleEn : cat.titleTe)}</h4>
+                <span class="shrink-0 text-[11px] font-bold px-2 py-0.5 rounded-full bg-navy-900 text-gold-400">${count}</span>
+              </div>
+              <p class="text-[11px] font-semibold text-gold-600 dark:text-gold-400">${escapeHtml(isEn ? cat.titleTe : cat.titleEn)}</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">${escapeHtml(isEn ? cat.descEn : cat.descTe)}</p>
             </div>
           </div>
-          ${prayerText ? `
-            <div class="mt-2 pt-2 border-t border-gold-500/25 space-y-1.5">
-              <div class="flex items-center justify-between gap-2">
-                <p class="text-[11px] font-bold text-gold-700 dark:text-gold-400">${isEn ? '🙏 Prayer' : '🙏 ప్రార్థన'}</p>
-                <div class="flex gap-1.5">
-                  <button onclick="copyActiveTopicPrayer()" class="px-2 py-0.5 rounded-md bg-slate-200/80 dark:bg-navy-800 text-[11px] font-semibold">📋 ${isEn ? 'Copy' : 'కాపీ'}</button>
-                  <button onclick="shareActiveTopicPrayer()" class="px-2 py-0.5 rounded-md bg-gold-500/90 text-navy-900 text-[11px] font-bold">📤 ${isEn ? 'Share' : 'షేర్'}</button>
-                </div>
-              </div>
-              <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 italic leading-relaxed">${escapeHtml(prayerText)}</p>
-            </div>
-          ` : ''}
         `;
-      } catch (e) {
-        card.innerHTML = `<p class="text-xs text-red-500">${isEn ? 'Unable to load verse.' : 'వాక్యం లోడ్ చేయలేకపోయాము.'}</p>`;
+      }).join('');
+    }
+
+    function setPrayerSubView(mode) {
+      stopPrayerAudio();
+      const searchInp = document.getElementById('prayer-search-input');
+      if (searchInp && mode !== 'search') searchInp.value = '';
+      const catScreen = document.getElementById('prayer-screen-categories');
+      const topicsScreen = document.getElementById('prayer-screen-topics');
+      const detailScreen = document.getElementById('prayer-screen-detail');
+      const pillAll = document.getElementById('prayer-pill-all');
+      const pillFav = document.getElementById('prayer-pill-fav');
+      const isEn = STATE.lang === 'en';
+
+      catScreen.classList.add('hidden');
+      topicsScreen.classList.add('hidden');
+      detailScreen.classList.add('hidden');
+
+      if (mode === 'categories') {
+        catScreen.classList.remove('hidden');
+        STATE.previousPrayerScreen = 'categories';
+        if (pillAll) pillAll.className = 'px-3 py-1.5 rounded-full bg-navy-900 text-white text-xs font-bold';
+        if (pillFav) pillFav.className = 'px-3 py-1.5 rounded-full bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-xs font-bold';
+      } else if (mode === 'favorites') {
+        topicsScreen.classList.remove('hidden');
+        STATE.previousPrayerScreen = 'favorites';
+        if (pillFav) pillFav.className = 'px-3 py-1.5 rounded-full bg-navy-900 text-white text-xs font-bold';
+        if (pillAll) pillAll.className = 'px-3 py-1.5 rounded-full bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-xs font-bold';
+        const favList = DAILY_PRAYERS_DATA.filter((p) => (STATE.prayerFavorites || []).includes(p.id));
+        renderPrayerTopicsList(favList, isEn ? 'Saved Prayers' : 'ఇష్టమైన ప్రార్థనలు', isEn ? 'Your bookmarked prayers' : 'మీరు సేవ్ చేసిన ప్రార్థనలు');
       }
     }
 
-    function copyActiveTopicPrayer() {
-      const p = window._activeTopicSharePayload;
-      if (!p || !p.text) return;
-      copyTextSafely(p.text, STATE.lang === 'en' ? 'Verse & Prayer copied 📋' : 'వాక్యం & ప్రార్థన కాపీ చేయబడింది 📋');
+    function openPrayerCategory(catId) {
+      const cat = PRAYER_CATEGORIES.find((c) => c.id === catId);
+      if (!cat) return;
+      STATE.activePrayerCategory = catId;
+      STATE.previousPrayerScreen = 'topics';
+      const isEn = STATE.lang === 'en';
+      document.getElementById('prayer-screen-categories').classList.add('hidden');
+      document.getElementById('prayer-screen-detail').classList.add('hidden');
+      document.getElementById('prayer-screen-topics').classList.remove('hidden');
+      const list = DAILY_PRAYERS_DATA.filter((p) => p.category === catId);
+      renderPrayerTopicsList(list, isEn ? cat.titleEn : cat.titleTe, isEn ? cat.descEn : cat.descTe);
     }
 
-    function shareActiveTopicPrayer() {
-      const p = window._activeTopicSharePayload;
-      if (!p || !p.text) return;
-      shareTextSafely(p.text);
+    function handlePrayerSearch(val) {
+      const q = (val || '').trim().toLowerCase();
+      if (!q) {
+        setPrayerSubView('categories');
+        return;
+      }
+      const isEn = STATE.lang === 'en';
+      document.getElementById('prayer-screen-categories').classList.add('hidden');
+      document.getElementById('prayer-screen-detail').classList.add('hidden');
+      document.getElementById('prayer-screen-topics').classList.remove('hidden');
+      STATE.previousPrayerScreen = 'search';
+      const matches = DAILY_PRAYERS_DATA.filter((p) =>
+        p.titleEn.toLowerCase().includes(q) ||
+        p.titleTe.toLowerCase().includes(q) ||
+        p.descEn.toLowerCase().includes(q) ||
+        p.descTe.toLowerCase().includes(q)
+      );
+      renderPrayerTopicsList(matches, isEn ? 'Search Results' : 'శోధన ఫలితాలు', `"${val}"`);
+    }
+
+    function renderPrayerTopicsList(list, title, desc) {
+      document.getElementById('topics-header-title').textContent = title;
+      document.getElementById('topics-header-desc').textContent = desc;
+      document.getElementById('topics-count-badge').textContent = String(list.length);
+      const container = document.getElementById('prayer-topics-list');
+      const isEn = STATE.lang === 'en';
+      if (!list.length) {
+        container.innerHTML = `<p class="text-sm text-slate-500 col-span-full text-center py-8">${isEn ? 'No prayers found.' : 'ప్రార్థనలు కనుగొనబడలేదు.'}</p>`;
+        return;
+      }
+      container.innerHTML = list.map((p) => {
+        const isFav = (STATE.prayerFavorites || []).includes(p.id);
+        return `
+          <div onclick="openPrayerDetail('${p.id}')" class="cursor-pointer rounded-2xl bg-white dark:bg-navy-900 p-4 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-gold-500 transition space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="text-2xl shrink-0">${p.icon}</span>
+                <div class="min-w-0">
+                  <h4 class="font-bold text-sm sm:text-base text-navy-900 dark:text-white truncate">${escapeHtml(isEn ? p.titleEn : p.titleTe)}</h4>
+                  <p class="text-[11px] text-gold-600 dark:text-gold-400 font-semibold">${escapeHtml(isEn ? p.titleTe : p.titleEn)}</p>
+                </div>
+              </div>
+              <span class="text-sm">${isFav ? '❤️' : '🤍'}</span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">${escapeHtml(isEn ? p.descEn : p.descTe)}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openPrayerOfTheDay() {
+      STATE.previousPrayerScreen = 'categories';
+      openPrayerDetail(STATE.prayerOfTheDayId);
+    }
+
+    function openPrayerDetail(prayerId) {
+      stopPrayerAudio();
+      const p = DAILY_PRAYERS_DATA.find((x) => x.id === prayerId);
+      if (!p) return;
+      STATE.activePrayerId = p.id;
+      const cat = PRAYER_CATEGORIES.find((c) => c.id === p.category);
+      const isEn = STATE.prayerLang === 'en';
+
+      document.getElementById('prayer-screen-categories').classList.add('hidden');
+      document.getElementById('prayer-screen-topics').classList.add('hidden');
+      document.getElementById('prayer-screen-detail').classList.remove('hidden');
+
+      document.getElementById('detail-prayer-icon').textContent = p.icon;
+      document.getElementById('detail-prayer-cat').textContent = cat ? (isEn ? cat.titleEn : cat.titleTe) : '';
+      document.getElementById('detail-prayer-title').textContent = isEn ? p.titleEn : p.titleTe;
+      document.getElementById('detail-prayer-subtitle').textContent = isEn ? p.titleTe : p.titleEn;
+      document.getElementById('detail-prayer-desc').textContent = isEn ? p.descEn : p.descTe;
+      document.getElementById('detail-prayer-reflection').textContent = isEn ? p.reflectionEn : p.reflectionTe;
+
+      const isFav = (STATE.prayerFavorites || []).includes(p.id);
+      document.getElementById('detail-fav-btn').textContent = isFav ? (isEn ? '❤️ Saved' : '❤️ సేవ్ అయింది') : (isEn ? '🤍 Save' : '🤍 సేవ్');
+
+      document.getElementById('prayer-lang-te').className = !isEn ? 'px-2.5 py-1 rounded-lg bg-navy-900 text-white' : 'px-2.5 py-1 rounded-lg text-slate-600 dark:text-slate-300';
+      document.getElementById('prayer-lang-en').className = isEn ? 'px-2.5 py-1 rounded-lg bg-navy-900 text-white' : 'px-2.5 py-1 rounded-lg text-slate-600 dark:text-slate-300';
+
+      const bodyText = isEn ? p.prayerEn : p.prayerTe;
+      const sentences = bodyText.split(/(?<=[.!?])\s+/).filter(Boolean);
+      document.getElementById('detail-prayer-body').innerHTML = sentences
+        .map((s, idx) => `<span id="prayer-sent-${idx}" class="inline transition-colors rounded px-0.5">${escapeHtml(s)} </span>`)
+        .join('');
+
+      document.getElementById('detail-prayer-verses').innerHTML = (p.verses || []).map((v) => {
+        let label = v.ref;
+        if (isEn && typeof BOOKS_66 !== 'undefined') {
+          const bk = BOOKS_66.find((b) => b.id === v.bookId);
+          const refNum = (v.ref.match(/\d+[:\-\d]*/) || [String(v.ch)])[0];
+          if (bk) label = `${bk.en} ${refNum}`;
+        }
+        return `
+        <button onclick="chooseChapterFromPicker(${v.bookId}, ${v.ch})" class="px-3 py-1.5 rounded-xl bg-gold-100 dark:bg-navy-800 text-navy-900 dark:text-gold-400 text-xs font-bold hover:border-gold-500 border border-gold-500/30">
+          📖 ${escapeHtml(label)} →
+        </button>
+      `;
+      }).join('');
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function backFromPrayerDetail() {
+      stopPrayerAudio();
+      if (STATE.previousPrayerScreen === 'topics' && STATE.activePrayerCategory) {
+        openPrayerCategory(STATE.activePrayerCategory);
+      } else if (STATE.previousPrayerScreen === 'favorites') {
+        setPrayerSubView('favorites');
+      } else {
+        setPrayerSubView('categories');
+      }
+    }
+
+    function setPrayerLang(lang) {
+      STATE.prayerLang = lang === 'en' ? 'en' : 'te';
+      if (STATE.activePrayerId) openPrayerDetail(STATE.activePrayerId);
+    }
+
+    function togglePrayerFavorite(prayerId) {
+      if (!prayerId) return;
+      const favs = Array.isArray(STATE.prayerFavorites) ? STATE.prayerFavorites : [];
+      const idx = favs.indexOf(prayerId);
+      if (idx >= 0) favs.splice(idx, 1);
+      else favs.push(prayerId);
+      STATE.prayerFavorites = favs;
+      localStorage.setItem('tb_prayer_favs', JSON.stringify(favs));
+      updatePrayerFavBadge();
+      if (STATE.activePrayerId === prayerId) {
+        const isEn = STATE.prayerLang === 'en';
+        document.getElementById('detail-fav-btn').textContent = idx < 0 ? (isEn ? '❤️ Saved' : '❤️ సేవ్ అయింది') : (isEn ? '🤍 Save' : '🤍 సేవ్');
+      }
+      showToast(idx < 0 ? 'ప్రార్థన సేవ్ చేయబడింది ❤️' : 'సేవ్ నుండి తొలగించబడింది');
+    }
+
+    function sharePrayerById(prayerId) {
+      const p = DAILY_PRAYERS_DATA.find((x) => x.id === prayerId);
+      if (!p) return;
+      const isEn = STATE.prayerLang === 'en';
+      const title = isEn ? p.titleEn : `${p.titleTe} (${p.titleEn})`;
+      const body = isEn ? p.prayerEn : p.prayerTe;
+      const msg = `🙏 ${title}\n\n${body}\n\nhttps://holy-bible-umber.vercel.app/`;
+      shareTextSafely(msg);
+    }
+
+    let prayerAudioToken = 0;
+    let isPrayerAudioPlaying = false;
+    let isPrayerAudioPaused = false;
+    let prayerAudioSentIdx = 0;
+    let prayerAudioSentences = [];
+
+    function quickPlayPOTD() {
+      openPrayerOfTheDay();
+      setTimeout(playOrResumePrayerAudio, 150);
+    }
+
+    function playOrResumePrayerAudio() {
+      if (!('speechSynthesis' in window)) {
+        showToast('ఈ బ్రౌజర్‌లో ఆడియో సదుపాయం లేదు');
+        return;
+      }
+      const p = DAILY_PRAYERS_DATA.find((x) => x.id === STATE.activePrayerId);
+      if (!p) return;
+
+      if (isPrayerAudioPlaying && isPrayerAudioPaused) {
+        isPrayerAudioPaused = false;
+        if (window.speechSynthesis.paused) {
+          window.speechSynthesis.resume();
+        } else {
+          speakNextPrayerSentence();
+        }
+        updatePrayerAudioUI();
+        return;
+      }
+
+      stopPrayerAudio();
+      const bodyText = STATE.prayerLang === 'en' ? p.prayerEn : p.prayerTe;
+      prayerAudioSentences = bodyText.split(/(?<=[.!?])\s+/).filter(Boolean);
+      prayerAudioSentIdx = 0;
+      isPrayerAudioPlaying = true;
+      isPrayerAudioPaused = false;
+      updatePrayerAudioUI();
+      speakNextPrayerSentence();
+    }
+
+    function speakNextPrayerSentence() {
+      if (!isPrayerAudioPlaying || isPrayerAudioPaused || prayerAudioSentIdx >= prayerAudioSentences.length) {
+        if (prayerAudioSentIdx >= prayerAudioSentences.length) stopPrayerAudio();
+        return;
+      }
+      document.querySelectorAll('#detail-prayer-body span').forEach((el) => el.classList.remove('bg-gold-100', 'dark:bg-navy-800'));
+      const curEl = document.getElementById(`prayer-sent-${prayerAudioSentIdx}`);
+      if (curEl) curEl.classList.add('bg-gold-100', 'dark:bg-navy-800');
+
+      const token = ++prayerAudioToken;
+      const utter = new SpeechSynthesisUtterance(prayerAudioSentences[prayerAudioSentIdx]);
+      const lang = STATE.prayerLang === 'en' ? 'en' : 'te';
+      const voice = getBestSpeechVoice(lang);
+      if (voice) {
+        utter.voice = voice;
+        utter.lang = voice.lang || (lang === 'en' ? 'en-US' : 'te-IN');
+      } else {
+        utter.lang = lang === 'en' ? 'en-US' : 'te-IN';
+      }
+      utter.rate = STATE.audioRate || 1.0;
+      utter.onend = () => {
+        if (token !== prayerAudioToken || !isPrayerAudioPlaying || isPrayerAudioPaused) return;
+        prayerAudioSentIdx += 1;
+        setTimeout(speakNextPrayerSentence, 120);
+      };
+      utter.onerror = () => {
+        if (token !== prayerAudioToken) return;
+        stopPrayerAudio();
+      };
+      window.speechSynthesis.speak(utter);
+    }
+
+    function pausePrayerAudio() {
+      if (!isPrayerAudioPlaying || isPrayerAudioPaused) return;
+      isPrayerAudioPaused = true;
+      if ('speechSynthesis' in window) window.speechSynthesis.pause();
+      updatePrayerAudioUI();
+    }
+
+    function restartPrayerAudio() {
+      stopPrayerAudio();
+      playOrResumePrayerAudio();
+    }
+
+    function stopPrayerAudio() {
+      isPrayerAudioPlaying = false;
+      isPrayerAudioPaused = false;
+      prayerAudioToken += 1;
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      document.querySelectorAll('#detail-prayer-body span').forEach((el) => el.classList.remove('bg-gold-100', 'dark:bg-navy-800'));
+      updatePrayerAudioUI();
+    }
+
+    function cycleAudioSpeed() {
+      const speeds = [0.75, 1.0, 1.25, 1.5];
+      const idx = speeds.indexOf(STATE.audioRate);
+      STATE.audioRate = speeds[(idx + 1) % speeds.length];
+      const btn = document.getElementById('audio-speed-btn');
+      if (btn) btn.textContent = `${STATE.audioRate}x`;
+      if (isPrayerAudioPlaying && !isPrayerAudioPaused) {
+        prayerAudioToken += 1;
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        speakNextPrayerSentence();
+      }
+    }
+
+    function updatePrayerAudioUI() {
+      const btn = document.getElementById('audio-play-btn');
+      if (!btn) return;
+      if (isPrayerAudioPlaying && !isPrayerAudioPaused) {
+        btn.innerHTML = '<span>🔊</span> <span>వినబడుతోంది...</span>';
+      } else if (isPrayerAudioPlaying && isPrayerAudioPaused) {
+        btn.innerHTML = '<span>▶</span> <span>కొనసాగించు (Resume)</span>';
+      } else {
+        btn.innerHTML = '<span>▶</span> <span>వినండి (Play)</span>';
+      }
     }
 
     async function renderAppShareBanner() {
