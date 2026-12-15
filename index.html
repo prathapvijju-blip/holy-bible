@@ -322,7 +322,7 @@
   <main class="flex-1 max-w-5xl w-full mx-auto px-4 pt-5 pb-24">
 
     <!-- ==================== 1. HOME VIEW ==================== -->
-    <section id="view-home" class="space-y-4 animate-fade">
+    <section id="view-home" class="space-y-3 animate-fade">
       <!-- Daily Verse Hero Card with Atmospheric Imagery -->
       <div class="relative overflow-hidden rounded-2xl bg-navy-900 text-white shadow-lg border border-gold-500/40">
         <!-- Dedicated Cloudinary Asset (llaiexhs/bible/sunrise) + Crisp Biblical Sunrise SVG Fallback -->
@@ -335,8 +335,8 @@
         />
         <div class="absolute inset-0 bg-gradient-to-br from-navy-950/80 via-navy-900/65 to-navy-800/55 pointer-events-none"></div>
 
-        <div class="relative p-4 sm:p-6">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <div class="relative p-3.5 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
             <span class="inline-flex items-center gap-1.5 text-gold-400 font-bold text-xs sm:text-sm tracking-wide">
               <span>✨</span>
               <span data-te="నేటి వాక్యము" data-en="Verse of the Day">నేటి వాక్యము</span>
@@ -344,22 +344,20 @@
             <span id="daily-date-badge" class="text-[11px] bg-white/10 backdrop-blur px-2.5 py-0.5 rounded-full text-slate-200 shrink-0"></span>
           </div>
 
-          <p id="daily-verse-text" class="font-teluguSerif text-base sm:text-xl leading-relaxed text-white mb-2 break-words">
-            "దేవుడు లోకమును ఎంతో ప్రేమించెను. కాగా ఆయన తన అద్వితీయకుమారునిగా పుట్టిన వానియందు విశ్వాసముంచు ప్రతివాడును నశింపక నిత్యజీవము పొందునట్లు ఆయనను అనుగ్రహించెను."
+          <p class="font-teluguSerif text-sm sm:text-lg leading-snug sm:leading-relaxed text-white mb-2 break-words" style="display: flow-root;">
+            <span id="daily-verse-text">"దేవుడు లోకమును ఎంతో ప్రేమించెను. కాగా ఆయన తన అద్వితీయకుమారునిగా పుట్టిన వానియందు విశ్వాసముంచు ప్రతివాడును నశింపక నిత్యజీవము పొందునట్లు ఆయనను అనుగ్రహించెను."</span>
+            <span id="daily-verse-ref" class="text-gold-400 font-bold text-xs sm:text-sm whitespace-nowrap" style="float: right; margin-left: 8px; margin-top: 2px;">యోహాను సువార్త 3:16</span>
           </p>
-          <p id="daily-verse-ref" class="text-gold-400 font-bold text-sm sm:text-base mb-2.5">
-            యోహాను సువార్త 3:16
-          </p>
-          <p id="daily-encouragement-text" class="text-xs sm:text-sm text-slate-200/95 leading-relaxed pt-2 mb-3 border-t border-white/15 italic"></p>
+          <p id="daily-encouragement-text" class="text-[11px] sm:text-xs text-slate-200/95 leading-snug pt-1.5 mb-2.5 border-t border-white/15 italic"></p>
 
-          <div class="flex flex-wrap gap-2">
-            <button onclick="copyDailyVerse()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition">
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;">
+            <button onclick="copyDailyVerse()" class="px-2 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1 whitespace-nowrap transition">
               <span>📋</span> <span data-te="కాపీ" data-en="Copy">కాపీ</span>
             </button>
-            <button onclick="shareDailyVerseText()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition">
-              <span>📤</span> <span data-te="WhatsApp షేర్" data-en="WhatsApp Share">WhatsApp షేర్</span>
+            <button onclick="shareDailyVerseText()" class="px-2 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1 whitespace-nowrap transition">
+              <span>📤</span> <span data-te="WhatsApp" data-en="WhatsApp">WhatsApp</span>
             </button>
-            <button onclick="openDailyStatusCard()" class="px-3 py-1.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-900 text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow transition">
+            <button onclick="openDailyStatusCard()" class="px-2 py-1.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-900 text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 whitespace-nowrap shadow transition">
               <span>🖼️</span> <span>Status Card</span>
             </button>
           </div>
@@ -513,14 +511,16 @@
       </div>
 
       <!-- Daily Topical Verses (Rotates Daily) -->
-      <div class="rounded-2xl bg-white dark:bg-navy-900 p-4 border border-slate-200 dark:border-slate-800 shadow-sm space-y-2.5">
+      <div class="rounded-2xl bg-white dark:bg-navy-900 p-3.5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-2">
         <div class="flex items-center justify-between gap-2">
           <h3 class="font-bold text-sm sm:text-base text-navy-900 dark:text-gold-400" data-te="🙏 ప్రార్థనలు & అవసరాల వాక్యాలు" data-en="🙏 Short Prayers & Topical Verses">
             🙏 ప్రార్థనలు & అవసరాల వాక్యాలు
           </h3>
-          <span class="text-[11px] font-semibold text-slate-400" data-te="రోజూ మారును" data-en="Rotates Daily">రోజూ మారును</span>
+          <button onclick="toggleAllDailyTopics()" id="btn-topics-more" data-te="మరిన్ని →" data-en="More →" class="text-xs font-bold text-gold-600 dark:text-gold-400 hover:underline px-2 py-1 rounded-lg shrink-0">
+            మరిన్ని →
+          </button>
         </div>
-        <div id="topical-pills" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+        <div id="topical-pills" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
         <div id="topical-verse-card" class="hidden rounded-xl bg-ivory dark:bg-navy-950 border border-gold-500/30 p-3 space-y-2"></div>
       </div>
 
@@ -2196,6 +2196,28 @@
       if (audioSleepMode === 'chapter') clearAudioSleepTimer();
     }
 
+    function splitSpeechIntoPhrases(text) {
+      const cleaned = String(text || '').trim();
+      if (!cleaned) return [];
+      const segments = cleaned.split(/(?<=[,;:.!?])\s+/).filter(Boolean);
+      const chunks = [];
+      segments.forEach((seg) => {
+        const words = seg.trim().split(/\s+/).filter(Boolean);
+        if (words.length <= 4) {
+          if (words.length) chunks.push(words.join(' '));
+          return;
+        }
+        let i = 0;
+        while (i < words.length) {
+          const remaining = words.length - i;
+          const size = remaining === 5 ? 3 : (remaining <= 4 ? remaining : 4);
+          chunks.push(words.slice(i, i + size).join(' '));
+          i += size;
+        }
+      });
+      return chunks.length ? chunks : [cleaned];
+    }
+
     function speakNextVerse() {
       if (!isAudioPlaying || isAudioPaused || audioVerseIdx >= audioQueue.length) {
         if (audioVerseIdx >= audioQueue.length && isAudioPlaying) handleAudioQueueFinished();
@@ -2214,33 +2236,52 @@
 
       const token = ++activeSpeechToken;
       const speechText = normalizeTeluguForSpeech(v.text);
+      const chunks = splitSpeechIntoPhrases(speechText);
       const speechLang = STATE.lang === 'en' ? 'en-US' : 'te-IN';
       const speechRate = STATE.audioSpeed || 1.0;
-
-      const utter = new SpeechSynthesisUtterance(speechText);
       const bestVoice = getBestSpeechVoice(STATE.lang);
-      if (bestVoice) {
-        utter.voice = bestVoice;
-        utter.lang = bestVoice.lang || speechLang;
-      } else {
-        utter.lang = speechLang;
-      }
-      utter.rate = speechRate;
-      utter.pitch = 1.0;
+      let chunkIdx = 0;
 
-      utter.onend = () => {
+      const speakChunk = () => {
         if (token !== activeSpeechToken || !isAudioPlaying || isAudioPaused) return;
-        audioVerseIdx += 1;
-        audioNextTimer = setTimeout(speakNextVerse, 220);
+        if (chunkIdx >= chunks.length) {
+          audioVerseIdx += 1;
+          audioNextTimer = setTimeout(speakNextVerse, 280);
+          return;
+        }
+
+        const utter = new SpeechSynthesisUtterance(chunks[chunkIdx]);
+        if (bestVoice) {
+          utter.voice = bestVoice;
+          utter.lang = bestVoice.lang || speechLang;
+        } else {
+          utter.lang = speechLang;
+        }
+        utter.rate = speechRate;
+        utter.pitch = 1.0;
+
+        utter.onend = () => {
+          if (token !== activeSpeechToken || !isAudioPlaying || isAudioPaused) return;
+          chunkIdx += 1;
+          const pauseMs = chunkIdx < chunks.length ? 260 : 280;
+          if (chunkIdx < chunks.length) {
+            audioNextTimer = setTimeout(speakChunk, pauseMs);
+          } else {
+            audioVerseIdx += 1;
+            audioNextTimer = setTimeout(speakNextVerse, pauseMs);
+          }
+        };
+        utter.onerror = (e) => {
+          if (token !== activeSpeechToken) return;
+          if (e && (e.error === 'canceled' || e.error === 'interrupted')) return;
+          console.warn('Speech synthesis error:', e && e.error);
+          isAudioPaused = true;
+          updateAudioPlayerBar();
+        };
+        window.speechSynthesis.speak(utter);
       };
-      utter.onerror = (e) => {
-        if (token !== activeSpeechToken) return;
-        if (e && (e.error === 'canceled' || e.error === 'interrupted')) return;
-        console.warn('Speech synthesis error:', e && e.error);
-        isAudioPaused = true;
-        updateAudioPlayerBar();
-      };
-      window.speechSynthesis.speak(utter);
+
+      speakChunk();
     }
 
     function setAudioSpeed(val) {
@@ -4444,6 +4485,27 @@
     ];
     let activeTopicId = '';
     let activeTopicOffset = 0;
+    let showAllTopicPills = false;
+
+    function toggleAllDailyTopics() {
+      showAllTopicPills = !showAllTopicPills;
+      const el = document.getElementById('topical-pills');
+      const btn = document.getElementById('btn-topics-more');
+      const isEn = STATE.lang === 'en';
+      if (el) {
+        el.className = showAllTopicPills
+          ? 'flex flex-wrap gap-1.5 pb-0.5'
+          : 'flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5';
+      }
+      if (btn) {
+        btn.textContent = showAllTopicPills
+          ? (isEn ? 'Less ↑' : 'తక్కువ ↑')
+          : (isEn ? 'More →' : 'మరిన్ని →');
+      }
+      if (showAllTopicPills && !activeTopicId) {
+        selectDailyTopic(DAILY_TOPICS[0].id);
+      }
+    }
 
     function getDayOfYearIndex() {
       const now = new Date();
@@ -4498,9 +4560,11 @@
         const bookLabel = bookMeta ? (isEn ? bookMeta.en : `${bookMeta.te} (${bookMeta.en})`) : '';
         const verseText = vObj ? vObj.text : '';
         const prayerPool = isEn ? topic.prayersEn : topic.prayersTe;
-        const prayerText = Array.isArray(prayerPool) && prayerPool.length
-          ? prayerPool[(getDayOfYearIndex() + activeTopicOffset) % prayerPool.length]
-          : '';
+        const prayerIdx = (getDayOfYearIndex() + activeTopicOffset) % (prayerPool ? prayerPool.length : 1);
+        const prayerText = Array.isArray(prayerPool) && prayerPool.length ? prayerPool[prayerIdx] : '';
+        window._activeTopicSharePayload = {
+          text: `"${verseText}"\n— ${bookLabel} ${refObj.c}:${refObj.v}\n\n🙏 ${isEn ? 'Short Prayer' : 'చిన్న ప్రార్థన'}:\n${prayerText}\n\nhttps://holy-bible-umber.vercel.app/`
+        };
         card.innerHTML = `
           <p class="telugu-scripture text-sm sm:text-base text-slate-800 dark:text-slate-100 leading-relaxed">"${escapeHtml(verseText)}"</p>
           <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
@@ -4511,8 +4575,14 @@
             </div>
           </div>
           ${prayerText ? `
-            <div class="mt-2 pt-2 border-t border-gold-500/25 space-y-1">
-              <p class="text-[11px] font-bold text-gold-700 dark:text-gold-400">${isEn ? '🙏 Short Prayer' : '🙏 చిన్న ప్రార్థన'}</p>
+            <div class="mt-2 pt-2 border-t border-gold-500/25 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <p class="text-[11px] font-bold text-gold-700 dark:text-gold-400">${isEn ? '🙏 Short Prayer' : '🙏 చిన్న ప్రార్థన'}</p>
+                <div class="flex gap-1.5">
+                  <button onclick="copyActiveTopicPrayer()" class="px-2 py-0.5 rounded-md bg-slate-200/80 dark:bg-navy-800 text-[11px] font-semibold">📋 ${isEn ? 'Copy' : 'కాపీ'}</button>
+                  <button onclick="shareActiveTopicPrayer()" class="px-2 py-0.5 rounded-md bg-gold-500/90 text-navy-900 text-[11px] font-bold">📤 ${isEn ? 'Share' : 'షేర్'}</button>
+                </div>
+              </div>
               <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 italic leading-relaxed">${escapeHtml(prayerText)}</p>
             </div>
           ` : ''}
@@ -4520,6 +4590,18 @@
       } catch (e) {
         card.innerHTML = `<p class="text-xs text-red-500">${isEn ? 'Unable to load verse.' : 'వాక్యం లోడ్ చేయలేకపోయాము.'}</p>`;
       }
+    }
+
+    function copyActiveTopicPrayer() {
+      const p = window._activeTopicSharePayload;
+      if (!p || !p.text) return;
+      copyTextSafely(p.text, STATE.lang === 'en' ? 'Verse & Prayer copied 📋' : 'వాక్యం & ప్రార్థన కాపీ చేయబడింది 📋');
+    }
+
+    function shareActiveTopicPrayer() {
+      const p = window._activeTopicSharePayload;
+      if (!p || !p.text) return;
+      shareTextSafely(p.text);
     }
 
     async function renderAppShareBanner() {
