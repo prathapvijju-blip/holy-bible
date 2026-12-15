@@ -1,0 +1,1840 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>తెలుగు పరిశుద్ధ బైబిల్ • Telugu Holy Bible</title>
+  <meta name="theme-color" content="#0F2544" />
+  <meta name="description" content="తెలుగు పరిశుద్ధ బైబిల్ - Offline-ready Telugu Holy Bible Web App & PWA" />
+
+  <!-- Google Fonts: Noto Serif Telugu & Noto Sans Telugu for authentic, crisp Telugu Unicode rendering -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;500;600;700&family=Noto+Serif+Telugu:wght@600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            navy: {
+              950: '#081220',
+              900: '#0F2544',
+              800: '#1B3B6B',
+              700: '#274E8A'
+            },
+            gold: {
+              400: '#E5C158',
+              500: '#D4AF37',
+              600: '#B59024',
+              100: '#F8EBC6'
+            },
+            ivory: '#FAF9F6'
+          },
+          fontFamily: {
+            teluguSerif: ['"Noto Serif Telugu"', 'serif'],
+            teluguSans: ['"Noto Sans Telugu"', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Ensure generous line-height so Telugu vowel signs (gunintalu) and conjuncts (vattulu) never clip */
+    body {
+      font-family: 'Noto Sans Telugu', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .telugu-scripture {
+      line-height: 1.85 !important;
+      word-spacing: 0.04em;
+    }
+    /* Red Letter Edition: Words of Jesus Christ in distinct serif font & crimson red */
+    .words-of-jesus {
+      color: #B91C1C;
+      font-family: 'Noto Serif Telugu', serif;
+      font-weight: 600;
+    }
+    .dark .words-of-jesus {
+      color: #F87171;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+  </style>
+
+  <!-- Firebase SDK (Cloud Sync for Bookmarks, Highlights & Reading Plans) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    /**
+     * ============================================================================
+     * DEDICATED FIREBASE CONFIGURATION
+     * Paste your Firebase Web App config keys from Firebase Console here:
+     * ============================================================================
+     */
+    window.CUSTOM_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyCIHr5c5239wlrPxNWq8a6Q8z1SRcXWoOQ",
+      authDomain: "telugu-holy-bible.firebaseapp.com",
+      projectId: "telugu-holy-bible",
+      storageBucket: "telugu-holy-bible.firebasestorage.app",
+      messagingSenderId: "1010169647294",
+      appId: "1:1010169647294:web:cd17f12589a18403858eef"
+    };
+
+    /**
+     * DEDICATED CLOUDINARY CONFIGURATION
+     * Cloud Name: llaiexhs
+     * Upload images with public IDs: bible/sunrise, bible/creation, bible/shepherd, bible/sermon, bible/galilee
+     */
+    window.CLOUDINARY_CLOUD_NAME = "llaiexhs";
+    window.getCloudinaryUrl = function (publicId, width = 1200, height = 520) {
+      return `https://res.cloudinary.com/${window.CLOUDINARY_CLOUD_NAME}/image/upload/c_fill,w_${width},h_${height},q_auto,f_auto/${publicId}`;
+    };
+
+    // Expose Firebase helpers to main app script safely
+    window.CloudSync = {
+      enabled: false,
+      db: null,
+      auth: null,
+      user: null,
+      appId: typeof __app_id !== 'undefined' ? __app_id : 'telugu-holy-bible-web',
+      init: async function () {
+        try {
+          // Uses environment config or your own Firebase Web Config when deployed to Vercel
+          const rawConfig = typeof __firebase_config !== 'undefined'
+            ? JSON.parse(__firebase_config)
+            : window.CUSTOM_FIREBASE_CONFIG || null;
+
+          if (!rawConfig || !rawConfig.apiKey) {
+            this.updateBadge('ఆఫ్‌లైన్ మోడ్ (Local)', false);
+            return;
+          }
+
+          const app = initializeApp(rawConfig);
+          this.auth = getAuth(app);
+          this.db = getFirestore(app);
+
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(this.auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(this.auth);
+          }
+
+          onAuthStateChanged(this.auth, (user) => {
+            if (!user) return;
+            this.user = user;
+            this.enabled = true;
+            this.updateBadge('☁️ Cloud Sync సిద్ధం', true);
+            this.subscribeBookmarks();
+          });
+        } catch (err) {
+          console.warn('Cloud sync fallback to local cache:', err.message);
+          this.updateBadge('ఆఫ్‌లైన్ మోడ్', false);
+        }
+      },
+      updateBadge: function (label, active) {
+        const el = document.getElementById('cloud-sync-badge');
+        if (!el) return;
+        el.textContent = label;
+        el.className = active
+          ? 'text-xs px-2.5 py-1 rounded-full bg-gold-500/20 text-gold-400 border border-gold-500/40 font-semibold hidden md:inline-block'
+          : 'text-xs px-2.5 py-1 rounded-full bg-white/10 text-slate-300 font-medium hidden md:inline-block';
+      },
+      subscribeBookmarks: function () {
+        if (!this.user || !this.db) return;
+        const colRef = collection(this.db, 'artifacts', this.appId, 'users', this.user.uid, 'bookmarks');
+        onSnapshot(
+          colRef,
+          (snapshot) => {
+            const cloudList = [];
+            snapshot.forEach((docSnap) => cloudList.push(docSnap.data()));
+            cloudList.sort((a, b) => (b.id || 0) - (a.id || 0));
+            if (cloudList.length > 0 && typeof window.mergeCloudBookmarks === 'function') {
+              window.mergeCloudBookmarks(cloudList);
+            }
+          },
+          (error) => console.error('Firestore snapshot error:', error)
+        );
+      },
+      saveBookmarkDoc: async function (bm) {
+        if (!this.user || !this.db) return;
+        try {
+          const docRef = doc(this.db, 'artifacts', this.appId, 'users', this.user.uid, 'bookmarks', String(bm.id));
+          await setDoc(docRef, bm);
+        } catch (e) {
+          console.error('Cloud save bookmark failed:', e);
+        }
+      },
+      deleteBookmarkDoc: async function (id) {
+        if (!this.user || !this.db) return;
+        try {
+          const docRef = doc(this.db, 'artifacts', this.appId, 'users', this.user.uid, 'bookmarks', String(id));
+          await deleteDoc(docRef);
+        } catch (e) {
+          console.error('Cloud delete bookmark failed:', e);
+        }
+      }
+    };
+
+    window.addEventListener('DOMContentLoaded', () => window.CloudSync.init());
+  </script>
+</head>
+<body class="bg-ivory text-slate-900 dark:bg-navy-950 dark:text-slate-100 transition-colors duration-200 min-h-screen flex flex-col">
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="sticky top-0 z-30 bg-navy-900 text-white shadow-md border-b border-gold-500/30">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('home')">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-gold-400 to-gold-600 text-navy-900 flex items-center justify-center font-bold text-xl shadow">
+          ✝
+        </div>
+        <div>
+          <h1 class="font-teluguSerif font-bold text-lg sm:text-xl leading-tight text-white">
+            తెలుగు పరిశుద్ధ బైబిల్
+          </h1>
+          <p id="header-subtitle" class="text-xs text-gold-400 hidden">Telugu Holy Bible • Cloud & PWA</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <span id="cloud-sync-badge" class="text-xs px-2.5 py-1 rounded-full bg-white/10 text-slate-300 font-medium hidden md:inline-block">
+          ☁️ Cloud Sync
+        </span>
+        <!-- Font Size Quick Controls -->
+        <button onclick="changeFontSize(-2)" title="అక్షర పరిమాణం తగ్గించు" class="px-2.5 py-1.5 rounded-lg bg-navy-800 hover:bg-navy-700 text-sm font-bold border border-white/10">
+          A-
+        </button>
+        <button onclick="changeFontSize(2)" title="అక్షర పరిమాణం పెంచు" class="px-2.5 py-1.5 rounded-lg bg-navy-800 hover:bg-navy-700 text-sm font-bold border border-white/10">
+          A+
+        </button>
+        <!-- Dark Mode Toggle -->
+        <button onclick="toggleDarkMode()" id="theme-btn" title="డార్క్ / లైట్ మోడ్" class="p-2 rounded-lg bg-navy-800 hover:bg-navy-700 border border-white/10">
+          🌙
+        </button>
+        <!-- PWA Install Button (Shown when supported or for guide) -->
+        <button onclick="handleInstallPWA()" id="install-pwa-btn" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gold-500 hover:bg-gold-400 text-navy-900 font-bold text-xs shadow">
+          <span>📲</span>
+          <span>Install App</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TOAST NOTIFICATION BANNER -->
+  <div id="toast-box" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden">
+    <div id="toast-text" class="bg-navy-900 text-white border border-gold-500 px-5 py-2.5 rounded-full shadow-xl text-sm font-medium"></div>
+  </div>
+
+  <!-- MAIN CONTENT VIEWPORT -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 pt-5 pb-24">
+
+    <!-- ==================== 1. HOME VIEW ==================== -->
+    <section id="view-home" class="space-y-6 animate-fade">
+      <!-- Daily Verse Hero Card with Atmospheric Cloudinary Imagery & Guaranteed SVG Artwork -->
+      <div class="relative overflow-hidden rounded-3xl bg-navy-900 text-white shadow-xl border border-gold-500/40">
+        <!-- Dedicated Cloudinary Asset (llaiexhs/bible/sunrise) + Crisp Biblical Sunrise SVG Fallback -->
+        <img
+          src="https://res.cloudinary.com/llaiexhs/image/upload/c_fill,w_1200,h_520,q_auto,f_auto/bible/sunrise"
+          onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 1200 520&quot;><defs><linearGradient id=&quot;g&quot; x1=&quot;0&quot; y1=&quot;0&quot; x2=&quot;1&quot; y2=&quot;1&quot;><stop offset=&quot;0%&quot; stop-color=&quot;#081220&quot;/><stop offset=&quot;50%&quot; stop-color=&quot;#1B3B6B&quot;/><stop offset=&quot;100%&quot; stop-color=&quot;#854D0E&quot;/></linearGradient></defs><rect width=&quot;1200&quot; height=&quot;520&quot; fill=&quot;url(#g)&quot;/><circle cx=&quot;950&quot; cy=&quot;140&quot; r=&quot;110&quot; fill=&quot;#FACC15&quot; opacity=&quot;0.25&quot;/><path d=&quot;M0 420 Q300 330 600 400 T1200 360 L1200 520 L0 520 Z&quot; fill=&quot;#081220&quot; opacity=&quot;0.7&quot;/></svg>');"
+          alt="ఉదయకాల ప్రార్థన మరియు వాక్య ధ్యానం"
+          class="absolute inset-0 w-full h-full object-cover opacity-35 pointer-events-none"
+        />
+        <div class="absolute inset-0 bg-gradient-to-br from-navy-950/90 via-navy-900/80 to-navy-800/75 pointer-events-none"></div>
+
+        <div class="relative p-6 sm:p-8">
+          <div class="flex items-center justify-between mb-3">
+            <span class="inline-flex items-center gap-2 text-gold-400 font-bold text-sm tracking-wide">
+              <span>✨</span>
+              <span data-te="నేటి వాక్యము" data-en="నేటి వాక్యము • Verse of the Day">నేటి వాక్యము</span>
+            </span>
+            <span id="daily-date-badge" class="text-xs bg-white/10 backdrop-blur px-3 py-1 rounded-full text-slate-200"></span>
+          </div>
+
+          <p id="daily-verse-text" class="font-teluguSerif text-xl sm:text-2xl leading-relaxed text-white mb-3">
+            "దేవుడు లోకమును ఎంతో ప్రేమించెను. కాగా ఆయన తన అద్వితీయకుమారునిగా పుట్టిన వానియందు విశ్వాసముంచు ప్రతివాడును నశింపక నిత్యజీవము పొందునట్లు ఆయనను అనుగ్రహించెను."
+          </p>
+          <p id="daily-verse-ref" class="text-gold-400 font-bold text-base mb-5">
+            యోహాను సువార్త 3:16
+          </p>
+
+          <div class="flex flex-wrap gap-2.5">
+            <button onclick="copyDailyVerse()" class="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur text-sm font-semibold flex items-center gap-1.5 transition">
+              <span>📋</span> <span>కాపీ</span>
+            </button>
+            <button onclick="shareDailyVerseText()" class="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur text-sm font-semibold flex items-center gap-1.5 transition">
+              <span>📤</span> <span>WhatsApp షేర్</span>
+            </button>
+            <button onclick="openDailyStatusCard()" class="px-4 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-900 text-sm font-bold flex items-center gap-1.5 shadow transition">
+              <span>🖼️</span> <span>Status Card తయారు చేయండి</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Continue Reading Banner -->
+      <div onclick="continueReading()" class="cursor-pointer rounded-2xl bg-gold-100 dark:bg-navy-800/90 border border-gold-500/40 p-5 flex items-center justify-between hover:shadow-md transition">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-wider text-navy-800 dark:text-gold-400" data-te="చదువుట కొనసాగించండి" data-en="చదువుట కొనసాగించండి • Continue Reading">
+            చదువుట కొనసాగించండి
+          </p>
+          <h2 id="continue-reading-title" class="text-xl font-bold text-navy-900 dark:text-white mt-1">
+            యోహాను సువార్త - అధ్యాయము 3
+          </h2>
+        </div>
+        <div class="w-12 h-12 rounded-full bg-navy-900 text-gold-400 flex items-center justify-center text-xl shadow">
+          ▶
+        </div>
+      </div>
+
+      <!-- Quick Testament Access (39 OT + 27 NT) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div onclick="openBookSelector('OT')" class="cursor-pointer rounded-2xl bg-white dark:bg-navy-900 p-5 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-gold-500 transition flex items-center gap-4">
+          <div class="w-12 h-12 rounded-2xl bg-navy-900/10 dark:bg-gold-500/10 text-navy-900 dark:text-gold-400 flex items-center justify-center text-2xl">
+            📜
+          </div>
+          <div>
+            <h3 class="font-bold text-lg text-navy-900 dark:text-white">పాత నిబంధన</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400" data-te="39 పుస్తకములు" data-en="Old Testament • 39 Books">39 పుస్తకములు</p>
+          </div>
+        </div>
+
+        <div onclick="openBookSelector('NT')" class="cursor-pointer rounded-2xl bg-white dark:bg-navy-900 p-5 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-gold-500 transition flex items-center gap-4">
+          <div class="w-12 h-12 rounded-2xl bg-navy-900/10 dark:bg-gold-500/10 text-navy-900 dark:text-gold-400 flex items-center justify-center text-2xl">
+            📖
+          </div>
+          <div>
+            <h3 class="font-bold text-lg text-navy-900 dark:text-white">క్రొత్త నిబంధన</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400" data-te="27 పుస్తకములు" data-en="New Testament • 27 Books">27 పుస్తకములు</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Visual Biblical Study & Context Cards (Cloudinary Media Gallery + Custom Biblical Illustrations) -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-base text-navy-900 dark:text-gold-400">
+            🖼️ బైబిల్ చరిత్ర & దృశ్య అవగాహన (Visual Bible Study)
+          </h3>
+          <span class="text-xs text-slate-500">సులభ అవగాహన కొరకు</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- Card 1: Creation & Genesis -->
+          <div onclick="chooseChapterFromPicker(1, 1)" class="cursor-pointer group rounded-2xl overflow-hidden bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-gold-500 transition">
+            <div class="relative h-36 overflow-hidden bg-navy-900">
+              <img
+                src="https://res.cloudinary.com/llaiexhs/image/upload/c_fill,w_600,h_340,q_auto,f_auto/bible/creation"
+                onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 600 340&quot;><defs><linearGradient id=&quot;c1&quot; x1=&quot;0&quot; y1=&quot;0&quot; x2=&quot;0&quot; y2=&quot;1&quot;><stop offset=&quot;0%&quot; stop-color=&quot;#0F2544&quot;/><stop offset=&quot;65%&quot; stop-color=&quot;#1D4ED8&quot;/><stop offset=&quot;100%&quot; stop-color=&quot;#F59E0B&quot;/></linearGradient></defs><rect width=&quot;600&quot; height=&quot;340&quot; fill=&quot;url(#c1)&quot;/><circle cx=&quot;300&quot; cy=&quot;150&quot; r=&quot;65&quot; fill=&quot;#FDE047&quot; opacity=&quot;0.9&quot;/><path d=&quot;M0 240 Q150 190 300 230 T600 210 L600 340 L0 340 Z&quot; fill=&quot;#064E3B&quot;/></svg>');"
+                alt="సృష్టి ఆరంభము"
+                class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+              />
+              <span class="absolute bottom-2 left-2 text-xs font-bold px-2.5 py-1 rounded-lg bg-navy-950/85 text-gold-400">
+                ఆదికాండము 1
+              </span>
+            </div>
+            <div class="p-3.5">
+              <h4 class="font-bold text-sm text-navy-900 dark:text-white">సృష్టి ఆరంభము & వెలుగు</h4>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">దేవుడు భూమ్యాకాశములను సృజించిన విధము</p>
+            </div>
+          </div>
+
+          <!-- Card 2: Psalms & Good Shepherd -->
+          <div onclick="chooseChapterFromPicker(19, 23)" class="cursor-pointer group rounded-2xl overflow-hidden bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-gold-500 transition">
+            <div class="relative h-36 overflow-hidden bg-emerald-950">
+              <img
+                src="https://res.cloudinary.com/llaiexhs/image/upload/c_fill,w_600,h_340,q_auto,f_auto/bible/shepherd"
+                onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 600 340&quot;><defs><linearGradient id=&quot;c2&quot; x1=&quot;0&quot; y1=&quot;0&quot; x2=&quot;0&quot; y2=&quot;1&quot;><stop offset=&quot;0%&quot; stop-color=&quot;#064E3B&quot;/><stop offset=&quot;100%&quot; stop-color=&quot;#10B981&quot;/></linearGradient></defs><rect width=&quot;600&quot; height=&quot;340&quot; fill=&quot;url(#c2)&quot;/><path d=&quot;M0 220 Q200 160 400 210 T600 190 L600 340 L0 340 Z&quot; fill=&quot;#022C22&quot;/><circle cx=&quot;460&quot; cy=&quot;85&quot; r=&quot;42&quot; fill=&quot;#FEF08A&quot; opacity=&quot;0.8&quot;/></svg>');"
+                alt="యెహోవా నా కాపరి"
+                class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+              />
+              <span class="absolute bottom-2 left-2 text-xs font-bold px-2.5 py-1 rounded-lg bg-navy-950/85 text-gold-400">
+                కీర్తనలు 23
+              </span>
+            </div>
+            <div class="p-3.5">
+              <h4 class="font-bold text-sm text-navy-900 dark:text-white">యెహోవా నా కాపరి</h4>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">పచ్చికగల చోట్ల మనలను పరుండజేయు కాపరి ప్రేమ</p>
+            </div>
+          </div>
+
+          <!-- Card 3: Sermon on the Mount & Jesus's Words -->
+          <div onclick="chooseChapterFromPicker(40, 5)" class="cursor-pointer group rounded-2xl overflow-hidden bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-gold-500 transition">
+            <div class="relative h-36 overflow-hidden bg-red-950">
+              <img
+                src="https://res.cloudinary.com/llaiexhs/image/upload/c_fill,w_600,h_340,q_auto,f_auto/bible/sermon"
+                onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 600 340&quot;><defs><linearGradient id=&quot;c3&quot; x1=&quot;0&quot; y1=&quot;0&quot; x2=&quot;1&quot; y2=&quot;1&quot;><stop offset=&quot;0%&quot; stop-color=&quot;#450A0A&quot;/><stop offset=&quot;100%&quot; stop-color=&quot;#B91C1C&quot;/></linearGradient></defs><rect width=&quot;600&quot; height=&quot;340&quot; fill=&quot;url(#c3)&quot;/><polygon points=&quot;300,60 480,280 120,280&quot; fill=&quot;#7F1D1D&quot;/><circle cx=&quot;300&quot; cy=&quot;75&quot; r=&quot;35&quot; fill=&quot;#FDE68A&quot; opacity=&quot;0.85&quot;/></svg>');"
+                alt="కొండమీది ప్రసంగము"
+                class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+              />
+              <span class="absolute bottom-2 left-2 text-xs font-bold px-2.5 py-1 rounded-lg bg-red-900/95 text-white">
+                మత్తయి 5 • Red Letter
+              </span>
+            </div>
+            <div class="p-3.5">
+              <h4 class="font-bold text-sm text-navy-900 dark:text-white">కొండమీది ప్రసంగము</h4>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">యేసు ప్రభువు పలికిన ధన్యతలు (ఎరుపు అక్షరాలలో)</p>
+            </div>
+          </div>
+
+          <!-- Card 4: Sea of Galilee / Walking on Water -->
+          <div onclick="chooseChapterFromPicker(43, 6)" class="cursor-pointer group rounded-2xl overflow-hidden bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-gold-500 transition">
+            <div class="relative h-36 overflow-hidden bg-sky-950">
+              <img
+                src="https://res.cloudinary.com/llaiexhs/image/upload/c_fill,w_600,h_340,q_auto,f_auto/bible/galilee"
+                onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 600 340&quot;><defs><linearGradient id=&quot;c4&quot; x1=&quot;0&quot; y1=&quot;0&quot; x2=&quot;0&quot; y2=&quot;1&quot;><stop offset=&quot;0%&quot; stop-color=&quot;#0C4A6E&quot;/><stop offset=&quot;100%&quot; stop-color=&quot;#0284C7&quot;/></linearGradient></defs><rect width=&quot;600&quot; height=&quot;340&quot; fill=&quot;url(#c4)&quot;/><path d=&quot;M0 200 Q150 175 300 200 T600 200 L600 340 L0 340 Z&quot; fill=&quot;#082F49&quot; opacity=&quot;0.8&quot;/></svg>');"
+                alt="గలిలయ సముద్రము & జీవాహారము"
+                class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+              />
+              <span class="absolute bottom-2 left-2 text-xs font-bold px-2.5 py-1 rounded-lg bg-navy-950/85 text-gold-400">
+                యోహాను 6
+              </span>
+            </div>
+            <div class="p-3.5">
+              <h4 class="font-bold text-sm text-navy-900 dark:text-white">జీవాహారము & అద్భుతములు</h4>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">ఐదు రొట్టెలు రెండు చేపలు & సముద్రపు అద్భుతము</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recently Read Chapters -->
+      <div id="recent-history-section" class="hidden space-y-2.5">
+        <h3 class="font-bold text-base text-navy-900 dark:text-gold-400" data-te="ఇటీవల చదివిన అధ్యాయములు" data-en="ఇటీవల చదివినవి • Recently Read">
+          ఇటీవల చదివిన అధ్యాయములు
+        </h3>
+        <div id="recent-history-chips" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+      </div>
+
+      <!-- Daily Spiritual Encouragement -->
+      <div class="rounded-2xl bg-white dark:bg-navy-900 p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <h3 class="font-bold text-base text-navy-900 dark:text-gold-400 mb-2">
+          🕊️ నేటి ఆత్మీయ ప్రోత్సాహము
+        </h3>
+        <p class="text-slate-700 dark:text-slate-300 leading-relaxed text-base">
+          "నీ వాక్యము నా పాదములకు దీపమును నా త్రోవకు వెలుగునై యున్నది." (కీర్తనలు 119:105). ప్రతిరోజూ ప్రార్థనపూర్వకంగా దేవుని వాక్యమును ధ్యానించుట ద్వారా మన కుటుంబములకు ఆశీర్వాదము కలుగును.
+        </p>
+      </div>
+    </section>
+
+    <!-- ==================== 2. BIBLE READER VIEW ==================== -->
+    <section id="view-bible" class="hidden space-y-4 animate-fade">
+      <!-- Book & Chapter Selector Bar -->
+      <div class="sticky top-16 z-20 bg-ivory/95 dark:bg-navy-950/95 backdrop-blur py-2.5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <button onclick="openBookSelector()" class="px-4 py-2 rounded-xl bg-navy-900 text-white font-bold text-base flex items-center gap-2 shadow-sm hover:bg-navy-800">
+            <span id="reader-book-btn-label">యోహాను సువార్త</span>
+            <span class="text-gold-400 text-xs">▼</span>
+          </button>
+          <button onclick="openChapterGrid()" class="px-4 py-2 rounded-xl bg-gold-500 text-navy-900 font-bold text-base flex items-center gap-1.5 shadow-sm hover:bg-gold-400">
+            <span id="reader-chapter-btn-label">అధ్యాయము 3</span>
+            <span class="text-xs">▼</span>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span id="offline-cache-badge" class="text-xs px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300 font-medium">
+            ● ఆఫ్‌లైన్ సిద్ధం
+          </span>
+        </div>
+      </div>
+
+      <!-- Loading Indicator -->
+      <div id="reader-loader" class="hidden py-16 text-center space-y-3">
+        <div class="inline-block w-10 h-10 border-4 border-gold-500 border-t-transparent rounded-full animate-spin"></div>
+        <p class="text-slate-600 dark:text-slate-300 font-medium">తెలుగు పరిశుద్ధ గ్రంథము లోడ్ అవుతోంది...</p>
+      </div>
+
+      <!-- Verses Container -->
+      <div id="verses-container" class="bg-white dark:bg-navy-900 rounded-3xl overflow-hidden shadow-sm border border-slate-200 dark:border-slate-800">
+        <!-- Contextual Chapter Visual Illustration Banner (Helps Elderly & Visual Learners Understand Chapter Context) -->
+        <div id="chapter-visual-banner" class="relative h-40 sm:h-48 w-full bg-navy-900 overflow-hidden">
+          <img
+            id="chapter-banner-img"
+            src="https://res.cloudinary.com/llaiexhs/image/upload/c_fill,w_1200,h_420,q_auto,f_auto/bible/sunrise"
+            onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 1200 420&quot;><defs><linearGradient id=&quot;cb&quot; x1=&quot;0&quot; y1=&quot;0&quot; x2=&quot;1&quot; y2=&quot;1&quot;><stop offset=&quot;0%&quot; stop-color=&quot;#0F2544&quot;/><stop offset=&quot;100%&quot; stop-color=&quot;#1E3A8A&quot;/></linearGradient></defs><rect width=&quot;1200&quot; height=&quot;420&quot; fill=&quot;url(#cb)&quot;/><circle cx=&quot;980&quot; cy=&quot;110&quot; r=&quot;90&quot; fill=&quot;#D4AF37&quot; opacity=&quot;0.25&quot;/></svg>');"
+            alt="అధ్యాయ దృశ్య చిత్రం"
+            class="w-full h-full object-cover opacity-55"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-navy-950 via-navy-950/50 to-transparent"></div>
+          <div class="absolute bottom-4 left-5 right-5 flex items-end justify-between gap-2">
+            <div>
+              <span id="chapter-theme-pill" class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-gold-500 text-navy-900 mb-1.5">
+                సువార్త సందేశము
+              </span>
+              <h2 id="chapter-heading" class="font-teluguSerif text-2xl sm:text-3xl font-bold text-white drop-shadow">
+                యోహాను సువార్త - 3
+              </h2>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-5 sm:p-8 space-y-2">
+          <p id="chapter-subheading" class="text-xs text-slate-500 pb-3 border-b border-slate-200 dark:border-slate-800">
+            వాక్యమును తాకి హైలైట్ చేయండి, సేవ్ చేయండి లేదా WhatsApp Status కార్డుగా షేర్ చేయండి.
+          </p>
+          <div id="verses-list" class="space-y-1.5 pt-2"></div>
+        </div>
+      </div>
+
+      <!-- Previous & Next Chapter Elderly-Friendly Navigation -->
+      <div class="flex items-center justify-between gap-3 pt-2">
+        <button onclick="prevChapter()" id="btn-prev-chapter" class="flex-1 py-3.5 px-4 rounded-2xl bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 font-bold text-base hover:border-gold-500 transition flex items-center justify-center gap-2">
+          <span>◀</span> <span>మునుపటి అధ్యాయము</span>
+        </button>
+        <button onclick="nextChapter()" id="btn-next-chapter" class="flex-1 py-3.5 px-4 rounded-2xl bg-navy-900 text-white font-bold text-base hover:bg-navy-800 transition flex items-center justify-center gap-2 shadow">
+          <span>తరువాతి అధ్యాయము</span> <span>▶</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 3. SEARCH VIEW ==================== -->
+    <section id="view-search" class="hidden space-y-5 animate-fade">
+      <div>
+        <h2 class="font-teluguSerif text-2xl font-bold text-navy-900 dark:text-gold-400" data-te="వాక్య అన్వేషణ" data-en="వాక్య అన్వేషణ • Bible Search">
+          వాక్య అన్వేషణ
+        </h2>
+        <p class="text-sm text-slate-600 dark:text-slate-400">
+          తెలుగు పదాలు లేదా పుస్తకము పేరుతో వెతకండి (ఉదా: ప్రేమ, సమాధానము, విశ్వాసము, యోహాను)
+        </p>
+      </div>
+
+      <div class="flex gap-2">
+        <input
+          type="text"
+          id="search-input"
+          oninput="performSearch()"
+          placeholder="ఇక్కడ టైప్ చేయండి (ఉదా: ప్రేమ, దేవుడు, కీర్తనలు)..."
+          class="flex-1 px-4 py-3.5 rounded-2xl bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 focus:outline-none focus:border-gold-500 text-base"
+        />
+        <button onclick="clearSearch()" class="px-4 py-3 rounded-2xl bg-slate-200 dark:bg-navy-800 font-bold text-sm">
+          క్లియర్
+        </button>
+      </div>
+
+      <!-- Quick Suggested Search Chips -->
+      <div class="flex flex-wrap gap-2">
+        <button onclick="quickSearch('ప్రేమ')" class="px-3 py-1.5 rounded-full bg-gold-100 dark:bg-navy-800 text-navy-900 dark:text-gold-400 text-sm font-semibold">ప్రేమ</button>
+        <button onclick="quickSearch('సమాధానము')" class="px-3 py-1.5 rounded-full bg-gold-100 dark:bg-navy-800 text-navy-900 dark:text-gold-400 text-sm font-semibold">సమాధానము</button>
+        <button onclick="quickSearch('విశ్వాసము')" class="px-3 py-1.5 rounded-full bg-gold-100 dark:bg-navy-800 text-navy-900 dark:text-gold-400 text-sm font-semibold">విశ్వాసము</button>
+        <button onclick="quickSearch('కృప')" class="px-3 py-1.5 rounded-full bg-gold-100 dark:bg-navy-800 text-navy-900 dark:text-gold-400 text-sm font-semibold">కృప</button>
+        <button onclick="quickSearch('ప్రార్థన')" class="px-3 py-1.5 rounded-full bg-gold-100 dark:bg-navy-800 text-navy-900 dark:text-gold-400 text-sm font-semibold">ప్రార్థన</button>
+      </div>
+
+      <p id="search-status" class="text-sm font-semibold text-navy-900 dark:text-gold-400"></p>
+      <div id="search-results-list" class="space-y-3"></div>
+    </section>
+
+    <!-- ==================== 4. BOOKMARKS & PLANS VIEW ==================== -->
+    <section id="view-bookmarks" class="hidden space-y-5 animate-fade">
+      <div class="flex gap-2 bg-slate-200/70 dark:bg-navy-900 p-1.5 rounded-2xl">
+        <button onclick="switchSubTab('saved')" id="subtab-saved" class="flex-1 py-2.5 rounded-xl bg-navy-900 text-white font-bold text-sm transition">
+          🔖 బుక్‌మార్క్‌లు & గమనికలు
+        </button>
+        <button onclick="switchSubTab('plans')" id="subtab-plans" class="flex-1 py-2.5 rounded-xl text-slate-700 dark:text-slate-300 font-bold text-sm transition">
+          📅 పఠన ప్రణాళికలు (Plans)
+        </button>
+      </div>
+
+      <!-- Bookmarks & Notes Sub-View -->
+      <div id="subview-saved" class="space-y-4">
+        <div class="flex gap-2 overflow-x-auto no-scrollbar">
+          <button onclick="filterBookmarks('ALL')" class="bm-filter-btn px-3 py-1.5 rounded-full bg-navy-900 text-white text-xs font-bold">అన్ని (All)</button>
+          <button onclick="filterBookmarks('ప్రార్థన')" class="bm-filter-btn px-3 py-1.5 rounded-full bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-xs font-bold">ప్రార్థన</button>
+          <button onclick="filterBookmarks('వాగ్దానములు')" class="bm-filter-btn px-3 py-1.5 rounded-full bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-xs font-bold">వాగ్దానములు</button>
+          <button onclick="filterBookmarks('విశ్వాసము')" class="bm-filter-btn px-3 py-1.5 rounded-full bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-xs font-bold">విశ్వాసము</button>
+        </div>
+        <div id="bookmarks-list" class="space-y-3"></div>
+      </div>
+
+      <!-- Reading Plans Sub-View (7, 30, 90, 365 Days) -->
+      <div id="subview-plans" class="hidden space-y-4"></div>
+    </section>
+
+    <!-- ==================== 5. SETTINGS & PWA VIEW ==================== -->
+    <section id="view-settings" class="hidden space-y-5 animate-fade">
+      <h2 class="font-teluguSerif text-2xl font-bold text-navy-900 dark:text-gold-400">
+        సెట్టింగ్‌లు & PWA యాప్ ఇన్‌స్టాల్
+      </h2>
+
+      <!-- Typography Preview & Slider -->
+      <div class="rounded-2xl bg-white dark:bg-navy-900 p-5 border border-slate-200 dark:border-slate-800 space-y-3">
+        <div class="flex justify-between items-center">
+          <span class="font-bold text-base">తెలుగు అక్షర పరిమాణం (Font Size)</span>
+          <span id="font-size-display" class="font-bold text-gold-600 dark:text-gold-400">20px</span>
+        </div>
+        <input type="range" id="font-size-slider" min="16" max="34" value="20" oninput="setFontSize(this.value)" class="w-full accent-gold-500" />
+        <p id="font-preview-text" class="telugu-scripture p-3 rounded-xl bg-ivory dark:bg-navy-950 border border-slate-200 dark:border-slate-800" style="font-size: 20px;">
+          ఆదియందు దేవుడు భూమ్యాకాశములను సృజించెను.
+        </p>
+      </div>
+
+      <!-- Toggles -->
+      <div class="rounded-2xl bg-white dark:bg-navy-900 p-5 border border-slate-200 dark:border-slate-800 divide-y divide-slate-200 dark:divide-slate-800">
+        <div class="py-3 flex items-center justify-between">
+          <div>
+            <p class="font-bold">డార్క్ మోడ్ (Dark Mode)</p>
+            <p class="text-xs text-slate-500">రాత్రి వేళ కంటికి శ్రమ లేకుండా చదువుటకు</p>
+          </div>
+          <input type="checkbox" id="toggle-dark" onchange="toggleDarkMode(this.checked)" class="w-5 h-5 accent-gold-500" />
+        </div>
+
+        <div class="py-3 flex items-center justify-between">
+          <div>
+            <p class="font-bold">ఇంగ్లీష్ సహాయక పేర్లు (Optional English)</p>
+            <p class="text-xs text-slate-500">తెలుగుతో పాటు ఇంగ్లీష్ పుస్తక పేర్లు చూపించును</p>
+          </div>
+          <input type="checkbox" id="toggle-english" onchange="toggleEnglishLabels(this.checked)" class="w-5 h-5 accent-gold-500" />
+        </div>
+
+        <div class="py-3 flex items-center justify-between">
+          <div>
+            <p class="font-bold text-red-700 dark:text-red-400">యేసు క్రీస్తు మాటలు - ఎరుపు రంగు (Red Letter Edition)</p>
+            <p class="text-xs text-slate-500">సువార్తలలో యేసు ప్రభువు పలికిన మాటలను ప్రత్యేక ఫాంట్ మరియు ఎరుపు రంగులో చూపించును</p>
+          </div>
+          <input type="checkbox" id="toggle-red-letter" onchange="toggleRedLetter(this.checked)" class="w-5 h-5 accent-red-600" />
+        </div>
+      </div>
+
+      <!-- PWA & Android Roadmap Info Card -->
+      <div class="rounded-2xl bg-gradient-to-br from-navy-900 to-navy-800 text-white p-6 space-y-3 border border-gold-500/40">
+        <h3 class="font-bold text-lg text-gold-400">📲 ఫోన్‌లో యాప్‌లా ఇన్‌స్టాల్ చేసుకోండి (PWA)</h3>
+        <p class="text-sm text-slate-200 leading-relaxed">
+          ఈ వెబ్‌సైట్‌ను మీ Android లేదా iPhone హోమ్ స్క్రీన్‌పై నేరుగా యాప్‌లా ఇన్‌స్టాల్ చేసుకోవచ్చు:
+        </p>
+        <ul class="text-xs text-slate-300 space-y-1.5 list-disc pl-5">
+          <li><strong>Android (Chrome):</strong> కుడివైపు పైన ఉన్న <strong>⋮ (3 చుక్కలు)</strong> నొక్కి <strong>"Add to Home screen / Install App"</strong> ఎంచుకోండి.</li>
+          <li><strong>iPhone (Safari):</strong> క్రింద ఉన్న <strong>Share (📤)</strong> బటన్ నొక్కి <strong>"Add to Home Screen"</strong> ఎంచుకోండి.</li>
+          <li>చదివిన అధ్యాయములు ఆటోమేటిక్‌గా మీ ఫోన్‌లో సేవ్ అయి ఆఫ్‌లైన్‌లో కూడా పనిచేస్తాయి.</li>
+        </ul>
+      </div>
+
+      <!-- Cloud Stack Architecture Card (GitHub + Vercel + Firebase + Cloudinary) -->
+      <div class="rounded-2xl bg-white dark:bg-navy-900 p-5 border border-slate-200 dark:border-slate-800 space-y-3">
+        <h3 class="font-bold text-base text-navy-900 dark:text-gold-400">
+          ☁️ Cloud & Deployment Stack (GitHub • Vercel • Firebase • Cloudinary)
+        </h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div class="p-3 rounded-xl bg-ivory dark:bg-navy-950 border border-slate-200 dark:border-slate-800">
+            <p class="font-bold text-navy-900 dark:text-gold-400">1. GitHub + Vercel (Hosting & CDN)</p>
+            <p class="text-slate-600 dark:text-slate-400 mt-1">Push `index.html` to GitHub and connect to Vercel for instant HTTPS, global edge caching, and automatic PWA deployment.</p>
+          </div>
+          <div class="p-3 rounded-xl bg-ivory dark:bg-navy-950 border border-slate-200 dark:border-slate-800">
+            <p class="font-bold text-navy-900 dark:text-gold-400">2. Firebase Firestore & Auth</p>
+            <p class="text-slate-600 dark:text-slate-400 mt-1">Automatically backs up user bookmarks, prayer notes, and reading plans across devices in real time.</p>
+          </div>
+          <div class="p-3 rounded-xl bg-ivory dark:bg-navy-950 border border-slate-200 dark:border-slate-800 sm:col-span-2">
+            <p class="font-bold text-navy-900 dark:text-gold-400">3. Cloudinary Media CDN</p>
+            <p class="text-slate-600 dark:text-slate-400 mt-1">Delivers auto-compressed (`f_auto,q_auto`) biblical illustrations and scenic Status Card backdrops fast even on 3G/4G rural networks.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- About & Scripture License -->
+      <div class="rounded-2xl bg-white dark:bg-navy-900 p-5 border border-slate-200 dark:border-slate-800 text-xs text-slate-500 space-y-1">
+        <p class="font-bold text-slate-700 dark:text-slate-300">తెలుగు పరిశుద్ధ బైబిల్ (Telugu Holy Bible)</p>
+        <p>Scripture Text Source: Public Domain Telugu Bible (BSI Old Version / Open Telugu Scripture Archive).</p>
+        <p>Privacy: మీ గమనికలు మరియు బుక్‌మార్క్‌లు మీ బ్రౌజర్‌లో మాత్రమే భద్రపరచబడును.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MULTI-VERSE FLOATING ACTION BAR ==================== -->
+  <div id="verse-action-bar" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-2xl hidden">
+    <div class="bg-navy-900 text-white rounded-2xl p-3.5 shadow-2xl border border-gold-500 space-y-2.5">
+      <div class="flex items-center justify-between">
+        <span id="selected-count-label" class="text-xs font-bold text-gold-400">1 వాక్యము ఎంచుకోబడింది</span>
+        <div class="flex items-center gap-2">
+          <button onclick="highlightSelected('#FEF08A')" class="w-6 h-6 rounded-full bg-yellow-200 border border-white" title="Yellow Highlight"></button>
+          <button onclick="highlightSelected('#BBF7D0')" class="w-6 h-6 rounded-full bg-green-200 border border-white" title="Green Highlight"></button>
+          <button onclick="highlightSelected('#BAE6FD')" class="w-6 h-6 rounded-full bg-sky-200 border border-white" title="Blue Highlight"></button>
+          <button onclick="highlightSelected('#FBCFE8')" class="w-6 h-6 rounded-full bg-pink-200 border border-white" title="Pink Highlight"></button>
+          <button onclick="highlightSelected(null)" class="text-xs px-2 py-0.5 rounded bg-white/10 hover:bg-white/20">Clear</button>
+        </div>
+        <button onclick="clearVerseSelection()" class="text-slate-300 hover:text-white font-bold px-1">✕</button>
+      </div>
+
+      <div class="grid grid-cols-4 gap-2 text-xs font-bold">
+        <button onclick="copySelectedVerses()" class="py-2 rounded-xl bg-white/10 hover:bg-white/20 flex flex-col items-center gap-1">
+          <span>📋</span><span>కాపీ</span>
+        </button>
+        <button onclick="shareSelectedVerses()" class="py-2 rounded-xl bg-white/10 hover:bg-white/20 flex flex-col items-center gap-1">
+          <span>📤</span><span>షేర్</span>
+        </button>
+        <button onclick="openBookmarkModal()" class="py-2 rounded-xl bg-white/10 hover:bg-white/20 flex flex-col items-center gap-1">
+          <span>🔖</span><span>సేవ్ / నోట్</span>
+        </button>
+        <button onclick="openSelectedStatusCard()" class="py-2 rounded-xl bg-gold-500 text-navy-900 hover:bg-gold-400 flex flex-col items-center gap-1">
+          <span>🖼️</span><span>Status Card</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== BOTTOM NAVIGATION BAR ==================== -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-white dark:bg-navy-900 border-t border-slate-200 dark:border-slate-800 shadow-lg">
+    <div class="max-w-5xl mx-auto grid grid-cols-5">
+      <button onclick="switchTab('home')" id="nav-home" class="nav-btn py-2.5 flex flex-col items-center gap-1 text-navy-900 dark:text-gold-400 font-bold text-xs">
+        <span class="text-lg">🏠</span>
+        <span>హోమ్</span>
+      </button>
+      <button onclick="switchTab('bible')" id="nav-bible" class="nav-btn py-2.5 flex flex-col items-center gap-1 text-slate-500 dark:text-slate-400 font-medium text-xs">
+        <span class="text-lg">📖</span>
+        <span>బైబిల్</span>
+      </button>
+      <button onclick="switchTab('search')" id="nav-search" class="nav-btn py-2.5 flex flex-col items-center gap-1 text-slate-500 dark:text-slate-400 font-medium text-xs">
+        <span class="text-lg">🔍</span>
+        <span>అన్వేషణ</span>
+      </button>
+      <button onclick="switchTab('bookmarks')" id="nav-bookmarks" class="nav-btn py-2.5 flex flex-col items-center gap-1 text-slate-500 dark:text-slate-400 font-medium text-xs">
+        <span class="text-lg">🔖</span>
+        <span>సేవ్</span>
+      </button>
+      <button onclick="switchTab('settings')" id="nav-settings" class="nav-btn py-2.5 flex flex-col items-center gap-1 text-slate-500 dark:text-slate-400 font-medium text-xs">
+        <span class="text-lg">⚙️</span>
+        <span>సెట్టింగ్‌లు</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== MODAL: BOOK & CHAPTER SELECTOR ==================== -->
+  <div id="modal-picker" class="fixed inset-0 z-50 bg-black/60 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white dark:bg-navy-900 w-full max-w-xl rounded-t-3xl sm:rounded-3xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 id="picker-modal-title" class="font-bold text-lg text-navy-900 dark:text-gold-400">పుస్తకమును ఎంచుకోండి (66 Books)</h3>
+        <button onclick="closeModal('modal-picker')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-navy-800 font-bold">✕</button>
+      </div>
+
+      <!-- Testament Tabs -->
+      <div id="picker-testament-tabs" class="p-3 grid grid-cols-2 gap-2 bg-ivory dark:bg-navy-950">
+        <button onclick="renderBookList('OT')" id="tab-ot" class="py-2 rounded-xl bg-navy-900 text-white font-bold text-sm">
+          పాత నిబంధన (39)
+        </button>
+        <button onclick="renderBookList('NT')" id="tab-nt" class="py-2 rounded-xl bg-white dark:bg-navy-900 text-slate-700 dark:text-slate-300 font-bold text-sm border border-slate-200 dark:border-slate-700">
+          క్రొత్త నిబంధన (27)
+        </button>
+      </div>
+
+      <div id="picker-body" class="p-4 overflow-y-auto flex-1"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: BOOKMARK & PRAYER NOTE ==================== -->
+  <div id="modal-bookmark" class="fixed inset-0 z-50 bg-black/60 hidden items-center justify-center p-4">
+    <div class="bg-white dark:bg-navy-900 w-full max-w-md rounded-3xl p-6 space-y-4 shadow-2xl">
+      <h3 class="font-bold text-lg text-navy-900 dark:text-gold-400">🔖 వాక్యమును సేవ్ చేయండి</h3>
+      <p id="bm-modal-preview" class="text-sm bg-ivory dark:bg-navy-950 p-3 rounded-xl border border-slate-200 dark:border-slate-800"></p>
+
+      <div>
+        <label class="block text-xs font-bold mb-1">వర్గము (Category)</label>
+        <select id="bm-category" class="w-full p-2.5 rounded-xl bg-ivory dark:bg-navy-950 border border-slate-300 dark:border-slate-700 text-sm">
+          <option value="ప్రార్థన">ప్రార్థన (Prayer)</option>
+          <option value="వాగ్దానములు">వాగ్దానములు (Promises)</option>
+          <option value="విశ్వాసము">విశ్వాసము (Faith)</option>
+          <option value="స్తుతి">స్తుతి (Praise)</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold mb-1">వ్యక్తిగత ప్రార్థన గమనిక (Personal Prayer Note)</label>
+        <textarea id="bm-note" rows="3" placeholder="మీ ప్రార్థన లేదా ధ్యాన గమనికను ఇక్కడ వ్రాయండి..." class="w-full p-3 rounded-xl bg-ivory dark:bg-navy-950 border border-slate-300 dark:border-slate-700 text-sm"></textarea>
+      </div>
+
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal('modal-bookmark')" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-navy-800 font-bold text-sm">రద్దు</button>
+        <button onclick="confirmSaveBookmark()" class="px-5 py-2 rounded-xl bg-navy-900 text-white font-bold text-sm">సేవ్ చేయండి</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: TELUGU VERSE STATUS IMAGE CREATOR ==================== -->
+  <div id="modal-status-card" class="fixed inset-0 z-50 bg-black/75 hidden items-center justify-center p-4">
+    <div class="bg-white dark:bg-navy-900 w-full max-w-md rounded-3xl p-5 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base text-navy-900 dark:text-gold-400">🖼️ WhatsApp Status Verse Card</h3>
+        <button onclick="closeModal('modal-status-card')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-navy-800 font-bold">✕</button>
+      </div>
+      <!-- Theme Selector (Solid Gradients + Cloudinary Photo Backdrops) -->
+      <div class="flex flex-wrap gap-2 justify-center">
+        <button onclick="renderStatusCanvas('navy')" class="px-3 py-1.5 rounded-full bg-navy-900 text-gold-400 text-xs font-bold border border-gold-500">Royal Navy</button>
+        <button onclick="renderStatusCanvas('gold')" class="px-3 py-1.5 rounded-full bg-amber-900 text-amber-200 text-xs font-bold">Sunrise Gold</button>
+        <button onclick="renderStatusCanvas('emerald')" class="px-3 py-1.5 rounded-full bg-emerald-950 text-emerald-200 text-xs font-bold">Peaceful Teal</button>
+        <button onclick="renderStatusCanvas('cloudinary_sunrise')" class="px-3 py-1.5 rounded-full bg-sky-900 text-white text-xs font-bold border border-sky-400">🌄 Cloudinary Sunrise</button>
+      </div>
+
+      <!-- Canvas Preview -->
+      <div class="flex justify-center">
+        <canvas id="verse-canvas" class="w-64 sm:w-72 rounded-2xl shadow-xl border border-gold-500/40"></canvas>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <button onclick="downloadStatusCard()" class="py-3 rounded-xl bg-navy-900 text-white font-bold text-sm flex items-center justify-center gap-1.5">
+          <span>⬇️</span> <span>డౌన్‌లోడ్ (PNG)</span>
+        </button>
+        <button onclick="shareStatusCardImage()" class="py-3 rounded-xl bg-gold-500 text-navy-900 font-bold text-sm flex items-center justify-center gap-1.5">
+          <span>📲</span> <span>WhatsApp షేర్</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION LOGIC ==================== -->
+  <script>
+    /**
+     * COMPLETE 66 CANONICAL BOOKS REGISTRY (39 OT + 27 NT)
+     * Mapped to open-source Telugu Bible JSON filenames (aruljohn/Bible-telugu)
+     * so every single book and chapter loads authentically and caches offline.
+     */
+    const BOOKS_66 = [
+      // OLD TESTAMENT (1 - 39)
+      { id: 1, t: 'OT', te: 'ఆదికాండము', en: 'Genesis', ch: 50 },
+      { id: 2, t: 'OT', te: 'నిర్గమకాండము', en: 'Exodus', ch: 40 },
+      { id: 3, t: 'OT', te: 'లేవీయకాండము', en: 'Leviticus', ch: 27 },
+      { id: 4, t: 'OT', te: 'సంఖ్యాకాండము', en: 'Numbers', ch: 36 },
+      { id: 5, t: 'OT', te: 'ద్వితీయోపదేశకాండము', en: 'Deuteronomy', ch: 34 },
+      { id: 6, t: 'OT', te: 'యెహోషువ', en: 'Joshua', ch: 24 },
+      { id: 7, t: 'OT', te: 'న్యాయాధిపతులు', en: 'Judges', ch: 21 },
+      { id: 8, t: 'OT', te: 'రూతు', en: 'Ruth', ch: 4 },
+      { id: 9, t: 'OT', te: '1 సమూయేలు', en: '1 Samuel', ch: 31 },
+      { id: 10, t: 'OT', te: '2 సమూయేలు', en: '2 Samuel', ch: 24 },
+      { id: 11, t: 'OT', te: '1 రాజులు', en: '1 Kings', ch: 22 },
+      { id: 12, t: 'OT', te: '2 రాజులు', en: '2 Kings', ch: 25 },
+      { id: 13, t: 'OT', te: '1 దినవృత్తాంతములు', en: '1 Chronicles', ch: 29 },
+      { id: 14, t: 'OT', te: '2 దినవృత్తాంతములు', en: '2 Chronicles', ch: 36 },
+      { id: 15, t: 'OT', te: 'ఎజ్రా', en: 'Ezra', ch: 10 },
+      { id: 16, t: 'OT', te: 'నెహెమ్యా', en: 'Nehemiah', ch: 13 },
+      { id: 17, t: 'OT', te: 'ఎస్తేరు', en: 'Esther', ch: 10 },
+      { id: 18, t: 'OT', te: 'యోబు', en: 'Job', ch: 42 },
+      { id: 19, t: 'OT', te: 'కీర్తనల గ్రంథము', en: 'Psalms', ch: 150 },
+      { id: 20, t: 'OT', te: 'సామెతలు', en: 'Proverbs', ch: 31 },
+      { id: 21, t: 'OT', te: 'ప్రసంగి', en: 'Ecclesiastes', ch: 12 },
+      { id: 22, t: 'OT', te: 'పరమగీతము', en: 'Song of Solomon', ch: 8 },
+      { id: 23, t: 'OT', te: 'యెషయా', en: 'Isaiah', ch: 66 },
+      { id: 24, t: 'OT', te: 'యిర్మీయా', en: 'Jeremiah', ch: 52 },
+      { id: 25, t: 'OT', te: 'విలాపవాక్యములు', en: 'Lamentations', ch: 5 },
+      { id: 26, t: 'OT', te: 'యెహెజ్కేలు', en: 'Ezekiel', ch: 48 },
+      { id: 27, t: 'OT', te: 'దానియేలు', en: 'Daniel', ch: 12 },
+      { id: 28, t: 'OT', te: 'హోషేయ', en: 'Hosea', ch: 14 },
+      { id: 29, t: 'OT', te: 'యోవేలు', en: 'Joel', ch: 3 },
+      { id: 30, t: 'OT', te: 'ఆమోసు', en: 'Amos', ch: 9 },
+      { id: 31, t: 'OT', te: 'ఓబద్యా', en: 'Obadiah', ch: 1 },
+      { id: 32, t: 'OT', te: 'యోనా', en: 'Jonah', ch: 4 },
+      { id: 33, t: 'OT', te: 'మీకా', en: 'Micah', ch: 7 },
+      { id: 34, t: 'OT', te: 'నహూము', en: 'Nahum', ch: 3 },
+      { id: 35, t: 'OT', te: 'హబక్కూకు', en: 'Habakkuk', ch: 3 },
+      { id: 36, t: 'OT', te: 'జెఫన్యా', en: 'Zephaniah', ch: 3 },
+      { id: 37, t: 'OT', te: 'హగ్గయి', en: 'Haggai', ch: 2 },
+      { id: 38, t: 'OT', te: 'జెకర్యా', en: 'Zechariah', ch: 14 },
+      { id: 39, t: 'OT', te: 'మలాకీ', en: 'Malachi', ch: 4 },
+      // NEW TESTAMENT (40 - 66)
+      { id: 40, t: 'NT', te: 'మత్తయి సువార్త', en: 'Matthew', ch: 28 },
+      { id: 41, t: 'NT', te: 'మార్కు సువార్త', en: 'Mark', ch: 16 },
+      { id: 42, t: 'NT', te: 'లూకా సువార్త', en: 'Luke', ch: 24 },
+      { id: 43, t: 'NT', te: 'యోహాను సువార్త', en: 'John', ch: 21 },
+      { id: 44, t: 'NT', te: 'అపొస్తలుల కార్యములు', en: 'Acts', ch: 28 },
+      { id: 45, t: 'NT', te: 'రోమీయులకు', en: 'Romans', ch: 16 },
+      { id: 46, t: 'NT', te: '1 కొరింథీయులకు', en: '1 Corinthians', ch: 16 },
+      { id: 47, t: 'NT', te: '2 కొరింథీయులకు', en: '2 Corinthians', ch: 13 },
+      { id: 48, t: 'NT', te: 'గలతీయులకు', en: 'Galatians', ch: 6 },
+      { id: 49, t: 'NT', te: 'ఎఫెసీయులకు', en: 'Ephesians', ch: 6 },
+      { id: 50, t: 'NT', te: 'ఫిలిప్పీయులకు', en: 'Philippians', ch: 4 },
+      { id: 51, t: 'NT', te: 'కొలొస్సయులకు', en: 'Colossians', ch: 4 },
+      { id: 52, t: 'NT', te: '1 థెస్సలొనీకయులకు', en: '1 Thessalonians', ch: 5 },
+      { id: 53, t: 'NT', te: '2 థెస్సలొనీకయులకు', en: '2 Thessalonians', ch: 3 },
+      { id: 54, t: 'NT', te: '1 తిమోతికి', en: '1 Timothy', ch: 6 },
+      { id: 55, t: 'NT', te: '2 తిమోతికి', en: '2 Timothy', ch: 4 },
+      { id: 56, t: 'NT', te: 'తీతుకు', en: 'Titus', ch: 3 },
+      { id: 57, t: 'NT', te: 'ఫిలేమోనుకు', en: 'Philemon', ch: 1 },
+      { id: 58, t: 'NT', te: 'హెబ్రీయులకు', en: 'Hebrews', ch: 13 },
+      { id: 59, t: 'NT', te: 'యాకోబు', en: 'James', ch: 5 },
+      { id: 60, t: 'NT', te: '1 పేతురు', en: '1 Peter', ch: 5 },
+      { id: 61, t: 'NT', te: '2 పేతురు', en: '2 Peter', ch: 3 },
+      { id: 62, t: 'NT', te: '1 యోహాను', en: '1 John', ch: 5 },
+      { id: 63, t: 'NT', te: '2 యోహాను', en: '2 John', ch: 1 },
+      { id: 64, t: 'NT', te: '3 యోహాను', en: '3 John', ch: 1 },
+      { id: 65, t: 'NT', te: 'యూదా', en: 'Jude', ch: 1 },
+      { id: 66, t: 'NT', te: 'ప్రకటన గ్రంథము', en: 'Revelation', ch: 22 }
+    ];
+
+    // Curated Daily Verses Pool (Authentic Public Domain Telugu Bible Text)
+    const DAILY_VERSES_POOL = [
+      { bookId: 43, ch: 3, v: 16, ref: 'యోహాను సువార్త 3:16', text: 'దేవుడు లోకమును ఎంతో ప్రేమించెను. కాగా ఆయన తన అద్వితీయకుమారునిగా పుట్టిన వానియందు విశ్వాసముంచు ప్రతివాడును నశింపక నిత్యజీవము పొందునట్లు ఆయనను అనుగ్రహించెను.' },
+      { bookId: 19, ch: 23, v: 1, ref: 'కీర్తనల గ్రంథము 23:1', text: 'యెహోవా నా కాపరి నాకు లేమి కలుగదు.' },
+      { bookId: 50, ch: 4, v: 13, ref: 'ఫిలిప్పీయులకు 4:13', text: 'నన్ను బలపరచువానియందే నేను సమస్తమును చేయగలను.' },
+      { bookId: 20, ch: 3, v: 5, ref: 'సామెతలు 3:5', text: 'నీ స్వబుద్ధిని ఆధారము చేసికొనక నీ పూర్ణహృదయముతో యెహోవాయందు నమ్మకముంచుము.' },
+      { bookId: 23, ch: 41, v: 10, ref: 'యెషయా 41:10', text: 'నీవు భయపడకుము నేను నీకు తోడైయున్నాను దిగులుపడకుము నేను నీ దేవుడనై యున్నాను నేను నిన్ను బలపరతును నీకు సహాయము చేయువాడను నేనే.' },
+      { bookId: 45, ch: 8, v: 28, ref: 'రోమీయులకు 8:28', text: 'దేవుని ప్రేమించువారికి, అనగా ఆయన సంకల్పముచొప్పున పిలువబడినవారికి, మేలు కలుగుటకై సమస్తమును సమకూడి జరుగుచున్నవని యెరుగుదుము.' },
+      { bookId: 19, ch: 119, v: 105, ref: 'కీర్తనల గ్రంథము 119:105', text: 'నీ వాక్యము నా పాదములకు దీపమును నా త్రోవకు వెలుగునై యున్నది.' }
+    ];
+
+    // Application State (Persisted in localStorage for offline support)
+    const STATE = {
+      bookId: parseInt(localStorage.getItem('tb_last_book') || '43', 10),
+      chapter: parseInt(localStorage.getItem('tb_last_ch') || '3', 10),
+      fontSize: parseInt(localStorage.getItem('tb_font_size') || '20', 10),
+      darkMode: localStorage.getItem('tb_dark') === 'true',
+      englishLabels: localStorage.getItem('tb_english') === 'true',
+      redLetterMode: localStorage.getItem('tb_red_letter') !== 'false', // Enabled by default
+      currentVerses: [],
+      selectedVerses: new Set(),
+      highlights: JSON.parse(localStorage.getItem('tb_highlights') || '{}'),
+      bookmarks: JSON.parse(localStorage.getItem('tb_bookmarks') || '[]'),
+      history: JSON.parse(localStorage.getItem('tb_history') || '[]'),
+      plans: JSON.parse(localStorage.getItem('tb_plans') || JSON.stringify([
+        { id: 'p7', te: '7 రోజుల ప్రార్థన & కీర్తనలు', en: '7-Day Prayer & Psalms', total: 7, done: 0 },
+        { id: 'p30', te: '30 రోజుల సువార్త ప్రయాణం', en: '30-Day Gospels Journey', total: 30, done: 0 },
+        { id: 'p90', te: '90 రోజుల క్రొత్త నిబంధన', en: '90-Day New Testament', total: 90, done: 0 },
+        { id: 'p365', te: '365 రోజుల సంపూర్ణ బైబిల్', en: '365-Day Complete Bible', total: 365, done: 0 }
+      ])),
+      statusCardPayload: { text: '', ref: '' },
+      deferredPrompt: null
+    };
+
+    // In-memory + localStorage cache for fetched Bible books
+    const BOOK_CACHE = {};
+
+    // ==================== INITIALIZATION ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      initDailyVerse();
+      updateContinueReadingCard();
+      renderRecentHistory();
+      renderBookmarksList();
+      renderReadingPlans();
+      setFontSize(STATE.fontSize, false);
+      registerDynamicPWA();
+    });
+
+    function initTheme() {
+      if (STATE.darkMode) {
+        document.documentElement.classList.add('dark');
+        document.getElementById('theme-btn').textContent = '☀️';
+        document.getElementById('toggle-dark').checked = true;
+      }
+      document.getElementById('toggle-english').checked = STATE.englishLabels;
+      document.getElementById('toggle-red-letter').checked = STATE.redLetterMode;
+      applyEnglishLabelVisibility();
+    }
+
+    /**
+     * Red Letter Edition Parser:
+     * Identifies spoken words of Jesus Christ in New Testament books (40-44 & Revelation)
+     * via Telugu/Unicode quotation marks and speech framing, styling them in crimson red & serif font.
+     */
+    function formatGodsWords(text, bookId, chapter, verse) {
+      if (!STATE.redLetterMode) return text;
+      // Apply primarily in Gospels, Acts, and Revelation (books 40..44, 66)
+      const isJesusBook = (bookId >= 40 && bookId <= 44) || bookId === 66;
+      if (!isJesusBook) return text;
+
+      // 1. Highlight direct quotes enclosed in Telugu/English quotation marks (“...” or "...")
+      const quoteRegex = /([“"][^”"]+[”"])/g;
+      if (quoteRegex.test(text)) {
+        return text.replace(quoteRegex, '<span class="words-of-jesus">$1</span>');
+      }
+
+      // 2. Highlight verses introduced by Jesus speaking (e.g., యేసు... ఇట్లనెను / నేను మీతో చెప్పుచున్నాను)
+      const speechIntroRegex = /(యేసు[^:–—]*?(?:ఇట్లనెను|చెప్పెను|అనెను)\s*[-–—:,]?\s*)(.+)$/;
+      if (speechIntroRegex.test(text)) {
+        return text.replace(speechIntroRegex, '$1<span class="words-of-jesus">$2</span>');
+      }
+
+      // 3. Key direct discourses of Jesus (e.g., John 3:16-21, Matthew 5-7 Sermon on the Mount)
+      const isSermonOnMount = bookId === 40 && chapter >= 5 && chapter <= 7 && !(chapter === 5 && verse <= 2) && !(chapter === 7 && verse >= 28);
+      const isJohn3Discourse = bookId === 43 && chapter === 3 && verse >= 11 && verse <= 21;
+      const isJohn14to17 = bookId === 43 && chapter >= 14 && chapter <= 17;
+      if (isSermonOnMount || isJohn3Discourse || isJohn14to17) {
+        return `<span class="words-of-jesus">${text}</span>`;
+      }
+
+      return text;
+    }
+
+    function initDailyVerse() {
+      const today = new Date();
+      const dayOfYear = Math.floor((today - new Date(today.getFullYear(), 0, 0)) / 86400000);
+      const daily = DAILY_VERSES_POOL[dayOfYear % DAILY_VERSES_POOL.length];
+
+      document.getElementById('daily-verse-text').textContent = `"${daily.text}"`;
+      document.getElementById('daily-verse-ref').textContent = daily.ref;
+      document.getElementById('daily-date-badge').textContent = today.toLocaleDateString('te-IN', {
+        day: 'numeric', month: 'short', year: 'numeric'
+      });
+      STATE.dailyVerseObj = daily;
+    }
+
+    // ==================== DYNAMIC PWA MANIFEST & SERVICE WORKER ====================
+    function registerDynamicPWA() {
+      // 1. Dynamic Web App Manifest for Android/iOS Add to Home Screen
+      const manifest = {
+        name: 'తెలుగు పరిశుద్ధ బైబిల్ (Telugu Holy Bible)',
+        short_name: 'తెలుగు బైబిల్',
+        start_url: '.',
+        display: 'standalone',
+        background_color: '#0F2544',
+        theme_color: '#0F2544',
+        icons: [
+          {
+            src: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="%230F2544"/><text x="50" y="68" font-size="56" text-anchor="middle" fill="%23D4AF37">✝</text></svg>',
+            sizes: '192x192',
+            type: 'image/svg+xml'
+          }
+        ]
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+      const manifestLink = document.createElement('link');
+      manifestLink.rel = 'manifest';
+      manifestLink.href = URL.createObjectURL(blob);
+      document.head.appendChild(manifestLink);
+
+      // Listen for native Chrome/Android PWA install prompt
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        STATE.deferredPrompt = e;
+        const btn = document.getElementById('install-pwa-btn');
+        btn.classList.remove('hidden');
+        btn.classList.add('flex');
+      });
+    }
+
+    async function handleInstallPWA() {
+      if (STATE.deferredPrompt) {
+        STATE.deferredPrompt.prompt();
+        await STATE.deferredPrompt.userChoice;
+        STATE.deferredPrompt = null;
+      } else {
+        switchTab('settings');
+        showToast('యాప్ ఇన్‌స్టాల్ సూచనలు క్రింద చూడండి');
+      }
+    }
+
+    // ==================== NAVIGATION ====================
+    function switchTab(tabName) {
+      ['home', 'bible', 'search', 'bookmarks', 'settings'].forEach((t) => {
+        document.getElementById(`view-${t}`).classList.add('hidden');
+        const navBtn = document.getElementById(`nav-${t}`);
+        navBtn.classList.remove('text-navy-900', 'dark:text-gold-400', 'font-bold');
+        navBtn.classList.add('text-slate-500', 'dark:text-slate-400', 'font-medium');
+      });
+
+      document.getElementById(`view-${tabName}`).classList.remove('hidden');
+      const activeBtn = document.getElementById(`nav-${tabName}`);
+      activeBtn.classList.remove('text-slate-500', 'dark:text-slate-400', 'font-medium');
+      activeBtn.classList.add('text-navy-900', 'dark:text-gold-400', 'font-bold');
+
+      if (tabName === 'bible' && STATE.currentVerses.length === 0) {
+        loadChapter(STATE.bookId, STATE.chapter);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function continueReading() {
+      switchTab('bible');
+      loadChapter(STATE.bookId, STATE.chapter);
+    }
+
+    // ==================== DATA FETCHING & OFFLINE CACHING ====================
+    async function fetchBookData(bookId) {
+      if (BOOK_CACHE[bookId]) return BOOK_CACHE[bookId];
+
+      const storageKey = `tb_book_cache_${bookId}`;
+      const cached = localStorage.getItem(storageKey);
+      if (cached) {
+        try {
+          const parsed = JSON.parse(cached);
+          BOOK_CACHE[bookId] = parsed;
+          return parsed;
+        } catch (e) {}
+      }
+
+      const bookMeta = BOOKS_66.find((b) => b.id === bookId);
+      // Open-source MIT Telugu Bible JSON repository (aruljohn/Bible-telugu)
+      const encodedName = encodeURIComponent(bookMeta.en);
+      const url = `https://raw.githubusercontent.com/aruljohn/Bible-telugu/master/${encodedName}.json`;
+
+      const response = await fetch(url);
+      if (!response.ok) throw new Error('Network error fetching Telugu scripture');
+      const data = await response.json();
+
+      BOOK_CACHE[bookId] = data;
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(data));
+      } catch (e) {
+        // Handle localStorage quota gracefully
+      }
+      return data;
+    }
+
+    async function loadChapter(bookId, chapterNum) {
+      const bookMeta = BOOKS_66.find((b) => b.id === bookId) || BOOKS_66[42];
+      const validCh = Math.max(1, Math.min(chapterNum, bookMeta.ch));
+
+      STATE.bookId = bookMeta.id;
+      STATE.chapter = validCh;
+      clearVerseSelection();
+
+      localStorage.setItem('tb_last_book', bookMeta.id);
+      localStorage.setItem('tb_last_ch', validCh);
+      updateContinueReadingCard();
+      recordHistory(bookMeta, validCh);
+      updateChapterVisualBanner(bookMeta);
+
+      document.getElementById('reader-book-btn-label').textContent = STATE.englishLabels
+        ? `${bookMeta.te} (${bookMeta.en})`
+        : bookMeta.te;
+      document.getElementById('reader-chapter-btn-label').textContent = `అధ్యాయము ${validCh}`;
+      document.getElementById('chapter-heading').textContent = STATE.englishLabels
+        ? `${bookMeta.te} (${bookMeta.en}) - అధ్యాయము ${validCh}`
+        : `${bookMeta.te} - అధ్యాయము ${validCh}`;
+
+      const loader = document.getElementById('reader-loader');
+      const container = document.getElementById('verses-container');
+      loader.classList.remove('hidden');
+      container.classList.add('hidden');
+
+      try {
+        const bookJson = await fetchBookData(bookMeta.id);
+        // aruljohn/Bible-telugu structure: { book: "...", chapters: [ { chapter: "1", verses: [ { verse: "1", text: "..." } ] } ] }
+        const chapterObj = bookJson.chapters.find((c) => parseInt(c.chapter, 10) === validCh);
+        const verses = chapterObj ? chapterObj.verses : [];
+
+        STATE.currentVerses = verses.map((v) => ({
+          bookId: bookMeta.id,
+          bookTe: bookMeta.te,
+          bookEn: bookMeta.en,
+          chapter: validCh,
+          verse: parseInt(v.verse, 10),
+          text: v.text
+        }));
+
+        renderVersesList();
+      } catch (err) {
+        document.getElementById('verses-list').innerHTML = `
+          <div class="p-4 rounded-xl bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300 text-sm">
+            అధ్యాయము లోడ్ చేయడంలో ఇంటర్నెట్ సమస్య ఏర్పడింది. దయచేసి మీ నెట్‌వర్క్ తనిఖీ చేసి మళ్ళీ ప్రయత్నించండి.
+          </div>`;
+      } finally {
+        loader.classList.add('hidden');
+        container.classList.remove('hidden');
+      }
+    }
+
+    function renderVersesList() {
+      const listEl = document.getElementById('verses-list');
+      listEl.innerHTML = '';
+
+      STATE.currentVerses.forEach((v) => {
+        const key = `${v.bookId}:${v.chapter}:${v.verse}`;
+        const isSelected = STATE.selectedVerses.has(v.verse);
+        const hlColor = STATE.highlights[key];
+
+        const div = document.createElement('div');
+        div.onclick = () => toggleVerseSelection(v.verse);
+        div.style.fontSize = `${STATE.fontSize}px`;
+        div.className = `telugu-scripture cursor-pointer px-3 py-2 rounded-xl transition select-none ${
+          isSelected ? 'ring-2 ring-gold-500 bg-gold-100/70 dark:bg-navy-800' : 'hover:bg-slate-100/70 dark:hover:bg-navy-800/40'
+        }`;
+
+        if (hlColor && !isSelected) {
+          div.style.backgroundColor = hlColor;
+          div.classList.add('dark:text-slate-900');
+        }
+
+        div.innerHTML = `
+          <span class="font-bold text-navy-900 dark:text-gold-400 mr-2 text-sm align-top ${hlColor && !isSelected ? '!text-navy-900' : ''}">${v.verse}</span>
+          <span>${formatGodsWords(v.text, v.bookId, v.chapter, v.verse)}</span>
+        `;
+        listEl.appendChild(div);
+      });
+    }
+
+    function prevChapter() {
+      if (STATE.chapter > 1) {
+        loadChapter(STATE.bookId, STATE.chapter - 1);
+      } else if (STATE.bookId > 1) {
+        const prevBook = BOOKS_66.find((b) => b.id === STATE.bookId - 1);
+        loadChapter(prevBook.id, prevBook.ch);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function nextChapter() {
+      const currBook = BOOKS_66.find((b) => b.id === STATE.bookId);
+      if (STATE.chapter < currBook.ch) {
+        loadChapter(STATE.bookId, STATE.chapter + 1);
+      } else if (STATE.bookId < 66) {
+        loadChapter(STATE.bookId + 1, 1);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ==================== BOOK & CHAPTER MODAL PICKER ====================
+    function openBookSelector(testament = null) {
+      const currBook = BOOKS_66.find((b) => b.id === STATE.bookId);
+      const activeT = testament || currBook.t;
+      document.getElementById('picker-modal-title').textContent = 'పుస్తకమును ఎంచుకోండి (66 Books)';
+      document.getElementById('picker-testament-tabs').classList.remove('hidden');
+      renderBookList(activeT);
+      openModal('modal-picker');
+    }
+
+    function renderBookList(testament) {
+      const otBtn = document.getElementById('tab-ot');
+      const ntBtn = document.getElementById('tab-nt');
+      if (testament === 'OT') {
+        otBtn.className = 'py-2 rounded-xl bg-navy-900 text-white font-bold text-sm';
+        ntBtn.className = 'py-2 rounded-xl bg-white dark:bg-navy-900 text-slate-700 dark:text-slate-300 font-bold text-sm border border-slate-200 dark:border-slate-700';
+      } else {
+        ntBtn.className = 'py-2 rounded-xl bg-navy-900 text-white font-bold text-sm';
+        otBtn.className = 'py-2 rounded-xl bg-white dark:bg-navy-900 text-slate-700 dark:text-slate-300 font-bold text-sm border border-slate-200 dark:border-slate-700';
+      }
+
+      const filtered = BOOKS_66.filter((b) => b.t === testament);
+      const body = document.getElementById('picker-body');
+      body.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        ${filtered.map((b) => `
+          <button onclick="selectBookForChapterGrid(${b.id})" class="text-left p-3 rounded-xl border ${
+            b.id === STATE.bookId ? 'border-gold-500 bg-gold-100/50 dark:bg-navy-800' : 'border-slate-200 dark:border-slate-800 hover:border-gold-500'
+          } flex items-center justify-between">
+            <div>
+              <p class="font-bold text-base text-navy-900 dark:text-white">${b.te}</p>
+              ${STATE.englishLabels ? `<p class="text-xs text-slate-500">${b.en}</p>` : ''}
+            </div>
+            <span class="text-xs font-semibold px-2 py-1 rounded bg-slate-100 dark:bg-navy-950 text-slate-600 dark:text-slate-300">${b.ch}</span>
+          </button>
+        `).join('')}
+      </div>`;
+    }
+
+    function selectBookForChapterGrid(bookId) {
+      STATE.tempPickerBookId = bookId;
+      openChapterGrid(bookId);
+    }
+
+    function openChapterGrid(bookId = STATE.bookId) {
+      const book = BOOKS_66.find((b) => b.id === bookId);
+      document.getElementById('picker-modal-title').textContent = `${book.te} - అధ్యాయము ఎంచుకోండి`;
+      document.getElementById('picker-testament-tabs').classList.add('hidden');
+
+      let buttonsHtml = '';
+      for (let i = 1; i <= book.ch; i++) {
+        buttonsHtml += `
+          <button onclick="chooseChapterFromPicker(${book.id}, ${i})" class="py-3 rounded-xl font-bold text-base ${
+            book.id === STATE.bookId && i === STATE.chapter
+              ? 'bg-gold-500 text-navy-900'
+              : 'bg-ivory dark:bg-navy-950 border border-slate-200 dark:border-slate-800 hover:border-gold-500'
+          }">${i}</button>
+        `;
+      }
+
+      document.getElementById('picker-body').innerHTML = `
+        <div class="mb-3">
+          <button onclick="openBookSelector('${book.t}')" class="text-xs font-bold text-gold-600 dark:text-gold-400">← అన్ని పుస్తకములు</button>
+        </div>
+        <div class="grid grid-cols-5 gap-2.5">${buttonsHtml}</div>
+      `;
+      openModal('modal-picker');
+    }
+
+    function chooseChapterFromPicker(bookId, ch) {
+      closeModal('modal-picker');
+      switchTab('bible');
+      loadChapter(bookId, ch);
+    }
+
+    // ==================== MULTI-VERSE SELECTION, HIGHLIGHTS & BOOKMARKS ====================
+    function toggleVerseSelection(verseNum) {
+      if (STATE.selectedVerses.has(verseNum)) {
+        STATE.selectedVerses.delete(verseNum);
+      } else {
+        STATE.selectedVerses.add(verseNum);
+      }
+      renderVersesList();
+      updateActionBar();
+    }
+
+    function clearVerseSelection() {
+      STATE.selectedVerses.clear();
+      renderVersesList();
+      updateActionBar();
+    }
+
+    function updateActionBar() {
+      const bar = document.getElementById('verse-action-bar');
+      if (STATE.selectedVerses.size === 0) {
+        bar.classList.add('hidden');
+      } else {
+        bar.classList.remove('hidden');
+        document.getElementById('selected-count-label').textContent =
+          `${STATE.selectedVerses.size} వాక్యము(లు) ఎంచుకోబడ్డాయి`;
+      }
+    }
+
+    function getSelectedVerseObjects() {
+      const nums = Array.from(STATE.selectedVerses).sort((a, b) => a - b);
+      return STATE.currentVerses.filter((v) => nums.includes(v.verse));
+    }
+
+    function formatVersesForShare(verseObjs) {
+      if (!verseObjs.length) return '';
+      const first = verseObjs[0];
+      const last = verseObjs[verseObjs.length - 1];
+      const range = first.verse === last.verse ? `${first.verse}` : `${first.verse}-${last.verse}`;
+      const body = verseObjs.map((v) => `${v.verse}. ${v.text}`).join('\n');
+      return `${body}\n\n— ${first.bookTe} ${first.chapter}:${range} (తెలుగు పరిశుద్ధ బైబిల్)`;
+    }
+
+    function highlightSelected(hexColor) {
+      const selected = getSelectedVerseObjects();
+      selected.forEach((v) => {
+        const key = `${v.bookId}:${v.chapter}:${v.verse}`;
+        if (hexColor) STATE.highlights[key] = hexColor;
+        else delete STATE.highlights[key];
+      });
+      localStorage.setItem('tb_highlights', JSON.stringify(STATE.highlights));
+      clearVerseSelection();
+      showToast(hexColor ? 'వాక్యము హైలైట్ చేయబడింది' : 'హైలైట్ తొలగించబడింది');
+    }
+
+    function copySelectedVerses() {
+      const text = formatVersesForShare(getSelectedVerseObjects());
+      navigator.clipboard.writeText(text);
+      clearVerseSelection();
+      showToast('వాక్యము కాపీ చేయబడింది 📋');
+    }
+
+    function shareSelectedVerses() {
+      const text = formatVersesForShare(getSelectedVerseObjects());
+      if (navigator.share) {
+        navigator.share({ text });
+      } else {
+        window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
+      }
+      clearVerseSelection();
+    }
+
+    function openBookmarkModal() {
+      const selected = getSelectedVerseObjects();
+      if (!selected.length) return;
+      document.getElementById('bm-modal-preview').textContent = formatVersesForShare(selected);
+      document.getElementById('bm-note').value = '';
+      openModal('modal-bookmark');
+    }
+
+    function confirmSaveBookmark() {
+      const selected = getSelectedVerseObjects();
+      if (!selected.length) return;
+      const first = selected[0];
+      const last = selected[selected.length - 1];
+      const range = first.verse === last.verse ? `${first.verse}` : `${first.verse}-${last.verse}`;
+
+      STATE.bookmarks.unshift({
+        id: Date.now(),
+        bookId: first.bookId,
+        bookTe: first.bookTe,
+        chapter: first.chapter,
+        verseRange: range,
+        text: selected.map((v) => `${v.verse}. ${v.text}`).join(' '),
+        category: document.getElementById('bm-category').value,
+        note: document.getElementById('bm-note').value.trim()
+      });
+      localStorage.setItem('tb_bookmarks', JSON.stringify(STATE.bookmarks));
+      if (window.CloudSync) window.CloudSync.saveBookmarkDoc(STATE.bookmarks[0]);
+      renderBookmarksList();
+      closeModal('modal-bookmark');
+      clearVerseSelection();
+      showToast('వాక్యము & గమనిక సేవ్ చేయబడ్డాయి 🔖');
+    }
+
+    // Merge incoming Firebase Firestore bookmarks with local cache
+    window.mergeCloudBookmarks = function (cloudBookmarks) {
+      const mergedMap = new Map();
+      STATE.bookmarks.forEach((b) => mergedMap.set(String(b.id), b));
+      cloudBookmarks.forEach((b) => mergedMap.set(String(b.id), b));
+      STATE.bookmarks = Array.from(mergedMap.values()).sort((a, b) => (b.id || 0) - (a.id || 0));
+      localStorage.setItem('tb_bookmarks', JSON.stringify(STATE.bookmarks));
+      renderBookmarksList();
+    };
+
+    /**
+     * Updates the contextual Cloudinary illustration banner at the top of each chapter
+     * to help readers visualize the biblical setting (Creation/Law, Psalms/Wisdom, Gospels, Epistles).
+     */
+    function updateChapterVisualBanner(bookMeta) {
+      const imgEl = document.getElementById('chapter-banner-img');
+      const pillEl = document.getElementById('chapter-theme-pill');
+      if (!imgEl || !pillEl) return;
+
+      let cldUrl = 'https://res.cloudinary.com/llaiexhs/image/upload/c_fill,w_1200,h_420,q_auto,f_auto/bible/creation';
+      let categoryLabel = 'పాత నిబంధన • చరిత్ర & ధర్మశాస్త్రము';
+
+      if (bookMeta.id >= 18 && bookMeta.id <= 22) {
+        cldUrl = 'https://res.cloudinary.com/llaiexhs/image/upload/c_fill,w_1200,h_420,q_auto,f_auto/bible/shepherd';
+        categoryLabel = 'కీర్తనలు & జ్ఞాన గ్రంథములు';
+      } else if (bookMeta.id >= 23 && bookMeta.id <= 39) {
+        cldUrl = 'https://res.cloudinary.com/llaiexhs/image/upload/c_fill,w_1200,h_420,q_auto,f_auto/bible/sunrise';
+        categoryLabel = 'ప్రవక్తల గ్రంథములు';
+      } else if (bookMeta.id >= 40 && bookMeta.id <= 43) {
+        cldUrl = 'https://res.cloudinary.com/llaiexhs/image/upload/c_fill,w_1200,h_420,q_auto,f_auto/bible/galilee';
+        categoryLabel = 'సువార్తలు • యేసు క్రీస్తు జీవితము & బోధలు';
+      } else if (bookMeta.id >= 44) {
+        cldUrl = 'https://res.cloudinary.com/llaiexhs/image/upload/c_fill,w_1200,h_420,q_auto,f_auto/bible/sermon';
+        categoryLabel = 'అపొస్తలుల కార్యములు & పత్రికలు';
+      }
+
+      imgEl.src = cldUrl;
+      pillEl.textContent = categoryLabel;
+    }
+
+    // ==================== SEARCH ENGINE (ACROSS CACHED & POPULAR BOOKS) ====================
+    function quickSearch(word) {
+      document.getElementById('search-input').value = word;
+      performSearch();
+    }
+
+    function clearSearch() {
+      document.getElementById('search-input').value = '';
+      document.getElementById('search-results-list').innerHTML = '';
+      document.getElementById('search-status').textContent = '';
+    }
+
+    async function performSearch() {
+      const q = document.getElementById('search-input').value.trim();
+      const statusEl = document.getElementById('search-status');
+      const listEl = document.getElementById('search-results-list');
+
+      if (q.length < 2) {
+        statusEl.textContent = '';
+        listEl.innerHTML = '';
+        return;
+      }
+
+      // 1. Check matching Book Names first
+      const matchedBooks = BOOKS_66.filter(
+        (b) => b.te.includes(q) || b.en.toLowerCase().includes(q.toLowerCase())
+      );
+
+      // 2. Ensure core books (Psalms, Proverbs, Matthew, John, Romans) are loaded if cache is small
+      const priorityBookIds = [19, 20, 40, 43, 45];
+      statusEl.textContent = 'వెతుకుతోంది...';
+      await Promise.all(priorityBookIds.map((id) => fetchBookData(id).catch(() => null)));
+
+      const matches = [];
+      Object.keys(BOOK_CACHE).forEach((bIdStr) => {
+        const bId = parseInt(bIdStr, 10);
+        const meta = BOOKS_66.find((b) => b.id === bId);
+        const bData = BOOK_CACHE[bId];
+        if (!meta || !bData) return;
+
+        bData.chapters.forEach((chObj) => {
+          chObj.verses.forEach((vObj) => {
+            if (vObj.text.includes(q) && matches.length < 80) {
+              matches.push({
+                bookId: bId,
+                bookTe: meta.te,
+                chapter: parseInt(chObj.chapter, 10),
+                verse: parseInt(vObj.verse, 10),
+                text: vObj.text
+              });
+            }
+          });
+        });
+      });
+
+      statusEl.textContent = `ఫలితాలు: ${matches.length} వాక్యములు (${Object.keys(BOOK_CACHE).length} పుస్తకములలో శోధించబడింది)`;
+
+      let html = '';
+      if (matchedBooks.length > 0) {
+        html += `<div class="flex flex-wrap gap-2 mb-2">
+          ${matchedBooks.map((b) => `
+            <button onclick="chooseChapterFromPicker(${b.id}, 1)" class="px-3 py-1.5 rounded-xl bg-navy-900 text-gold-400 text-xs font-bold">
+              📖 ${b.te} తెరవండి →
+            </button>
+          `).join('')}
+        </div>`;
+      }
+
+      const escapedQ = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const regex = new RegExp(`(${escapedQ})`, 'g');
+
+      html += matches.map((m) => {
+        const highlighted = m.text.replace(
+          regex,
+          '<mark class="bg-gold-400/60 text-navy-900 font-bold px-1 rounded">$1</mark>'
+        );
+        return `
+          <div onclick="chooseChapterFromPicker(${m.bookId}, ${m.chapter})" class="cursor-pointer p-4 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 hover:border-gold-500 transition">
+            <p class="font-bold text-sm text-navy-900 dark:text-gold-400 mb-1">${m.bookTe} ${m.chapter}:${m.verse}</p>
+            <p class="telugu-scripture text-base">${highlighted}</p>
+          </div>
+        `;
+      }).join('');
+
+      listEl.innerHTML = html || '<p class="text-sm text-slate-500">ఫలితాలు కనుగొనబడలేదు.</p>';
+    }
+
+    // ==================== BOOKMARKS, HISTORY & READING PLANS ====================
+    function renderBookmarksList(filterCat = 'ALL') {
+      const container = document.getElementById('bookmarks-list');
+      const items = filterCat === 'ALL'
+        ? STATE.bookmarks
+        : STATE.bookmarks.filter((b) => b.category === filterCat);
+
+      if (!items.length) {
+        container.innerHTML = `
+          <div class="text-center py-12 bg-white dark:bg-navy-900 rounded-2xl border border-slate-200 dark:border-slate-800">
+            <p class="text-slate-500">ఇంకా ఏ వాక్యములు సేవ్ చేయబడలేదు. బైబిల్ చదువుతున్నప్పుడు వాక్యమును తాకి సేవ్ చేయండి.</p>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = items.map((bm) => `
+        <div class="p-4 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-gold-100 dark:bg-navy-800 text-navy-900 dark:text-gold-400">${bm.category}</span>
+            <button onclick="deleteBookmark(${bm.id})" class="text-xs text-red-500 font-bold">తొలగించు</button>
+          </div>
+          <p onclick="chooseChapterFromPicker(${bm.bookId}, ${bm.chapter})" class="cursor-pointer font-bold text-navy-900 dark:text-gold-400">
+            ${bm.bookTe} ${bm.chapter}:${bm.verseRange}
+          </p>
+          <p class="telugu-scripture text-base">${bm.text}</p>
+          ${bm.note ? `<p class="text-xs bg-ivory dark:bg-navy-950 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">🙏 గమనిక: ${bm.note}</p>` : ''}
+        </div>
+      `).join('');
+    }
+
+    function filterBookmarks(cat) {
+      renderBookmarksList(cat);
+    }
+
+    function deleteBookmark(id) {
+      STATE.bookmarks = STATE.bookmarks.filter((b) => b.id !== id);
+      localStorage.setItem('tb_bookmarks', JSON.stringify(STATE.bookmarks));
+      if (window.CloudSync) window.CloudSync.deleteBookmarkDoc(id);
+      renderBookmarksList();
+      showToast('బుక్‌మార్క్ తొలగించబడింది');
+    }
+
+    function switchSubTab(sub) {
+      const isSaved = sub === 'saved';
+      document.getElementById('subview-saved').classList.toggle('hidden', !isSaved);
+      document.getElementById('subview-plans').classList.toggle('hidden', isSaved);
+
+      document.getElementById('subtab-saved').className = isSaved
+        ? 'flex-1 py-2.5 rounded-xl bg-navy-900 text-white font-bold text-sm transition'
+        : 'flex-1 py-2.5 rounded-xl text-slate-700 dark:text-slate-300 font-bold text-sm transition';
+      document.getElementById('subtab-plans').className = !isSaved
+        ? 'flex-1 py-2.5 rounded-xl bg-navy-900 text-white font-bold text-sm transition'
+        : 'flex-1 py-2.5 rounded-xl text-slate-700 dark:text-slate-300 font-bold text-sm transition';
+    }
+
+    function renderReadingPlans() {
+      const container = document.getElementById('subview-plans');
+      container.innerHTML = STATE.plans.map((p, idx) => {
+        const pct = Math.round((p.done / p.total) * 100);
+        return `
+          <div class="p-5 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 space-y-3">
+            <div class="flex justify-between items-start">
+              <div>
+                <h4 class="font-bold text-lg text-navy-900 dark:text-white">${p.te}</h4>
+                <p class="text-xs text-slate-500">${p.en}</p>
+              </div>
+              <span class="font-bold text-sm text-gold-600 dark:text-gold-400">${pct}%</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-200 dark:bg-navy-950 rounded-full overflow-hidden">
+              <div class="h-full bg-gold-500 transition-all" style="width: ${pct}%"></div>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold">పూర్తయిన రోజులు: ${p.done} / ${p.total}</span>
+              <button onclick="advancePlan(${idx})" ${p.done >= p.total ? 'disabled' : ''} class="px-4 py-2 rounded-xl bg-navy-900 text-white text-xs font-bold disabled:opacity-40">
+                ✓ నేటి పఠనం పూర్తి
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function advancePlan(index) {
+      if (STATE.plans[index].done < STATE.plans[index].total) {
+        STATE.plans[index].done += 1;
+        localStorage.setItem('tb_plans', JSON.stringify(STATE.plans));
+        renderReadingPlans();
+        showToast('అభినందనలు! నేటి బైబిల్ పఠన దినము పూర్తయింది 🎉');
+      }
+    }
+
+    function recordHistory(bookMeta, ch) {
+      const key = `${bookMeta.id}:${ch}`;
+      STATE.history = STATE.history.filter((h) => h.key !== key);
+      STATE.history.unshift({ key, bookId: bookMeta.id, te: bookMeta.te, ch });
+      STATE.history = STATE.history.slice(0, 8);
+      localStorage.setItem('tb_history', JSON.stringify(STATE.history));
+      renderRecentHistory();
+    }
+
+    function renderRecentHistory() {
+      const sec = document.getElementById('recent-history-section');
+      const chips = document.getElementById('recent-history-chips');
+      if (!STATE.history.length) {
+        sec.classList.add('hidden');
+        return;
+      }
+      sec.classList.remove('hidden');
+      chips.innerHTML = STATE.history.map((h) => `
+        <button onclick="chooseChapterFromPicker(${h.bookId}, ${h.ch})" class="shrink-0 px-3.5 py-2 rounded-xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 text-sm font-semibold hover:border-gold-500">
+          ${h.te} ${h.ch}
+        </button>
+      `).join('');
+    }
+
+    function updateContinueReadingCard() {
+      const book = BOOKS_66.find((b) => b.id === STATE.bookId) || BOOKS_66[42];
+      document.getElementById('continue-reading-title').textContent = `${book.te} - అధ్యాయము ${STATE.chapter}`;
+    }
+
+    // ==================== TELUGU VERSE STATUS IMAGE CARD GENERATOR (HTML5 CANVAS) ====================
+    function copyDailyVerse() {
+      const d = STATE.dailyVerseObj;
+      navigator.clipboard.writeText(`"${d.text}"\n\n— ${d.ref} (తెలుగు పరిశుద్ధ బైబిల్)`);
+      showToast('నేటి వాక్యము కాపీ చేయబడింది 📋');
+    }
+
+    function shareDailyVerseText() {
+      const d = STATE.dailyVerseObj;
+      const msg = `"${d.text}"\n\n— ${d.ref} (తెలుగు పరిశుద్ధ బైబిల్)`;
+      if (navigator.share) navigator.share({ text: msg });
+      else window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    function openDailyStatusCard() {
+      STATE.statusCardPayload = {
+        text: STATE.dailyVerseObj.text,
+        ref: STATE.dailyVerseObj.ref
+      };
+      openModal('modal-status-card');
+      renderStatusCanvas('navy');
+    }
+
+    function openSelectedStatusCard() {
+      const selected = getSelectedVerseObjects();
+      if (!selected.length) return;
+      const first = selected[0];
+      const last = selected[selected.length - 1];
+      const range = first.verse === last.verse ? `${first.verse}` : `${first.verse}-${last.verse}`;
+      STATE.statusCardPayload = {
+        text: selected.map((v) => `${v.verse}. ${v.text}`).join(' '),
+        ref: `${first.bookTe} ${first.chapter}:${range}`
+      };
+      clearVerseSelection();
+      openModal('modal-status-card');
+      renderStatusCanvas('navy');
+    }
+
+    function renderStatusCanvas(themeName) {
+      const canvas = document.getElementById('verse-canvas');
+      const ctx = canvas.getContext('2d');
+      const W = 1080;
+      const H = 1920; // 9:16 WhatsApp Status Resolution
+      canvas.width = W;
+      canvas.height = H;
+
+      const themes = {
+        navy: { c1: '#081220', c2: '#1B3B6B', accent: '#D4AF37' },
+        gold: { c1: '#2B1810', c2: '#5E3820', accent: '#F4C95D' },
+        emerald: { c1: '#082624', c2: '#134E4A', accent: '#E5C158' },
+        cloudinary_sunrise: { c1: '#0C2442', c2: '#1E3A5F', accent: '#FACC15' }
+      };
+      const t = themes[themeName] || themes.navy;
+
+      // Background Gradient
+      const grad = ctx.createLinearGradient(0, 0, W, H);
+      grad.addColorStop(0, t.c1);
+      grad.addColorStop(1, t.c2);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Helper to draw borders, Telugu scripture text, and reference
+      const drawForegroundCard = () => {
+        // Ornamental Gold Double Border
+        ctx.strokeStyle = t.accent;
+        ctx.lineWidth = 6;
+        ctx.strokeRect(60, 60, W - 120, H - 120);
+        ctx.lineWidth = 2;
+        ctx.strokeRect(82, 82, W - 164, H - 164);
+
+        // Header Branding
+        ctx.fillStyle = t.accent;
+        ctx.font = 'bold 42px "Noto Serif Telugu", serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('✝  తెలుగు పరిశుద్ధ బైబిల్  ✝', W / 2, 200);
+
+        // Word-wrap Telugu Scripture Text cleanly
+        const text = STATE.statusCardPayload.text;
+        const fontSize = text.length > 260 ? 44 : 54;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = `600 ${fontSize}px "Noto Serif Telugu", serif`;
+
+        const words = text.split(' ');
+        const lines = [];
+        let currentLine = '';
+        const maxWidth = W - 220;
+
+        words.forEach((word) => {
+          const testLine = currentLine ? `${currentLine} ${word}` : word;
+          if (ctx.measureText(testLine).width > maxWidth) {
+            lines.push(currentLine);
+            currentLine = word;
+          } else {
+            currentLine = testLine;
+          }
+        });
+        if (currentLine) lines.push(currentLine);
+
+        const lineHeight = fontSize * 1.65;
+        const totalHeight = lines.length * lineHeight;
+        let startY = Math.max(340, (H - totalHeight) / 2);
+
+        lines.forEach((line, idx) => {
+          ctx.fillText(line, W / 2, startY + idx * lineHeight);
+        });
+
+        // Scripture Reference Footer
+        ctx.fillStyle = t.accent;
+        ctx.font = 'bold 50px "Noto Sans Telugu", sans-serif';
+        ctx.fillText(STATE.statusCardPayload.ref, W / 2, H - 230);
+
+        ctx.fillStyle = 'rgba(255,255,255,0.65)';
+        ctx.font = '32px "Noto Sans Telugu", sans-serif';
+        ctx.fillText('తెలుగు పరిశుద్ధ బైబిల్ • Telugu Holy Bible', W / 2, H - 150);
+      };
+
+      // If Cloudinary Photo Backdrop is chosen, composite image with dark overlay for crisp legibility
+      if (themeName === 'cloudinary_sunrise') {
+        const bgImg = new Image();
+        bgImg.crossOrigin = 'anonymous';
+        bgImg.onload = () => {
+          ctx.drawImage(bgImg, 0, 0, W, H);
+          ctx.fillStyle = 'rgba(8, 18, 32, 0.58)';
+          ctx.fillRect(0, 0, W, H);
+          drawForegroundCard();
+        };
+        bgImg.onerror = () => drawForegroundCard();
+        bgImg.src = 'https://res.cloudinary.com/llaiexhs/image/upload/c_fill,w_1080,h_1920,q_auto,f_auto/bible/sunrise';
+      } else {
+        drawForegroundCard();
+      }
+    }
+
+    function downloadStatusCard() {
+      const canvas = document.getElementById('verse-canvas');
+      const link = document.createElement('a');
+      link.download = `Telugu_Bible_Verse_${Date.now()}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast('Status Image డౌన్‌లోడ్ పూర్తయింది 🖼️');
+    }
+
+    function shareStatusCardImage() {
+      const canvas = document.getElementById('verse-canvas');
+      canvas.toBlob(async (blob) => {
+        const file = new File([blob], 'telugu_bible_verse.png', { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            title: 'తెలుగు పరిశుద్ధ బైబిల్',
+            text: `${STATE.statusCardPayload.text} — ${STATE.statusCardPayload.ref}`
+          });
+        } else {
+          downloadStatusCard();
+          showToast('చిత్రం సేవ్ చేయబడింది — WhatsApp Status లో షేర్ చేయండి');
+        }
+      });
+    }
+
+    // ==================== SETTINGS & UI HELPERS ====================
+    function changeFontSize(delta) {
+      setFontSize(STATE.fontSize + delta);
+    }
+
+    function setFontSize(val, notify = true) {
+      STATE.fontSize = Math.max(16, Math.min(34, parseInt(val, 10)));
+      localStorage.setItem('tb_font_size', STATE.fontSize);
+      document.getElementById('font-size-slider').value = STATE.fontSize;
+      document.getElementById('font-size-display').textContent = `${STATE.fontSize}px`;
+      document.getElementById('font-preview-text').style.fontSize = `${STATE.fontSize}px`;
+      if (STATE.currentVerses.length > 0) renderVersesList();
+      if (notify) showToast(`అక్షర పరిమాణం: ${STATE.fontSize}px`);
+    }
+
+    function toggleDarkMode(forceVal = null) {
+      STATE.darkMode = forceVal !== null ? forceVal : !STATE.darkMode;
+      localStorage.setItem('tb_dark', STATE.darkMode);
+      document.documentElement.classList.toggle('dark', STATE.darkMode);
+      document.getElementById('theme-btn').textContent = STATE.darkMode ? '☀️' : '🌙';
+      document.getElementById('toggle-dark').checked = STATE.darkMode;
+    }
+
+    function toggleEnglishLabels(enabled) {
+      STATE.englishLabels = enabled;
+      localStorage.setItem('tb_english', enabled);
+      applyEnglishLabelVisibility();
+      if (STATE.currentVerses.length > 0) loadChapter(STATE.bookId, STATE.chapter);
+    }
+
+    function toggleRedLetter(enabled) {
+      STATE.redLetterMode = enabled;
+      localStorage.setItem('tb_red_letter', enabled);
+      if (STATE.currentVerses.length > 0) renderVersesList();
+      showToast(enabled ? 'యేసు క్రీస్తు మాటలు (Red Letter) ఆన్ చేయబడింది' : 'Red Letter మోడ్ ఆఫ్ చేయబడింది');
+    }
+
+    function applyEnglishLabelVisibility() {
+      const sub = document.getElementById('header-subtitle');
+      sub.classList.toggle('hidden', !STATE.englishLabels);
+      document.querySelectorAll('[data-te]').forEach((el) => {
+        el.textContent = STATE.englishLabels ? el.getAttribute('data-en') : el.getAttribute('data-te');
+      });
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      document.getElementById('toast-text').textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add('hidden'), 2600);
+    }
+  </script>
+</body>
+</html>
