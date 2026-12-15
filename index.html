@@ -1887,7 +1887,45 @@
     let audioIsChapterMode = false;
     let audioSleepTimerId = null;
     let audioSleepMode = 'off';
+    let audioWakeLock = null;
     let cachedVoices = [];
+
+    async function acquireWakeLock() {
+      if (!('wakeLock' in navigator) || audioWakeLock) return;
+      try {
+        audioWakeLock = await navigator.wakeLock.request('screen');
+        audioWakeLock.addEventListener('release', () => { audioWakeLock = null; });
+      } catch (e) {}
+    }
+
+    function releaseWakeLock() {
+      if (audioWakeLock) {
+        audioWakeLock.release().catch(() => {});
+        audioWakeLock = null;
+      }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && isAudioPlaying && !isAudioPaused) {
+        acquireWakeLock();
+      }
+    });
+
+    function updateMediaSession(bookName, chapter, verse) {
+      if (!('mediaSession' in navigator)) return;
+      try {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: `${bookName} ${chapter}:${verse}`,
+          artist: STATE.lang === 'en' ? 'Holy Bible Audio' : 'తెలుగు పరిశుద్ధ బైబిల్',
+          album: `${bookName} - ${STATE.lang === 'en' ? 'Chapter' : 'అధ్యాయము'} ${chapter}`,
+          artwork: [{ src: './icon-192.png', sizes: '192x192', type: 'image/png' }]
+        });
+        navigator.mediaSession.playbackState = isAudioPaused ? 'paused' : 'playing';
+        navigator.mediaSession.setActionHandler('play', () => { if (isAudioPaused) togglePauseAudio(); });
+        navigator.mediaSession.setActionHandler('pause', () => { if (!isAudioPaused) togglePauseAudio(); });
+        navigator.mediaSession.setActionHandler('stop', () => stopChapterAudio());
+      } catch (e) {}
+    }
 
     function refreshSpeechVoices() {
       if (!('speechSynthesis' in window)) return;
@@ -1945,6 +1983,7 @@
       if (v) {
         const bName = STATE.lang === 'en' ? (v.bookEn || v.bookTe) : v.bookTe;
         document.getElementById('audio-bar-ref').textContent = `${bName} ${v.chapter}:${v.verse}`;
+        updateMediaSession(bName, v.chapter, v.verse);
       }
       document.getElementById('audio-bar-icon').textContent = isAudioPaused ? '⏸️' : '🔊';
       document.getElementById('audio-bar-status').textContent = isAudioPaused ? 'పాజ్ చేయబడింది (Paused)' : 'వినబడుతోంది...';
@@ -2000,6 +2039,10 @@
       isAudioPaused = false;
       activeSpeechToken += 1;
       clearTimeout(audioNextTimer);
+      releaseWakeLock();
+      if ('mediaSession' in navigator) {
+        try { navigator.mediaSession.playbackState = 'none'; } catch (e) {}
+      }
       if ('speechSynthesis' in window) {
         window.speechSynthesis.cancel();
       }
@@ -2015,6 +2058,7 @@
       if (!isAudioPlaying || !('speechSynthesis' in window)) return;
       if (isAudioPaused) {
         isAudioPaused = false;
+        acquireWakeLock();
         updateAudioPlayerBar();
         if (window.speechSynthesis.paused) {
           window.speechSynthesis.resume();
@@ -2024,6 +2068,7 @@
       } else {
         isAudioPaused = true;
         clearTimeout(audioNextTimer);
+        releaseWakeLock();
         window.speechSynthesis.pause();
         updateAudioPlayerBar();
       }
@@ -2173,6 +2218,7 @@
       audioQueue = verses;
       isAudioPlaying = true;
       audioVerseIdx = 0;
+      acquireWakeLock();
       const label = document.getElementById('audio-btn-label');
       if (label) label.textContent = STATE.lang === 'en' ? 'Stop' : 'ఆపండి';
 
