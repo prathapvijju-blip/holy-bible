@@ -347,9 +347,10 @@
           <p id="daily-verse-text" class="font-teluguSerif text-base sm:text-xl leading-relaxed text-white mb-2 break-words">
             "దేవుడు లోకమును ఎంతో ప్రేమించెను. కాగా ఆయన తన అద్వితీయకుమారునిగా పుట్టిన వానియందు విశ్వాసముంచు ప్రతివాడును నశింపక నిత్యజీవము పొందునట్లు ఆయనను అనుగ్రహించెను."
           </p>
-          <p id="daily-verse-ref" class="text-gold-400 font-bold text-sm sm:text-base mb-3">
+          <p id="daily-verse-ref" class="text-gold-400 font-bold text-sm sm:text-base mb-2.5">
             యోహాను సువార్త 3:16
           </p>
+          <p id="daily-encouragement-text" class="text-xs sm:text-sm text-slate-200/95 leading-relaxed pt-2 mb-3 border-t border-white/15 italic"></p>
 
           <div class="flex flex-wrap gap-2">
             <button onclick="copyDailyVerse()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition">
@@ -511,15 +512,18 @@
         <div id="recent-history-chips" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
       </div>
 
-      <!-- Daily Spiritual Encouragement -->
-      <div class="rounded-2xl bg-white dark:bg-navy-900 p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
-        <h3 class="font-bold text-base text-navy-900 dark:text-gold-400 mb-2" data-te="🕊️ నేటి ఆత్మీయ ప్రోత్సాహము" data-en="🕊️ Daily Encouragement">
-          🕊️ నేటి ఆత్మీయ ప్రోత్సాహము
-        </h3>
-        <p id="daily-encouragement-text" class="text-slate-700 dark:text-slate-300 leading-relaxed text-base" data-te='"నీ వాక్యము నా పాదములకు దీపమును నా త్రోవకు వెలుగునై యున్నది." (కీర్తనలు 119:105). ప్రతిరోజూ ప్రార్థనపూర్వకంగా దేవుని వాక్యమును ధ్యానించుట ద్వారా మన కుటుంబములకు ఆశీర్వాదము కలుగును.' data-en='"Thy word is a lamp unto my feet, and a light unto my path." (Psalms 119:105). Meditating on God&apos;s Word prayerfully every day brings peace and blessing to our families.'>
-          "నీ వాక్యము నా పాదములకు దీపమును నా త్రోవకు వెలుగునై యున్నది." (కీర్తనలు 119:105). ప్రతిరోజూ ప్రార్థనపూర్వకంగా దేవుని వాక్యమును ధ్యానించుట ద్వారా మన కుటుంబములకు ఆశీర్వాదము కలుగును.
-        </p>
+      <!-- Daily Topical Verses (Rotates Daily) -->
+      <div class="rounded-2xl bg-white dark:bg-navy-900 p-4 border border-slate-200 dark:border-slate-800 shadow-sm space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="font-bold text-sm sm:text-base text-navy-900 dark:text-gold-400" data-te="🙏 ప్రార్థనలు & అవసరాల వాక్యాలు" data-en="🙏 Short Prayers & Topical Verses">
+            🙏 ప్రార్థనలు & అవసరాల వాక్యాలు
+          </h3>
+          <span class="text-[11px] font-semibold text-slate-400" data-te="రోజూ మారును" data-en="Rotates Daily">రోజూ మారును</span>
+        </div>
+        <div id="topical-pills" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+        <div id="topical-verse-card" class="hidden rounded-xl bg-ivory dark:bg-navy-950 border border-gold-500/30 p-3 space-y-2"></div>
       </div>
+
     </section>
 
     <!-- ==================== 2. BIBLE READER VIEW ==================== -->
@@ -668,8 +672,8 @@
 
     <!-- ==================== 5. SETTINGS & PWA VIEW ==================== -->
     <section id="view-settings" class="hidden space-y-3 animate-fade">
-      <h2 class="font-teluguSerif text-xl sm:text-2xl font-bold text-navy-900 dark:text-gold-400" data-te="సెట్టింగ్‌లు & PWA యాప్ ఇన్‌స్టాల్" data-en="Settings & App Install">
-        సెట్టింగ్‌లు & PWA యాప్ ఇన్‌స్టాల్
+      <h2 class="font-teluguSerif text-xl sm:text-2xl font-bold text-navy-900 dark:text-gold-400" data-te="సెట్టింగ్‌లు & యాప్ ఇన్‌స్టాల్" data-en="Settings & App Install">
+        సెట్టింగ్‌లు & యాప్ ఇన్‌స్టాల్
       </h2>
 
       <!-- End-User Google Sign-In Cloud Sync Card -->
@@ -722,28 +726,44 @@
         </div>
       </div>
 
-      <!-- Backup & Restore Card -->
-      <div class="rounded-2xl bg-white dark:bg-navy-900 p-3.5 sm:p-4 border border-slate-200 dark:border-slate-800 space-y-2">
-        <div>
-          <h3 class="font-bold text-sm sm:text-base text-navy-900 dark:text-gold-400" data-te="💾 బ్యాకప్ & పునరుద్ధరణ (Backup & Restore)" data-en="💾 Backup & Restore">💾 బ్యాకప్ & పునరుద్ధరణ (Backup & Restore)</h3>
-          <p class="text-xs text-slate-500 mt-0.5" data-te="మీ బుక్‌మార్క్‌లు, హైలైట్లు & పఠన ప్రణాళికలను JSON ఫైల్‌గా సేవ్ లేదా రీస్టోర్ చేయండి" data-en="Export or restore your bookmarks, highlights, and reading plans as JSON">మీ బుక్‌మార్క్‌లు, హైలైట్లు & పఠన ప్రణాళికలను JSON ఫైల్‌గా సేవ్ లేదా రీస్టోర్ చేయండి</p>
-        </div>
-        <div class="flex flex-wrap gap-2">
-          <button onclick="exportUserData()" data-te="📥 బ్యాకప్ డౌన్‌లోడ్ (Export)" data-en="📥 Export Backup" class="px-3.5 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold">
-            📥 బ్యాకప్ డౌన్‌లోడ్ (Export)
+      <!-- Daily Verse Reminder Card -->
+      <div class="rounded-2xl bg-white dark:bg-navy-900 p-3.5 sm:p-4 border border-slate-200 dark:border-slate-800 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 class="font-bold text-sm sm:text-base text-navy-900 dark:text-gold-400" data-te="🔔 నేటి వాక్యము రిమైండర్ (Daily Reminder)" data-en="🔔 Daily Verse Reminder">🔔 నేటి వాక్యము రిమైండర్ (Daily Reminder)</h3>
+            <p class="text-xs text-slate-500 mt-0.5" data-te="ప్రతిరోజూ మీరు ఎంచుకున్న సమయానికి నేటి వాక్యము గుర్తుచేస్తుంది" data-en="Get a daily reminder notification for the Verse of the Day">ప్రతిరోజూ మీరు ఎంచుకున్న సమయానికి నేటి వాక్యము గుర్తుచేస్తుంది</p>
+          </div>
+          <button onclick="toggleDailyReminder()" id="btn-daily-reminder" class="px-3.5 py-2 rounded-xl bg-slate-200 dark:bg-navy-800 text-navy-900 dark:text-white text-xs font-bold shrink-0">
+            OFF
           </button>
-          <label class="cursor-pointer px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-900 text-xs font-bold">
-            <span data-te="📤 బ్యాకప్ రీస్టోర్ (Import)" data-en="📤 Import Backup">📤 బ్యాకప్ రీస్టోర్ (Import)</span>
-            <input type="file" accept="application/json,.json" onchange="importUserData(event)" class="hidden" />
-          </label>
+        </div>
+        <div class="flex items-center gap-2 text-xs">
+          <label for="daily-reminder-time" class="font-semibold text-slate-600 dark:text-slate-300" data-te="సమయము:" data-en="Time:">సమయము:</label>
+          <input type="time" id="daily-reminder-time" value="07:00" onchange="setDailyReminderTime(this.value)" class="px-2.5 py-1.5 rounded-lg bg-ivory dark:bg-navy-950 border border-slate-300 dark:border-slate-700 font-bold text-xs" />
         </div>
       </div>
 
-      <!-- Share App Card -->
-      <div class="rounded-2xl bg-white dark:bg-navy-900 p-3.5 sm:p-4 border border-slate-200 dark:border-slate-800">
-        <button onclick="shareAppLink()" data-te="📤 ఈ యాప్‌ను కుటుంబం & స్నేహితులతో షేర్ చేయండి" data-en="📤 Share App with Family & Friends" class="w-full px-4 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-900 font-bold text-xs shadow">
-          📤 ఈ యాప్‌ను కుటుంబం & స్నేహితులతో షేర్ చేయండి
+      <!-- Install & Share App Card -->
+      <div class="rounded-2xl bg-white dark:bg-navy-900 p-3.5 sm:p-4 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row gap-2">
+        <button onclick="handleInstallPWA()" data-te="📲 యాప్ ఇన్‌స్టాల్ చేయండి (Install App)" data-en="📲 Install App" class="flex-1 px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-xs shadow">
+          📲 యాప్ ఇన్‌స్టాల్ చేయండి (Install App)
         </button>
+        <button onclick="shareAppLink()" data-te="📤 కుటుంబం & స్నేహితులతో షేర్ చేయండి" data-en="📤 Share App with Family & Friends" class="flex-1 px-4 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-900 font-bold text-xs shadow">
+          📤 కుటుంబం & స్నేహితులతో షేర్ చేయండి
+        </button>
+      </div>
+
+      <!-- About & Credits Card -->
+      <div class="rounded-2xl bg-white dark:bg-navy-900 p-3.5 sm:p-4 border border-slate-200 dark:border-slate-800 space-y-1.5">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="font-bold text-sm sm:text-base text-navy-900 dark:text-gold-400" data-te="ℹ️ యాప్ గురించి (About)" data-en="ℹ️ About">ℹ️ యాప్ గురించి (About)</h3>
+          <button onclick="forceRefreshAppCache()" data-te="🔄 అప్‌డేట్ చెక్" data-en="🔄 Refresh App" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-navy-800 text-xs font-semibold hover:border-gold-500 border border-slate-200 dark:border-slate-700">
+            🔄 అప్‌డేట్ చెక్
+          </button>
+        </div>
+        <p class="text-xs text-slate-600 dark:text-slate-300" data-te="తెలుగు & ఇంగ్లీష్ పరిశుద్ధ బైబిల్ (66 పుస్తకములు) • Telugu & English KJV • ఆఫ్‌లైన్ పఠనం, ఆడియో, వాయిస్ సెర్చ్ & నేటి వాక్యము." data-en="Telugu & English Holy Bible (66 Books) • Telugu & English KJV • Offline reading, audio, voice search & daily verses.">
+          తెలుగు & ఇంగ్లీష్ పరిశుద్ధ బైబిల్ (66 పుస్తకములు) • Telugu & English KJV • ఆఫ్‌లైన్ పఠనం, ఆడియో, వాయిస్ సెర్చ్ & నేటి వాక్యము.
+        </p>
       </div>
 
       <div class="flex justify-end">
@@ -833,9 +853,15 @@
             <option value="1.75" class="text-slate-900">1.75x</option>
             <option value="2" class="text-slate-900">2.0x</option>
           </select>
+          <button onclick="stepAudioVerse(-1)" aria-label="ముందు వాక్యము" title="Previous Verse" class="px-2 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold">
+            ⏮️
+          </button>
           <button onclick="togglePauseAudio()" id="btn-audio-pause" aria-label="పాజ్ లేదా కొనసాగించు" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-900 text-xs font-bold flex items-center gap-1">
             <span id="audio-pause-icon">⏸️</span>
             <span id="audio-pause-label">పాజ్</span>
+          </button>
+          <button onclick="stepAudioVerse(1)" aria-label="తర్వాతి వాక్యము" title="Next Verse" class="px-2 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold">
+            ⏭️
           </button>
           <button onclick="stopChapterAudio()" aria-label="ఆడియో ఆపు" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold">
             ⏹️ ఆపు
@@ -1398,6 +1424,9 @@
       initTheme();
       // Instant render from built-in pool, then upgrade to full 365-day pool
       initDailyVerse();
+      renderDailyReminderUI();
+      renderTopicalPills();
+      scheduleDailyReminderCheck();
       load365DailyVerses();
       updateContinueReadingCard();
       renderRecentHistory();
@@ -1523,9 +1552,9 @@
       const enc = DAILY_ENCOURAGEMENTS_POOL[dayOfYear % DAILY_ENCOURAGEMENTS_POOL.length];
       const encEl = document.getElementById('daily-encouragement-text');
       if (encEl && enc) {
-        encEl.setAttribute('data-te', enc.te);
-        encEl.setAttribute('data-en', enc.en);
-        encEl.textContent = isEn ? enc.en : enc.te;
+        encEl.setAttribute('data-te', `🕊️ ${enc.te}`);
+        encEl.setAttribute('data-en', `🕊️ ${enc.en}`);
+        encEl.textContent = `🕊️ ${isEn ? enc.en : enc.te}`;
       }
     }
 
@@ -1849,14 +1878,9 @@
       }
     }
 
-    function isTouchMobile() {
-      return !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
-    }
-
     function renderVersesList(targetVerse = null) {
       const listEl = document.getElementById('verses-list');
       listEl.innerHTML = '';
-      const mobileApp = isTouchMobile();
 
       STATE.currentVerses.forEach((v) => {
         const key = `${v.bookId}:${v.chapter}:${v.verse}`;
@@ -1865,11 +1889,13 @@
 
         const div = document.createElement('div');
         div.id = `verse-${v.verse}`;
-        if (!mobileApp) {
-          div.onclick = () => toggleVerseSelection(v.verse);
-        }
+        div.onclick = () => {
+          const sel = window.getSelection ? window.getSelection().toString().trim() : '';
+          if (sel) return;
+          toggleVerseSelection(v.verse);
+        };
         div.style.fontSize = `${STATE.fontSize}px`;
-        div.className = `telugu-scripture px-2.5 py-1 rounded-xl transition ${mobileApp ? 'select-text' : 'cursor-pointer select-none'} ${
+        div.className = `telugu-scripture cursor-pointer px-2.5 py-1 rounded-xl transition select-text ${
           isSelected ? 'ring-2 ring-gold-500 bg-gold-100/70 dark:bg-navy-800' : 'hover:bg-slate-100/70 dark:hover:bg-navy-800/40'
         }`;
 
@@ -1878,17 +1904,10 @@
           div.classList.add('dark:text-slate-900');
         }
 
-        if (mobileApp) {
-          div.innerHTML = `
-            <button type="button" onclick="toggleVerseSelection(${v.verse})" aria-label="Verse ${v.verse} options" class="inline-flex items-center gap-0.5 font-bold text-navy-900 dark:text-gold-400 mr-2 px-1.5 py-0.5 rounded-md bg-slate-200/75 dark:bg-navy-800 text-sm align-top select-none ${hlColor && !isSelected ? '!text-navy-900' : ''}">${v.verse}<span class="text-[11px] opacity-70">⋯</span></button>
-            <span class="select-text">${formatGodsWords(v.text, v.bookId, v.chapter, v.verse)}</span>
-          `;
-        } else {
-          div.innerHTML = `
-            <span class="font-bold text-navy-900 dark:text-gold-400 mr-2 text-sm align-top ${hlColor && !isSelected ? '!text-navy-900' : ''}">${v.verse}</span>
-            <span>${formatGodsWords(v.text, v.bookId, v.chapter, v.verse)}</span>
-          `;
-        }
+        div.innerHTML = `
+          <span class="font-bold text-navy-900 dark:text-gold-400 mr-2 text-sm align-top ${hlColor && !isSelected ? '!text-navy-900' : ''}">${v.verse}</span>
+          <span>${formatGodsWords(v.text, v.bookId, v.chapter, v.verse)}</span>
+        `;
         listEl.appendChild(div);
       });
 
@@ -2042,6 +2061,13 @@
 
     function hasSpeechEngine() {
       return 'speechSynthesis' in window;
+    }
+
+    function stepAudioVerse(delta) {
+      if (!isAudioPlaying || !audioQueue.length) return;
+      const nextIdx = Math.max(0, Math.min(audioVerseIdx + delta, audioQueue.length - 1));
+      if (nextIdx === audioVerseIdx) return;
+      seekAudioTo(nextIdx);
     }
 
     function seekAudioTo(idxVal) {
@@ -4153,6 +4179,9 @@
       applyEnglishLabelVisibility();
       // Instant render from built-in pool, then upgrade to full 365-day pool
       initDailyVerse();
+      renderDailyReminderUI();
+      renderTopicalPills();
+      scheduleDailyReminderCheck();
       load365DailyVerses();
       updateContinueReadingCard();
       renderRecentHistory();
@@ -4176,23 +4205,398 @@
       showToast(enabled ? 'యేసు క్రీస్తు మాటలు (Red Letter) ఆన్ చేయబడింది' : 'Red Letter మోడ్ ఆఫ్ చేయబడింది');
     }
 
+    function getDailyReminderConfig() {
+      return safeJsonParse(localStorage.getItem('tb_daily_reminder'), { enabled: false, time: '07:00', lastNotified: '' });
+    }
+
+    function renderDailyReminderUI() {
+      const cfg = getDailyReminderConfig();
+      const btn = document.getElementById('btn-daily-reminder');
+      const timeInput = document.getElementById('daily-reminder-time');
+      if (timeInput) timeInput.value = cfg.time || '07:00';
+      if (btn) {
+        btn.textContent = cfg.enabled ? 'ON' : 'OFF';
+        btn.className = cfg.enabled
+          ? 'px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold shrink-0'
+          : 'px-3.5 py-2 rounded-xl bg-slate-200 dark:bg-navy-800 text-navy-900 dark:text-white text-xs font-bold shrink-0';
+      }
+    }
+
+    async function toggleDailyReminder() {
+      const cfg = getDailyReminderConfig();
+      if (!cfg.enabled && 'Notification' in window && Notification.permission === 'default') {
+        try { await Notification.requestPermission(); } catch (e) {}
+      }
+      if (!cfg.enabled && 'Notification' in window && Notification.permission === 'denied') {
+        showToast(STATE.lang === 'en' ? 'Please allow notifications in browser settings' : 'దయచేసి బ్రౌజర్ సెట్టింగ్‌లలో నోటిఫికేషన్‌లను అనుమతించండి');
+        return;
+      }
+      cfg.enabled = !cfg.enabled;
+      localStorage.setItem('tb_daily_reminder', JSON.stringify(cfg));
+      renderDailyReminderUI();
+      showToast(cfg.enabled
+        ? (STATE.lang === 'en' ? `Daily reminder set for ${cfg.time}` : `ప్రతిరోజూ ${cfg.time} కు రిమైండర్ సెట్ చేయబడింది 🔔`)
+        : (STATE.lang === 'en' ? 'Daily reminder turned off' : 'డైలీ రిమైండర్ ఆఫ్ చేయబడింది'));
+    }
+
+    function setDailyReminderTime(val) {
+      const cfg = getDailyReminderConfig();
+      cfg.time = val || '07:00';
+      localStorage.setItem('tb_daily_reminder', JSON.stringify(cfg));
+      renderDailyReminderUI();
+      if (cfg.enabled) {
+        showToast(STATE.lang === 'en' ? `Reminder time updated to ${cfg.time}` : `రిమైండర్ సమయం ${cfg.time} కు మార్చబడింది`);
+      }
+    }
+
+    function scheduleDailyReminderCheck() {
+      const check = () => {
+        const cfg = getDailyReminderConfig();
+        if (!cfg.enabled || !('Notification' in window) || Notification.permission !== 'granted') return;
+        const now = new Date();
+        const today = getTodayIsoDate();
+        if (cfg.lastNotified === today) return;
+        const [hh, mm] = (cfg.time || '07:00').split(':').map((n) => parseInt(n, 10) || 0);
+        const targetMins = hh * 60 + mm;
+        const nowMins = now.getHours() * 60 + now.getMinutes();
+        if (nowMins >= targetMins) {
+          cfg.lastNotified = today;
+          localStorage.setItem('tb_daily_reminder', JSON.stringify(cfg));
+          const d = STATE.dailyVerseObj || {};
+          const title = STATE.lang === 'en' ? '✨ Verse of the Day' : '✨ నేటి వాక్యము';
+          const body = STATE.lang === 'en' ? `${d.en || ''} — ${d.refEn || ''}` : `${d.text || ''} — ${d.ref || ''}`;
+          try {
+            new Notification(title, { body, icon: './icon-192.png' });
+          } catch (e) {}
+        }
+      };
+      setTimeout(check, 2500);
+      setInterval(check, 60000);
+    }
+
+    async function forceRefreshAppCache() {
+      try {
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map((k) => caches.delete(k)));
+        }
+        if ('serviceWorker' in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map((r) => r.update()));
+        }
+      } catch (e) {}
+      location.reload();
+    }
+
+    const DAILY_TOPICS = [
+      {
+        id: 'morning',
+        te: '🌅 ఉదయ ప్రార్థన',
+        en: '🌅 Morning',
+        prayersTe: [
+          'ప్రేమగల తండ్రీ, ఈ నూతన దినమును ఇచ్చినందుకు వందనములు. ఈ రోజంతా నీ వెలుగులో నడచుటకు నాకు జ్ఞానమును, బలమును దయచేయుము. యేసు నామమున, ఆమేన్.',
+          'ప్రభువా, ఈ ఉదయకాలమున నా ఆలోచనలను, మాటలను, పనులను నీ చేతులకు అప్పగించుచున్నాను. నీ కృపతో నన్ను నడిపించుము. ఆమేన్.',
+          'యెహోవా, నీ కనికరము ప్రతి ఉదయమున నూతనముగా ఉన్నది. ఈ దినమంతా నీ సమాధానము నా హృదయములో ఉండునట్లు సహాయము చేయుము. ఆమేన్.'
+        ],
+        prayersEn: [
+          'Loving Father, thank You for this new day. Guide my steps and grant me wisdom, strength, and peace throughout today. In Jesus’ name, Amen.',
+          'Lord, this morning I commit my thoughts, words, and work into Your hands. Lead me by Your grace today. Amen.',
+          'Lord, Your mercies are new every morning. Fill my heart with Your joy and peace all through this day. Amen.'
+        ],
+        refs: [
+          { b: 19, c: 5, v: 3 }, { b: 25, c: 3, v: 23 }, { b: 19, c: 118, v: 24 },
+          { b: 19, c: 143, v: 8 }, { b: 19, c: 90, v: 14 }, { b: 23, c: 33, v: 2 }, { b: 19, c: 121, v: 8 }
+        ]
+      },
+      {
+        id: 'night',
+        te: '🌙 రాత్రి ప్రార్థన',
+        en: '🌙 Night',
+        prayersTe: [
+          'పరలోకపు తండ్రీ, ఈ దినమంతా నన్ను కాపాడినందుకు కృతజ్ఞతలు. రాత్రంతా నెమ్మదైన నిద్రను మరియు నీ కాపుదలను దయచేయుము. ఆమేన్.',
+          'యేసయ్యా, ఈ రోజు తెలిసిగాని తెలియకగాని చేసిన తప్పులను క్షమించుము. నా కుటుంబమును నీ రెక్కల క్రింద భద్రముగా ఉంచుము. ఆమేన్.',
+          'ప్రభువా, నా భారములన్నిటిని నీ పాదముల వద్ద ఉంచుచున్నాను. నీ సమాధానముతో నన్ను విశ్రాంతిపరచుము. ఆమేన్.'
+        ],
+        prayersEn: [
+          'Heavenly Father, thank You for protecting me today. Grant me peaceful rest and Your protection tonight. Amen.',
+          'Jesus, forgive any mistakes I made today and keep my family safe under Your loving wings tonight. Amen.',
+          'Lord, I lay down every worry at Your feet. Grant me quiet rest and renew my strength as I sleep. Amen.'
+        ],
+        refs: [
+          { b: 19, c: 4, v: 8 }, { b: 19, c: 91, v: 1 }, { b: 19, c: 121, v: 3 },
+          { b: 40, c: 11, v: 28 }, { b: 20, c: 3, v: 24 }, { b: 19, c: 127, v: 2 }, { b: 19, c: 16, v: 8 }
+        ]
+      },
+      {
+        id: 'peace',
+        te: '🕊️ శాంతి',
+        en: '🕊️ Peace',
+        prayersTe: [
+          'శాంతికి అధిపతివైన యేసయ్యా, నా మనస్సులోని చింతలు, భయము తొలగించి నీ సంపూర్ణ సమాధానముతో నన్ను నింపుము. ఆమేన్.',
+          'ప్రభువా, నా ఆలోచనలన్నీ నీపై నిలుపుచున్నాను. పరిస్థితులు ఎలా ఉన్నా నీ అద్భుతమైన శాంతిని నాకు అనుగ్రహించుము. ఆమేన్.',
+          'తండ్రీ, కలవరపడుతున్న నా హృదయమును నీ వాక్యముతో ఓదార్చుము. నీ సన్నిధిలోని నెమ్మదిని నాకు దయచేయుము. ఆమేన్.'
+        ],
+        prayersEn: [
+          'Prince of Peace, calm every worry and fear in my heart and fill me with Your perfect peace. Amen.',
+          'Lord, I fix my mind on You. No matter what I face today, guard my heart with Your peace. Amen.',
+          'Father, comfort my troubled heart with Your Word and surround me with Your quiet presence. Amen.'
+        ],
+        refs: [
+          { b: 43, c: 14, v: 27 }, { b: 50, c: 4, v: 7 }, { b: 23, c: 26, v: 3 },
+          { b: 19, c: 4, v: 8 }, { b: 40, c: 11, v: 28 }, { b: 51, c: 3, v: 15 }, { b: 19, c: 29, v: 11 }
+        ]
+      },
+      {
+        id: 'strength',
+        te: '💪 బలము',
+        en: '💪 Strength',
+        prayersTe: [
+          'సర్వశక్తిగల దేవా, నేను బలహీనమైనప్పుడల్లా నీ కృపతో నన్ను బలపరచుము. కష్టములలో నిన్ను నమ్ముకొనుటకు సహాయము చేయుము. ఆమేన్.',
+          'ప్రభువా, నీవు నా ఆశ్రయమును దుర్గమునై యున్నావు. అలసిపోయిన నా ఆత్మను నీ నూతన బలముతో నింపుము. ఆమేన్.',
+          'యేసయ్యా, నా శక్తితో కాదు గాని నీ ఆత్మ ద్వారా సమస్తము చేయగలననే ధైర్యమును నాకు దయచేయుము. ఆమేన్.'
+        ],
+        prayersEn: [
+          'Almighty God, strengthen me with Your grace whenever I feel weak, and help me trust in You. Amen.',
+          'Lord, You are my refuge and strength. Renew my weary spirit and lift me up today. Amen.',
+          'Jesus, remind me that I can do all things through Christ who strengthens me. Give me courage today. Amen.'
+        ],
+        refs: [
+          { b: 23, c: 40, v: 31 }, { b: 50, c: 4, v: 13 }, { b: 6, c: 1, v: 9 },
+          { b: 19, c: 23, v: 1 }, { b: 47, c: 12, v: 9 }, { b: 19, c: 46, v: 1 }, { b: 23, c: 41, v: 10 }
+        ]
+      },
+      {
+        id: 'healing',
+        te: '🙏 స్వస్థత',
+        en: '🙏 Healing',
+        prayersTe: [
+          'స్వస్థపరచు యెహోవా, నా శరీరమునకును మనస్సునకును నీ తాకుదలను అనుగ్రహించి సంపూర్ణ ఆరోగ్యమును దయచేయుము. ఆమేన్.',
+          'కరుణామయుడవైన ప్రభువా, వ్యాధి బాధల నుండి విముక్తి కలిగించి నన్ను బలపరచుము. నీ గాయముల ద్వారా స్వస్థత అనుగ్రహించుము. ఆమేన్.',
+          'తండ్రీ, వైద్యములోను విశ్రాంతిలోను నీ ఆశీర్వాదమును ఉంచి త్వరగా కోలుకొనుటకు కృప చూపుము. యేసు నామమున, ఆమేన్.'
+        ],
+        prayersEn: [
+          'Lord our Healer, touch my body and mind with Your healing hand and restore complete health. Amen.',
+          'Merciful Lord, bring relief from pain and sickness, and restore my strength by Your grace. Amen.',
+          'Father, bless every treatment and bring swift recovery, peace, and wholeness. In Jesus’ name, Amen.'
+        ],
+        refs: [
+          { b: 19, c: 103, v: 3 }, { b: 24, c: 17, v: 14 }, { b: 23, c: 53, v: 5 },
+          { b: 59, c: 5, v: 15 }, { b: 2, c: 15, v: 26 }, { b: 19, c: 147, v: 3 }, { b: 64, c: 1, v: 2 }
+        ]
+      },
+      {
+        id: 'faith',
+        te: '✨ విశ్వాసము',
+        en: '✨ Faith',
+        prayersTe: [
+          'ప్రభువా, నా అవిశ్వాసమును తొలగించి నీ వాక్యముపై స్థిరమైన విశ్వాసమును దయచేయుము. ఆమేన్.',
+          'తండ్రీ, దారి కనిపించనప్పుడు కూడా నీవు నాతో ఉన్నావని నమ్ముటకు నా విశ్వాసమును వృద్ధి చేయుము. ఆమేన్.',
+          'యేసయ్యా, భయము కంటే నీ వాగ్దానములను ఎక్కువగా నమ్ముచు నీ చిత్తమునకు లోబడుటకు సహాయము చేయుము. ఆమేన్.'
+        ],
+        prayersEn: [
+          'Lord, strengthen my faith in Your promises and help me trust Your plan today. Amen.',
+          'Father, even when I cannot see the road ahead, help me walk by faith and not by sight. Amen.',
+          'Jesus, help me trust Your promises more than my fears and rest in Your faithfulness. Amen.'
+        ],
+        refs: [
+          { b: 58, c: 11, v: 1 }, { b: 45, c: 8, v: 28 }, { b: 20, c: 3, v: 5 },
+          { b: 19, c: 27, v: 1 }, { b: 55, c: 1, v: 7 }, { b: 41, c: 11, v: 24 }, { b: 19, c: 56, v: 3 }
+        ]
+      },
+      {
+        id: 'family',
+        te: '❤️ కుటుంబం',
+        en: '❤️ Family',
+        prayersTe: [
+          'ప్రేమగల దేవా, మా కుటుంబములోని ప్రతి ఒక్కరిని ఆశీర్వదించుము. మా మధ్య ప్రేమ మరియు ఐక్యత ఉండునట్లు కృప చూపుము. ఆమేన్.',
+          'తండ్రీ, మా ఇంటి పెద్దలను, పిల్లలను ఆరోగ్యముతోను జ్ఞానముతోను కాపాడుము. మా ఇంట నీ సమాధానము నిలుచును గాక. ఆమేన్.',
+          'ప్రభువా, మా కుటుంబములో ఒకరినొకరు ప్రేమించుకొనుటకు, క్షమించుకొనుటకు, ప్రార్థించుకొనుటకు సహాయము చేయుము. ఆమేన్.'
+        ],
+        prayersEn: [
+          'Gracious God, bless everyone in my family. Fill our home with Your love, unity, and protection. Amen.',
+          'Father, watch over our elders and children with health and wisdom, and let Your peace rule our home. Amen.',
+          'Lord, help our family love, forgive, and encourage one another every single day. Amen.'
+        ],
+        refs: [
+          { b: 46, c: 13, v: 4 }, { b: 51, c: 3, v: 14 }, { b: 20, c: 22, v: 6 },
+          { b: 19, c: 127, v: 1 }, { b: 6, c: 24, v: 15 }, { b: 49, c: 4, v: 32 }, { b: 62, c: 4, v: 19 }
+        ]
+      },
+      {
+        id: 'gratitude',
+        te: '🙌 కృతజ్ఞత',
+        en: '🙌 Gratitude',
+        prayersTe: [
+          'సర్వదా కృతజ్ఞతకు అర్హుడవైన దేవా, నీవు నా జీవితములో చేసిన ప్రతి మేలుకు హృదయపూర్వక వందనములు. ఆమేన్.',
+          'ప్రభువా, నాకున్న ప్రతి మంచి ఈవి నీ నుండియే వచ్చినదని గుర్తించి ఎల్లప్పుడూ కృతజ్ఞతగల హృదయముతో జీవింపజేయుము. ఆమేన్.',
+          'తండ్రీ, చిన్న విషయములలోను పెద్ద విషయములలోను నీ నడిపింపునకు వేలవేల కృతజ్ఞతలు చెల్లించుచున్నాను. ఆమేన్.'
+        ],
+        prayersEn: [
+          'Thank You, Lord, for every blessing, seen and unseen, in my life. Help me live with a grateful heart. Amen.',
+          'Lord, thank You for every good gift from above. Teach me to give thanks in every season. Amen.',
+          'Father, I praise and thank You for Your faithfulness in both the small and big moments of life. Amen.'
+        ],
+        refs: [
+          { b: 52, c: 5, v: 18 }, { b: 19, c: 107, v: 1 }, { b: 19, c: 118, v: 24 },
+          { b: 51, c: 3, v: 17 }, { b: 19, c: 100, v: 4 }, { b: 59, c: 1, v: 17 }, { b: 49, c: 5, v: 20 }
+        ]
+      }
+    ];
+    let activeTopicId = '';
+    let activeTopicOffset = 0;
+
+    function getDayOfYearIndex() {
+      const now = new Date();
+      const start = new Date(now.getFullYear(), 0, 0);
+      return Math.floor((now - start) / 86400000);
+    }
+
+    function renderTopicalPills() {
+      const el = document.getElementById('topical-pills');
+      if (!el) return;
+      const isEn = STATE.lang === 'en';
+      el.innerHTML = DAILY_TOPICS.map((t) => {
+        const isActive = t.id === activeTopicId;
+        return `<button onclick="selectDailyTopic('${t.id}')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition ${
+          isActive
+            ? 'bg-navy-900 text-gold-400 border-navy-900'
+            : 'bg-gold-100/80 dark:bg-navy-800 text-navy-900 dark:text-gold-400 border-gold-500/30 hover:border-gold-500'
+        }">${isEn ? t.en : t.te}</button>`;
+      }).join('');
+    }
+
+    async function selectDailyTopic(topicId, offsetDelta = null) {
+      if (offsetDelta === null) {
+        if (activeTopicId === topicId) {
+          activeTopicId = '';
+          const card = document.getElementById('topical-verse-card');
+          if (card) card.classList.add('hidden');
+          renderTopicalPills();
+          return;
+        }
+        activeTopicId = topicId;
+        activeTopicOffset = 0;
+      } else {
+        activeTopicOffset += offsetDelta;
+      }
+      renderTopicalPills();
+      const topic = DAILY_TOPICS.find((t) => t.id === activeTopicId);
+      const card = document.getElementById('topical-verse-card');
+      if (!topic || !card) return;
+
+      const isEn = STATE.lang === 'en';
+      const idx = (getDayOfYearIndex() + activeTopicOffset) % topic.refs.length;
+      const refObj = topic.refs[idx];
+      const bookMeta = BOOKS_66.find((b) => b.id === refObj.b);
+      card.classList.remove('hidden');
+      card.innerHTML = `<p class="text-xs text-slate-400">${isEn ? 'Loading verse...' : 'వాక్యం లోడ్ అవుతోంది...'}</p>`;
+
+      try {
+        const bData = await fetchBookData(refObj.b, STATE.lang);
+        const chObj = bData && bData.chapters.find((c) => parseInt(c.chapter, 10) === refObj.c);
+        const vObj = chObj && chObj.verses.find((vo) => parseInt(vo.verse, 10) === refObj.v);
+        const bookLabel = bookMeta ? (isEn ? bookMeta.en : `${bookMeta.te} (${bookMeta.en})`) : '';
+        const verseText = vObj ? vObj.text : '';
+        const prayerPool = isEn ? topic.prayersEn : topic.prayersTe;
+        const prayerText = Array.isArray(prayerPool) && prayerPool.length
+          ? prayerPool[(getDayOfYearIndex() + activeTopicOffset) % prayerPool.length]
+          : '';
+        card.innerHTML = `
+          <p class="telugu-scripture text-sm sm:text-base text-slate-800 dark:text-slate-100 leading-relaxed">"${escapeHtml(verseText)}"</p>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <span class="text-xs font-bold text-navy-900 dark:text-gold-400">${escapeHtml(bookLabel)} ${refObj.c}:${refObj.v}</span>
+            <div class="flex gap-1.5">
+              <button onclick="selectDailyTopic('${topic.id}', 1)" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-navy-800 text-[11px] font-bold">${isEn ? 'Another →' : 'మరొక వాక్యం →'}</button>
+              <button onclick="chooseChapterFromPicker(${refObj.b}, ${refObj.c}, ${refObj.v})" class="px-2.5 py-1 rounded-lg bg-navy-900 text-gold-400 text-[11px] font-bold">${isEn ? 'Read' : 'చదవండి'}</button>
+            </div>
+          </div>
+          ${prayerText ? `
+            <div class="mt-2 pt-2 border-t border-gold-500/25 space-y-1">
+              <p class="text-[11px] font-bold text-gold-700 dark:text-gold-400">${isEn ? '🙏 Short Prayer' : '🙏 చిన్న ప్రార్థన'}</p>
+              <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 italic leading-relaxed">${escapeHtml(prayerText)}</p>
+            </div>
+          ` : ''}
+        `;
+      } catch (e) {
+        card.innerHTML = `<p class="text-xs text-red-500">${isEn ? 'Unable to load verse.' : 'వాక్యం లోడ్ చేయలేకపోయాము.'}</p>`;
+      }
+    }
+
+    async function renderAppShareBanner() {
+      if (document.fonts && document.fonts.ready) {
+        try { await document.fonts.ready; } catch (e) {}
+      }
+      const canvas = document.getElementById('verse-canvas');
+      const ctx = canvas.getContext('2d');
+      const W = 1200;
+      const H = 630;
+      canvas.width = W;
+      canvas.height = H;
+
+      const drawCard = () => {
+        ctx.strokeStyle = '#D4AF37';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(28, 28, W - 56, H - 56);
+
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#D4AF37';
+        ctx.font = 'bold 48px "Noto Serif Telugu", serif';
+        ctx.fillText('✝  తెలుగు పరిశుద్ధ బైబిల్  ✝', W / 2, 175);
+
+        ctx.fillStyle = 'rgba(255,255,255,0.92)';
+        ctx.font = 'bold 34px Georgia, serif';
+        ctx.fillText('Telugu & English Holy Bible', W / 2, 235);
+
+        ctx.strokeStyle = 'rgba(212, 175, 55, 0.5)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(W / 2 - 160, 275);
+        ctx.lineTo(W / 2 + 160, 275);
+        ctx.stroke();
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '600 32px "Noto Sans Telugu", sans-serif';
+        ctx.fillText('ఆడియో, నేటి వాక్యము & ఆఫ్‌లైన్ బైబిల్ పఠనం', W / 2, 350);
+
+        ctx.fillStyle = 'rgba(255,255,255,0.85)';
+        ctx.font = '28px Georgia, serif';
+        ctx.fillText('Read & Listen Anytime • Even Offline', W / 2, 415);
+
+        ctx.fillStyle = '#FACC15';
+        ctx.font = 'bold 26px "Noto Sans Telugu", sans-serif';
+        ctx.fillText('holy-bible-umber.vercel.app', W / 2, 520);
+      };
+
+      const grad = ctx.createLinearGradient(0, 0, W, H);
+      grad.addColorStop(0, '#081220');
+      grad.addColorStop(1, '#1B3B6B');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      await new Promise((resolve) => {
+        const bgImg = new Image();
+        bgImg.onload = () => {
+          ctx.drawImage(bgImg, 0, 0, W, H);
+          ctx.fillStyle = 'rgba(8, 18, 32, 0.68)';
+          ctx.fillRect(0, 0, W, H);
+          drawCard();
+          resolve();
+        };
+        bgImg.onerror = () => {
+          drawCard();
+          resolve();
+        };
+        bgImg.src = './images/sunrise.jpg';
+      });
+      return canvas;
+    }
+
     async function shareAppLink() {
-      const appUrl = 'https://prathapvijju-blip.github.io/holy-bible/';
+      const appUrl = 'https://holy-bible-umber.vercel.app/';
       const msg = `✝️ తెలుగు పరిశుద్ధ బైబిల్ • Telugu Holy Bible\n\nRead & listen in Telugu & English with Daily Verses & Offline mode:\n${appUrl}`;
 
       try {
-        STATE.statusCardPayload = {
-          header: '✝  తెలుగు పరిశుద్ధ బైబిల్  ✝',
-          date: 'Telugu & English Holy Bible',
-          textTe: 'తెలుగు మరియు ఇంగ్లీష్ పరిశుద్ధ బైబిల్ — ఆడియో, నేటి వాక్యము, కథలు మరియు ఆఫ్‌లైన్ పఠనంతో!',
-          textEn: 'Read & listen to the Holy Bible in Telugu & English anytime, even offline.',
-          refTe: 'Web & Android App',
-          refEn: appUrl.replace('https://', ''),
-          text: msg,
-          ref: appUrl
-        };
-        await renderStatusCanvas('photo:sunrise');
-        const canvas = document.getElementById('verse-canvas');
+        const canvas = await renderAppShareBanner();
         const blob = await new Promise((res) => canvas.toBlob(res, 'image/png'));
         if (blob) {
           const file = new File([blob], 'telugu_holy_bible_app.png', { type: 'image/png' });

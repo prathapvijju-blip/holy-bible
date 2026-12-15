@@ -1,4 +1,4 @@
-const CACHE_NAME = 'telugu-bible-v16';
+const CACHE_NAME = 'telugu-bible-v26';
 const APP_SHELL = [
   './',
   './index.html',
