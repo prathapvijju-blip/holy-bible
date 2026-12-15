@@ -739,22 +739,11 @@
         </div>
       </div>
 
-      <!-- PWA & Android Roadmap Info Card -->
-      <div class="rounded-2xl bg-gradient-to-br from-navy-900 to-navy-800 text-white p-4 sm:p-5 space-y-2 border border-gold-500/40">
-        <h3 class="font-bold text-base text-gold-400" data-te="📲 ఫోన్‌లో యాప్‌లా ఇన్‌స్టాల్ చేసుకోండి (PWA)" data-en="📲 Install as Mobile App (PWA)">📲 ఫోన్‌లో యాప్‌లా ఇన్‌స్టాల్ చేసుకోండి (PWA)</h3>
-        <p class="text-sm text-slate-200 leading-relaxed" data-te="ఈ వెబ్‌సైట్‌ను మీ Android లేదా iPhone హోమ్ స్క్రీన్‌పై నేరుగా యాప్‌లా ఇన్‌స్టాల్ చేసుకోవచ్చు:" data-en="You can install this app directly on your Android or iPhone home screen:">
-          ఈ వెబ్‌సైట్‌ను మీ Android లేదా iPhone హోమ్ స్క్రీన్‌పై నేరుగా యాప్‌లా ఇన్‌స్టాల్ చేసుకోవచ్చు:
-        </p>
-        <ul class="text-xs text-slate-300 space-y-1.5 list-disc pl-5">
-          <li data-te='Android (Chrome): కుడివైపు పైన ఉన్న ⋮ (3 చుక్కలు) నొక్కి "Add to Home screen / Install App" ఎంచుకోండి.' data-en='Android (Chrome): Tap ⋮ (menu) at the top right and select "Add to Home screen / Install App".'><strong>Android (Chrome):</strong> కుడివైపు పైన ఉన్న <strong>⋮ (3 చుక్కలు)</strong> నొక్కి <strong>"Add to Home screen / Install App"</strong> ఎంచుకోండి.</li>
-          <li data-te='iPhone (Safari): క్రింద ఉన్న Share (📤) బటన్ నొక్కి "Add to Home Screen" ఎంచుకోండి.' data-en='iPhone (Safari): Tap Share (📤) at the bottom and select "Add to Home Screen".'><strong>iPhone (Safari):</strong> క్రింద ఉన్న <strong>Share (📤)</strong> బటన్ నొక్కి <strong>"Add to Home Screen"</strong> ఎంచుకోండి.</li>
-          <li data-te="చదివిన అధ్యాయములు ఆటోమేటిక్‌గా మీ ఫోన్‌లో సేవ్ అయి ఆఫ్‌లైన్‌లో కూడా పనిచేస్తాయి." data-en="Read chapters are saved automatically on your device for offline access.">చదివిన అధ్యాయములు ఆటోమేటిక్‌గా మీ ఫోన్‌లో సేవ్ అయి ఆఫ్‌లైన్‌లో కూడా పనిచేస్తాయి.</li>
-        </ul>
-        <div class="pt-1">
-          <button onclick="shareAppLink()" data-te="📤 ఈ యాప్‌ను కుటుంబం & స్నేహితులతో షేర్ చేయండి" data-en="📤 Share App with Family & Friends" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-900 font-bold text-xs shadow">
-            📤 ఈ యాప్‌ను కుటుంబం & స్నేహితులతో షేర్ చేయండి
-          </button>
-        </div>
+      <!-- Share App Card -->
+      <div class="rounded-2xl bg-white dark:bg-navy-900 p-3.5 sm:p-4 border border-slate-200 dark:border-slate-800">
+        <button onclick="shareAppLink()" data-te="📤 ఈ యాప్‌ను కుటుంబం & స్నేహితులతో షేర్ చేయండి" data-en="📤 Share App with Family & Friends" class="w-full px-4 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-900 font-bold text-xs shadow">
+          📤 ఈ యాప్‌ను కుటుంబం & స్నేహితులతో షేర్ చేయండి
+        </button>
       </div>
 
       <div class="flex justify-end">
@@ -2098,13 +2087,35 @@
       document.getElementById('audio-bar-ref').textContent = `${v.bookTe} ${v.chapter}:${v.verse}`;
     }
 
+    function hasSpeechEngine() {
+      return ('speechSynthesis' in window) || !!(window.AndroidTTS && typeof window.AndroidTTS.speak === 'function');
+    }
+
+    function useAndroidTTS() {
+      return !!(window.AndroidTTS && typeof window.AndroidTTS.speak === 'function' && (!('speechSynthesis' in window) || isMobileNativeApp()));
+    }
+
+    window.onAndroidTTSEnd = function onAndroidTTSEnd(utteranceId) {
+      if (String(utteranceId) !== String(activeSpeechToken) || !isAudioPlaying || isAudioPaused) return;
+      audioVerseIdx += 1;
+      audioNextTimer = setTimeout(speakNextVerse, 220);
+    };
+
+    window.onAndroidTTSError = function onAndroidTTSError(utteranceId) {
+      if (String(utteranceId) !== String(activeSpeechToken)) return;
+      isAudioPaused = true;
+      updateAudioPlayerBar();
+    };
+
     function seekAudioTo(idxVal) {
       if (!isAudioPlaying || !audioQueue.length) return;
       const idx = Math.max(0, Math.min(parseInt(idxVal, 10) || 0, audioQueue.length - 1));
       audioVerseIdx = idx;
       activeSpeechToken += 1;
       clearTimeout(audioNextTimer);
-      if ('speechSynthesis' in window) {
+      if (useAndroidTTS()) {
+        window.AndroidTTS.stop();
+      } else if ('speechSynthesis' in window) {
         window.speechSynthesis.cancel();
       }
       updateAudioPlayerBar(audioQueue[audioVerseIdx]);
@@ -2132,7 +2143,9 @@
       if ('mediaSession' in navigator) {
         try { navigator.mediaSession.playbackState = 'none'; } catch (e) {}
       }
-      if ('speechSynthesis' in window) {
+      if (useAndroidTTS()) {
+        window.AndroidTTS.stop();
+      } else if ('speechSynthesis' in window) {
         window.speechSynthesis.cancel();
       }
       const label = document.getElementById('audio-btn-label');
@@ -2144,12 +2157,14 @@
     }
 
     function togglePauseAudio() {
-      if (!isAudioPlaying || !('speechSynthesis' in window)) return;
+      if (!isAudioPlaying || !hasSpeechEngine()) return;
       if (isAudioPaused) {
         isAudioPaused = false;
         acquireWakeLock();
         updateAudioPlayerBar();
-        if (window.speechSynthesis.paused) {
+        if (useAndroidTTS()) {
+          speakNextVerse();
+        } else if (window.speechSynthesis.paused) {
           window.speechSynthesis.resume();
         } else if (!window.speechSynthesis.speaking) {
           speakNextVerse();
@@ -2158,7 +2173,12 @@
         isAudioPaused = true;
         clearTimeout(audioNextTimer);
         releaseWakeLock();
-        window.speechSynthesis.pause();
+        if (useAndroidTTS()) {
+          activeSpeechToken += 1;
+          window.AndroidTTS.stop();
+        } else {
+          window.speechSynthesis.pause();
+        }
         updateAudioPlayerBar();
       }
     }
@@ -2175,7 +2195,7 @@
       clearTimeout(audioSleepTimerId);
       audioSleepTimerId = null;
       audioSleepMode = val || 'off';
-      if (val === '15' || val === '30') {
+      if (val === '15' || val === '30' || val === '45') {
         const mins = parseInt(val, 10);
         audioSleepTimerId = setTimeout(() => {
           stopChapterAudio();
@@ -2241,15 +2261,24 @@
       }
 
       const token = ++activeSpeechToken;
-      const utter = new SpeechSynthesisUtterance(normalizeTeluguForSpeech(v.text));
+      const speechText = normalizeTeluguForSpeech(v.text);
+      const speechLang = STATE.lang === 'en' ? 'en-US' : 'te-IN';
+      const speechRate = STATE.audioSpeed || 1.0;
+
+      if (useAndroidTTS()) {
+        window.AndroidTTS.speak(speechText, speechLang, speechRate, String(token));
+        return;
+      }
+
+      const utter = new SpeechSynthesisUtterance(speechText);
       const bestVoice = getBestSpeechVoice(STATE.lang);
       if (bestVoice) {
         utter.voice = bestVoice;
-        utter.lang = bestVoice.lang || (STATE.lang === 'en' ? 'en-US' : 'te-IN');
+        utter.lang = bestVoice.lang || speechLang;
       } else {
-        utter.lang = STATE.lang === 'en' ? 'en-US' : 'te-IN';
+        utter.lang = speechLang;
       }
-      utter.rate = STATE.audioSpeed || 1.0;
+      utter.rate = speechRate;
       utter.pitch = 1.0;
 
       utter.onend = () => {
@@ -2277,7 +2306,7 @@
     }
 
     function toggleChapterAudio() {
-      if (!('speechSynthesis' in window)) {
+      if (!hasSpeechEngine()) {
         showToast('ఈ బ్రౌజర్‌లో ఆడియో సదుపాయం లేదు');
         return;
       }
@@ -2290,7 +2319,7 @@
     }
 
     function startAudioQueue(verses, announceChapter = false) {
-      if (!('speechSynthesis' in window)) {
+      if (!hasSpeechEngine()) {
         showToast('ఈ బ్రౌజర్‌లో ఆడియో సదుపాయం లేదు');
         return;
       }
