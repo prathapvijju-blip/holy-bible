@@ -525,19 +525,19 @@
     <!-- ==================== 2. BIBLE READER VIEW ==================== -->
     <section id="view-bible" class="hidden space-y-4 animate-fade">
       <!-- Book & Chapter Selector Bar -->
-      <div class="sticky top-16 z-20 bg-ivory/95 dark:bg-navy-950/95 backdrop-blur py-2.5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
-        <div class="flex flex-wrap items-center gap-2">
-          <button onclick="openBookSelector()" class="px-3 sm:px-4 py-2 rounded-xl bg-navy-900 text-white font-bold text-xs sm:text-base flex items-center gap-1.5 shadow-sm hover:bg-navy-800 whitespace-nowrap">
-            <span id="reader-book-btn-label">యోహాను సువార్త</span>
-            <span class="text-gold-400 text-xs">▼</span>
+      <div class="sticky top-14 sm:top-16 z-20 bg-ivory/95 dark:bg-navy-950/95 backdrop-blur py-2 border-b border-slate-200 dark:border-slate-800 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <button onclick="openBookSelector()" class="min-w-0 flex-1 px-3 py-2 rounded-xl bg-navy-900 text-white font-bold text-xs sm:text-sm flex items-center justify-between gap-1.5 shadow-sm hover:bg-navy-800">
+            <span id="reader-book-btn-label" class="truncate">యోహాను సువార్త</span>
+            <span class="text-gold-400 text-xs shrink-0">▼</span>
           </button>
-          <button onclick="openChapterGrid()" class="px-3 sm:px-4 py-2 rounded-xl bg-gold-500 text-navy-900 font-bold text-xs sm:text-base flex items-center gap-1.5 shadow-sm hover:bg-gold-400 whitespace-nowrap">
+          <button onclick="openChapterGrid()" class="shrink-0 px-3 py-2 rounded-xl bg-gold-500 text-navy-900 font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-sm hover:bg-gold-400 whitespace-nowrap">
             <span id="reader-chapter-btn-label">అధ్యాయము 3</span>
             <span class="text-xs">▼</span>
           </button>
         </div>
 
-        <div class="flex items-center gap-2">
+        <div class="flex items-center justify-between gap-2">
           <button onclick="toggleChapterAudio()" id="btn-audio-read" aria-label="అధ్యాయము వినండి" class="px-3 py-1.5 rounded-xl bg-navy-900 text-gold-400 hover:bg-navy-800 text-xs font-bold flex items-center gap-1.5 shadow-sm">
             <span>🔊</span>
             <span id="audio-btn-label" data-te="వినండి" data-en="Listen">వినండి</span>
@@ -556,25 +556,23 @@
 
       <!-- Verses Container -->
       <div id="verses-container" class="bg-white dark:bg-navy-900 rounded-3xl overflow-hidden shadow-sm border border-slate-200 dark:border-slate-800">
-        <!-- Contextual Chapter Visual Illustration Banner (Helps Elderly & Visual Learners Understand Chapter Context) -->
-        <div id="chapter-visual-banner" class="relative h-28 sm:h-36 w-full bg-navy-900 overflow-hidden">
+        <!-- Contextual Chapter Visual Illustration Banner -->
+        <div id="chapter-visual-banner" class="relative min-h-[5.5rem] sm:min-h-[7rem] w-full bg-navy-900 overflow-hidden flex items-center">
           <img
             id="chapter-banner-img"
             src="./images/sunrise.jpg"
             onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 1200 420&quot;><defs><linearGradient id=&quot;cb&quot; x1=&quot;0&quot; y1=&quot;0&quot; x2=&quot;1&quot; y2=&quot;1&quot;><stop offset=&quot;0%&quot; stop-color=&quot;#0F2544&quot;/><stop offset=&quot;100%&quot; stop-color=&quot;#1E3A8A&quot;/></linearGradient></defs><rect width=&quot;1200&quot; height=&quot;420&quot; fill=&quot;url(#cb)&quot;/><circle cx=&quot;980&quot; cy=&quot;110&quot; r=&quot;90&quot; fill=&quot;#D4AF37&quot; opacity=&quot;0.25&quot;/></svg>');"
             alt="అధ్యాయ దృశ్య చిత్రం"
-            class="w-full h-full object-cover opacity-55"
+            class="absolute inset-0 w-full h-full object-cover opacity-55"
           />
-          <div class="absolute inset-0 bg-gradient-to-t from-navy-950 via-navy-950/50 to-transparent"></div>
-          <div class="absolute bottom-3 left-4 right-4 flex items-end justify-between gap-2">
-            <div class="min-w-0 w-full">
-              <span id="chapter-theme-pill" class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-gold-500 text-navy-900 mb-1">
-                సువార్త సందేశము
-              </span>
-              <h2 id="chapter-heading" class="font-teluguSerif text-base sm:text-2xl font-bold text-white drop-shadow truncate">
-                యోహాను సువార్త - 3
-              </h2>
-            </div>
+          <div class="absolute inset-0 bg-gradient-to-t from-navy-950/90 via-navy-950/55 to-navy-950/35"></div>
+          <div class="relative p-4 sm:p-5 w-full">
+            <span id="chapter-theme-pill" class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-gold-500 text-navy-900 mb-1.5">
+              సువార్త సందేశము
+            </span>
+            <h2 id="chapter-heading" class="font-teluguSerif text-base sm:text-2xl font-bold text-white drop-shadow leading-snug">
+              యోహాను సువార్త - 3
+            </h2>
           </div>
         </div>
 
