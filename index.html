@@ -2809,7 +2809,29 @@
       activeRecognition = null;
     }
 
+    window.onAndroidSpeechResult = function onAndroidSpeechResult(transcript) {
+      resetVoiceSearchBtn();
+      if (transcript) {
+        document.getElementById('search-input').value = String(transcript).replace(/[.,!?]+$/g, '').trim();
+        performSearch();
+      }
+    };
+
+    window.onAndroidSpeechCancel = function onAndroidSpeechCancel(isError) {
+      resetVoiceSearchBtn();
+      if (isError) {
+        showToast(STATE.lang === 'en' ? 'Voice search not available on this device' : 'ఈ ఫోన్‌లో వాయిస్ సెర్చ్ అందుబాటులో లేదు');
+      }
+    };
+
     function toggleVoiceSearch() {
+      if (window.AndroidSpeech && typeof window.AndroidSpeech.startVoiceSearch === 'function') {
+        const langTag = STATE.lang === 'en' ? 'en-IN' : 'te-IN';
+        const prompt = STATE.lang === 'en' ? 'Speak a Bible book or verse...' : 'బైబిల్ పుస్తకం లేదా వాక్యం చెప్పండి...';
+        window.AndroidSpeech.startVoiceSearch(langTag, prompt);
+        return;
+      }
+
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRec) {
         showToast(STATE.lang === 'en' ? 'Voice search is not supported in this browser' : 'ఈ బ్రౌజర్‌లో వాయిస్ సెర్చ్ అందుబాటులో లేదు');
@@ -3835,10 +3857,38 @@
       );
     }
 
-    function shareDailyVerseText() {
+    async function shareDailyVerseText() {
       const d = STATE.dailyVerseObj;
-      const isEn = STATE.lang === 'en';
-      shareTextSafely(`"${isEn ? d.en : d.text}"\n\n— ${isEn ? d.refEn : d.ref} (${isEn ? 'Holy Bible' : 'తెలుగు పరిశుద్ధ బైబిల్'})`);
+      const dateStr = document.getElementById('daily-date-badge')?.textContent || '';
+      const caption = `✨ నేటి వాక్యము (${dateStr})\n\n"${d.text}"\n\n"${d.en}"\n\n— ${d.ref} (${d.refEn})`;
+      STATE.statusCardPayload = {
+        header: '✨ నేటి వాక్యము • Verse of the Day',
+        date: dateStr,
+        textTe: d.text,
+        textEn: d.en,
+        refTe: d.ref,
+        refEn: d.refEn,
+        text: d.text,
+        ref: d.ref
+      };
+      try {
+        await renderStatusCanvas(`photo:${d.img || 'sunrise'}`);
+        const canvas = document.getElementById('verse-canvas');
+        if (window.AndroidShare && typeof window.AndroidShare.sharePng === 'function') {
+          if (window.AndroidShare.sharePng(canvas.toDataURL('image/png'), caption)) return;
+        }
+        const blob = await new Promise((res) => canvas.toBlob(res, 'image/png'));
+        if (blob) {
+          const file = new File([blob], 'daily_bible_verse.png', { type: 'image/png' });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: 'తెలుగు పరిశుద్ధ బైబిల్', text: caption });
+            return;
+          }
+        }
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+      }
+      shareTextSafely(caption);
     }
 
     const STATUS_PHOTO_OPTIONS = [
@@ -3869,29 +3919,85 @@
     }
 
     function openDailyStatusCard() {
-      const isEn = STATE.lang === 'en';
+      const d = STATE.dailyVerseObj;
+      const dateStr = document.getElementById('daily-date-badge')?.textContent || '';
       STATE.statusCardPayload = {
-        text: isEn ? STATE.dailyVerseObj.en : STATE.dailyVerseObj.text,
-        ref: isEn ? STATE.dailyVerseObj.refEn : STATE.dailyVerseObj.ref
+        header: '✨ నేటి వాక్యము • Verse of the Day',
+        date: dateStr,
+        textTe: d.text,
+        textEn: d.en,
+        refTe: d.ref,
+        refEn: d.refEn,
+        text: STATE.lang === 'en' ? d.en : d.text,
+        ref: STATE.lang === 'en' ? d.refEn : d.ref
       };
       renderStatusPhotoPicker();
       openModal('modal-status-card');
-      renderStatusCanvas('navy');
+      renderStatusCanvas(`photo:${d.img || 'sunrise'}`);
     }
 
-    function openSelectedStatusCard() {
+    async function openSelectedStatusCard() {
       const selected = getSelectedVerseObjects();
       if (!selected.length) return;
       const first = selected[0];
       const range = formatVerseRange(selected);
+      const bookMeta = BOOKS_66.find((b) => b.id === first.bookId);
+      const verseNums = selected.map((v) => v.verse);
+
+      let textTe = '';
+      let textEn = '';
+      if (STATE.lang === 'en') {
+        textEn = selected.map((v) => `${v.verse}. ${v.text}`).join(' ');
+        try {
+          const teData = await fetchBookData(first.bookId, 'te');
+          const chObj = teData && teData.chapters.find((c) => parseInt(c.chapter, 10) === first.chapter);
+          if (chObj) {
+            textTe = chObj.verses.filter((vo) => verseNums.includes(parseInt(vo.verse, 10))).map((vo) => `${vo.verse}. ${vo.text}`).join(' ');
+          }
+        } catch (e) {}
+      } else {
+        textTe = selected.map((v) => `${v.verse}. ${v.text}`).join(' ');
+        try {
+          const enData = await fetchBookData(first.bookId, 'en');
+          const chObj = enData && enData.chapters.find((c) => parseInt(c.chapter, 10) === first.chapter);
+          if (chObj) {
+            textEn = chObj.verses.filter((vo) => verseNums.includes(parseInt(vo.verse, 10))).map((vo) => `${vo.verse}. ${vo.text}`).join(' ');
+          }
+        } catch (e) {}
+      }
+
+      const refTe = `${bookMeta ? bookMeta.te : first.bookTe} ${first.chapter}:${range}`;
+      const refEn = `${bookMeta ? bookMeta.en : first.bookEn} ${first.chapter}:${range}`;
       STATE.statusCardPayload = {
-        text: selected.map((v) => `${v.verse}. ${v.text}`).join(' '),
-        ref: `${STATE.lang === 'en' ? first.bookEn : first.bookTe} ${first.chapter}:${range}`
+        header: '',
+        date: '',
+        textTe: textTe || textEn,
+        textEn: textEn || '',
+        refTe,
+        refEn,
+        text: textTe || textEn,
+        ref: `${refTe} • ${refEn}`
       };
       clearVerseSelection();
       renderStatusPhotoPicker();
       openModal('modal-status-card');
       renderStatusCanvas('navy');
+    }
+
+    function wrapCanvasLines(ctx, text, maxWidth) {
+      const lines = [];
+      let currentLine = '';
+      String(text || '').split(' ').forEach((word) => {
+        const testLine = currentLine ? `${currentLine} ${word}` : word;
+        if (ctx.measureText(testLine).width > maxWidth && currentLine) {
+          lines.push(currentLine);
+          currentLine = word;
+        } else {
+          currentLine = testLine;
+        }
+      });
+      if (currentLine) lines.push(currentLine);
+      return lines;
     }
 
     async function renderStatusCanvas(themeName) {
@@ -3920,9 +4026,8 @@
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, W, H);
 
-      // Helper to draw borders, Telugu scripture text, and reference
+      // Helper to draw borders, bilingual scripture text, header/date, and references
       const drawForegroundCard = () => {
-        // Ornamental Gold Double Border
         ctx.strokeStyle = t.accent;
         ctx.lineWidth = 6;
         ctx.strokeRect(60, 60, W - 120, H - 120);
@@ -3933,74 +4038,109 @@
         ctx.fillStyle = t.accent;
         ctx.font = 'bold 42px "Noto Serif Telugu", serif';
         ctx.textAlign = 'center';
-        ctx.fillText('✝  తెలుగు పరిశుద్ధ బైబిల్  ✝', W / 2, 200);
+        ctx.fillText('✝  తెలుగు పరిశుద్ధ బైబిల్  ✝', W / 2, 185);
 
-        // Word-wrap Telugu Scripture Text cleanly and fit within vertical bounds
-        const text = STATE.statusCardPayload.text;
-        const maxWidth = W - 220;
-        const topBound = 300;
+        const p = STATE.statusCardPayload || {};
+        let topBound = 260;
+        if (p.header) {
+          ctx.fillStyle = t.accent;
+          ctx.font = 'bold 34px "Noto Sans Telugu", sans-serif';
+          ctx.fillText(p.header, W / 2, 265);
+          topBound = 325;
+        }
+        if (p.date) {
+          ctx.fillStyle = 'rgba(255,255,255,0.82)';
+          ctx.font = '600 28px "Noto Sans Telugu", sans-serif';
+          ctx.fillText(p.date, W / 2, topBound);
+          topBound += 60;
+        }
+
+        const textTe = p.textTe || p.text || '';
+        const textEn = p.textEn || '';
+        const hasBoth = !!(textTe && textEn && textTe !== textEn);
+        const maxWidth = W - 210;
         const bottomBound = H - 310;
         const maxTextHeight = bottomBound - topBound;
 
-        let fontSize = text.length > 260 ? 44 : 54;
-        let lines = [];
-        let lineHeight = fontSize * 1.65;
+        let fontSize = (textTe.length + textEn.length) > 300 ? 38 : 48;
+        let teLines = [];
+        let enLines = [];
+        let teLH = fontSize * 1.55;
+        let enLH = fontSize * 1.42;
+        const gapBetween = hasBoth ? 54 : 0;
 
-        while (fontSize >= 26) {
+        while (fontSize >= 24) {
           ctx.font = `600 ${fontSize}px "Noto Serif Telugu", serif`;
-          lines = [];
-          let currentLine = '';
-          text.split(' ').forEach((word) => {
-            const testLine = currentLine ? `${currentLine} ${word}` : word;
-            if (ctx.measureText(testLine).width > maxWidth && currentLine) {
-              lines.push(currentLine);
-              currentLine = word;
-            } else {
-              currentLine = testLine;
-            }
-          });
-          if (currentLine) lines.push(currentLine);
-          lineHeight = fontSize * 1.65;
-          if (lines.length * lineHeight <= maxTextHeight) break;
-          fontSize -= 4;
+          teLines = wrapCanvasLines(ctx, textTe, maxWidth);
+          teLH = fontSize * 1.55;
+
+          const enSize = Math.max(22, Math.round(fontSize * 0.86));
+          ctx.font = `500 ${enSize}px Georgia, serif`;
+          enLines = hasBoth ? wrapCanvasLines(ctx, textEn, maxWidth) : [];
+          enLH = enSize * 1.45;
+
+          const totalH = (teLines.length * teLH) + gapBetween + (enLines.length * enLH);
+          if (totalH <= maxTextHeight) break;
+          fontSize -= 3;
         }
 
-        const maxVisibleLines = Math.max(1, Math.floor(maxTextHeight / lineHeight));
-        if (lines.length > maxVisibleLines) {
-          lines = lines.slice(0, maxVisibleLines);
-          lines[maxVisibleLines - 1] = `${lines[maxVisibleLines - 1].slice(0, -1)}…`;
-        }
+        const totalHeight = (teLines.length * teLH) + gapBetween + (enLines.length * enLH);
+        let y = topBound + Math.max(0, (maxTextHeight - totalHeight) / 2) + fontSize;
 
         ctx.fillStyle = '#FFFFFF';
-        const totalHeight = lines.length * lineHeight;
-        const startY = topBound + Math.max(0, (maxTextHeight - totalHeight) / 2) + fontSize;
-
-        lines.forEach((line, idx) => {
-          ctx.fillText(line, W / 2, startY + idx * lineHeight);
+        ctx.font = `600 ${fontSize}px "Noto Serif Telugu", serif`;
+        teLines.forEach((line) => {
+          ctx.fillText(line, W / 2, y);
+          y += teLH;
         });
+
+        if (hasBoth && enLines.length) {
+          y += 12;
+          ctx.strokeStyle = 'rgba(212, 175, 55, 0.55)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(W / 2 - 140, y);
+          ctx.lineTo(W / 2 + 140, y);
+          ctx.stroke();
+          y += 42;
+
+          const enSize = Math.max(22, Math.round(fontSize * 0.86));
+          ctx.fillStyle = 'rgba(255,255,255,0.92)';
+          ctx.font = `500 ${enSize}px Georgia, serif`;
+          enLines.forEach((line) => {
+            ctx.fillText(line, W / 2, y);
+            y += enLH;
+          });
+        }
 
         // Scripture Reference Footer
         ctx.fillStyle = t.accent;
-        ctx.font = 'bold 50px "Noto Sans Telugu", sans-serif';
-        ctx.fillText(STATE.statusCardPayload.ref, W / 2, H - 230);
+        ctx.font = 'bold 44px "Noto Sans Telugu", sans-serif';
+        const refLine = p.refTe && p.refEn ? `${p.refTe} • ${p.refEn}` : (p.ref || '');
+        ctx.fillText(refLine, W / 2, H - 220);
 
         ctx.fillStyle = 'rgba(255,255,255,0.65)';
-        ctx.font = '32px "Noto Sans Telugu", sans-serif';
-        ctx.fillText('తెలుగు పరిశుద్ధ బైబిల్ • Telugu Holy Bible', W / 2, H - 150);
+        ctx.font = '30px "Noto Sans Telugu", sans-serif';
+        ctx.fillText('తెలుగు పరిశుద్ధ బైబిల్ • Telugu Holy Bible', W / 2, H - 145);
       };
 
-      // If a local biblical photo backdrop is chosen, composite image with dark overlay for crisp legibility
       if (themeName && themeName.startsWith('photo:')) {
         const photoKey = themeName.slice(6);
-        const bgImg = new Image();
-        bgImg.onload = () => {
-          ctx.drawImage(bgImg, 0, 0, W, H);
-          ctx.fillStyle = 'rgba(8, 18, 32, 0.58)';
-          ctx.fillRect(0, 0, W, H);
-          drawForegroundCard();
-        };
-        bgImg.onerror = () => drawForegroundCard();
-        bgImg.src = `./images/${photoKey}.jpg`;
+        await new Promise((resolve) => {
+          const bgImg = new Image();
+          bgImg.onload = () => {
+            ctx.drawImage(bgImg, 0, 0, W, H);
+            ctx.fillStyle = 'rgba(8, 18, 32, 0.62)';
+            ctx.fillRect(0, 0, W, H);
+            drawForegroundCard();
+            resolve();
+          };
+          bgImg.onerror = () => {
+            drawForegroundCard();
+            resolve();
+          };
+          bgImg.src = `./images/${photoKey}.jpg`;
+        });
       } else {
         drawForegroundCard();
       }
@@ -4008,15 +4148,28 @@
 
     function downloadStatusCard() {
       const canvas = document.getElementById('verse-canvas');
+      const dataUrl = canvas.toDataURL('image/png');
+      const fileName = `Telugu_Bible_Verse_${Date.now()}.png`;
+      if (window.AndroidShare && typeof window.AndroidShare.savePng === 'function') {
+        const ok = window.AndroidShare.savePng(dataUrl, fileName);
+        showToast(ok ? 'చిత్రం గ్యాలరీలో సేవ్ అయింది 🖼️ (Pictures/Telugu Holy Bible)' : 'చిత్రం సేవ్ చేయడంలో సమస్య ఏర్పడింది');
+        return;
+      }
       const link = document.createElement('a');
-      link.download = `Telugu_Bible_Verse_${Date.now()}.png`;
-      link.href = canvas.toDataURL('image/png');
+      link.download = fileName;
+      link.href = dataUrl;
       link.click();
       showToast('Status Image డౌన్‌లోడ్ పూర్తయింది 🖼️');
     }
 
     function shareStatusCardImage() {
       const canvas = document.getElementById('verse-canvas');
+      const p = STATE.statusCardPayload || {};
+      const caption = `${p.textTe || p.text || ''}${p.textEn ? '\n\n' + p.textEn : ''}\n— ${p.refTe || p.ref || ''}`;
+      if (window.AndroidShare && typeof window.AndroidShare.sharePng === 'function') {
+        const ok = window.AndroidShare.sharePng(canvas.toDataURL('image/png'), caption);
+        if (ok) return;
+      }
       canvas.toBlob(async (blob) => {
         if (!blob) {
           showToast('చిత్రం తయారు చేయడంలో సమస్య ఏర్పడింది');
@@ -4028,7 +4181,7 @@
             await navigator.share({
               files: [file],
               title: 'తెలుగు పరిశుద్ధ బైబిల్',
-              text: `${STATE.statusCardPayload.text} — ${STATE.statusCardPayload.ref}`
+              text: caption
             });
             return;
           } catch (e) {
@@ -4136,15 +4289,45 @@
       showToast(enabled ? 'యేసు క్రీస్తు మాటలు (Red Letter) ఆన్ చేయబడింది' : 'Red Letter మోడ్ ఆఫ్ చేయబడింది');
     }
 
-    function shareAppLink() {
-      const appUrl = window.location.origin + window.location.pathname;
-      const isEn = STATE.lang === 'en';
-      const msg = isEn
-        ? `Read the Telugu & English Holy Bible offline with Audio, Daily Verses & WhatsApp Status Cards: ${appUrl}`
-        : `తెలుగు & ఇంగ్లీష్ పరిశుద్ధ బైబిల్ (ఆడియో, నేటి వాక్యము & WhatsApp Status కార్డులతో): ${appUrl}`;
+    async function shareAppLink() {
+      const appUrl = 'https://prathapvijju-blip.github.io/holy-bible/';
+      const msg = `✝️ తెలుగు పరిశుద్ధ బైబిల్ • Telugu Holy Bible\n\nRead & listen in Telugu & English with Daily Verses & Offline mode:\n${appUrl}`;
+
+      try {
+        STATE.statusCardPayload = {
+          header: '✝  తెలుగు పరిశుద్ధ బైబిల్  ✝',
+          date: 'Telugu & English Holy Bible',
+          textTe: 'తెలుగు మరియు ఇంగ్లీష్ పరిశుద్ధ బైబిల్ — ఆడియో, నేటి వాక్యము, కథలు మరియు ఆఫ్‌లైన్ పఠనంతో!',
+          textEn: 'Read & listen to the Holy Bible in Telugu & English anytime, even offline.',
+          refTe: 'Web & Android App',
+          refEn: appUrl.replace('https://', ''),
+          text: msg,
+          ref: appUrl
+        };
+        await renderStatusCanvas('photo:sunrise');
+        const canvas = document.getElementById('verse-canvas');
+        if (window.AndroidShare && typeof window.AndroidShare.sharePng === 'function') {
+          if (window.AndroidShare.sharePng(canvas.toDataURL('image/png'), msg)) return;
+        }
+        const blob = await new Promise((res) => canvas.toBlob(res, 'image/png'));
+        if (blob) {
+          const file = new File([blob], 'telugu_holy_bible_app.png', { type: 'image/png' });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              files: [file],
+              title: 'తెలుగు పరిశుద్ధ బైబిల్ • Telugu Holy Bible',
+              text: msg
+            });
+            return;
+          }
+        }
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+      }
+
       if (navigator.share) {
         navigator.share({
-          title: isEn ? 'Telugu & English Holy Bible' : 'తెలుగు పరిశుద్ధ బైబిల్',
+          title: 'తెలుగు పరిశుద్ధ బైబిల్ • Telugu Holy Bible',
           text: msg,
           url: appUrl
         }).catch((e) => {
