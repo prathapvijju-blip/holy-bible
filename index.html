@@ -161,14 +161,26 @@
       subscribeBookmarks: function () {
         if (!this.user || !this.db) return;
         const colRef = collection(this.db, 'artifacts', this.appId, 'users', this.user.uid, 'bookmarks');
+        let initialSyncDone = false;
         onSnapshot(
           colRef,
           (snapshot) => {
-            const cloudList = [];
-            snapshot.forEach((docSnap) => cloudList.push(docSnap.data()));
-            cloudList.sort((a, b) => (b.id || 0) - (a.id || 0));
-            if (cloudList.length > 0 && typeof window.mergeCloudBookmarks === 'function') {
-              window.mergeCloudBookmarks(cloudList);
+            if (!initialSyncDone) {
+              initialSyncDone = true;
+              const cloudList = [];
+              snapshot.forEach((docSnap) => cloudList.push(docSnap.data()));
+              cloudList.sort((a, b) => (b.id || 0) - (a.id || 0));
+              if (cloudList.length > 0 && typeof window.mergeCloudBookmarks === 'function') {
+                window.mergeCloudBookmarks(cloudList);
+              }
+              return;
+            }
+            if (typeof window.applyCloudBookmarkChanges === 'function') {
+              const changes = snapshot.docChanges().map((c) => ({
+                type: c.type,
+                data: c.doc.data()
+              }));
+              window.applyCloudBookmarkChanges(changes);
             }
           },
           (error) => console.error('Firestore snapshot error:', error)
@@ -520,7 +532,7 @@
         <input
           type="text"
           id="search-input"
-          oninput="performSearch()"
+          oninput="debouncedSearch()"
           placeholder="ఇక్కడ టైప్ చేయండి (ఉదా: ప్రేమ, దేవుడు, కీర్తనలు)..."
           class="flex-1 px-4 py-3.5 rounded-2xl bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 focus:outline-none focus:border-gold-500 text-base"
         />
@@ -556,10 +568,10 @@
       <!-- Bookmarks & Notes Sub-View -->
       <div id="subview-saved" class="space-y-4">
         <div class="flex gap-2 overflow-x-auto no-scrollbar">
-          <button onclick="filterBookmarks('ALL')" class="bm-filter-btn px-3 py-1.5 rounded-full bg-navy-900 text-white text-xs font-bold">అన్ని (All)</button>
-          <button onclick="filterBookmarks('ప్రార్థన')" class="bm-filter-btn px-3 py-1.5 rounded-full bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-xs font-bold">ప్రార్థన</button>
-          <button onclick="filterBookmarks('వాగ్దానములు')" class="bm-filter-btn px-3 py-1.5 rounded-full bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-xs font-bold">వాగ్దానములు</button>
-          <button onclick="filterBookmarks('విశ్వాసము')" class="bm-filter-btn px-3 py-1.5 rounded-full bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-xs font-bold">విశ్వాసము</button>
+          <button onclick="filterBookmarks('ALL')" data-cat="ALL" class="bm-filter-btn px-3 py-1.5 rounded-full bg-navy-900 text-white text-xs font-bold">అన్ని (All)</button>
+          <button onclick="filterBookmarks('ప్రార్థన')" data-cat="ప్రార్థన" class="bm-filter-btn px-3 py-1.5 rounded-full bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-xs font-bold">ప్రార్థన</button>
+          <button onclick="filterBookmarks('వాగ్దానములు')" data-cat="వాగ్దానములు" class="bm-filter-btn px-3 py-1.5 rounded-full bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-xs font-bold">వాగ్దానములు</button>
+          <button onclick="filterBookmarks('విశ్వాసము')" data-cat="విశ్వాసము" class="bm-filter-btn px-3 py-1.5 rounded-full bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-xs font-bold">విశ్వాసము</button>
         </div>
         <div id="bookmarks-list" class="space-y-3"></div>
       </div>
@@ -651,7 +663,7 @@
       <div class="rounded-2xl bg-white dark:bg-navy-900 p-5 border border-slate-200 dark:border-slate-800 text-xs text-slate-500 space-y-1">
         <p class="font-bold text-slate-700 dark:text-slate-300">తెలుగు పరిశుద్ధ బైబిల్ (Telugu Holy Bible)</p>
         <p>Scripture Text Source: Public Domain Telugu Bible (BSI Old Version / Open Telugu Scripture Archive).</p>
-        <p>Privacy: మీ గమనికలు మరియు బుక్‌మార్క్‌లు మీ బ్రౌజర్‌లో మాత్రమే భద్రపరచబడును.</p>
+        <p>Privacy: మీ గమనికలు మరియు బుక్‌మార్క్‌లు మీ బ్రౌజర్‌లో భద్రపరచబడతాయి మరియు Cloud Sync ఆన్‌లో ఉన్నప్పుడు Firebase ద్వారా సింక్ అవుతాయి.</p>
       </div>
     </section>
 
@@ -885,6 +897,42 @@
       { bookId: 19, ch: 119, v: 105, ref: 'కీర్తనల గ్రంథము 119:105', text: 'నీ వాక్యము నా పాదములకు దీపమును నా త్రోవకు వెలుగునై యున్నది.' }
     ];
 
+    function safeJsonParse(raw, fallback) {
+      if (!raw) return fallback;
+      try {
+        return JSON.parse(raw);
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatVerseRange(verseObjs) {
+      if (!verseObjs.length) return '';
+      const nums = verseObjs.map((v) => v.verse).sort((a, b) => a - b);
+      const ranges = [];
+      let start = nums[0];
+      let end = nums[0];
+      for (let i = 1; i < nums.length; i++) {
+        if (nums[i] === end + 1) {
+          end = nums[i];
+        } else {
+          ranges.push(start === end ? `${start}` : `${start}-${end}`);
+          start = end = nums[i];
+        }
+      }
+      ranges.push(start === end ? `${start}` : `${start}-${end}`);
+      return ranges.join(', ');
+    }
+
     // Application State (Persisted in localStorage for offline support)
     const STATE = {
       bookId: parseInt(localStorage.getItem('tb_last_book') || '43', 10),
@@ -895,15 +943,16 @@
       redLetterMode: localStorage.getItem('tb_red_letter') !== 'false', // Enabled by default
       currentVerses: [],
       selectedVerses: new Set(),
-      highlights: JSON.parse(localStorage.getItem('tb_highlights') || '{}'),
-      bookmarks: JSON.parse(localStorage.getItem('tb_bookmarks') || '[]'),
-      history: JSON.parse(localStorage.getItem('tb_history') || '[]'),
-      plans: JSON.parse(localStorage.getItem('tb_plans') || JSON.stringify([
+      activeBookmarkFilter: 'ALL',
+      highlights: safeJsonParse(localStorage.getItem('tb_highlights'), {}),
+      bookmarks: safeJsonParse(localStorage.getItem('tb_bookmarks'), []),
+      history: safeJsonParse(localStorage.getItem('tb_history'), []),
+      plans: safeJsonParse(localStorage.getItem('tb_plans'), [
         { id: 'p7', te: '7 రోజుల ప్రార్థన & కీర్తనలు', en: '7-Day Prayer & Psalms', total: 7, done: 0 },
         { id: 'p30', te: '30 రోజుల సువార్త ప్రయాణం', en: '30-Day Gospels Journey', total: 30, done: 0 },
         { id: 'p90', te: '90 రోజుల క్రొత్త నిబంధన', en: '90-Day New Testament', total: 90, done: 0 },
         { id: 'p365', te: '365 రోజుల సంపూర్ణ బైబిల్', en: '365-Day Complete Bible', total: 365, done: 0 }
-      ])),
+      ]),
       statusCardPayload: { text: '', ref: '' },
       deferredPrompt: null
     };
@@ -940,21 +989,22 @@
      * via Telugu/Unicode quotation marks and speech framing, styling them in crimson red & serif font.
      */
     function formatGodsWords(text, bookId, chapter, verse) {
-      if (!STATE.redLetterMode) return text;
+      const safeText = escapeHtml(text);
+      if (!STATE.redLetterMode) return safeText;
       // Apply primarily in Gospels, Acts, and Revelation (books 40..44, 66)
       const isJesusBook = (bookId >= 40 && bookId <= 44) || bookId === 66;
-      if (!isJesusBook) return text;
+      if (!isJesusBook) return safeText;
 
       // 1. Highlight direct quotes enclosed in Telugu/English quotation marks (“...” or "...")
-      const quoteRegex = /([“"][^”"]+[”"])/g;
-      if (quoteRegex.test(text)) {
-        return text.replace(quoteRegex, '<span class="words-of-jesus">$1</span>');
+      const quoteRegex = /([“"][^”"]+[”"]|&quot;[^&]+&quot;)/g;
+      if (quoteRegex.test(safeText)) {
+        return safeText.replace(quoteRegex, '<span class="words-of-jesus">$1</span>');
       }
 
       // 2. Highlight verses introduced by Jesus speaking (e.g., యేసు... ఇట్లనెను / నేను మీతో చెప్పుచున్నాను)
       const speechIntroRegex = /(యేసు[^:–—]*?(?:ఇట్లనెను|చెప్పెను|అనెను)\s*[-–—:,]?\s*)(.+)$/;
-      if (speechIntroRegex.test(text)) {
-        return text.replace(speechIntroRegex, '$1<span class="words-of-jesus">$2</span>');
+      if (speechIntroRegex.test(safeText)) {
+        return safeText.replace(speechIntroRegex, '$1<span class="words-of-jesus">$2</span>');
       }
 
       // 3. Key direct discourses of Jesus (e.g., John 3:16-21, Matthew 5-7 Sermon on the Mount)
@@ -962,10 +1012,10 @@
       const isJohn3Discourse = bookId === 43 && chapter === 3 && verse >= 11 && verse <= 21;
       const isJohn14to17 = bookId === 43 && chapter >= 14 && chapter <= 17;
       if (isSermonOnMount || isJohn3Discourse || isJohn14to17) {
-        return `<span class="words-of-jesus">${text}</span>`;
+        return `<span class="words-of-jesus">${safeText}</span>`;
       }
 
-      return text;
+      return safeText;
     }
 
     function initDailyVerse() {
@@ -1047,22 +1097,71 @@
     }
 
     function continueReading() {
+      const hadVerses = STATE.currentVerses.length > 0;
       switchTab('bible');
-      loadChapter(STATE.bookId, STATE.chapter);
+      if (hadVerses) loadChapter(STATE.bookId, STATE.chapter);
     }
 
-    // ==================== DATA FETCHING & OFFLINE CACHING ====================
+    // ==================== DATA FETCHING & OFFLINE CACHING (IndexedDB + Memory) ====================
+    const BookDB = {
+      dbPromise: null,
+      open: function () {
+        if (!('indexedDB' in window)) return Promise.resolve(null);
+        if (!this.dbPromise) {
+          this.dbPromise = new Promise((resolve) => {
+            const req = indexedDB.open('TeluguBibleDB', 1);
+            req.onupgradeneeded = () => {
+              const db = req.result;
+              if (!db.objectStoreNames.contains('books')) {
+                db.createObjectStore('books');
+              }
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => resolve(null);
+          });
+        }
+        return this.dbPromise;
+      },
+      get: async function (bookId) {
+        const db = await this.open();
+        if (!db) return null;
+        return new Promise((resolve) => {
+          const tx = db.transaction('books', 'readonly');
+          const req = tx.objectStore('books').get(String(bookId));
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        });
+      },
+      set: async function (bookId, data) {
+        const db = await this.open();
+        if (!db) return;
+        return new Promise((resolve) => {
+          const tx = db.transaction('books', 'readwrite');
+          tx.objectStore('books').put(data, String(bookId));
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        });
+      }
+    };
+
     async function fetchBookData(bookId) {
       if (BOOK_CACHE[bookId]) return BOOK_CACHE[bookId];
+
+      const idbCached = await BookDB.get(bookId);
+      if (idbCached) {
+        BOOK_CACHE[bookId] = idbCached;
+        return idbCached;
+      }
 
       const storageKey = `tb_book_cache_${bookId}`;
       const cached = localStorage.getItem(storageKey);
       if (cached) {
-        try {
-          const parsed = JSON.parse(cached);
+        const parsed = safeJsonParse(cached, null);
+        if (parsed) {
           BOOK_CACHE[bookId] = parsed;
+          BookDB.set(bookId, parsed);
           return parsed;
-        } catch (e) {}
+        }
       }
 
       const bookMeta = BOOKS_66.find((b) => b.id === bookId);
@@ -1075,11 +1174,7 @@
       const data = await response.json();
 
       BOOK_CACHE[bookId] = data;
-      try {
-        localStorage.setItem(storageKey, JSON.stringify(data));
-      } catch (e) {
-        // Handle localStorage quota gracefully
-      }
+      await BookDB.set(bookId, data);
       return data;
     }
 
@@ -1296,10 +1391,41 @@
     function formatVersesForShare(verseObjs) {
       if (!verseObjs.length) return '';
       const first = verseObjs[0];
-      const last = verseObjs[verseObjs.length - 1];
-      const range = first.verse === last.verse ? `${first.verse}` : `${first.verse}-${last.verse}`;
+      const range = formatVerseRange(verseObjs);
       const body = verseObjs.map((v) => `${v.verse}. ${v.text}`).join('\n');
       return `${body}\n\n— ${first.bookTe} ${first.chapter}:${range} (తెలుగు పరిశుద్ధ బైబిల్)`;
+    }
+
+    async function copyTextSafely(text, successMsg) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+        }
+        showToast(successMsg);
+      } catch (e) {
+        showToast('కాపీ చేయడంలో సమస్య ఏర్పడింది');
+      }
+    }
+
+    async function shareTextSafely(text) {
+      if (navigator.share) {
+        try {
+          await navigator.share({ text });
+          return;
+        } catch (e) {
+          if (e && e.name === 'AbortError') return;
+        }
+      }
+      window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
     }
 
     function highlightSelected(hexColor) {
@@ -1316,19 +1442,14 @@
 
     function copySelectedVerses() {
       const text = formatVersesForShare(getSelectedVerseObjects());
-      navigator.clipboard.writeText(text);
       clearVerseSelection();
-      showToast('వాక్యము కాపీ చేయబడింది 📋');
+      copyTextSafely(text, 'వాక్యము కాపీ చేయబడింది 📋');
     }
 
     function shareSelectedVerses() {
       const text = formatVersesForShare(getSelectedVerseObjects());
-      if (navigator.share) {
-        navigator.share({ text });
-      } else {
-        window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
-      }
       clearVerseSelection();
+      shareTextSafely(text);
     }
 
     function openBookmarkModal() {
@@ -1343,8 +1464,7 @@
       const selected = getSelectedVerseObjects();
       if (!selected.length) return;
       const first = selected[0];
-      const last = selected[selected.length - 1];
-      const range = first.verse === last.verse ? `${first.verse}` : `${first.verse}-${last.verse}`;
+      const range = formatVerseRange(selected);
 
       STATE.bookmarks.unshift({
         id: Date.now(),
@@ -1358,7 +1478,7 @@
       });
       localStorage.setItem('tb_bookmarks', JSON.stringify(STATE.bookmarks));
       if (window.CloudSync) window.CloudSync.saveBookmarkDoc(STATE.bookmarks[0]);
-      renderBookmarksList();
+      renderBookmarksList(STATE.activeBookmarkFilter);
       closeModal('modal-bookmark');
       clearVerseSelection();
       showToast('వాక్యము & గమనిక సేవ్ చేయబడ్డాయి 🔖');
@@ -1371,7 +1491,21 @@
       cloudBookmarks.forEach((b) => mergedMap.set(String(b.id), b));
       STATE.bookmarks = Array.from(mergedMap.values()).sort((a, b) => (b.id || 0) - (a.id || 0));
       localStorage.setItem('tb_bookmarks', JSON.stringify(STATE.bookmarks));
-      renderBookmarksList();
+      renderBookmarksList(STATE.activeBookmarkFilter);
+    };
+
+    // Apply incremental Firestore bookmark additions, updates, and deletions
+    window.applyCloudBookmarkChanges = function (changes) {
+      const map = new Map(STATE.bookmarks.map((b) => [String(b.id), b]));
+      changes.forEach(({ type, data }) => {
+        if (!data || data.id == null) return;
+        const key = String(data.id);
+        if (type === 'removed') map.delete(key);
+        else map.set(key, data);
+      });
+      STATE.bookmarks = Array.from(map.values()).sort((a, b) => (b.id || 0) - (a.id || 0));
+      localStorage.setItem('tb_bookmarks', JSON.stringify(STATE.bookmarks));
+      renderBookmarksList(STATE.activeBookmarkFilter);
     };
 
     /**
@@ -1405,18 +1539,30 @@
     }
 
     // ==================== SEARCH ENGINE (ACROSS CACHED & POPULAR BOOKS) ====================
+    let searchDebounceTimer;
+    let searchRequestToken = 0;
+
+    function debouncedSearch() {
+      clearTimeout(searchDebounceTimer);
+      searchDebounceTimer = setTimeout(() => performSearch(), 220);
+    }
+
     function quickSearch(word) {
+      clearTimeout(searchDebounceTimer);
       document.getElementById('search-input').value = word;
       performSearch();
     }
 
     function clearSearch() {
+      clearTimeout(searchDebounceTimer);
+      searchRequestToken += 1;
       document.getElementById('search-input').value = '';
       document.getElementById('search-results-list').innerHTML = '';
       document.getElementById('search-status').textContent = '';
     }
 
     async function performSearch() {
+      const token = ++searchRequestToken;
       const q = document.getElementById('search-input').value.trim();
       const statusEl = document.getElementById('search-status');
       const listEl = document.getElementById('search-results-list');
@@ -1436,6 +1582,7 @@
       const priorityBookIds = [19, 20, 40, 43, 45];
       statusEl.textContent = 'వెతుకుతోంది...';
       await Promise.all(priorityBookIds.map((id) => fetchBookData(id).catch(() => null)));
+      if (token !== searchRequestToken) return;
 
       const matches = [];
       Object.keys(BOOK_CACHE).forEach((bIdStr) => {
@@ -1466,23 +1613,24 @@
         html += `<div class="flex flex-wrap gap-2 mb-2">
           ${matchedBooks.map((b) => `
             <button onclick="chooseChapterFromPicker(${b.id}, 1)" class="px-3 py-1.5 rounded-xl bg-navy-900 text-gold-400 text-xs font-bold">
-              📖 ${b.te} తెరవండి →
+              📖 ${escapeHtml(b.te)} తెరవండి →
             </button>
           `).join('')}
         </div>`;
       }
 
-      const escapedQ = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const safeQ = escapeHtml(q);
+      const escapedQ = safeQ.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       const regex = new RegExp(`(${escapedQ})`, 'g');
 
       html += matches.map((m) => {
-        const highlighted = m.text.replace(
+        const highlighted = escapeHtml(m.text).replace(
           regex,
           '<mark class="bg-gold-400/60 text-navy-900 font-bold px-1 rounded">$1</mark>'
         );
         return `
           <div onclick="chooseChapterFromPicker(${m.bookId}, ${m.chapter})" class="cursor-pointer p-4 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 hover:border-gold-500 transition">
-            <p class="font-bold text-sm text-navy-900 dark:text-gold-400 mb-1">${m.bookTe} ${m.chapter}:${m.verse}</p>
+            <p class="font-bold text-sm text-navy-900 dark:text-gold-400 mb-1">${escapeHtml(m.bookTe)} ${m.chapter}:${m.verse}</p>
             <p class="telugu-scripture text-base">${highlighted}</p>
           </div>
         `;
@@ -1492,7 +1640,15 @@
     }
 
     // ==================== BOOKMARKS, HISTORY & READING PLANS ====================
-    function renderBookmarksList(filterCat = 'ALL') {
+    function renderBookmarksList(filterCat = STATE.activeBookmarkFilter || 'ALL') {
+      STATE.activeBookmarkFilter = filterCat;
+      document.querySelectorAll('.bm-filter-btn').forEach((btn) => {
+        const active = btn.getAttribute('data-cat') === filterCat;
+        btn.className = active
+          ? 'bm-filter-btn px-3 py-1.5 rounded-full bg-navy-900 text-white text-xs font-bold'
+          : 'bm-filter-btn px-3 py-1.5 rounded-full bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-xs font-bold';
+      });
+
       const container = document.getElementById('bookmarks-list');
       const items = filterCat === 'ALL'
         ? STATE.bookmarks
@@ -1509,14 +1665,14 @@
       container.innerHTML = items.map((bm) => `
         <div class="p-4 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 space-y-2">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-gold-100 dark:bg-navy-800 text-navy-900 dark:text-gold-400">${bm.category}</span>
-            <button onclick="deleteBookmark(${bm.id})" class="text-xs text-red-500 font-bold">తొలగించు</button>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-gold-100 dark:bg-navy-800 text-navy-900 dark:text-gold-400">${escapeHtml(bm.category)}</span>
+            <button onclick="deleteBookmark(${Number(bm.id)})" class="text-xs text-red-500 font-bold">తొలగించు</button>
           </div>
-          <p onclick="chooseChapterFromPicker(${bm.bookId}, ${bm.chapter})" class="cursor-pointer font-bold text-navy-900 dark:text-gold-400">
-            ${bm.bookTe} ${bm.chapter}:${bm.verseRange}
+          <p onclick="chooseChapterFromPicker(${Number(bm.bookId)}, ${Number(bm.chapter)})" class="cursor-pointer font-bold text-navy-900 dark:text-gold-400">
+            ${escapeHtml(bm.bookTe)} ${Number(bm.chapter)}:${escapeHtml(bm.verseRange)}
           </p>
-          <p class="telugu-scripture text-base">${bm.text}</p>
-          ${bm.note ? `<p class="text-xs bg-ivory dark:bg-navy-950 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">🙏 గమనిక: ${bm.note}</p>` : ''}
+          <p class="telugu-scripture text-base">${escapeHtml(bm.text)}</p>
+          ${bm.note ? `<p class="text-xs bg-ivory dark:bg-navy-950 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">🙏 గమనిక: ${escapeHtml(bm.note)}</p>` : ''}
         </div>
       `).join('');
     }
@@ -1529,7 +1685,7 @@
       STATE.bookmarks = STATE.bookmarks.filter((b) => b.id !== id);
       localStorage.setItem('tb_bookmarks', JSON.stringify(STATE.bookmarks));
       if (window.CloudSync) window.CloudSync.deleteBookmarkDoc(id);
-      renderBookmarksList();
+      renderBookmarksList(STATE.activeBookmarkFilter);
       showToast('బుక్‌మార్క్ తొలగించబడింది');
     }
 
@@ -1614,15 +1770,12 @@
     // ==================== TELUGU VERSE STATUS IMAGE CARD GENERATOR (HTML5 CANVAS) ====================
     function copyDailyVerse() {
       const d = STATE.dailyVerseObj;
-      navigator.clipboard.writeText(`"${d.text}"\n\n— ${d.ref} (తెలుగు పరిశుద్ధ బైబిల్)`);
-      showToast('నేటి వాక్యము కాపీ చేయబడింది 📋');
+      copyTextSafely(`"${d.text}"\n\n— ${d.ref} (తెలుగు పరిశుద్ధ బైబిల్)`, 'నేటి వాక్యము కాపీ చేయబడింది 📋');
     }
 
     function shareDailyVerseText() {
       const d = STATE.dailyVerseObj;
-      const msg = `"${d.text}"\n\n— ${d.ref} (తెలుగు పరిశుద్ధ బైబిల్)`;
-      if (navigator.share) navigator.share({ text: msg });
-      else window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank');
+      shareTextSafely(`"${d.text}"\n\n— ${d.ref} (తెలుగు పరిశుద్ధ బైబిల్)`);
     }
 
     function openDailyStatusCard() {
@@ -1638,8 +1791,7 @@
       const selected = getSelectedVerseObjects();
       if (!selected.length) return;
       const first = selected[0];
-      const last = selected[selected.length - 1];
-      const range = first.verse === last.verse ? `${first.verse}` : `${first.verse}-${last.verse}`;
+      const range = formatVerseRange(selected);
       STATE.statusCardPayload = {
         text: selected.map((v) => `${v.verse}. ${v.text}`).join(' '),
         ref: `${first.bookTe} ${first.chapter}:${range}`
@@ -1649,7 +1801,10 @@
       renderStatusCanvas('navy');
     }
 
-    function renderStatusCanvas(themeName) {
+    async function renderStatusCanvas(themeName) {
+      if (document.fonts && document.fonts.ready) {
+        try { await document.fonts.ready; } catch (e) {}
+      }
       const canvas = document.getElementById('verse-canvas');
       const ctx = canvas.getContext('2d');
       const W = 1080;
@@ -1687,31 +1842,45 @@
         ctx.textAlign = 'center';
         ctx.fillText('✝  తెలుగు పరిశుద్ధ బైబిల్  ✝', W / 2, 200);
 
-        // Word-wrap Telugu Scripture Text cleanly
+        // Word-wrap Telugu Scripture Text cleanly and fit within vertical bounds
         const text = STATE.statusCardPayload.text;
-        const fontSize = text.length > 260 ? 44 : 54;
-        ctx.fillStyle = '#FFFFFF';
-        ctx.font = `600 ${fontSize}px "Noto Serif Telugu", serif`;
-
-        const words = text.split(' ');
-        const lines = [];
-        let currentLine = '';
         const maxWidth = W - 220;
+        const topBound = 300;
+        const bottomBound = H - 310;
+        const maxTextHeight = bottomBound - topBound;
 
-        words.forEach((word) => {
-          const testLine = currentLine ? `${currentLine} ${word}` : word;
-          if (ctx.measureText(testLine).width > maxWidth) {
-            lines.push(currentLine);
-            currentLine = word;
-          } else {
-            currentLine = testLine;
-          }
-        });
-        if (currentLine) lines.push(currentLine);
+        let fontSize = text.length > 260 ? 44 : 54;
+        let lines = [];
+        let lineHeight = fontSize * 1.65;
 
-        const lineHeight = fontSize * 1.65;
+        while (fontSize >= 26) {
+          ctx.font = `600 ${fontSize}px "Noto Serif Telugu", serif`;
+          lines = [];
+          let currentLine = '';
+          text.split(' ').forEach((word) => {
+            const testLine = currentLine ? `${currentLine} ${word}` : word;
+            if (ctx.measureText(testLine).width > maxWidth && currentLine) {
+              lines.push(currentLine);
+              currentLine = word;
+            } else {
+              currentLine = testLine;
+            }
+          });
+          if (currentLine) lines.push(currentLine);
+          lineHeight = fontSize * 1.65;
+          if (lines.length * lineHeight <= maxTextHeight) break;
+          fontSize -= 4;
+        }
+
+        const maxVisibleLines = Math.max(1, Math.floor(maxTextHeight / lineHeight));
+        if (lines.length > maxVisibleLines) {
+          lines = lines.slice(0, maxVisibleLines);
+          lines[maxVisibleLines - 1] = `${lines[maxVisibleLines - 1].slice(0, -1)}…`;
+        }
+
+        ctx.fillStyle = '#FFFFFF';
         const totalHeight = lines.length * lineHeight;
-        let startY = Math.max(340, (H - totalHeight) / 2);
+        const startY = topBound + Math.max(0, (maxTextHeight - totalHeight) / 2) + fontSize;
 
         lines.forEach((line, idx) => {
           ctx.fillText(line, W / 2, startY + idx * lineHeight);
@@ -1756,17 +1925,25 @@
     function shareStatusCardImage() {
       const canvas = document.getElementById('verse-canvas');
       canvas.toBlob(async (blob) => {
+        if (!blob) {
+          showToast('చిత్రం తయారు చేయడంలో సమస్య ఏర్పడింది');
+          return;
+        }
         const file = new File([blob], 'telugu_bible_verse.png', { type: 'image/png' });
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({
-            files: [file],
-            title: 'తెలుగు పరిశుద్ధ బైబిల్',
-            text: `${STATE.statusCardPayload.text} — ${STATE.statusCardPayload.ref}`
-          });
-        } else {
-          downloadStatusCard();
-          showToast('చిత్రం సేవ్ చేయబడింది — WhatsApp Status లో షేర్ చేయండి');
+          try {
+            await navigator.share({
+              files: [file],
+              title: 'తెలుగు పరిశుద్ధ బైబిల్',
+              text: `${STATE.statusCardPayload.text} — ${STATE.statusCardPayload.ref}`
+            });
+            return;
+          } catch (e) {
+            if (e && e.name === 'AbortError') return;
+          }
         }
+        downloadStatusCard();
+        showToast('చిత్రం సేవ్ చేయబడింది — WhatsApp Status లో షేర్ చేయండి');
       });
     }
 
@@ -1826,6 +2003,21 @@
       el.classList.add('hidden');
       el.classList.remove('flex');
     }
+
+    ['modal-picker', 'modal-bookmark', 'modal-status-card'].forEach((id) => {
+      const modal = document.getElementById(id);
+      if (modal) {
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) closeModal(id);
+        });
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        ['modal-picker', 'modal-bookmark', 'modal-status-card'].forEach(closeModal);
+      }
+    });
 
     let toastTimer;
     function showToast(msg) {
