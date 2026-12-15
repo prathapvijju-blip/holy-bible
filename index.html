@@ -314,8 +314,8 @@
   </header>
 
   <!-- TOAST NOTIFICATION BANNER -->
-  <div id="toast-box" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden">
-    <div id="toast-text" class="bg-navy-900 text-white border border-gold-500 px-5 py-2.5 rounded-full shadow-xl text-sm font-medium"></div>
+  <div id="toast-box" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden max-w-[92vw]">
+    <div id="toast-text" class="bg-navy-900 text-white border border-gold-500 px-4 py-2 rounded-full shadow-xl text-xs sm:text-sm font-medium whitespace-nowrap truncate"></div>
   </div>
 
   <!-- MAIN CONTENT VIEWPORT -->
@@ -566,12 +566,12 @@
             class="w-full h-full object-cover opacity-55"
           />
           <div class="absolute inset-0 bg-gradient-to-t from-navy-950 via-navy-950/50 to-transparent"></div>
-          <div class="absolute bottom-4 left-5 right-5 flex items-end justify-between gap-2">
-            <div>
-              <span id="chapter-theme-pill" class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-gold-500 text-navy-900 mb-1.5">
+          <div class="absolute bottom-3 left-4 right-4 flex items-end justify-between gap-2">
+            <div class="min-w-0 w-full">
+              <span id="chapter-theme-pill" class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-gold-500 text-navy-900 mb-1">
                 సువార్త సందేశము
               </span>
-              <h2 id="chapter-heading" class="font-teluguSerif text-2xl sm:text-3xl font-bold text-white drop-shadow">
+              <h2 id="chapter-heading" class="font-teluguSerif text-base sm:text-2xl font-bold text-white drop-shadow truncate">
                 యోహాను సువార్త - 3
               </h2>
             </div>
@@ -663,24 +663,24 @@
     </section>
 
     <!-- ==================== 5. SETTINGS & PWA VIEW ==================== -->
-    <section id="view-settings" class="hidden space-y-5 animate-fade">
-      <h2 class="font-teluguSerif text-2xl font-bold text-navy-900 dark:text-gold-400" data-te="సెట్టింగ్‌లు & PWA యాప్ ఇన్‌స్టాల్" data-en="Settings & App Install">
+    <section id="view-settings" class="hidden space-y-3 animate-fade">
+      <h2 class="font-teluguSerif text-xl sm:text-2xl font-bold text-navy-900 dark:text-gold-400" data-te="సెట్టింగ్‌లు & PWA యాప్ ఇన్‌స్టాల్" data-en="Settings & App Install">
         సెట్టింగ్‌లు & PWA యాప్ ఇన్‌స్టాల్
       </h2>
 
       <!-- End-User Google Sign-In Cloud Sync Card -->
-      <div class="rounded-2xl bg-white dark:bg-navy-900 p-5 border border-slate-200 dark:border-slate-800 space-y-3">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="rounded-2xl bg-white dark:bg-navy-900 p-3.5 sm:p-4 border border-slate-200 dark:border-slate-800 space-y-2">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div class="min-w-0 flex-1">
-            <h3 class="font-bold text-base text-navy-900 dark:text-gold-400" data-te="☁️ ఖాతా & క్లౌడ్ సింక్ (Google Sign-In)" data-en="☁️ Account & Cloud Sync (Google Sign-In)">☁️ ఖాతా & క్లౌడ్ సింక్ (Google Sign-In)</h3>
+            <h3 class="font-bold text-sm sm:text-base text-navy-900 dark:text-gold-400" data-te="☁️ ఖాతా & క్లౌడ్ సింక్ (Google Sign-In)" data-en="☁️ Account & Cloud Sync (Google Sign-In)">☁️ ఖాతా & క్లౌడ్ సింక్ (Google Sign-In)</h3>
             <p id="user-auth-status" data-te="ఐచ్ఛికం — మీ బుక్‌మార్క్‌లు మరియు ప్రార్థన గమనికలను ఒకటి కంటే ఎక్కువ ఫోన్లలో సింక్ చేసుకోవడానికి లేదా ఫోన్ మార్చినప్పుడు భద్రంగా ఉంచుకోవడానికి మాత్రమే ఉపయోగపడుతుంది." data-en="Optional — Only needed if you want to sync your bookmarks and prayer notes across multiple devices (e.g., phone & tablet) or keep them safe if you change phones." class="text-xs text-slate-500 mt-0.5">ఐచ్ఛికం — మీ బుక్‌మార్క్‌లు మరియు ప్రార్థన గమనికలను ఒకటి కంటే ఎక్కువ ఫోన్లలో సింక్ చేసుకోవడానికి లేదా ఫోన్ మార్చినప్పుడు భద్రంగా ఉంచుకోవడానికి మాత్రమే ఉపయోగపడుతుంది.</p>
           </div>
           <div class="flex gap-2 shrink-0">
-            <button onclick="window.CloudSync && window.CloudSync.signInGoogle()" id="btn-google-signin" class="px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm">
+            <button onclick="window.CloudSync && window.CloudSync.signInGoogle()" id="btn-google-signin" class="px-3.5 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm">
               <span>🔐</span>
               <span data-te="Google తో సైన్ ఇన్" data-en="Sign in with Google">Google తో సైన్ ఇన్</span>
             </button>
-            <button onclick="window.CloudSync && window.CloudSync.signOutUser()" id="btn-google-signout" data-te="సైన్ అవుట్" data-en="Sign Out" class="hidden px-4 py-2 rounded-xl bg-slate-200 dark:bg-navy-800 hover:bg-slate-300 text-xs font-bold">
+            <button onclick="window.CloudSync && window.CloudSync.signOutUser()" id="btn-google-signout" data-te="సైన్ అవుట్" data-en="Sign Out" class="hidden px-3.5 py-2 rounded-xl bg-slate-200 dark:bg-navy-800 hover:bg-slate-300 text-xs font-bold">
               సైన్ అవుట్
             </button>
           </div>
@@ -688,25 +688,25 @@
       </div>
 
       <!-- Typography Preview & Slider -->
-      <div class="rounded-2xl bg-white dark:bg-navy-900 p-5 border border-slate-200 dark:border-slate-800 space-y-3">
+      <div class="rounded-2xl bg-white dark:bg-navy-900 p-3.5 sm:p-4 border border-slate-200 dark:border-slate-800 space-y-2">
         <div class="flex justify-between items-center">
-          <span class="font-bold text-base" data-te="తెలుగు అక్షర పరిమాణం (Font Size)" data-en="Scripture Font Size">తెలుగు అక్షర పరిమాణం (Font Size)</span>
-          <span id="font-size-display" class="font-bold text-gold-600 dark:text-gold-400">20px</span>
+          <span class="font-bold text-sm sm:text-base" data-te="తెలుగు అక్షర పరిమాణం (Font Size)" data-en="Scripture Font Size">తెలుగు అక్షర పరిమాణం (Font Size)</span>
+          <span id="font-size-display" class="font-bold text-sm text-gold-600 dark:text-gold-400">20px</span>
         </div>
         <input type="range" id="font-size-slider" min="14" max="36" value="20" oninput="setFontSize(this.value)" class="w-full accent-gold-500" />
-        <p id="font-preview-text" class="telugu-scripture p-3 rounded-xl bg-ivory dark:bg-navy-950 border border-slate-200 dark:border-slate-800" style="font-size: 20px;" data-te="ఆదియందు దేవుడు భూమ్యాకాశములను సృజించెను." data-en="In the beginning God created the heaven and the earth.">
+        <p id="font-preview-text" class="telugu-scripture p-2.5 rounded-xl bg-ivory dark:bg-navy-950 border border-slate-200 dark:border-slate-800" style="font-size: 20px;" data-te="ఆదియందు దేవుడు భూమ్యాకాశములను సృజించెను." data-en="In the beginning God created the heaven and the earth.">
           ఆదియందు దేవుడు భూమ్యాకాశములను సృజించెను.
         </p>
       </div>
 
       <!-- Offline Full Bible Download Card -->
-      <div class="rounded-2xl bg-white dark:bg-navy-900 p-5 border border-slate-200 dark:border-slate-800 space-y-3">
+      <div class="rounded-2xl bg-white dark:bg-navy-900 p-3.5 sm:p-4 border border-slate-200 dark:border-slate-800 space-y-2">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 class="font-bold text-base text-navy-900 dark:text-gold-400" data-te="📥 ఆఫ్‌లైన్ బైబిల్ డౌన్‌లోడ్ (All 66 Books)" data-en="📥 Offline Bible Download (All 66 Books)">📥 ఆఫ్‌లైన్ బైబిల్ డౌన్‌లోడ్ (All 66 Books)</h3>
+            <h3 class="font-bold text-sm sm:text-base text-navy-900 dark:text-gold-400" data-te="📥 ఆఫ్‌లైన్ బైబిల్ డౌన్‌లోడ్ (All 66 Books)" data-en="📥 Offline Bible Download (All 66 Books)">📥 ఆఫ్‌లైన్ బైబిల్ డౌన్‌లోడ్ (All 66 Books)</h3>
             <p id="offline-books-status" class="text-xs text-slate-500 mt-0.5">0 / 66 పుస్తకములు ఆఫ్‌లైన్‌లో సేవ్ అయ్యాయి</p>
           </div>
-          <button onclick="downloadAllBooksOffline()" id="btn-download-all" data-te="అన్నీ డౌన్‌లోడ్ చేయండి" data-en="Download All" class="px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 text-xs font-bold shrink-0">
+          <button onclick="downloadAllBooksOffline()" id="btn-download-all" data-te="అన్నీ డౌన్‌లోడ్ చేయండి" data-en="Download All" class="px-3.5 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 text-xs font-bold shrink-0">
             అన్నీ డౌన్‌లోడ్ చేయండి
           </button>
         </div>
@@ -719,16 +719,16 @@
       </div>
 
       <!-- Backup & Restore Card -->
-      <div class="rounded-2xl bg-white dark:bg-navy-900 p-5 border border-slate-200 dark:border-slate-800 space-y-3">
+      <div class="rounded-2xl bg-white dark:bg-navy-900 p-3.5 sm:p-4 border border-slate-200 dark:border-slate-800 space-y-2">
         <div>
-          <h3 class="font-bold text-base text-navy-900 dark:text-gold-400" data-te="💾 బ్యాకప్ & పునరుద్ధరణ (Backup & Restore)" data-en="💾 Backup & Restore">💾 బ్యాకప్ & పునరుద్ధరణ (Backup & Restore)</h3>
+          <h3 class="font-bold text-sm sm:text-base text-navy-900 dark:text-gold-400" data-te="💾 బ్యాకప్ & పునరుద్ధరణ (Backup & Restore)" data-en="💾 Backup & Restore">💾 బ్యాకప్ & పునరుద్ధరణ (Backup & Restore)</h3>
           <p class="text-xs text-slate-500 mt-0.5" data-te="మీ బుక్‌మార్క్‌లు, హైలైట్లు & పఠన ప్రణాళికలను JSON ఫైల్‌గా సేవ్ లేదా రీస్టోర్ చేయండి" data-en="Export or restore your bookmarks, highlights, and reading plans as JSON">మీ బుక్‌మార్క్‌లు, హైలైట్లు & పఠన ప్రణాళికలను JSON ఫైల్‌గా సేవ్ లేదా రీస్టోర్ చేయండి</p>
         </div>
-        <div class="flex flex-wrap gap-2.5">
-          <button onclick="exportUserData()" data-te="📥 బ్యాకప్ డౌన్‌లోడ్ (Export)" data-en="📥 Export Backup" class="px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold">
+        <div class="flex flex-wrap gap-2">
+          <button onclick="exportUserData()" data-te="📥 బ్యాకప్ డౌన్‌లోడ్ (Export)" data-en="📥 Export Backup" class="px-3.5 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold">
             📥 బ్యాకప్ డౌన్‌లోడ్ (Export)
           </button>
-          <label class="cursor-pointer px-4 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-900 text-xs font-bold">
+          <label class="cursor-pointer px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-900 text-xs font-bold">
             <span data-te="📤 బ్యాకప్ రీస్టోర్ (Import)" data-en="📤 Import Backup">📤 బ్యాకప్ రీస్టోర్ (Import)</span>
             <input type="file" accept="application/json,.json" onchange="importUserData(event)" class="hidden" />
           </label>
@@ -736,8 +736,8 @@
       </div>
 
       <!-- PWA & Android Roadmap Info Card -->
-      <div class="rounded-2xl bg-gradient-to-br from-navy-900 to-navy-800 text-white p-6 space-y-3 border border-gold-500/40">
-        <h3 class="font-bold text-lg text-gold-400" data-te="📲 ఫోన్‌లో యాప్‌లా ఇన్‌స్టాల్ చేసుకోండి (PWA)" data-en="📲 Install as Mobile App (PWA)">📲 ఫోన్‌లో యాప్‌లా ఇన్‌స్టాల్ చేసుకోండి (PWA)</h3>
+      <div class="rounded-2xl bg-gradient-to-br from-navy-900 to-navy-800 text-white p-4 sm:p-5 space-y-2 border border-gold-500/40">
+        <h3 class="font-bold text-base text-gold-400" data-te="📲 ఫోన్‌లో యాప్‌లా ఇన్‌స్టాల్ చేసుకోండి (PWA)" data-en="📲 Install as Mobile App (PWA)">📲 ఫోన్‌లో యాప్‌లా ఇన్‌స్టాల్ చేసుకోండి (PWA)</h3>
         <p class="text-sm text-slate-200 leading-relaxed" data-te="ఈ వెబ్‌సైట్‌ను మీ Android లేదా iPhone హోమ్ స్క్రీన్‌పై నేరుగా యాప్‌లా ఇన్‌స్టాల్ చేసుకోవచ్చు:" data-en="You can install this app directly on your Android or iPhone home screen:">
           ఈ వెబ్‌సైట్‌ను మీ Android లేదా iPhone హోమ్ స్క్రీన్‌పై నేరుగా యాప్‌లా ఇన్‌స్టాల్ చేసుకోవచ్చు:
         </p>
@@ -1024,7 +1024,7 @@
           📖 బైబిల్ కథలు
         </button>
       </div>
-      <div id="visual-study-body" class="p-4 overflow-y-auto flex-1 grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      <div id="visual-study-body" class="p-3.5 overflow-y-auto flex-1 grid grid-cols-1 sm:grid-cols-2 auto-rows-max content-start gap-2.5"></div>
     </div>
   </div>
 
@@ -3572,30 +3572,30 @@
       if (isVisual) {
         body.innerHTML = VISUAL_STUDY_CARDS.map((c) => `
           <div role="button" tabindex="0" onclick="chooseVisualStudyCard(${c.bookId}, ${c.ch})" class="cursor-pointer group rounded-2xl overflow-hidden bg-ivory dark:bg-navy-950 border border-slate-200 dark:border-slate-800 hover:border-gold-500 transition flex flex-col">
-            <div class="relative h-32 overflow-hidden bg-navy-900">
+            <div class="relative h-28 shrink-0 overflow-hidden bg-navy-900">
               <img src="${c.img}" alt="${escapeHtml(isEn ? c.titleEn : c.titleTe)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
               <span class="absolute bottom-2 left-2 text-xs font-bold px-2.5 py-1 rounded-lg bg-navy-950/85 text-gold-400">
                 ${escapeHtml(isEn ? c.refEn : c.refTe)}
               </span>
             </div>
-            <div class="p-3.5">
-              <h4 class="font-bold text-sm text-navy-900 dark:text-white">${escapeHtml(isEn ? c.titleEn : c.titleTe)}</h4>
-              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${escapeHtml(isEn ? c.descEn : c.descTe)}</p>
+            <div class="p-3 flex flex-col justify-center">
+              <h4 class="font-bold text-sm text-navy-900 dark:text-white leading-snug">${escapeHtml(isEn ? c.titleEn : c.titleTe)}</h4>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">${escapeHtml(isEn ? c.descEn : c.descTe)}</p>
             </div>
           </div>
         `).join('');
       } else {
         body.innerHTML = BIBLE_STORIES.map((s) => `
           <div role="button" tabindex="0" onclick="closeModal('modal-visual-study'); openStoryReader('${s.id}')" class="cursor-pointer group rounded-2xl overflow-hidden bg-ivory dark:bg-navy-950 border border-slate-200 dark:border-slate-800 hover:border-gold-500 transition flex flex-col">
-            <div class="relative h-32 overflow-hidden bg-navy-900">
+            <div class="relative h-28 shrink-0 overflow-hidden bg-navy-900">
               <img src="${s.img}" alt="${escapeHtml(isEn ? s.titleEn : s.titleTe)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
               <span class="absolute bottom-2 left-2 text-xs font-bold px-2.5 py-1 rounded-lg bg-navy-950/85 text-gold-400">
                 ${escapeHtml(isEn ? s.refEn : s.refTe)}
               </span>
             </div>
-            <div class="p-3.5">
-              <h4 class="font-bold text-sm text-navy-900 dark:text-white">${escapeHtml(isEn ? s.titleEn : s.titleTe)}</h4>
-              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${escapeHtml(isEn ? s.summaryEn : s.summaryTe)}</p>
+            <div class="p-3 flex flex-col justify-center">
+              <h4 class="font-bold text-sm text-navy-900 dark:text-white leading-snug">${escapeHtml(isEn ? s.titleEn : s.titleTe)}</h4>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">${escapeHtml(isEn ? s.summaryEn : s.summaryTe)}</p>
             </div>
           </div>
         `).join('');
