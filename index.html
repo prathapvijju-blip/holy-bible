@@ -521,6 +521,7 @@
           </button>
         </div>
         <div id="topical-pills" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+        <div id="topical-subtopics" class="hidden flex flex-wrap gap-1.5 pt-1"></div>
         <div id="topical-verse-card" class="hidden rounded-xl bg-ivory dark:bg-navy-950 border border-gold-500/30 p-3 space-y-2"></div>
       </div>
 
@@ -4593,181 +4594,315 @@
       location.reload();
     }
 
+    const PRAYER_CATEGORIES = [
+      { id: 'daily', te: '🌅 నిత్య ప్రార్థనలు', en: '🌅 Daily Prayers' },
+      { id: 'family', te: '❤️ కుటుంబం & బంధాలు', en: '❤️ Family & Relationships' },
+      { id: 'health', te: '🙏 ఆరోగ్యం & కాపుదల', en: '🙏 Health & Protection' },
+      { id: 'spiritual', te: '🕊️ ఆత్మీయ ఎదుగుదల', en: '🕊️ Spiritual Growth' },
+      { id: 'society', te: '🌍 సమాజం & దేశం', en: '🌍 Society & Nation' }
+    ];
+
     const DAILY_TOPICS = [
+      // 1. Daily Prayers
       {
-        id: 'morning',
-        te: '🌅 ఉదయ ప్రార్థన',
-        en: '🌅 Morning',
+        id: 'morning', cat: 'daily', te: '🌅 ఉదయ ప్రార్థన', en: '🌅 Morning Prayer',
+        descTe: 'నూతన దినమునకు వందనములు & నడిపింపు', descEn: 'Thank God for a new day and seek His guidance.',
         prayersTe: [
-          'ప్రేమగల తండ్రీ, ఈ నూతన దినమును ఇచ్చినందుకు వందనములు. ఈ రోజంతా నీ వెలుగులో నడచుటకు నాకు జ్ఞానమును, బలమును దయచేయుము. యేసు నామమున, ఆమేన్.',
-          'ప్రభువా, ఈ ఉదయకాలమున నా ఆలోచనలను, మాటలను, పనులను నీ చేతులకు అప్పగించుచున్నాను. నీ కృపతో నన్ను నడిపించుము. ఆమేన్.',
-          'యెహోవా, నీ కనికరము ప్రతి ఉదయమున నూతనముగా ఉన్నది. ఈ దినమంతా నీ సమాధానము నా హృదయములో ఉండునట్లు సహాయము చేయుము. ఆమేన్.'
+          'ప్రేమగల తండ్రీ, ఈ నూతన దినమును నాకు అనుగ్రహించినందుకు హృదయపూర్వక వందనములు. ఈ రోజంతా నేను వేయు ప్రతి అడుగులో నీ వెలుగుతో నడిపించుము. నాకు జ్ఞానమును, ఓర్పును, పరిశుద్ధ హృదయమును దయచేయుము. నేను కలుసుకొను ప్రతి ఒక్కరికి నీ ప్రేమను పంచుటకు సహాయము చేయుము, యేసు నామమున ఆమేన్.',
+          'యెహోవా, నీ కనికరము ప్రతి ఉదయమున నూతనముగా ఉన్నదని నీ వాక్యము చెప్పుచున్నది. నిన్నటి చింతలన్నిటిని విడిచిపెట్టి నీయందు నూతన నిరీక్షణతో ఈ రోజును ప్రారంభించుచున్నాను. అపాయముల నుండి మమ్మును తప్పించి నీ సమాధానముతో నింపుము. ప్రతి క్షణము నీ చిత్తానుసారము జీవించుటకు బలమునిమ్ము, ఆమేన్.'
         ],
         prayersEn: [
-          'Loving Father, thank You for this new day. Guide my steps and grant me wisdom, strength, and peace throughout today. In Jesus’ name, Amen.',
-          'Lord, this morning I commit my thoughts, words, and work into Your hands. Lead me by Your grace today. Amen.',
-          'Lord, Your mercies are new every morning. Fill my heart with Your joy and peace all through this day. Amen.'
+          'Loving Father, thank You with all my heart for gifting me this brand-new day. Guide every step I take today with Your light and truth. Grant me wisdom, patience, and a gentle spirit in all my responsibilities. Help me reflect Your love to everyone I meet, in Jesus’ name, Amen.',
+          'Lord, Your Word reminds me that Your mercies are new every morning. I let go of yesterday’s worries and step into today with fresh hope in You. Shield us from harm and fill our hearts with Your lasting peace. Strengthen me to walk in Your will all day long, Amen.'
         ],
-        refs: [
-          { b: 19, c: 5, v: 3 }, { b: 25, c: 3, v: 23 }, { b: 19, c: 118, v: 24 },
-          { b: 19, c: 143, v: 8 }, { b: 19, c: 90, v: 14 }, { b: 23, c: 33, v: 2 }, { b: 19, c: 121, v: 8 }
-        ]
+        refs: [{ b: 19, c: 5, v: 3 }, { b: 25, c: 3, v: 23 }, { b: 19, c: 118, v: 24 }, { b: 19, c: 143, v: 8 }]
       },
       {
-        id: 'night',
-        te: '🌙 రాత్రి ప్రార్థన',
-        en: '🌙 Night',
+        id: 'evening', cat: 'daily', te: '🌇 సాయంకాల ప్రార్థన', en: '🌇 Evening Prayer',
+        descTe: 'ఈ దినపు ఆశీర్వాదములకు కృతజ్ఞతలు', descEn: 'Thank God for the day’s blessings.',
         prayersTe: [
-          'పరలోకపు తండ్రీ, ఈ దినమంతా నన్ను కాపాడినందుకు కృతజ్ఞతలు. రాత్రంతా నెమ్మదైన నిద్రను మరియు నీ కాపుదలను దయచేయుము. ఆమేన్.',
-          'యేసయ్యా, ఈ రోజు తెలిసిగాని తెలియకగాని చేసిన తప్పులను క్షమించుము. నా కుటుంబమును నీ రెక్కల క్రింద భద్రముగా ఉంచుము. ఆమేన్.',
-          'ప్రభువా, నా భారములన్నిటిని నీ పాదముల వద్ద ఉంచుచున్నాను. నీ సమాధానముతో నన్ను విశ్రాంతిపరచుము. ఆమేన్.'
+          'ప్రేమగల ప్రభువా, ఈ రోజంతా నీవు మాతో ఉండి కాపాడినందుకు హృదయపూర్వక కృతజ్ఞతలు. ఈ దినములో నీవు ఇచ్చిన ప్రతి ఆశీర్వాదమునకును నడిపింపునకును వందనములు. ఈ రోజు అలసటను, భారములను నీ పాదముల వద్ద ఉంచుచున్నాను. సాయంకాలపు నీ సమాధానముతో మా హృదయములను నింపుము, ఆమేన్.'
         ],
         prayersEn: [
-          'Heavenly Father, thank You for protecting me today. Grant me peaceful rest and Your protection tonight. Amen.',
-          'Jesus, forgive any mistakes I made today and keep my family safe under Your loving wings tonight. Amen.',
-          'Lord, I lay down every worry at Your feet. Grant me quiet rest and renew my strength as I sleep. Amen.'
+          'Gracious Lord, thank You for walking beside me and keeping me safe throughout today. I am deeply grateful for every blessing, provision, and moment of strength You gave me. As evening settles in, I lay down all tiredness and stress at Your feet. Fill my home with Your quiet peace tonight, Amen.'
         ],
-        refs: [
-          { b: 19, c: 4, v: 8 }, { b: 19, c: 91, v: 1 }, { b: 19, c: 121, v: 3 },
-          { b: 40, c: 11, v: 28 }, { b: 20, c: 3, v: 24 }, { b: 19, c: 127, v: 2 }, { b: 19, c: 16, v: 8 }
-        ]
+        refs: [{ b: 19, c: 141, v: 2 }, { b: 19, c: 92, v: 2 }, { b: 19, c: 103, v: 2 }]
       },
       {
-        id: 'peace',
-        te: '🕊️ శాంతి',
-        en: '🕊️ Peace',
+        id: 'night', cat: 'daily', te: '🌙 రాత్రి ప్రార్థన', en: '🌙 Night Prayer',
+        descTe: 'కృతజ్ఞతతోను విశ్వాసముతోను నిద్రించుట', descEn: 'End the day with gratitude and trust in God.',
         prayersTe: [
-          'శాంతికి అధిపతివైన యేసయ్యా, నా మనస్సులోని చింతలు, భయము తొలగించి నీ సంపూర్ణ సమాధానముతో నన్ను నింపుము. ఆమేన్.',
-          'ప్రభువా, నా ఆలోచనలన్నీ నీపై నిలుపుచున్నాను. పరిస్థితులు ఎలా ఉన్నా నీ అద్భుతమైన శాంతిని నాకు అనుగ్రహించుము. ఆమేన్.',
-          'తండ్రీ, కలవరపడుతున్న నా హృదయమును నీ వాక్యముతో ఓదార్చుము. నీ సన్నిధిలోని నెమ్మదిని నాకు దయచేయుము. ఆమేన్.'
+          'పరలోకపు తండ్రీ, ఈ దినమంతయు నన్ను, నా కుటుంబమును కాపాడినందుకు కృతజ్ఞతలు. ఈ రోజు తెలిసిగాని తెలియకగాని చేసిన తప్పులను క్షమించుము. రాత్రంతా నెమ్మదైన నిద్రను మరియు నీ దూతల కాపుదలను అనుగ్రహించుము. రేపటి నూతన ఉదయమున నీ కృపతో మేల్కొనుటకు సహాయము చేయుము, ఆమేన్.'
         ],
         prayersEn: [
-          'Prince of Peace, calm every worry and fear in my heart and fill me with Your perfect peace. Amen.',
-          'Lord, I fix my mind on You. No matter what I face today, guard my heart with Your peace. Amen.',
-          'Father, comfort my troubled heart with Your Word and surround me with Your quiet presence. Amen.'
+          'Heavenly Father, thank You for watching over me and my family all through today. Forgive any mistakes I made in thought, word, or deed. Grant us quiet, refreshing sleep and keep our home safe beneath Your wings. Help us wake up tomorrow renewed in strength and joy, Amen.'
         ],
-        refs: [
-          { b: 43, c: 14, v: 27 }, { b: 50, c: 4, v: 7 }, { b: 23, c: 26, v: 3 },
-          { b: 19, c: 4, v: 8 }, { b: 40, c: 11, v: 28 }, { b: 51, c: 3, v: 15 }, { b: 19, c: 29, v: 11 }
-        ]
+        refs: [{ b: 19, c: 4, v: 8 }, { b: 19, c: 91, v: 1 }, { b: 19, c: 121, v: 3 }, { b: 19, c: 127, v: 2 }]
       },
       {
-        id: 'strength',
-        te: '💪 బలము',
-        en: '💪 Strength',
+        id: 'gratitude', cat: 'daily', te: '🙌 కృతజ్ఞతా ప్రార్థన', en: '🙌 Prayer of Gratitude',
+        descTe: 'దేవుని దీవెనలకు వందనములు', descEn: 'Express thankfulness for God’s blessings.',
         prayersTe: [
-          'సర్వశక్తిగల దేవా, నేను బలహీనమైనప్పుడల్లా నీ కృపతో నన్ను బలపరచుము. కష్టములలో నిన్ను నమ్ముకొనుటకు సహాయము చేయుము. ఆమేన్.',
-          'ప్రభువా, నీవు నా ఆశ్రయమును దుర్గమునై యున్నావు. అలసిపోయిన నా ఆత్మను నీ నూతన బలముతో నింపుము. ఆమేన్.',
-          'యేసయ్యా, నా శక్తితో కాదు గాని నీ ఆత్మ ద్వారా సమస్తము చేయగలననే ధైర్యమును నాకు దయచేయుము. ఆమేన్.'
+          'సర్వదా కృతజ్ఞతకు అర్హుడవైన దేవా, నీవు నా జీవితములో చేసిన ప్రతి మేలుకు వందనములు. నాకు ఉన్న జీవము, ఆరోగ్యము, ఆహారము, కుటుంబము అన్నీ నీ కృపా దానములే అని గుర్తించుచున్నాను. లేని వాటిని చూచి సణుగుకొనక, ఉన్న వాటిని బట్టి నిన్ను స్తుతించుటకు నేర్పించుము. నా జీవితమంతయు నీకు కృతజ్ఞతా స్తుతిగా ఉండును గాక, ఆమేన్.'
         ],
         prayersEn: [
-          'Almighty God, strengthen me with Your grace whenever I feel weak, and help me trust in You. Amen.',
-          'Lord, You are my refuge and strength. Renew my weary spirit and lift me up today. Amen.',
-          'Jesus, remind me that I can do all things through Christ who strengthens me. Give me courage today. Amen.'
+          'Thank You, Lord, for every blessing, seen and unseen, that You have poured into my life. Every breath, every meal, my health, and my loved ones are gifts of Your grace. Keep me from complaining, and teach me to rejoice with a thankful heart. May my life always be a song of praise to You, Amen.'
         ],
-        refs: [
-          { b: 23, c: 40, v: 31 }, { b: 50, c: 4, v: 13 }, { b: 6, c: 1, v: 9 },
-          { b: 19, c: 23, v: 1 }, { b: 47, c: 12, v: 9 }, { b: 19, c: 46, v: 1 }, { b: 23, c: 41, v: 10 }
-        ]
+        refs: [{ b: 52, c: 5, v: 18 }, { b: 19, c: 107, v: 1 }, { b: 19, c: 118, v: 24 }, { b: 51, c: 3, v: 17 }]
       },
       {
-        id: 'healing',
-        te: '🙏 స్వస్థత',
-        en: '🙏 Healing',
+        id: 'guidance', cat: 'daily', te: '🧭 నడిపింపు ప్రార్థన', en: '🧭 Prayer for Guidance',
+        descTe: 'ముఖ్యమైన నిర్ణయాలలో దైవ నడిపింపు', descEn: 'Seek direction when making important decisions.',
         prayersTe: [
-          'స్వస్థపరచు యెహోవా, నా శరీరమునకును మనస్సునకును నీ తాకుదలను అనుగ్రహించి సంపూర్ణ ఆరోగ్యమును దయచేయుము. ఆమేన్.',
-          'కరుణామయుడవైన ప్రభువా, వ్యాధి బాధల నుండి విముక్తి కలిగించి నన్ను బలపరచుము. నీ గాయముల ద్వారా స్వస్థత అనుగ్రహించుము. ఆమేన్.',
-          'తండ్రీ, వైద్యములోను విశ్రాంతిలోను నీ ఆశీర్వాదమును ఉంచి త్వరగా కోలుకొనుటకు కృప చూపుము. యేసు నామమున, ఆమేన్.'
+          'తండ్రీ, నా జీవితములో ముఖ్యమైన నిర్ణయములు తీసుకొను సమయములో నీ నడిపింపు కొరకు ప్రార్థించుచున్నాను. నా స్వంత జ్ఞానముపై ఆధారపడక, పూర్ణ హృదయముతో నిన్ను ఆశ్రయించుచున్నాను. ఏది నీ చిత్తమో దానిని స్పష్టముగా నాకు చూపుము. నీ సమాధానముతో కూడిన సరైన మార్గములో నన్ను నడిపించుము, ఆమేన్.'
         ],
         prayersEn: [
-          'Lord our Healer, touch my body and mind with Your healing hand and restore complete health. Amen.',
-          'Merciful Lord, bring relief from pain and sickness, and restore my strength by Your grace. Amen.',
-          'Father, bless every treatment and bring swift recovery, peace, and wholeness. In Jesus’ name, Amen.'
+          'Father, as I face important decisions, I earnestly seek Your clear direction. I choose not to lean on my own understanding, but to trust You with all my heart. Open the doors that align with Your will and gently close the ones that do not. Lead me in the path of peace and righteousness, Amen.'
         ],
-        refs: [
-          { b: 19, c: 103, v: 3 }, { b: 24, c: 17, v: 14 }, { b: 23, c: 53, v: 5 },
-          { b: 59, c: 5, v: 15 }, { b: 2, c: 15, v: 26 }, { b: 19, c: 147, v: 3 }, { b: 64, c: 1, v: 2 }
-        ]
+        refs: [{ b: 20, c: 3, v: 5 }, { b: 19, c: 32, v: 8 }, { b: 23, c: 30, v: 21 }]
       },
       {
-        id: 'faith',
-        te: '✨ విశ్వాసము',
-        en: '✨ Faith',
+        id: 'work', cat: 'daily', te: '💼 ఉద్యోగం & వృత్తి', en: '💼 Work & Career',
+        descTe: 'వృత్తి జీవితంలో ఆశీర్వాదం & జ్ఞానం', descEn: 'Seek blessings and guidance in professional life.',
         prayersTe: [
-          'ప్రభువా, నా అవిశ్వాసమును తొలగించి నీ వాక్యముపై స్థిరమైన విశ్వాసమును దయచేయుము. ఆమేన్.',
-          'తండ్రీ, దారి కనిపించనప్పుడు కూడా నీవు నాతో ఉన్నావని నమ్ముటకు నా విశ్వాసమును వృద్ధి చేయుము. ఆమేన్.',
-          'యేసయ్యా, భయము కంటే నీ వాగ్దానములను ఎక్కువగా నమ్ముచు నీ చిత్తమునకు లోబడుటకు సహాయము చేయుము. ఆమేన్.'
+          'ప్రభువా, నా ఉద్యోగమును మరియు చేయు ప్రతి పనిని నీ చేతులకు అప్పగించుచున్నాను. పనిలో నిజాయితీగాను, శ్రద్ధగాను, నమ్మకముగాను ఉండుటకు సహాయము చేయుము. తోటి ఉద్యోగులతోను అధికారులతోను మంచి సంబంధములు ఉండునట్లు కృప చూపుము. నా చేతి కష్టమును ఆశీర్వదించి సఫలపరచుము, ఆమేన్.'
         ],
         prayersEn: [
-          'Lord, strengthen my faith in Your promises and help me trust Your plan today. Amen.',
-          'Father, even when I cannot see the road ahead, help me walk by faith and not by sight. Amen.',
-          'Jesus, help me trust Your promises more than my fears and rest in Your faithfulness. Amen.'
+          'Lord, I dedicate my job, skills, and daily work to You. Help me work with honesty, excellence, and a positive spirit in everything I do. Grant me favor with my colleagues and leaders, and wisdom to solve every challenge. Bless the work of my hands and make it fruitful, Amen.'
         ],
-        refs: [
-          { b: 58, c: 11, v: 1 }, { b: 45, c: 8, v: 28 }, { b: 20, c: 3, v: 5 },
-          { b: 19, c: 27, v: 1 }, { b: 55, c: 1, v: 7 }, { b: 41, c: 11, v: 24 }, { b: 19, c: 56, v: 3 }
-        ]
+        refs: [{ b: 51, c: 3, v: 23 }, { b: 19, c: 90, v: 17 }, { b: 20, c: 16, v: 3 }]
       },
       {
-        id: 'family',
-        te: '❤️ కుటుంబం',
-        en: '❤️ Family',
+        id: 'finances', cat: 'daily', te: '🪙 ఆర్థిక ఆశీర్వాదం', en: '🪙 Financial Blessings',
+        descTe: 'అవసరాల తీరుదల & ఆర్థిక స్థిరత్వం', descEn: 'Pray for provision and financial stability.',
         prayersTe: [
-          'ప్రేమగల దేవా, మా కుటుంబములోని ప్రతి ఒక్కరిని ఆశీర్వదించుము. మా మధ్య ప్రేమ మరియు ఐక్యత ఉండునట్లు కృప చూపుము. ఆమేన్.',
-          'తండ్రీ, మా ఇంటి పెద్దలను, పిల్లలను ఆరోగ్యముతోను జ్ఞానముతోను కాపాడుము. మా ఇంట నీ సమాధానము నిలుచును గాక. ఆమేన్.',
-          'ప్రభువా, మా కుటుంబములో ఒకరినొకరు ప్రేమించుకొనుటకు, క్షమించుకొనుటకు, ప్రార్థించుకొనుటకు సహాయము చేయుము. ఆమేన్.'
+          'యెహోవా యీరే, మా సమస్త అవసరములను ఎరిగిన తండ్రీ, మా ఇంటి ఆర్థిక పరిస్థితిని నీ చేతులకు అప్పగించుచున్నాను. మా కష్టార్జితమును ఆశీర్వదించి అప్పుల నుండియు ఇబ్బందుల నుండియు విడిపించుము. ధనమును జ్ఞానముతో ఖర్చుచేయుటకును, అవసరములో ఉన్నవారికి సహాయము చేయుటకును మంచి హృదయమునిమ్ము. నీ సమృద్ధితో మమ్మును తృప్తిపరచుము, ఆమేన్.'
         ],
         prayersEn: [
-          'Gracious God, bless everyone in my family. Fill our home with Your love, unity, and protection. Amen.',
-          'Father, watch over our elders and children with health and wisdom, and let Your peace rule our home. Amen.',
-          'Lord, help our family love, forgive, and encourage one another every single day. Amen.'
+          'Jehovah Jireh, our Provider, I place our family’s finances into Your faithful hands. Bless our honest work, bring stability, and free us from financial stress and debt. Give us wisdom to manage every resource carefully and generosity to help others in need. Supply all our needs according to Your riches, Amen.'
         ],
-        refs: [
-          { b: 46, c: 13, v: 4 }, { b: 51, c: 3, v: 14 }, { b: 20, c: 22, v: 6 },
-          { b: 19, c: 127, v: 1 }, { b: 6, c: 24, v: 15 }, { b: 49, c: 4, v: 32 }, { b: 62, c: 4, v: 19 }
-        ]
+        refs: [{ b: 50, c: 4, v: 19 }, { b: 39, c: 3, v: 10 }, { b: 19, c: 37, v: 25 }]
+      },
+
+      // 2. Family & Relationships
+      {
+        id: 'family', cat: 'family', te: '❤️ కుటుంబం', en: '❤️ Prayer for Family',
+        descTe: 'కుటుంబ సభ్యులు & ప్రియుల కొరకు', descEn: 'Pray for family members and loved ones.',
+        prayersTe: [
+          'ప్రేమగల దేవా, మా కుటుంబములోని ప్రతి ఒక్కరిని పేరుపేరున ఆశీర్వదించుము. మా మధ్య నిజమైన ప్రేమ, ఓర్పు, ఐక్యత ఉండునట్లు కృప చూపుము. మా ఇంటి పెద్దలకు ఆరోగ్యమును, పిల్లలకు భద్రతను అనుగ్రహించుము. నేనును నా యింటివారును నిత్యము నిన్ను సేవించుటకు సహాయము చేయుము, ఆమేన్.'
+        ],
+        prayersEn: [
+          'Gracious God, bless every member of my family by name today. Fill our home with genuine love, patience, unity, and mutual respect. Grant health to our elders and safety and wisdom to our young ones. As for me and my house, help us faithfully serve You, Amen.'
+        ],
+        refs: [{ b: 6, c: 24, v: 15 }, { b: 19, c: 127, v: 1 }, { b: 51, c: 3, v: 14 }]
       },
       {
-        id: 'gratitude',
-        te: '🙌 కృతజ్ఞత',
-        en: '🙌 Gratitude',
+        id: 'marriage', cat: 'family', te: '💍 వివాహ బంధం', en: '💍 Prayer for Marriage',
+        descTe: 'దాంపత్య ప్రేమ, ఐక్యత & అవగాహన', descEn: 'Pray for love, unity and understanding.',
         prayersTe: [
-          'సర్వదా కృతజ్ఞతకు అర్హుడవైన దేవా, నీవు నా జీవితములో చేసిన ప్రతి మేలుకు హృదయపూర్వక వందనములు. ఆమేన్.',
-          'ప్రభువా, నాకున్న ప్రతి మంచి ఈవి నీ నుండియే వచ్చినదని గుర్తించి ఎల్లప్పుడూ కృతజ్ఞతగల హృదయముతో జీవింపజేయుము. ఆమేన్.',
-          'తండ్రీ, చిన్న విషయములలోను పెద్ద విషయములలోను నీ నడిపింపునకు వేలవేల కృతజ్ఞతలు చెల్లించుచున్నాను. ఆమేన్.'
+          'ప్రేమకు మూలాధారమైన దేవా, మా దాంపత్య జీవితమును నీ ఆశీర్వాదముతో నింపుము. మా మధ్య ప్రేమ, గౌరవము, సహనము, లోతైన అవగాహన దినదినము పెరుగునట్లు చేయుము. ప్రతి అపార్థమును తొలగించి, ఒకరినొకరు క్షమించుకొనుచు ప్రోత్సహించుకొనుటకు సహాయము చేయుము. మా బంధమునకు నీవే మూడవ త్రాడుగా ఉండి బలపరచుము, ఆమేన్.'
         ],
         prayersEn: [
-          'Thank You, Lord, for every blessing, seen and unseen, in my life. Help me live with a grateful heart. Amen.',
-          'Lord, thank You for every good gift from above. Teach me to give thanks in every season. Amen.',
-          'Father, I praise and thank You for Your faithfulness in both the small and big moments of life. Amen.'
+          'Lord, You are the author of love and marriage. Bless our marriage with deep affection, mutual respect, patience, and clear understanding. Remove any pride or misunderstanding, and help us forgive quickly and encourage one another daily. Be the center of our union and keep us united, Amen.'
         ],
-        refs: [
-          { b: 52, c: 5, v: 18 }, { b: 19, c: 107, v: 1 }, { b: 19, c: 118, v: 24 },
-          { b: 51, c: 3, v: 17 }, { b: 19, c: 100, v: 4 }, { b: 59, c: 1, v: 17 }, { b: 49, c: 5, v: 20 }
-        ]
+        refs: [{ b: 21, c: 4, v: 12 }, { b: 49, c: 5, v: 25 }, { b: 46, c: 13, v: 4 }]
+      },
+      {
+        id: 'children', cat: 'family', te: '🧒 పిల్లల కొరకు', en: '🧒 Prayer for Children',
+        descTe: 'పిల్లల భద్రత, చదువు & భవిష్యత్తు', descEn: 'Pray for children’s safety, education and future.',
+        prayersTe: [
+          'పరలోకపు తండ్రీ, నీవు మాకు అనుగ్రహించిన పిల్లలను నీ చేతులకు అప్పగించుచున్నాను. వారికి మంచి ఆరోగ్యమును, చెడు నుండి కాపుదలను, జ్ఞానమును దయచేయుము. వారి చదువులో ఏకాగ్రతను, మంచి స్నేహితులను, దైవభక్తిగల భవిష్యత్తును అనుగ్రహించుము. వారు నీ భయములోను ప్రేమలోను ఎదిగి ఆశీర్వాదకరముగా ఉండును గాక, ఆమేన్.'
+        ],
+        prayersEn: [
+          'Heavenly Father, I place our children safely into Your loving hands. Protect them from harm, grant them good health, and surround them with wise, godly friends. Bless their education with focus and understanding, and guide their future steps. May they grow in wisdom and in Your love all their days, Amen.'
+        ],
+        refs: [{ b: 20, c: 22, v: 6 }, { b: 23, c: 54, v: 13 }, { b: 19, c: 127, v: 3 }]
+      },
+      {
+        id: 'relationships', cat: 'family', te: '🤝 సంబంధాలు', en: '🤝 Prayer for Relationships',
+        descTe: 'సమాధానం, ప్రేమ & అవగాహన', descEn: 'Pray for reconciliation, love and understanding.',
+        prayersTe: [
+          'ప్రభువా, నా బంధువులతోను స్నేహితులతోను ఉన్న సంబంధములను నీ కృపతో దీవించుము. ఎక్కడైనా విడిపోయిన మనస్సులు లేదా అపార్థములు ఉన్నచో నీ సమాధానమును దయచేయుము. కఠినమైన మాటలను మాని, ప్రేమతోను దయతోను మాట్లాడుటకు నేర్పించుము. ఒకరినొకరు అర్థము చేసుకొని క్షమించుకొను హృదయమునిమ్ము, ఆమేన్.'
+        ],
+        prayersEn: [
+          'Lord, bless my relationships with friends, family, and neighbors. Where there has been hurt, distance, or misunderstanding, bring healing and reconciliation. Guard my words so I speak with grace, humility, and kindness. Help me love and forgive others just as You have loved me, Amen.'
+        ],
+        refs: [{ b: 49, c: 4, v: 32 }, { b: 45, c: 12, v: 18 }, { b: 62, c: 4, v: 7 }]
+      },
+
+      // 3. Health & Protection
+      {
+        id: 'health', cat: 'health', te: '🩺 ఆరోగ్యం & స్వస్థత', en: '🩺 Prayer for Health',
+        descTe: 'స్వస్థత, బలము & మంచి ఆరోగ్యము', descEn: 'Seek healing, strength and good health.',
+        prayersTe: [
+          'స్వస్థపరచు యెహోవా, నా శరీరమునకును మనస్సునకును నీ కనికరముగల తాకుదలను అనుగ్రహించుము. వ్యాధిని, నొప్పిని, బలహీనతను తొలగించి సంపూర్ణ ఆరోగ్యమును దయచేయుము. మా రోజువారీ ఆహారములోను విశ్రాంతిలోను నీ ఆశీర్వాదమును ఉంచుము. ఆరోగ్యవంతమైన శరీరముతో నిన్ను సేవించుటకు కృప చూపుము, ఆమేన్.'
+        ],
+        prayersEn: [
+          'Lord our Healer, touch my body and mind with Your renewing power. Remove sickness, fatigue, and pain, and restore complete health and energy. Bless our daily rest, nourishment, and habits so our bodies remain strong. With grateful, healthy lives, help us serve You joyfully, Amen.'
+        ],
+        refs: [{ b: 19, c: 103, v: 3 }, { b: 64, c: 1, v: 2 }, { b: 2, c: 15, v: 26 }]
+      },
+      {
+        id: 'protection', cat: 'health', te: '🛡️ రక్షణ & కాపుదల', en: '🛡️ Prayer for Protection',
+        descTe: 'ప్రయాణాలలోను ప్రతి చోట భద్రత', descEn: 'Ask God for safety and protection.',
+        prayersTe: [
+          'సర్వశక్తిగల దేవా, కీర్తనలు 91 ప్రకారము మేము నీ చాటున నివసించుచున్నాము. మా ప్రయాణములలోను, ఇంటను, పని స్థలములోను ప్రతి అపాయము నుండి మమ్మును కాపాడుము. కంటికి కనిపించే మరియు కనిపించని శత్రువుల నుండియు ప్రమాదముల నుండియు నీ దూతల ద్వారా భద్రపరచుము. నీ రెక్కల క్రింద మాకు సంపూర్ణ క్షేమమును దయచేయుము, ఆమేన్.'
+        ],
+        prayersEn: [
+          'Almighty God, we take refuge under the shadow of Your wings today. Protect us from every danger, accident, and unseen harm at home, at work, and on every journey. Command Your angels to guard our coming in and our going out. Keep our loved ones completely safe in Your care, Amen.'
+        ],
+        refs: [{ b: 19, c: 91, v: 11 }, { b: 19, c: 121, v: 7 }, { b: 53, c: 3, v: 3 }]
+      },
+      {
+        id: 'sick', cat: 'health', te: '🏥 రోగుల కొరకు', en: '🏥 Prayer for the Sick',
+        descTe: 'అనారోగ్యముతో ఉన్నవారి కొరకు', descEn: 'Pray for those suffering from illness.',
+        prayersTe: [
+          'కరుణామయుడవైన ప్రభువా, అనారోగ్యముతోను ఆసుపత్రులలోను బాధపడుచున్న ప్రతి ఒక్కరిని నీ కనికరముతో చూడుము. వారిపై నీ స్వస్థపరచు హస్తమును ఉంచి నొప్పిని తగ్గించుము. వైద్యులకు జ్ఞానమును, మందులకు తగిన ఫలితమును అనుగ్రహించుము. బాధపడువారికిని వారి కుటుంబములకును ధైర్యమును ఓదార్పును దయచేయుము, ఆమేన్.'
+        ],
+        prayersEn: [
+          'Merciful Lord, look with compassion on everyone suffering from illness or pain today. Lay Your healing hand upon them, ease their discomfort, and restore their bodies. Give wisdom to doctors and nurses, and make every treatment effective. Comfort their families with hope and peace, Amen.'
+        ],
+        refs: [{ b: 59, c: 5, v: 15 }, { b: 24, c: 17, v: 14 }, { b: 23, c: 53, v: 5 }]
+      },
+      {
+        id: 'peace', cat: 'health', te: '🕊️ శాంతి', en: '🕊️ Prayer for Peace',
+        descTe: 'ఆందోళన నుండి విముక్తి & నెమ్మది', descEn: 'Find peace, comfort and freedom from anxiety.',
+        prayersTe: [
+          'శాంతికి అధిపతివైన యేసయ్యా, నా మనస్సులోని చింతలు, కలవరము, భయము తొలగించుము. లోకము ఇవ్వలేని నీ సంపూర్ణ సమాధానముతో నా హృదయమును నింపుము. నేను మార్చలేని పరిస్థితులను నీ చేతులకు అప్పగించి నెమ్మదిగా ఉండుటకు నేర్పించుము. సమస్త జ్ఞానమునకు మించిన నీ శాంతి నన్ను కాపాడును గాక, ఆమేన్.'
+        ],
+        prayersEn: [
+          'Prince of Peace, please quiet every anxious thought and fear inside my heart. Fill me with Your deep peace that the world cannot give or take away. Teach me to place the things I cannot control into Your capable hands. Guard my heart and mind in Christ Jesus, Amen.'
+        ],
+        refs: [{ b: 43, c: 14, v: 27 }, { b: 50, c: 4, v: 7 }, { b: 23, c: 26, v: 3 }]
+      },
+      {
+        id: 'strength', cat: 'health', te: '💪 బలము', en: '💪 Prayer for Strength',
+        descTe: 'కష్ట సమయాలలో ధైర్యము & బలము', descEn: 'Ask God for courage during difficult times.',
+        prayersTe: [
+          'సర్వశక్తిగల దేవా, నేను బలహీనమైనప్పుడల్లా నీ కృపతో నన్ను బలపరచుము. కష్టములలోను పరీక్షలలోను వెనుకడుగు వేయక నిన్ను నమ్ముకొనుటకు ధైర్యమునిమ్ము. నీ కొరకు ఎదురుచూచు వారికి నీవు నూతన బలమునిచ్చుదువని నమ్ముచున్నాను. అలసట లేకుండా నీ మార్గములో పరుగెత్తుటకు సహాయము చేయుము, ఆమేన్.'
+        ],
+        prayersEn: [
+          'Almighty God, strengthen me with Your grace whenever I feel weak or overwhelmed. Give me courage to keep trusting You through every trial and challenge. I hold onto Your promise that those who wait on the Lord shall renew their strength. Help me walk forward without growing weary, Amen.'
+        ],
+        refs: [{ b: 23, c: 40, v: 31 }, { b: 50, c: 4, v: 13 }, { b: 23, c: 41, v: 10 }]
+      },
+      {
+        id: 'hope', cat: 'health', te: '🌟 నిరీక్షణ', en: '🌟 Prayer for Hope',
+        descTe: 'కష్ట పరిస్థితులలో ఆశ & నిరీక్షణ', descEn: 'Find hope during difficult situations.',
+        prayersTe: [
+          'నిరీక్షణకు ఆధారమైన దేవా, చీకటిగా అనిపించు పరిస్థితులలోను నీ వెలుగును నాకు చూపుము. మా భవిష్యత్తును గూర్చిన నీ ఆలోచనలు మేలుకరమైనవని నమ్ముచున్నాను. నిరుత్సాహము నన్ను కృంగదీయకుండ నీ వాగ్దానములతో నా ఆత్మను బలపరచుము. పరిశుద్ధాత్మ శక్తి ద్వారా నా హృదయము నిరీక్షణతో పొంగిపొర్లును గాక, ఆమేన్.'
+        ],
+        prayersEn: [
+          'God of hope, shine Your light into every dark or uncertain situation I am facing. Remind me that Your plans for my life are for good, to give me a future and a hope. Lift my spirit whenever discouragement tries to settle in. Fill me with joy, peace, and overflowing hope through Your Spirit, Amen.'
+        ],
+        refs: [{ b: 45, c: 15, v: 13 }, { b: 24, c: 29, v: 11 }, { b: 19, c: 42, v: 11 }]
+      },
+
+      // 4. Spiritual Growth
+      {
+        id: 'forgiveness', cat: 'spiritual', te: '💧 క్షమాపణ', en: '💧 Prayer for Forgiveness',
+        descTe: 'దేవుని క్షమాపణ & కనికరము కొరకు', descEn: 'Seek God’s forgiveness and mercy.',
+        prayersTe: [
+          'కనికరముగల తండ్రీ, తెలిసిగాని తెలియకగాని మాటలోను తలంపులోను ప్రవర్తనలోను నేను చేసిన పాపములను క్షమించుము. నా హృదయమును పవిత్రపరచి నూతనమైన స్థిర మనస్సును నాలో పుట్టించుము. ఇతరుల తప్పులను కూడ హృదయపూర్వకముగా క్షమించుటకు నాకు నీ ప్రేమను దయచేయుము. నీ క్షమాపణ ద్వారా నన్ను పరిశుద్ధునిగా మార్చుము, ఆమేన్.'
+        ],
+        prayersEn: [
+          'Merciful Father, I confess my sins and ask for Your complete forgiveness and cleansing. Wash away every wrong thought, word, or action, and create a clean heart within me. Just as You freely forgive me, help me forgive anyone who has hurt me. Restore the joy of Your salvation in my life, Amen.'
+        ],
+        refs: [{ b: 62, c: 1, v: 9 }, { b: 19, c: 51, v: 10 }, { b: 40, c: 6, v: 14 }]
+      },
+      {
+        id: 'wisdom', cat: 'spiritual', te: '🦉 జ్ఞానము', en: '🦉 Prayer for Wisdom',
+        descTe: 'దైవ జ్ఞానము & వివేచన కొరకు', descEn: 'Seek God’s wisdom and direction.',
+        prayersTe: [
+          'జ్ఞానమునకు ఊటయైన దేవా, నాకు కావలసిన దైవ జ్ఞానమును వివేచనను అనుగ్రహించుము. జ్ఞానము కొదువగా ఉన్నవారికి నీవు ధారాళముగా ఇచ్చుదువని నీ వాక్యము చెప్పుచున్నది. ఏది మంచిదో ఏది చెడుదో గ్రహించి సరైన మాటలు మాట్లాడుటకు సహాయము చేయుము. ఆపవిత్రత లేనిదై సమాధానకరమైన నీ జ్ఞానముతో నన్ను నింపుము, ఆమేన్.'
+        ],
+        prayersEn: [
+          'Lord, You are the source of all true wisdom. Your Word promises that if anyone lacks wisdom, You give generously without finding fault. Grant me discernment in my choices, humility in my heart, and grace in my speech. Guide me with the wisdom that is pure, peace-loving, and full of mercy, Amen.'
+        ],
+        refs: [{ b: 59, c: 1, v: 5 }, { b: 20, c: 2, v: 6 }, { b: 59, c: 3, v: 17 }]
+      },
+      {
+        id: 'faith', cat: 'spiritual', te: '✨ విశ్వాసము', en: '✨ Prayer for Faith',
+        descTe: 'విశ్వాసమును బలపరచుకొనుటకు', descEn: 'Ask God to strengthen your faith.',
+        prayersTe: [
+          'ప్రభువా, నాలోని అవిశ్వాసమును తొలగించి నీ వాక్యముపై స్థిరమైన విశ్వాసమును దయచేయుము. నా పరిస్థితులకంటే నీ శక్తి గొప్పదని ప్రతిరోజూ గుర్తుంచుకొనుటకు సహాయము చేయుము. ప్రార్థించినప్పుడు నీవు వినుదువని నిశ్చయముగా నమ్ముచున్నాను. కడవరకు విశ్వాసములో స్థిరముగా ఉండుటకు కృప చూపుము, ఆమేన్.'
+        ],
+        prayersEn: [
+          'Lord, remove any doubt from my heart and build a steady, unshakable faith in Your Word. Help me remember every day that Your power is greater than any problem I face. When I pray, help me truly believe that You hear and answer in Your wisdom. Keep me steadfast in faith until the end, Amen.'
+        ],
+        refs: [{ b: 58, c: 11, v: 1 }, { b: 45, c: 10, v: 17 }, { b: 42, c: 17, v: 5 }]
+      },
+      {
+        id: 'growth', cat: 'spiritual', te: '🌱 ఆత్మీయ ఎదుగుదల', en: '🌱 Spiritual Growth',
+        descTe: 'వాక్యము ద్వారా దేవునికి దగ్గరగుట', descEn: 'Grow closer to God through His Word.',
+        prayersTe: [
+          'తండ్రీ, నీ వాక్యముపై ఎక్కువ ఆకలియు దప్పికయు నాకు దయచేయుము. ప్రతిరోజూ ప్రార్థనలోను వాక్య ధ్యానములోను నీతో గడుపుటకు సమయమును ఇష్టమును ఇమ్ము. నాలో ఆత్మ ఫలములైన ప్రేమ, సంతోషము, సమాధానము, దీర్ఘశాంతము అభివృద్ధి చెందునట్లు చేయుము. క్రీస్తు స్వరూపములోనికి దినదినము నన్ను మార్చుము, ఆమేన్.'
+        ],
+        prayersEn: [
+          'Father, give me a deeper hunger and love for Your Holy Word. Help me set aside quiet time every day to read Scripture and walk closely with You in prayer. Grow the fruit of Your Spirit—love, joy, peace, patience, and kindness—within my life. Transform me more and more into the likeness of Christ, Amen.'
+        ],
+        refs: [{ b: 19, c: 119, v: 105 }, { b: 48, c: 5, v: 22 }, { b: 61, c: 3, v: 18 }]
+      },
+      {
+        id: 'temptation', cat: 'spiritual', te: '⚔️ శోధనపై జయం', en: '⚔️ Overcoming Temptation',
+        descTe: 'శోధనలను జయించుటకు బలము', descEn: 'Seek strength to overcome temptation.',
+        prayersTe: [
+          'ప్రభువా, మమ్మును శోధనలోనికి తేక దుష్టుని నుండి తప్పించుమని ప్రార్థించుచున్నాము. పాపము వైపు ఆకర్షించే ఆలోచనలు, చూపులు, అలవాట్ల నుండి నా మనస్సును కాపాడుము. శోధన కలిగినప్పుడు తప్పించుకొను మార్గమును చూపి సహించుటకు బలమును దయచేయుము. నీ వాక్యమును నా హృదయములో దాచుకొని పవిత్రముగా జీవించుటకు సహాయము చేయుము, ఆమేన్.'
+        ],
+        prayersEn: [
+          'Lord, lead me not into temptation, but deliver me from evil. Guard my eyes, mind, and desires against habits and thoughts that pull me away from You. When temptation arises, show me the way of escape and give me strength to stand firm. Help me hide Your Word in my heart so I may honor You, Amen.'
+        ],
+        refs: [{ b: 46, c: 10, v: 13 }, { b: 19, c: 119, v: 11 }, { b: 59, c: 4, v: 7 }]
+      },
+
+      // 5. Society & Nation
+      {
+        id: 'needy', cat: 'society', te: '🤲 బీదల కొరకు', en: '🤲 Prayer for the Needy',
+        descTe: 'పేదలు & అవసరతలో ఉన్నవారి కొరకు', descEn: 'Pray for the poor and people in need.',
+        prayersTe: [
+          'కరుణామయుడవైన దేవా, ఆహారము, వస్త్రము, ఆశ్రయము లేక బాధపడుచున్న పేదలను, అనాథలను, విధవరాండ్రను నీ కృపతో ఆదుకొనుము. వారి ప్రతి అవసరమును తీర్చుటకు సహాయకులను పంపించుము. అవసరతలో ఉన్నవారిని చూచి తల తిప్పుకొనక, నాకున్న దానిలో పంచుకొను దయగల హృదయమును నాకు ఇమ్ము. ప్రతి ఇంట నీ కనికరము ప్రవహించును గాక, ఆమేన్.'
+        ],
+        prayersEn: [
+          'Compassionate God, look after the poor, the hungry, the orphaned, and everyone struggling without basic needs today. Raise up caring hands and open doors to provide food, shelter, and dignity for them. Give me a generous, tender heart to share what I have with those in need. Let Your mercy shine in every community, Amen.'
+        ],
+        refs: [{ b: 20, c: 19, v: 17 }, { b: 40, c: 25, v: 40 }, { b: 19, c: 41, v: 1 }]
+      },
+      {
+        id: 'nation', cat: 'society', te: '🇮🇳 దేశము & నాయకులు', en: '🇮🇳 Prayer for the Nation',
+        descTe: 'దేశ శాంతి & నాయకుల కొరకు', descEn: 'Pray for peace, leaders and the nation.',
+        prayersTe: [
+          'సర్వలోకమునకు రాజువైన దేవా, మా దేశమును మా రాష్ట్రమును నీ చేతులకు అప్పగించుచున్నాము. దేశ నాయకులకును అధికారులకును జ్ఞానమును, న్యాయమును, నిజాయితీని దయచేయుము. మా దేశములో మత సామరస్యము, శాంతి, భద్రత, అభివృద్ధి ఉండునట్లు ఆశీర్వదించుము. ప్రజలందరు దైవభక్తితోను సమాధానముతోను జీవించుదురు గాక, ఆమేన్.'
+        ],
+        prayersEn: [
+          'Sovereign Lord, we lift up our nation and its leaders into Your hands. Grant our leaders wisdom, integrity, and a heart for justice and the welfare of all people. Pour out peace, harmony, and safety across every city and village in our land. Bless our nation so that righteousness and peace may flourish, Amen.'
+        ],
+        refs: [{ b: 54, c: 2, v: 2 }, { b: 14, c: 7, v: 14 }, { b: 19, c: 33, v: 12 }]
+      },
+      {
+        id: 'students', cat: 'society', te: '🎓 విద్యార్థుల కొరకు', en: '🎓 Prayer for Students',
+        descTe: 'చదువు, ఏకాగ్రత & విజయం కొరకు', descEn: 'Pray for learning, focus and success.',
+        prayersTe: [
+          'జ్ఞానదాతయైన ప్రభువా, చదువుచున్న విద్యార్థులందరిని నీ కృపతో దీవించుము. వారికి చదువులో మంచి ఏకాగ్రతను, జ్ఞాపకశక్తిని, గ్రహింపు శక్తిని దయచేయుము. పరీక్షల భయమును తొలగించి ప్రశాంతమైన మనస్సుతో మంచి ఫలితములు సాధించుటకు సహాయము చేయుము. వారు నేర్చుకొను జ్ఞానముతో సమాజమునకును నీకును ఉపయోగపడుదురు గాక, ఆమేన్.'
+        ],
+        prayersEn: [
+          'Lord of all wisdom, bless every student preparing for classes, projects, and exams. Grant them sharp focus, clear understanding, and strong memory as they study. Take away exam fear and anxiety, and reward their hard work with success. Help them use their education to serve others and honor You, Amen.'
+        ],
+        refs: [{ b: 27, c: 1, v: 17 }, { b: 20, c: 1, v: 7 }, { b: 51, c: 3, v: 23 }]
       }
     ];
+    let activeCategoryId = '';
     let activeTopicId = '';
     let activeTopicOffset = 0;
-    let showAllTopicPills = false;
 
     function toggleAllDailyTopics() {
-      showAllTopicPills = !showAllTopicPills;
-      const el = document.getElementById('topical-pills');
-      const btn = document.getElementById('btn-topics-more');
-      const isEn = STATE.lang === 'en';
-      if (el) {
-        el.className = showAllTopicPills
-          ? 'flex flex-wrap gap-1.5 pb-0.5'
-          : 'flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5';
-      }
-      if (btn) {
-        btn.textContent = showAllTopicPills
-          ? (isEn ? 'Less ↑' : 'తక్కువ ↑')
-          : (isEn ? 'More →' : 'మరిన్ని →');
-      }
-      if (showAllTopicPills && !activeTopicId) {
-        selectDailyTopic(DAILY_TOPICS[0].id);
+      if (activeCategoryId) {
+        activeCategoryId = '';
+        activeTopicId = '';
+        document.getElementById('topical-subtopics')?.classList.add('hidden');
+        document.getElementById('topical-verse-card')?.classList.add('hidden');
+        renderTopicalPills();
+      } else {
+        selectPrayerCategory(PRAYER_CATEGORIES[0].id);
       }
     }
 
@@ -4779,16 +4914,57 @@
 
     function renderTopicalPills() {
       const el = document.getElementById('topical-pills');
+      const moreBtn = document.getElementById('btn-topics-more');
       if (!el) return;
       const isEn = STATE.lang === 'en';
-      el.innerHTML = DAILY_TOPICS.map((t) => {
-        const isActive = t.id === activeTopicId;
-        return `<button onclick="selectDailyTopic('${t.id}')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition ${
+      el.innerHTML = PRAYER_CATEGORIES.map((c) => {
+        const isActive = c.id === activeCategoryId;
+        return `<button onclick="selectPrayerCategory('${c.id}')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition ${
           isActive
             ? 'bg-navy-900 text-gold-400 border-navy-900'
             : 'bg-gold-100/80 dark:bg-navy-800 text-navy-900 dark:text-gold-400 border-gold-500/30 hover:border-gold-500'
+        }">${isEn ? c.en : c.te}</button>`;
+      }).join('');
+      if (moreBtn) {
+        moreBtn.textContent = activeCategoryId ? (isEn ? 'Close ✕' : 'మూసివేయి ✕') : (isEn ? '25 Topics →' : '25 అంశాలు →');
+      }
+      renderCategorySubtopics();
+    }
+
+    function renderCategorySubtopics() {
+      const subEl = document.getElementById('topical-subtopics');
+      if (!subEl) return;
+      if (!activeCategoryId) {
+        subEl.classList.add('hidden');
+        subEl.innerHTML = '';
+        return;
+      }
+      const isEn = STATE.lang === 'en';
+      const topics = DAILY_TOPICS.filter((t) => t.cat === activeCategoryId);
+      subEl.classList.remove('hidden');
+      subEl.innerHTML = topics.map((t) => {
+        const isActive = t.id === activeTopicId;
+        return `<button onclick="selectDailyTopic('${t.id}')" class="px-2.5 py-1 rounded-xl text-[11px] font-bold border transition ${
+          isActive
+            ? 'bg-gold-500 text-navy-900 border-gold-500 shadow-sm'
+            : 'bg-slate-100 dark:bg-navy-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-gold-500'
         }">${isEn ? t.en : t.te}</button>`;
       }).join('');
+    }
+
+    function selectPrayerCategory(catId) {
+      if (activeCategoryId === catId) {
+        activeCategoryId = '';
+        activeTopicId = '';
+        document.getElementById('topical-verse-card')?.classList.add('hidden');
+        renderTopicalPills();
+        return;
+      }
+      activeCategoryId = catId;
+      const firstTopic = DAILY_TOPICS.find((t) => t.cat === catId);
+      activeTopicId = '';
+      renderTopicalPills();
+      if (firstTopic) selectDailyTopic(firstTopic.id);
     }
 
     async function selectDailyTopic(topicId, offsetDelta = null) {
@@ -4797,7 +4973,7 @@
           activeTopicId = '';
           const card = document.getElementById('topical-verse-card');
           if (card) card.classList.add('hidden');
-          renderTopicalPills();
+          renderCategorySubtopics();
           return;
         }
         activeTopicId = topicId;
@@ -4805,7 +4981,7 @@
       } else {
         activeTopicOffset += offsetDelta;
       }
-      renderTopicalPills();
+      renderCategorySubtopics();
       const topic = DAILY_TOPICS.find((t) => t.id === activeTopicId);
       const card = document.getElementById('topical-verse-card');
       if (!topic || !card) return;
@@ -4826,10 +5002,12 @@
         const prayerPool = isEn ? topic.prayersEn : topic.prayersTe;
         const prayerIdx = (getDayOfYearIndex() + activeTopicOffset) % (prayerPool ? prayerPool.length : 1);
         const prayerText = Array.isArray(prayerPool) && prayerPool.length ? prayerPool[prayerIdx] : '';
+        const descText = isEn ? topic.descEn : topic.descTe;
         window._activeTopicSharePayload = {
-          text: `"${verseText}"\n— ${bookLabel} ${refObj.c}:${refObj.v}\n\n🙏 ${isEn ? 'Short Prayer' : 'చిన్న ప్రార్థన'}:\n${prayerText}\n\nhttps://holy-bible-umber.vercel.app/`
+          text: `"${verseText}"\n— ${bookLabel} ${refObj.c}:${refObj.v}\n\n🙏 ${isEn ? topic.en : topic.te}:\n${prayerText}\n\nhttps://holy-bible-umber.vercel.app/`
         };
         card.innerHTML = `
+          ${descText ? `<p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">${escapeHtml(descText)}</p>` : ''}
           <p class="telugu-scripture text-sm sm:text-base text-slate-800 dark:text-slate-100 leading-relaxed">"${escapeHtml(verseText)}"</p>
           <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
             <span class="text-xs font-bold text-navy-900 dark:text-gold-400">${escapeHtml(bookLabel)} ${refObj.c}:${refObj.v}</span>
@@ -4841,7 +5019,7 @@
           ${prayerText ? `
             <div class="mt-2 pt-2 border-t border-gold-500/25 space-y-1.5">
               <div class="flex items-center justify-between gap-2">
-                <p class="text-[11px] font-bold text-gold-700 dark:text-gold-400">${isEn ? '🙏 Short Prayer' : '🙏 చిన్న ప్రార్థన'}</p>
+                <p class="text-[11px] font-bold text-gold-700 dark:text-gold-400">${isEn ? '🙏 Prayer' : '🙏 ప్రార్థన'}</p>
                 <div class="flex gap-1.5">
                   <button onclick="copyActiveTopicPrayer()" class="px-2 py-0.5 rounded-md bg-slate-200/80 dark:bg-navy-800 text-[11px] font-semibold">📋 ${isEn ? 'Copy' : 'కాపీ'}</button>
                   <button onclick="shareActiveTopicPrayer()" class="px-2 py-0.5 rounded-md bg-gold-500/90 text-navy-900 text-[11px] font-bold">📤 ${isEn ? 'Share' : 'షేర్'}</button>
