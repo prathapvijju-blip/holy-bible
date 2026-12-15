@@ -611,12 +611,15 @@
           type="text"
           id="search-input"
           oninput="debouncedSearch()"
-          placeholder="ఇక్కడ టైప్ చేయండి (ఉదా: ప్రేమ, దేవుడు, కీర్తనలు)..."
+          placeholder="ఇక్కడ టైప్ చేయండి (ఉదా: ప్రేమ, Yesu, Prema, faith)..."
           data-placeholder-te="ఇక్కడ టైప్ చేయండి (ఉదా: ప్రేమ, Yesu, Prema, faith)..."
           data-placeholder-en="Type in English or Tenglish (e.g., love, Yesu, Prema, peace)..."
-          class="flex-1 px-4 py-3.5 rounded-2xl bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 focus:outline-none focus:border-gold-500 text-base"
+          class="min-w-0 flex-1 px-4 py-3.5 rounded-2xl bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 focus:outline-none focus:border-gold-500 text-base"
         />
-        <button onclick="clearSearch()" data-te="క్లియర్" data-en="Clear" class="px-4 py-3 rounded-2xl bg-slate-200 dark:bg-navy-800 font-bold text-sm">
+        <button onclick="toggleVoiceSearch()" id="btn-voice-search" aria-label="వాయిస్ సెర్చ్ (Voice Search)" title="వాయిస్ సెర్చ్ (Voice Search)" class="px-3.5 py-3 rounded-2xl bg-navy-900 hover:bg-navy-800 text-gold-400 font-bold text-base shrink-0 flex items-center justify-center shadow-sm transition">
+          🎤
+        </button>
+        <button onclick="clearSearch()" data-te="క్లియర్" data-en="Clear" class="px-3.5 py-3 rounded-2xl bg-slate-200 dark:bg-navy-800 font-bold text-sm shrink-0">
           క్లియర్
         </button>
       </div>
@@ -2643,6 +2646,69 @@
     // ==================== SEARCH ENGINE (ACROSS CACHED & POPULAR BOOKS) ====================
     let searchDebounceTimer;
     let searchRequestToken = 0;
+    let activeRecognition = null;
+
+    function resetVoiceSearchBtn() {
+      const btn = document.getElementById('btn-voice-search');
+      if (btn) {
+        btn.className = 'px-3.5 py-3 rounded-2xl bg-navy-900 hover:bg-navy-800 text-gold-400 font-bold text-base shrink-0 flex items-center justify-center shadow-sm transition';
+        btn.textContent = '🎤';
+      }
+      activeRecognition = null;
+    }
+
+    function toggleVoiceSearch() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        showToast(STATE.lang === 'en' ? 'Voice search is not supported in this browser' : 'ఈ బ్రౌజర్‌లో వాయిస్ సెర్చ్ అందుబాటులో లేదు');
+        return;
+      }
+
+      if (activeRecognition) {
+        try { activeRecognition.stop(); } catch (e) {}
+        resetVoiceSearchBtn();
+        return;
+      }
+
+      const rec = new SpeechRec();
+      activeRecognition = rec;
+      rec.lang = STATE.lang === 'en' ? 'en-IN' : 'te-IN';
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+
+      const btn = document.getElementById('btn-voice-search');
+      const statusEl = document.getElementById('search-status');
+      if (btn) {
+        btn.className = 'px-3.5 py-3 rounded-2xl bg-red-600 text-white font-bold text-base shrink-0 flex items-center justify-center shadow-sm animate-pulse';
+        btn.textContent = '⏹️';
+      }
+      if (statusEl) {
+        statusEl.textContent = STATE.lang === 'en' ? '🎤 Listening... Speak now' : '🎤 వింటోంది... ఇప్పుడు మాట్లాడండి';
+      }
+
+      rec.onresult = (event) => {
+        const transcript = event.results && event.results[0] && event.results[0][0] ? event.results[0][0].transcript : '';
+        if (transcript) {
+          document.getElementById('search-input').value = transcript.trim();
+          performSearch();
+        }
+      };
+
+      rec.onerror = (event) => {
+        if (event && event.error !== 'aborted') {
+          showToast(STATE.lang === 'en' ? 'Could not hear clearly. Please try again.' : 'స్వరం స్పష్టంగా వినబడలేదు. దయచేసి మళ్ళీ ప్రయత్నించండి.');
+        }
+        resetVoiceSearchBtn();
+      };
+
+      rec.onend = () => resetVoiceSearchBtn();
+
+      try {
+        rec.start();
+      } catch (e) {
+        resetVoiceSearchBtn();
+      }
+    }
 
     function debouncedSearch() {
       clearTimeout(searchDebounceTimer);
