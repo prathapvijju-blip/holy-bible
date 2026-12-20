@@ -375,20 +375,22 @@
             <span id="daily-date-badge" class="text-[11px] bg-white/10 backdrop-blur px-2.5 py-0.5 rounded-full text-slate-200 shrink-0"></span>
           </div>
 
-          <p class="font-teluguSerif text-sm sm:text-lg leading-snug sm:leading-relaxed text-white mb-2 break-words" style="display: flow-root;">
+          <p class="font-teluguSerif text-sm sm:text-lg leading-snug sm:leading-relaxed text-white mb-3 break-words" style="display: flow-root;">
             <span id="daily-verse-text">"దేవుడు లోకమును ఎంతో ప్రేమించెను. కాగా ఆయన తన అద్వితీయకుమారునిగా పుట్టిన వానియందు విశ్వాసముంచు ప్రతివాడును నశింపక నిత్యజీవము పొందునట్లు ఆయనను అనుగ్రహించెను."</span>
             <button type="button" onclick="openDailyVerseChapter()" id="daily-verse-ref" title="Read full chapter & context" class="text-gold-400 hover:underline font-bold text-xs sm:text-sm whitespace-nowrap cursor-pointer" style="float: right; margin-left: 8px; margin-top: 2px;">యోహాను సువార్త 3:16 →</button>
           </p>
-          <p id="daily-encouragement-text" class="text-[11px] sm:text-xs text-slate-200/95 leading-snug pt-1.5 mb-2.5 border-t border-white/15 italic"></p>
 
-          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;">
-            <button onclick="copyDailyVerse()" class="px-2 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1 whitespace-nowrap transition">
+          <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px;">
+            <button onclick="listenDailyVerse()" id="btn-daily-verse-listen" class="px-1.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1 whitespace-nowrap transition">
+              <span id="daily-listen-icon">🔊</span> <span id="daily-listen-label" data-te="వినండి" data-en="Listen">వినండి</span>
+            </button>
+            <button onclick="copyDailyVerse()" class="px-1.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1 whitespace-nowrap transition">
               <span>📋</span> <span data-te="కాపీ" data-en="Copy">కాపీ</span>
             </button>
-            <button onclick="shareDailyVerseText()" class="px-2 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1 whitespace-nowrap transition">
+            <button onclick="shareDailyVerseText()" class="px-1.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1 whitespace-nowrap transition">
               <span>📤</span> <span data-te="WhatsApp" data-en="WhatsApp">WhatsApp</span>
             </button>
-            <button onclick="openDailyStatusCard()" class="px-2 py-1.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-900 text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 whitespace-nowrap shadow transition">
+            <button onclick="openDailyStatusCard()" class="px-1.5 py-1.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-900 text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 whitespace-nowrap shadow transition">
               <span>🖼️</span> <span>Status Card</span>
             </button>
           </div>
@@ -416,9 +418,12 @@
       <!-- Continue Reading Banner -->
       <div role="button" tabindex="0" onclick="continueReading()" class="cursor-pointer rounded-2xl bg-gold-100 dark:bg-navy-800/90 border border-gold-500/40 p-3.5 sm:p-4 flex items-center justify-between gap-3 hover:shadow-md transition">
         <div class="min-w-0 flex-1">
-          <p class="text-[11px] font-bold uppercase tracking-wider text-navy-800 dark:text-gold-400" data-te="చదువుట కొనసాగించండి" data-en="Continue Reading">
-            చదువుట కొనసాగించండి
-          </p>
+          <div class="flex flex-wrap items-center gap-2">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-navy-800 dark:text-gold-400" data-te="చదువుట కొనసాగించండి" data-en="Continue Reading">
+              చదువుట కొనసాగించండి
+            </p>
+            <span id="home-streak-pill" class="hidden text-[11px] font-bold px-2 py-0.5 rounded-full bg-navy-900 text-gold-400"></span>
+          </div>
           <h2 id="continue-reading-title" class="text-base sm:text-lg font-bold text-navy-900 dark:text-white mt-0.5 break-words">
             యోహాను సువార్త - అధ్యాయము 3
           </h2>
@@ -636,6 +641,23 @@
         </div>
       </div>
 
+      <!-- Daily Bible Quiz Card -->
+      <div id="home-bible-quiz-card" role="button" tabindex="0" onclick="openBibleQuizModal()" class="cursor-pointer rounded-2xl bg-gradient-to-r from-navy-900 to-navy-800 text-white p-3.5 sm:p-4 border border-gold-500/40 shadow-sm hover:border-gold-400 transition flex items-center justify-between gap-3">
+        <div class="min-w-0 flex-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <h3 class="font-bold text-sm sm:text-base text-gold-400 flex items-center gap-1.5">
+              <span>🧠</span>
+              <span data-te="నేటి బైబిల్ క్విజ్" data-en="Daily Bible Quiz">నేటి బైబిల్ క్విజ్</span>
+            </h3>
+            <span id="home-quiz-best-pill" class="hidden text-[11px] font-bold px-2 py-0.5 rounded-full bg-gold-500/20 text-gold-300 border border-gold-500/30"></span>
+          </div>
+          <p class="text-xs text-slate-200 mt-0.5" data-te="5 ప్రశ్నలు • కుటుంబం & పిల్లలతో బైబిల్ జ్ఞానాన్ని పరీక్షించుకోండి" data-en="5 Questions • Test your Bible knowledge offline with family & kids">5 ప్రశ్నలు • కుటుంబం & పిల్లలతో బైబిల్ జ్ఞానాన్ని పరీక్షించుకోండి</p>
+        </div>
+        <span class="shrink-0 px-3 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-900 text-xs font-bold shadow">
+          <span data-te="ఆడండి →" data-en="Play →">ఆడండి →</span>
+        </span>
+      </div>
+
     </section>
 
     <!-- ==================== 2. BIBLE READER VIEW ==================== -->
@@ -653,11 +675,16 @@
           </button>
         </div>
 
-        <div class="flex items-center justify-between gap-2">
-          <button onclick="toggleChapterAudio()" id="btn-audio-read" aria-label="అధ్యాయము వినండి" class="px-3 py-1.5 rounded-xl bg-navy-900 text-gold-400 hover:bg-navy-800 text-xs font-bold flex items-center gap-1.5 shadow-sm">
-            <span>🔊</span>
-            <span id="audio-btn-label" data-te="వినండి" data-en="Listen">వినండి</span>
-          </button>
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex items-center gap-1.5">
+            <button onclick="toggleChapterAudio()" id="btn-audio-read" aria-label="అధ్యాయము వినండి" class="px-3 py-1.5 rounded-xl bg-navy-900 text-gold-400 hover:bg-navy-800 text-xs font-bold flex items-center gap-1.5 shadow-sm">
+              <span>🔊</span>
+              <span id="audio-btn-label" data-te="వినండి" data-en="Listen">వినండి</span>
+            </button>
+            <button onclick="toggleBilingualVerseMode()" id="btn-bilingual-mode" aria-label="తెలుగు + English ద్విభాషా పఠనం" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-navy-900 dark:text-slate-200 text-xs font-bold shadow-sm transition">
+              🌐 తెలుగు + EN
+            </button>
+          </div>
           <span id="offline-cache-badge" class="text-xs px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300 font-medium" data-te="● ఆఫ్‌లైన్ సిద్ధం" data-en="● Offline Ready">
             ● ఆఫ్‌లైన్ సిద్ధం
           </span>
@@ -698,6 +725,13 @@
           </p>
           <div id="verses-list" class="space-y-0.5 pt-1"></div>
         </div>
+      </div>
+
+      <!-- Mark Chapter as Read Button -->
+      <div class="flex justify-center pt-1">
+        <button onclick="toggleCurrentChapterRead()" id="btn-mark-chapter-read" class="px-5 py-2.5 rounded-2xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700 font-bold text-xs sm:text-sm hover:border-emerald-500 transition flex items-center gap-1.5">
+          ✓ అధ్యాయము పూర్తయింది (Mark as Read)
+        </button>
       </div>
 
       <!-- Previous & Next Chapter Elderly-Friendly Navigation -->
@@ -750,6 +784,14 @@
         <button onclick="quickSearch(this.textContent)" data-te="విశ్వాసము" data-en="faith" class="px-3 py-1.5 rounded-full bg-gold-100 dark:bg-navy-800 text-navy-900 dark:text-gold-400 text-sm font-semibold">విశ్వాసము</button>
         <button onclick="quickSearch(this.textContent)" data-te="కృప" data-en="grace" class="px-3 py-1.5 rounded-full bg-gold-100 dark:bg-navy-800 text-navy-900 dark:text-gold-400 text-sm font-semibold">కృప</button>
         <button onclick="quickSearch(this.textContent)" data-te="ప్రార్థన" data-en="prayer" class="px-3 py-1.5 rounded-full bg-gold-100 dark:bg-navy-800 text-navy-900 dark:text-gold-400 text-sm font-semibold">ప్రార్థన</button>
+      </div>
+
+      <!-- Search Testament Filter Chips -->
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-xs font-bold text-slate-500 dark:text-slate-400" data-te="విభాగము:" data-en="Filter:">విభాగము:</span>
+        <button onclick="setSearchTestamentFilter('ALL')" id="search-filter-all" data-te="అన్నీ (66)" data-en="All (66)" class="px-3 py-1 rounded-full bg-navy-900 text-gold-400 text-xs font-bold border border-navy-900 transition">అన్నీ (66)</button>
+        <button onclick="setSearchTestamentFilter('OT')" id="search-filter-ot" data-te="పాత నిబంధన (OT)" data-en="Old Testament (OT)" class="px-3 py-1 rounded-full bg-white dark:bg-navy-900 text-slate-700 dark:text-slate-300 text-xs font-bold border border-slate-300 dark:border-slate-700 transition">పాత నిబంధన (OT)</button>
+        <button onclick="setSearchTestamentFilter('NT')" id="search-filter-nt" data-te="క్రొత్త నిబంధన (NT)" data-en="New Testament (NT)" class="px-3 py-1 rounded-full bg-white dark:bg-navy-900 text-slate-700 dark:text-slate-300 text-xs font-bold border border-slate-300 dark:border-slate-700 transition">క్రొత్త నిబంధన (NT)</button>
       </div>
 
       <!-- Recent Search History Chips -->
@@ -862,23 +904,17 @@
             OFF
           </button>
         </div>
-        <div class="flex items-center gap-2 text-xs">
-          <label for="daily-reminder-time" class="font-semibold text-slate-600 dark:text-slate-300" data-te="సమయము:" data-en="Time:">సమయము:</label>
-          <select id="daily-reminder-time" onchange="setDailyReminderTime(this.value)" class="px-2.5 py-1.5 rounded-lg bg-ivory dark:bg-navy-950 border border-slate-300 dark:border-slate-700 font-bold text-xs">
-            <option value="05:00">5:00 AM</option>
-            <option value="05:30">5:30 AM</option>
-            <option value="06:00">6:00 AM</option>
-            <option value="06:30">6:30 AM</option>
-            <option value="07:00" selected>7:00 AM</option>
-            <option value="07:30">7:30 AM</option>
-            <option value="08:00">8:00 AM</option>
-            <option value="09:00">9:00 AM</option>
-            <option value="12:00">12:00 PM</option>
-            <option value="18:00">6:00 PM</option>
-            <option value="19:00">7:00 PM</option>
-            <option value="20:00">8:00 PM</option>
-            <option value="21:00">9:00 PM</option>
-          </select>
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex flex-wrap items-center gap-2">
+            <label for="daily-reminder-time" class="font-semibold text-slate-600 dark:text-slate-300" data-te="సమయము:" data-en="Time:">సమయము:</label>
+            <input type="time" id="daily-reminder-time" value="07:00" onchange="setDailyReminderTime(this.value)" class="px-2.5 py-1.5 rounded-lg bg-ivory dark:bg-navy-950 border border-slate-300 dark:border-slate-700 font-bold text-xs text-navy-900 dark:text-white" />
+            <button type="button" onclick="testDailyReminderNotification()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-navy-800 hover:bg-slate-200 dark:hover:bg-navy-700 text-navy-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 font-bold text-xs transition">
+              🔔 <span data-te="టెస్ట్" data-en="Test">టెస్ట్</span>
+            </button>
+          </div>
+          <button type="button" onclick="downloadDailyReminderICS()" class="px-3 py-1.5 rounded-xl bg-gold-100 dark:bg-navy-800 text-navy-900 dark:text-gold-400 border border-gold-500/40 font-bold text-xs hover:border-gold-500 transition">
+            📅 <span data-te="ఫోన్ క్యాలెండర్‌లో జోడించండి (.ics)" data-en="Add to Phone Calendar (.ics)">ఫోన్ క్యాలెండర్‌లో జోడించండి (.ics)</span>
+          </button>
         </div>
       </div>
 
@@ -1135,7 +1171,7 @@
           class="w-full px-4 py-3 rounded-2xl bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 focus:outline-none focus:border-gold-500 text-sm"
         />
 
-        <div id="teachings-categories-bar" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+        <div id="teachings-categories-bar" class="flex flex-wrap gap-2 pb-1"></div>
         <div id="teachings-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
       </div>
 
@@ -1462,6 +1498,23 @@
           📤 <span data-te="షేర్" data-en="Share">షేర్</span>
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: DAILY BIBLE QUIZ ==================== -->
+  <div id="modal-bible-quiz" class="fixed inset-0 z-50 bg-black/60 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white dark:bg-navy-900 w-full max-w-xl rounded-t-3xl sm:rounded-3xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <h3 class="font-bold text-base sm:text-lg text-navy-900 dark:text-gold-400" data-te="🧠 బైబిల్ క్విజ్" data-en="🧠 Bible Quiz">🧠 బైబిల్ క్విజ్</h3>
+          <p id="bible-quiz-progress" class="text-[11px] text-slate-500 dark:text-slate-400">1 / 5</p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span id="bible-quiz-score-pill" class="px-2.5 py-1 rounded-full bg-gold-100 dark:bg-navy-800 text-navy-900 dark:text-gold-400 text-xs font-bold">0 / 5</span>
+          <button onclick="closeModal('modal-bible-quiz')" aria-label="Close" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-navy-800 font-bold">✕</button>
+        </div>
+      </div>
+      <div id="bible-quiz-body" class="p-4 sm:p-5 overflow-y-auto flex-1 space-y-3.5"></div>
     </div>
   </div>
 
@@ -1869,6 +1922,8 @@
       darkMode: localStorage.getItem('tb_dark') === 'true',
       lang: localStorage.getItem('tb_lang') || (localStorage.getItem('tb_english') === 'true' ? 'en' : 'te'),
       englishLabels: (localStorage.getItem('tb_lang') || (localStorage.getItem('tb_english') === 'true' ? 'en' : 'te')) === 'en',
+      bilingualMode: localStorage.getItem('tb_bilingual') === 'true',
+      searchTestamentFilter: 'ALL',
       redLetterMode: true,
       audioSpeed: parseFloat(localStorage.getItem('tb_audio_speed') || '1') || 1,
       audioAutoNext: localStorage.getItem('tb_audio_autonext') === 'true',
@@ -1906,6 +1961,7 @@
       // Instant render from built-in pool, then upgrade to full 365-day pool
       initDailyVerse();
       renderDailyReminderUI();
+      if (typeof renderBibleQuizBestBadge === 'function') renderBibleQuizBestBadge();
       STATE.prayerLang = STATE.lang === 'en' ? 'en' : 'te';
       initDailyPrayersModule();
       if (typeof initTeachingsModule === 'function') initTeachingsModule();
@@ -1940,6 +1996,8 @@
       const rawHash = location.hash ? location.hash.slice(1) : '';
       const bibleDeep = parseBibleHash(rawHash);
       const teachingDeep = rawHash.startsWith('teachings/') ? rawHash.slice('teachings/'.length) : null;
+      const prayerCatDeep = rawHash.startsWith('prayers/cat/') ? rawHash.slice('prayers/cat/'.length) : null;
+      const prayerDeep = !prayerCatDeep && rawHash.startsWith('prayers/') ? rawHash.slice('prayers/'.length) : null;
       if (bibleDeep) {
         STATE.bookId = bibleDeep.bookId;
         STATE.chapter = bibleDeep.ch;
@@ -1948,6 +2006,12 @@
       } else if (teachingDeep && typeof openTeachingDetail === 'function') {
         switchTab('teachings', false);
         openTeachingDetail(teachingDeep, true);
+      } else if (prayerCatDeep && typeof openPrayerCategory === 'function') {
+        switchTab('prayers', false);
+        openPrayerCategory(prayerCatDeep, true);
+      } else if (prayerDeep && typeof openPrayerDetail === 'function') {
+        switchTab('prayers', false);
+        openPrayerDetail(prayerDeep, true);
       } else {
         const savedTab = validTabs.includes(rawHash) ? rawHash : (localStorage.getItem('tb_active_tab') || 'home');
         if (savedTab !== 'home' && validTabs.includes(savedTab)) {
@@ -2042,6 +2106,9 @@
 
     const UPLIFTING_DAILY_BOOK_IDS = new Set([19, 20, 23, 40, 42, 43, 45, 46, 49, 50, 51, 58, 60, 62]);
 
+    const BUILT_IN_DAILY_VERSES = DAILY_VERSES_POOL.slice();
+    const UPLIFTING_VERSE_RE = /దేవు|యెహోవా|ప్రభు|యేసు|క్రీస్తు|ప్రేమ|సమాధాన|కృప|విశ్వాస|నిరీక్షణ|ఆనంద|ఆశీర్వ|రక్షణ|బల|ధైర్య|కాపా|నడిపి|\b(God|LORD|Lord|Jesus|Christ|love|peace|grace|faith|hope|joy|bless|strength|trust|mercy|spirit)\b/i;
+
     async function load365DailyVerses() {
       try {
         const res = await fetch('./daily-verses.json');
@@ -2050,13 +2117,13 @@
         if (Array.isArray(list) && list.length > 0) {
           const curated = list.filter((v) =>
             v && UPLIFTING_DAILY_BOOK_IDS.has(v.bookId) &&
-            v.en && v.en.length <= 150 &&
-            v.text && v.text.length <= 155
+            v.en && v.en.length >= 45 && v.en.length <= 150 &&
+            v.text && v.text.length >= 48 && v.text.length <= 165 &&
+            (UPLIFTING_VERSE_RE.test(v.text) || UPLIFTING_VERSE_RE.test(v.en))
           );
           if (curated.length >= 20) {
-            const builtIn = DAILY_VERSES_POOL.slice();
             DAILY_VERSES_POOL.length = 0;
-            DAILY_VERSES_POOL.push(...builtIn, ...curated);
+            DAILY_VERSES_POOL.push(...BUILT_IN_DAILY_VERSES, ...curated);
             initDailyVerse();
           }
         }
@@ -2086,14 +2153,6 @@
       const bgEl = document.getElementById('daily-verse-bg');
       if (bgEl && daily.img) bgEl.src = daily.img;
       STATE.dailyVerseObj = daily;
-
-      const enc = DAILY_ENCOURAGEMENTS_POOL[dayOfYear % DAILY_ENCOURAGEMENTS_POOL.length];
-      const encEl = document.getElementById('daily-encouragement-text');
-      if (encEl && enc) {
-        encEl.setAttribute('data-te', `🕊️ ${enc.te}`);
-        encEl.setAttribute('data-en', `🕊️ ${enc.en}`);
-        encEl.textContent = `🕊️ ${isEn ? enc.en : enc.te}`;
-      }
     }
 
     // ==================== PWA SERVICE WORKER & INSTALL PROMPT ====================
@@ -2311,12 +2370,31 @@
         isPopstateNav = false;
         return;
       }
+      if (rawHash.startsWith('prayers/cat/')) {
+        const cid = rawHash.slice('prayers/cat/'.length);
+        isPopstateNav = true;
+        switchTab('prayers', false, true);
+        if (typeof openPrayerCategory === 'function') openPrayerCategory(cid, true);
+        isPopstateNav = false;
+        return;
+      }
+      if (rawHash.startsWith('prayers/')) {
+        const pid = rawHash.slice('prayers/'.length);
+        isPopstateNav = true;
+        switchTab('prayers', false, true);
+        if (typeof openPrayerDetail === 'function') openPrayerDetail(pid, true);
+        isPopstateNav = false;
+        return;
+      }
       const hashTab = rawHash || 'home';
       if (VALID_TABS.includes(hashTab)) {
         isPopstateNav = true;
         switchTab(hashTab, false, true);
         if (hashTab === 'teachings' && typeof showTeachingsHubScreen === 'function') {
           showTeachingsHubScreen();
+        }
+        if (hashTab === 'prayers' && typeof setPrayerSubView === 'function') {
+          setPrayerSubView('categories', true);
         }
         isPopstateNav = false;
       }
@@ -2576,19 +2654,36 @@
       container.classList.add('hidden');
 
       try {
-        const bookJson = await fetchBookData(bookMeta.id, STATE.lang);
+        const otherLang = STATE.lang === 'en' ? 'te' : 'en';
+        const [bookJson, altBookJson] = await Promise.all([
+          fetchBookData(bookMeta.id, STATE.lang),
+          STATE.bilingualMode ? fetchBookData(bookMeta.id, otherLang).catch(() => null) : Promise.resolve(null)
+        ]);
         const chapterObj = bookJson.chapters.find((c) => parseInt(c.chapter, 10) === validCh);
+        const altChapterObj = altBookJson && Array.isArray(altBookJson.chapters)
+          ? altBookJson.chapters.find((c) => parseInt(c.chapter, 10) === validCh)
+          : null;
+        const altVerseMap = new Map();
+        if (altChapterObj && Array.isArray(altChapterObj.verses)) {
+          altChapterObj.verses.forEach((av) => altVerseMap.set(parseInt(av.verse, 10), av.text));
+        }
         const verses = chapterObj ? chapterObj.verses : [];
 
-        STATE.currentVerses = verses.map((v) => ({
-          bookId: bookMeta.id,
-          bookTe: bookMeta.te,
-          bookEn: bookMeta.en,
-          chapter: validCh,
-          verse: parseInt(v.verse, 10),
-          text: v.text
-        }));
+        STATE.currentVerses = verses.map((v) => {
+          const vNum = parseInt(v.verse, 10);
+          return {
+            bookId: bookMeta.id,
+            bookTe: bookMeta.te,
+            bookEn: bookMeta.en,
+            chapter: validCh,
+            verse: vNum,
+            text: v.text,
+            altText: altVerseMap.get(vNum) || ''
+          };
+        });
 
+        updateBilingualButtonUI();
+        updateMarkChapterReadBtn();
         renderVersesList(targetVerse);
         updateOfflineBooksStatus();
         // Silently prefetch next book in background when at the end of a book while online
@@ -2637,6 +2732,7 @@
         div.innerHTML = `
           <span class="font-bold text-navy-900 dark:text-gold-400 mr-2 text-sm align-top ${hlColor && !isSelected ? '!text-navy-900' : ''}">${v.verse}</span>
           <span>${formatGodsWords(v.text, v.bookId, v.chapter, v.verse)}</span>
+          ${STATE.bilingualMode && v.altText ? `<p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1 pl-5 leading-relaxed">${escapeHtml(v.altText)}</p>` : ''}
         `;
         listEl.appendChild(div);
       });
@@ -4292,7 +4388,9 @@
 
       // 1. Check matching Book Names across Telugu, English & Tenglish terms (with universal fuzzy similarity)
       const strippedBookPart = convertSpokenNumbersToDigits(q).replace(/\s+\d+.*$/, '').trim();
-      const matchedBooks = findTopMatchingBooks(strippedBookPart || q, 4);
+      const matchedBooks = findTopMatchingBooks(strippedBookPart || q, 6)
+        .filter((b) => STATE.searchTestamentFilter === 'ALL' || b.t === STATE.searchTestamentFilter)
+        .slice(0, 4);
 
       // 2. Load ALL 66 books (from IndexedDB or network) in active language + cached books in other language
       const activeLang = STATE.lang;
@@ -4324,6 +4422,7 @@
           const meta = BOOKS_66.find((b) => b.id === bId);
           const bData = langCache[bId];
           if (!meta || !bData) return;
+          if (STATE.searchTestamentFilter !== 'ALL' && meta.t !== STATE.searchTestamentFilter) return;
 
           bData.chapters.forEach((chObj) => {
             chObj.verses.forEach((vObj) => {
@@ -4617,6 +4716,75 @@
       renderRecentHistory();
     }
 
+    function updateBilingualButtonUI() {
+      const btn = document.getElementById('btn-bilingual-mode');
+      if (!btn) return;
+      btn.className = STATE.bilingualMode
+        ? 'px-2.5 py-1.5 rounded-xl bg-gold-500 text-navy-900 text-xs font-bold shadow-sm transition'
+        : 'px-2.5 py-1.5 rounded-xl bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-navy-900 dark:text-slate-200 text-xs font-bold shadow-sm transition';
+    }
+
+    function toggleBilingualVerseMode() {
+      STATE.bilingualMode = !STATE.bilingualMode;
+      safeStorageSet('tb_bilingual', String(STATE.bilingualMode));
+      updateBilingualButtonUI();
+      loadChapter(STATE.bookId, STATE.chapter);
+      showToast(STATE.bilingualMode
+        ? (STATE.lang === 'en' ? 'Bilingual verse mode ON (TE + EN)' : 'ద్విభాషా పఠనం ఆన్ (తెలుగు + EN)')
+        : (STATE.lang === 'en' ? 'Single language mode' : 'ఒకే భాష మోడ్'));
+    }
+
+    function isCurrentChapterMarkedRead() {
+      const list = STATE.readChapters[String(STATE.bookId)];
+      return Array.isArray(list) && list.includes(STATE.chapter);
+    }
+
+    function updateMarkChapterReadBtn() {
+      const btn = document.getElementById('btn-mark-chapter-read');
+      if (!btn) return;
+      const isEn = STATE.lang === 'en';
+      const done = isCurrentChapterMarkedRead();
+      btn.textContent = done
+        ? (isEn ? '✓ Chapter Completed' : '✓ అధ్యాయము పూర్తయింది')
+        : (isEn ? '○ Mark Chapter as Read' : '○ చదివినట్లు గుర్తించు (Mark Read)');
+      btn.className = done
+        ? 'px-5 py-2.5 rounded-2xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-300 border border-emerald-400 font-bold text-xs sm:text-sm transition flex items-center gap-1.5'
+        : 'px-5 py-2.5 rounded-2xl bg-white dark:bg-navy-900 text-navy-900 dark:text-gold-400 border border-gold-500/50 font-bold text-xs sm:text-sm hover:border-gold-500 transition flex items-center gap-1.5';
+    }
+
+    function toggleCurrentChapterRead() {
+      const bKey = String(STATE.bookId);
+      const list = Array.isArray(STATE.readChapters[bKey]) ? STATE.readChapters[bKey] : [];
+      const idx = list.indexOf(STATE.chapter);
+      const isEn = STATE.lang === 'en';
+      if (idx >= 0) {
+        list.splice(idx, 1);
+        showToast(isEn ? 'Removed from read chapters' : 'చదివిన జాబితా నుండి తొలగించబడింది');
+      } else {
+        list.push(STATE.chapter);
+        list.sort((a, b) => a - b);
+        recordReadingStreak();
+        showToast(isEn ? 'Chapter marked as read 🎉' : 'అధ్యాయము పూర్తయిందిగా గుర్తించబడింది 🎉');
+      }
+      STATE.readChapters[bKey] = list;
+      safeStorageSet('tb_read_chapters', JSON.stringify(STATE.readChapters));
+      if (window.CloudSync) window.CloudSync.saveUserPrefs({ readChapters: STATE.readChapters });
+      updateMarkChapterReadBtn();
+    }
+
+    function setSearchTestamentFilter(filter) {
+      STATE.searchTestamentFilter = (filter === 'OT' || filter === 'NT') ? filter : 'ALL';
+      ['ALL', 'OT', 'NT'].forEach((k) => {
+        const el = document.getElementById(`search-filter-${k.toLowerCase()}`);
+        if (!el) return;
+        el.className = k === STATE.searchTestamentFilter
+          ? 'px-3 py-1 rounded-full bg-navy-900 text-gold-400 text-xs font-bold border border-navy-900 transition'
+          : 'px-3 py-1 rounded-full bg-white dark:bg-navy-900 text-slate-700 dark:text-slate-300 text-xs font-bold border border-slate-300 dark:border-slate-700 transition';
+      });
+      const inp = document.getElementById('search-input');
+      if (inp && inp.value.trim().length >= 2) performSearch();
+    }
+
     function ensureReadChaptersSeeded() {
       if (Object.keys(STATE.readChapters).length === 0 && STATE.history.length > 0) {
         STATE.history.forEach((h) => {
@@ -4774,9 +4942,63 @@
 
     function updateContinueReadingCard() {
       const book = BOOKS_66.find((b) => b.id === STATE.bookId) || BOOKS_66[42];
-      document.getElementById('continue-reading-title').textContent = STATE.lang === 'en'
+      const isEn = STATE.lang === 'en';
+      document.getElementById('continue-reading-title').textContent = isEn
         ? `${book.en} - Chapter ${STATE.chapter}`
         : `${book.te} (${book.en}) - అధ్యాయము ${STATE.chapter}`;
+      const streakEl = document.getElementById('home-streak-pill');
+      if (streakEl && typeof getReadingStreak === 'function') {
+        const streak = getReadingStreak();
+        if (streak > 0) {
+          streakEl.textContent = isEn ? `🔥 ${streak}d streak` : `🔥 ${streak} రోజుల వరుస`;
+          streakEl.classList.remove('hidden');
+        } else {
+          streakEl.classList.add('hidden');
+        }
+      }
+    }
+
+    let isDailyVerseSpeaking = false;
+    function setDailyListenUI(speaking) {
+      isDailyVerseSpeaking = speaking;
+      const isEn = STATE.lang === 'en';
+      const icon = document.getElementById('daily-listen-icon');
+      const lbl = document.getElementById('daily-listen-label');
+      if (icon) icon.textContent = speaking ? '⏹' : '🔊';
+      if (lbl) lbl.textContent = speaking ? (isEn ? 'Stop' : 'ఆపండి') : (isEn ? 'Listen' : 'వినండి');
+    }
+
+    function listenDailyVerse() {
+      if (!('speechSynthesis' in window)) {
+        showToast('ఈ బ్రౌజర్‌లో ఆడియో సదుపాయం లేదు');
+        return;
+      }
+      if (isDailyVerseSpeaking) {
+        window.speechSynthesis.cancel();
+        setDailyListenUI(false);
+        return;
+      }
+      stopChapterAudio(true);
+      if (typeof stopPrayerAudio === 'function') stopPrayerAudio(true);
+      if (typeof stopTeachingAudio === 'function') stopTeachingAudio(true);
+
+      const d = STATE.dailyVerseObj;
+      if (!d) return;
+      const isEn = STATE.lang === 'en';
+      const spoken = normalizeTeluguForSpeech(isEn ? `${d.en}. ${d.refEn}` : `${d.text}. ${d.ref}`);
+      const utter = new SpeechSynthesisUtterance(spoken);
+      const bestVoice = getBestSpeechVoice(STATE.lang, false);
+      if (bestVoice) {
+        utter.voice = bestVoice;
+        utter.lang = bestVoice.lang || (isEn ? 'en-US' : 'te-IN');
+      } else {
+        utter.lang = isEn ? 'en-US' : 'te-IN';
+      }
+      utter.rate = STATE.audioSpeed || 1.0;
+      utter.onend = () => setDailyListenUI(false);
+      utter.onerror = () => setDailyListenUI(false);
+      setDailyListenUI(true);
+      window.speechSynthesis.speak(utter);
     }
 
     // ==================== TELUGU VERSE STATUS IMAGE CARD GENERATOR (HTML5 CANVAS) ====================
@@ -5187,6 +5409,7 @@
       // Instant render from built-in pool, then upgrade to full 365-day pool
       initDailyVerse();
       renderDailyReminderUI();
+      if (typeof renderBibleQuizBestBadge === 'function') renderBibleQuizBestBadge();
       STATE.prayerLang = STATE.lang === 'en' ? 'en' : 'te';
       initDailyPrayersModule();
       if (typeof initTeachingsModule === 'function') initTeachingsModule();
@@ -5262,11 +5485,17 @@
       showToast(cfg.enabled
         ? (STATE.lang === 'en' ? `Daily reminder set for ${cfg.time}` : `ప్రతిరోజూ ${cfg.time} కు రిమైండర్ సెట్ చేయబడింది 🔔`)
         : (STATE.lang === 'en' ? 'Daily reminder turned off' : 'డైలీ రిమైండర్ ఆఫ్ చేయబడింది'));
+      if (cfg.enabled) scheduleDailyReminderCheck(true);
     }
 
     function setDailyReminderTime(val) {
       const cfg = getDailyReminderConfig();
       cfg.time = val || '07:00';
+      const [hh, mm] = cfg.time.split(':').map((n) => parseInt(n, 10) || 0);
+      const now = new Date();
+      if ((hh * 60 + mm) > (now.getHours() * 60 + now.getMinutes())) {
+        cfg.lastNotified = '';
+      }
       safeStorageSet('tb_daily_reminder', JSON.stringify(cfg));
       renderDailyReminderUI();
       if (cfg.enabled) {
@@ -5274,7 +5503,107 @@
       }
     }
 
-    function scheduleDailyReminderCheck() {
+    function downloadDailyReminderICS() {
+      const cfg = getDailyReminderConfig();
+      const [hhStr, mmStr] = String(cfg.time || '07:00').split(':');
+      const hh = String(parseInt(hhStr, 10) || 7).padStart(2, '0');
+      const mm = String(parseInt(mmStr, 10) || 0).padStart(2, '0');
+      const now = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      const dtStartDate = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}`;
+      const dtStamp = `${now.getUTCFullYear()}${pad(now.getUTCMonth() + 1)}${pad(now.getUTCDate())}T${pad(now.getUTCHours())}${pad(now.getUTCMinutes())}${pad(now.getUTCSeconds())}Z`;
+      const isEn = STATE.lang === 'en';
+      const summary = isEn ? 'Daily Bible Reading & Prayer (Telugu Holy Bible)' : 'అనుదిన బైబిల్ పఠనం & ప్రార్థన (తెలుగు పరిశుద్ధ బైబిల్)';
+      const desc = isEn
+        ? 'Read today\'s Bible verse and spend a few quiet minutes in prayer: https://holy-bible-umber.vercel.app/#home'
+        : 'నేటి బైబిల్ వాక్యము చదివి ప్రార్థనలో గడపండి: https://holy-bible-umber.vercel.app/#home';
+      const icsLines = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//Telugu Holy Bible PWA//Daily Reminder//EN',
+        'CALSCALE:GREGORIAN',
+        'METHOD:PUBLISH',
+        'BEGIN:VEVENT',
+        `UID:telugu-holy-bible-daily-${hh}${mm}@holy-bible-umber.vercel.app`,
+        `DTSTAMP:${dtStamp}`,
+        `DTSTART:${dtStartDate}T${hh}${mm}00`,
+        'DURATION:PT15M',
+        'RRULE:FREQ=DAILY',
+        `SUMMARY:${summary}`,
+        `DESCRIPTION:${desc}`,
+        'BEGIN:VALARM',
+        'TRIGGER:-PT0M',
+        'ACTION:DISPLAY',
+        `DESCRIPTION:${summary}`,
+        'END:VALARM',
+        'END:VEVENT',
+        'END:VCALENDAR'
+      ].join('\r\n');
+
+      const blob = new Blob([icsLines], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `telugu-bible-daily-${hh}${mm}.ics`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(isEn ? `Calendar reminder (.ics) downloaded for ${hh}:${mm}` : `${hh}:${mm} కు క్యాలెండర్ రిమైండర్ (.ics) డౌన్‌లోడ్ అయింది 📅`);
+    }
+
+    let dailyReminderTimerId = null;
+    let dailyReminderVisibilityWired = false;
+
+    async function sendDailyVerseNotification(isTest = false) {
+      if (!('Notification' in window)) {
+        if (isTest) showToast(STATE.lang === 'en' ? 'Notifications are not supported on this browser — use Add to Calendar (.ics)' : 'ఈ బ్రౌజర్‌లో నోటిఫికేషన్‌లు సపోర్ట్ చేయవు — క్యాలెండర్ (.ics) ఉపయోగించండి');
+        return false;
+      }
+      if (Notification.permission === 'default' && isTest) {
+        try { await Notification.requestPermission(); } catch (e) {}
+      }
+      if (Notification.permission !== 'granted') {
+        if (isTest) showToast(STATE.lang === 'en' ? 'Please allow notifications in browser settings' : 'దయచేసి బ్రౌజర్ సెట్టింగ్‌లలో నోటిఫికేషన్‌లను అనుమతించండి');
+        return false;
+      }
+      const d = STATE.dailyVerseObj || {};
+      const title = STATE.lang === 'en' ? '✨ Verse of the Day' : '✨ నేటి వాక్యము';
+      const body = STATE.lang === 'en'
+        ? `${d.en || 'God is with you today.'} — ${d.refEn || ''}`
+        : `${d.text || 'దేవుడు ఈ రోజు మీతో ఉన్నాడు.'} — ${d.ref || ''}`;
+      const options = {
+        body,
+        icon: './icon-192.png',
+        badge: './icon-192.png',
+        tag: isTest ? 'telugu-bible-test-verse' : 'telugu-bible-daily-verse'
+      };
+      try {
+        if ('serviceWorker' in navigator) {
+          const reg = await navigator.serviceWorker.getRegistration();
+          if (reg && typeof reg.showNotification === 'function') {
+            await reg.showNotification(title, options);
+            return true;
+          }
+        }
+      } catch (e) {}
+      try {
+        new Notification(title, options);
+        return true;
+      } catch (e) {
+        if (isTest) showToast(STATE.lang === 'en' ? 'Could not show notification here — try Add to Calendar (.ics)' : 'ఇక్కడ నోటిఫికేషన్ చూపలేకపోయాము — క్యాలెండర్ (.ics) ఉపయోగించండి');
+        return false;
+      }
+    }
+
+    async function testDailyReminderNotification() {
+      const ok = await sendDailyVerseNotification(true);
+      if (ok) {
+        showToast(STATE.lang === 'en' ? 'Test notification sent! 🔔' : 'టెస్ట్ నోటిఫికేషన్ పంపబడింది! 🔔');
+      }
+    }
+
+    function scheduleDailyReminderCheck(runNow = false) {
       const check = () => {
         const cfg = getDailyReminderConfig();
         if (!cfg.enabled || !('Notification' in window) || Notification.permission !== 'granted') return;
@@ -5287,16 +5616,22 @@
         if (nowMins >= targetMins) {
           cfg.lastNotified = today;
           safeStorageSet('tb_daily_reminder', JSON.stringify(cfg));
-          const d = STATE.dailyVerseObj || {};
-          const title = STATE.lang === 'en' ? '✨ Verse of the Day' : '✨ నేటి వాక్యము';
-          const body = STATE.lang === 'en' ? `${d.en || ''} — ${d.refEn || ''}` : `${d.text || ''} — ${d.ref || ''}`;
-          try {
-            new Notification(title, { body, icon: './icon-192.png' });
-          } catch (e) {}
+          sendDailyVerseNotification(false);
         }
       };
+      if (runNow) {
+        check();
+        return;
+      }
+      if (dailyReminderTimerId) clearInterval(dailyReminderTimerId);
       setTimeout(check, 2500);
-      setInterval(check, 60000);
+      dailyReminderTimerId = setInterval(check, 30000);
+      if (!dailyReminderVisibilityWired) {
+        dailyReminderVisibilityWired = true;
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden) check();
+        });
+      }
     }
 
     async function forceRefreshAppCache() {
@@ -5925,7 +6260,7 @@
       }).join('');
     }
 
-    function setPrayerSubView(mode) {
+    function setPrayerSubView(mode, fromPopstate = false) {
       stopPrayerAudio();
       const searchInp = document.getElementById('prayer-search-input');
       if (searchInp && mode !== 'search') searchInp.value = '';
@@ -5945,6 +6280,9 @@
         STATE.previousPrayerScreen = 'categories';
         if (pillAll) pillAll.className = 'px-3 py-1.5 rounded-full bg-navy-900 text-white text-xs font-bold';
         if (pillFav) pillFav.className = 'px-3 py-1.5 rounded-full bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-xs font-bold';
+        if (!fromPopstate && currentActiveTab === 'prayers' && history && history.replaceState && location.hash !== '#prayers') {
+          history.replaceState({ tab: 'prayers' }, '', '#prayers');
+        }
       } else if (mode === 'favorites') {
         topicsScreen.classList.remove('hidden');
         STATE.previousPrayerScreen = 'favorites';
@@ -5955,11 +6293,14 @@
       }
     }
 
-    function openPrayerCategory(catId) {
+    function openPrayerCategory(catId, fromPopstate = false) {
       const cat = PRAYER_CATEGORIES.find((c) => c.id === catId);
       if (!cat) return;
       STATE.activePrayerCategory = catId;
       STATE.previousPrayerScreen = 'topics';
+      if (!fromPopstate && history && history.pushState && location.hash !== `#prayers/cat/${catId}`) {
+        history.pushState({ tab: 'prayers', prayerCat: catId }, '', `#prayers/cat/${catId}`);
+      }
       const isEn = STATE.lang === 'en';
       document.getElementById('prayer-screen-categories').classList.add('hidden');
       document.getElementById('prayer-screen-detail').classList.add('hidden');
@@ -6023,11 +6364,14 @@
       openPrayerDetail(STATE.prayerOfTheDayId);
     }
 
-    function openPrayerDetail(prayerId) {
+    function openPrayerDetail(prayerId, fromPopstate = false) {
       stopPrayerAudio();
       const p = DAILY_PRAYERS_DATA.find((x) => x.id === prayerId);
       if (!p) return;
       STATE.activePrayerId = p.id;
+      if (!fromPopstate && history && history.pushState && location.hash !== `#prayers/${p.id}`) {
+        history.pushState({ tab: 'prayers', prayerId: p.id }, '', `#prayers/${p.id}`);
+      }
       const cat = PRAYER_CATEGORIES.find((c) => c.id === p.category);
       const isEn = STATE.prayerLang === 'en';
 
@@ -6073,6 +6417,10 @@
 
     function backFromPrayerDetail() {
       stopPrayerAudio();
+      if (history.state && history.state.prayerId) {
+        history.back();
+        return;
+      }
       if (STATE.previousPrayerScreen === 'topics' && STATE.activePrayerCategory) {
         openPrayerCategory(STATE.activePrayerCategory);
       } else if (STATE.previousPrayerScreen === 'favorites') {
@@ -8914,7 +9262,388 @@
       chooseChapterFromPicker(bookId, ch);
     }
 
-    ['modal-picker', 'modal-bookmark', 'modal-status-card', 'modal-dev-login', 'modal-reading-progress', 'modal-visual-study', 'modal-story-reader', 'modal-telugu-ocr'].forEach((id) => {
+    // ==================== DAILY BIBLE QUIZ MODULE ====================
+    const BIBLE_QUIZ_QUESTIONS = [
+      {
+        qTe: 'దేవుడు ఈ ప్రపంచాన్ని ఎన్ని రోజులలో సృష్టించాడు?',
+        qEn: 'In how many days did God create the world (resting on the 7th)?',
+        optsTe: ['3 రోజులు', '6 రోజులు', '12 రోజులు', '40 రోజులు'],
+        optsEn: ['3 days', '6 days', '12 days', '40 days'],
+        ans: 1,
+        refTe: 'ఆదికాండము 1:31 • 2:2',
+        refEn: 'Genesis 1:31 • 2:2',
+        bookId: 1, ch: 1
+      },
+      {
+        qTe: 'జలప్రళయం నుండి రక్షించబడటానికి పెద్ద ఓడను నిర్మించినదెవరు?',
+        qEn: 'Who built the great ark to survive the flood?',
+        optsTe: ['అబ్రాహాము', 'మోషే', 'నోవహు', 'దావీదు'],
+        optsEn: ['Abraham', 'Moses', 'Noah', 'David'],
+        ans: 2,
+        refTe: 'ఆదికాండము 6:13-14',
+        refEn: 'Genesis 6:13-14',
+        bookId: 1, ch: 6
+      },
+      {
+        qTe: 'బాలుడైన దావీదు ఏ ఆయుధంతో గొల్యాతును ఓడించాడు?',
+        qEn: 'What did young David use to defeat Goliath?',
+        optsTe: ['కత్తి మరియు డాలు', 'విల్లు మరియు బాణం', 'వడిసెల మరియు రాయి', 'ఈటె'],
+        optsEn: ['Sword and shield', 'Bow and arrow', 'Sling and a stone', 'Spear'],
+        ans: 2,
+        refTe: '1 సమూయేలు 17:49',
+        refEn: '1 Samuel 17:49',
+        bookId: 9, ch: 17
+      },
+      {
+        qTe: 'గొప్ప చేప కడుపులో మూడు రోజులు ఉన్న ప్రవక్త ఎవరు?',
+        qEn: 'Which prophet spent three days inside a great fish?',
+        optsTe: ['ఏలీయా', 'యోనా', 'దానియేలు', 'యెషయా'],
+        optsEn: ['Elijah', 'Jonah', 'Daniel', 'Isaiah'],
+        ans: 1,
+        refTe: 'యోనా 1:17',
+        refEn: 'Jonah 1:17',
+        bookId: 32, ch: 1
+      },
+      {
+        qTe: 'సింహాల బోనులో వేయబడినప్పటికీ దేవునిచే కాపాడబడినదెవరు?',
+        qEn: 'Who was thrown into the lions’ den and protected by God?',
+        optsTe: ['దానియేలు', 'యోసేపు', 'యెహోషువ', 'గిద్యోను'],
+        optsEn: ['Daniel', 'Joseph', 'Joshua', 'Gideon'],
+        ans: 0,
+        refTe: 'దానియేలు 6:22',
+        refEn: 'Daniel 6:22',
+        bookId: 27, ch: 6
+      },
+      {
+        qTe: 'యేసు క్రీస్తు ఏ పట్టణంలో జన్మించాడు?',
+        qEn: 'In which town was Jesus Christ born?',
+        optsTe: ['నజరేతు', 'యెరూషలేము', 'బేత్లెహేము', 'కపెర్నహూము'],
+        optsEn: ['Nazareth', 'Jerusalem', 'Bethlehem', 'Capernaum'],
+        ans: 2,
+        refTe: 'మత్తయి 2:1',
+        refEn: 'Matthew 2:1',
+        bookId: 40, ch: 2
+      },
+      {
+        qTe: 'యేసు 5,000 మందికి ఆహారం పెట్టినప్పుడు బాలుడి వద్ద ఎన్ని రొట్టెలు, చేపలు ఉన్నాయి?',
+        qEn: 'How many loaves and fish did the boy bring when Jesus fed 5,000 people?',
+        optsTe: ['3 రొట్టెలు, 3 చేపలు', '5 రొట్టెలు, 2 చేపలు', '7 రొట్టెలు, 5 చేపలు', '2 రొట్టెలు, 1 చేప'],
+        optsEn: ['3 loaves, 3 fish', '5 loaves, 2 fish', '7 loaves, 5 fish', '2 loaves, 1 fish'],
+        ans: 1,
+        refTe: 'యోహాను 6:9',
+        refEn: 'John 6:9',
+        bookId: 43, ch: 6
+      },
+      {
+        qTe: 'యేసును చూడటానికి అత్తి చెట్టు ఎక్కిన చిన్న పన్ను వసూలుదారుడు ఎవరు?',
+        qEn: 'Who climbed a sycamore tree to see Jesus pass by?',
+        optsTe: ['మత్తయి', 'జక్కయ్య', 'నతానియేలు', 'బార్తిమయి'],
+        optsEn: ['Matthew', 'Zacchaeus', 'Nathanael', 'Bartimaeus'],
+        ans: 1,
+        refTe: 'లూకా 19:4',
+        refEn: 'Luke 19:4',
+        bookId: 42, ch: 19
+      },
+      {
+        qTe: '"యెహోవా నా కాపరి, నాకు లేమి కలుగదు" అనే ప్రసిద్ధ వాక్యం ఏ కీర్తనలో ఉంది?',
+        qEn: 'Which Psalm begins with "The Lord is my shepherd; I shall not want"?',
+        optsTe: ['కీర్తన 1', 'కీర్తన 23', 'కీర్తన 91', 'కీర్తన 121'],
+        optsEn: ['Psalm 1', 'Psalm 23', 'Psalm 91', 'Psalm 121'],
+        ans: 1,
+        refTe: 'కీర్తనలు 23:1',
+        refEn: 'Psalm 23:1',
+        bookId: 19, ch: 23
+      },
+      {
+        qTe: 'ఎర్ర సముద్రాన్ని రెండుగా చీల్చడానికి దేవుడు ఎవరిని ఉపయోగించాడు?',
+        qEn: 'Whom did God use to part the Red Sea?',
+        optsTe: ['అహరోను', 'యెహోషువ', 'మోషే', 'కాలేబు'],
+        optsEn: ['Aaron', 'Joshua', 'Moses', 'Caleb'],
+        ans: 2,
+        refTe: 'నిర్గమకాండము 14:21',
+        refEn: 'Exodus 14:21',
+        bookId: 2, ch: 14
+      },
+      {
+        qTe: 'యేసు చేసిన మొట్టమొదటి అద్భుతం ఏది?',
+        qEn: 'What was the very first miracle Jesus performed?',
+        optsTe: ['నీటిపై నడచుట', 'నీటిని ద్రాక్షారసంగా మార్చుట', 'కుష్ఠరోగిని స్వస్థపరచుట', 'లాజరును లేపుట'],
+        optsEn: ['Walking on water', 'Turning water into wine', 'Healing a leper', 'Raising Lazarus'],
+        ans: 1,
+        refTe: 'యోహాను 2:11',
+        refEn: 'John 2:11',
+        bookId: 43, ch: 2
+      },
+      {
+        qTe: 'దెబ్బలు తిని పడిపోయిన ప్రయాణికునికి సహాయం చేసిన ఉపమానంలోని వ్యక్తి ఎవరు?',
+        qEn: 'In Jesus’ parable, who stopped to help the wounded traveler?',
+        optsTe: ['యాజకుడు', 'లేవీయుడు', 'మంచి సమరయుడు', 'వ్యాపారి'],
+        optsEn: ['A priest', 'A Levite', 'The Good Samaritan', 'A merchant'],
+        ans: 2,
+        refTe: 'లూకా 10:33',
+        refEn: 'Luke 10:33',
+        bookId: 42, ch: 10
+      },
+      {
+        qTe: 'ఇశ్రాయేలీయులు ఏ పట్టణపు గోడల చుట్టూ 7వ రోజు ఏడుసార్లు తిరిగినప్పుడు ఆ గోడలు కూలిపోయాయి?',
+        qEn: 'Which city’s walls fell after Israel marched around them seven times on the seventh day?',
+        optsTe: ['యెరూషలేము', 'యెరికో', 'బబులోను', 'సమరియ'],
+        optsEn: ['Jerusalem', 'Jericho', 'Babylon', 'Samaria'],
+        ans: 1,
+        refTe: 'యెహోషువ 6:20',
+        refEn: 'Joshua 6:20',
+        bookId: 6, ch: 6
+      },
+      {
+        qTe: 'రంగురంగుల చొక్కా వేసుకొని, ఐగుప్తులో ప్రధానమంత్రిగా హెచ్చించబడినదెవరు?',
+        qEn: 'Who received a coat of many colors and later became ruler in Egypt?',
+        optsTe: ['బెన్యామీను', 'యోసేపు', 'రూబేను', 'యూదా'],
+        optsEn: ['Benjamin', 'Joseph', 'Reuben', 'Judah'],
+        ans: 1,
+        refTe: 'ఆదికాండము 37:3 • 41:41',
+        refEn: 'Genesis 37:3 • 41:41',
+        bookId: 1, ch: 37
+      },
+      {
+        qTe: 'యేసు మరణించిన ఎన్ని రోజుల తర్వాత మృతులలో నుండి తిరిగి లేచాడు?',
+        qEn: 'After how many days did Jesus rise from the dead?',
+        optsTe: ['1వ రోజు', '2వ రోజు', '3వ రోజు', '7వ రోజు'],
+        optsEn: ['1st day', '2nd day', '3rd day', '7th day'],
+        ans: 2,
+        refTe: 'లూకా 24:6-7',
+        refEn: 'Luke 24:6-7',
+        bookId: 42, ch: 24
+      },
+      {
+        qTe: 'బైబిల్లోని అతి పొడవైన అధ్యాయం ఏది?',
+        qEn: 'Which is the longest chapter in the Bible?',
+        optsTe: ['ఆదికాండము 1', 'కీర్తన 119', 'యెషయా 53', 'మత్తయి 5'],
+        optsEn: ['Genesis 1', 'Psalm 119', 'Isaiah 53', 'Matthew 5'],
+        ans: 1,
+        refTe: 'కీర్తనలు 119',
+        refEn: 'Psalm 119',
+        bookId: 19, ch: 119
+      },
+      {
+        qTe: '"నేను నాకు బలమునిచ్చు క్రీస్తు నందు సమస్తమును చేయగలను" అనే వాక్యం ఎక్కడ ఉంది?',
+        qEn: 'Where is "I can do all things through Christ who strengthens me" found?',
+        optsTe: ['రోమీయులకు 8:28', 'ఫిలిప్పీయులకు 4:13', 'ఎఫెసీయులకు 2:8', '2 కొరింథీ 12:9'],
+        optsEn: ['Romans 8:28', 'Philippians 4:13', 'Ephesians 2:8', '2 Corinthians 12:9'],
+        ans: 1,
+        refTe: 'ఫిలిప్పీయులకు 4:13',
+        refEn: 'Philippians 4:13',
+        bookId: 50, ch: 4
+      },
+      {
+        qTe: 'బైబిల్లో మొత్తం ఎన్ని పుస్తకాలు ఉన్నాయి?',
+        qEn: 'How many total books are in the Bible?',
+        optsTe: ['39 పుస్తకాలు', '27 పుస్తకాలు', '66 పుస్తకాలు', '72 పుస్తకాలు'],
+        optsEn: ['39 books', '27 books', '66 books', '72 books'],
+        ans: 2,
+        refTe: '39 పాత నిబంధన + 27 క్రొత్త నిబంధన',
+        refEn: '39 Old Testament + 27 New Testament',
+        bookId: 1, ch: 1
+      },
+      {
+        qTe: 'యేసు ప్రభువుకు ఎంతమంది అపొస్తలులు (శిష్యులు) ఉన్నారు?',
+        qEn: 'How many apostles did Jesus choose?',
+        optsTe: ['7 మంది', '10 మంది', '12 మంది', '24 మంది'],
+        optsEn: ['7', '10', '12', '24'],
+        ans: 2,
+        refTe: 'మార్కు 3:14',
+        refEn: 'Mark 3:14',
+        bookId: 41, ch: 3
+      },
+      {
+        qTe: '"యెహోవా యందు భయభక్తులు కలిగియుండుటయే జ్ఞానమునకు మూలము" అని ఏ పుస్తకంలో వ్రాయబడింది?',
+        qEn: 'Which book says "The fear of the Lord is the beginning of wisdom"?',
+        optsTe: ['సామెతలు', 'ప్రసంగి', 'యోబు', 'విలాపవాక్యములు'],
+        optsEn: ['Proverbs', 'Ecclesiastes', 'Job', 'Lamentations'],
+        ans: 0,
+        refTe: 'సామెతలు 9:10',
+        refEn: 'Proverbs 9:10',
+        bookId: 20, ch: 9
+      }
+    ];
+
+    const QUIZ_STATE = {
+      questions: [],
+      index: 0,
+      score: 0,
+      answered: false
+    };
+
+    function renderBibleQuizBestBadge() {
+      const pill = document.getElementById('home-quiz-best-pill');
+      if (!pill) return;
+      const best = parseInt(localStorage.getItem('tb_quiz_best') || '0', 10);
+      if (best > 0) {
+        pill.classList.remove('hidden');
+        pill.textContent = STATE.lang === 'en' ? `🏆 Best: ${best}/5` : `🏆 అత్యుత్తమం: ${best}/5`;
+      } else {
+        pill.classList.add('hidden');
+      }
+    }
+
+    function openBibleQuizModal() {
+      startBibleQuizSet(false);
+      openModal('modal-bible-quiz');
+    }
+
+    function startBibleQuizSet(shuffleRandom = true) {
+      const total = BIBLE_QUIZ_QUESTIONS.length;
+      if (!shuffleRandom) {
+        const now = new Date();
+        const daySeed = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 86400000);
+        const picked = [];
+        for (let i = 0; i < 5; i++) {
+          picked.push(BIBLE_QUIZ_QUESTIONS[(daySeed * 3 + i * 4) % total]);
+        }
+        QUIZ_STATE.questions = picked;
+      } else {
+        const pool = BIBLE_QUIZ_QUESTIONS.slice();
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [pool[i], pool[j]] = [pool[j], pool[i]];
+        }
+        QUIZ_STATE.questions = pool.slice(0, 5);
+      }
+      QUIZ_STATE.index = 0;
+      QUIZ_STATE.score = 0;
+      QUIZ_STATE.answered = false;
+      renderBibleQuizQuestion();
+    }
+
+    function renderBibleQuizQuestion() {
+      const body = document.getElementById('bible-quiz-body');
+      const prog = document.getElementById('bible-quiz-progress');
+      const scorePill = document.getElementById('bible-quiz-score-pill');
+      if (!body) return;
+      const isEn = STATE.lang === 'en';
+      const q = QUIZ_STATE.questions[QUIZ_STATE.index];
+      if (!q) {
+        renderBibleQuizResult();
+        return;
+      }
+      if (prog) prog.textContent = isEn ? `Question ${QUIZ_STATE.index + 1} of 5` : `ప్రశ్న ${QUIZ_STATE.index + 1} / 5`;
+      if (scorePill) scorePill.textContent = `${QUIZ_STATE.score} / 5`;
+
+      const qText = isEn ? q.qEn : q.qTe;
+      const opts = isEn ? q.optsEn : q.optsTe;
+      const letters = ['A', 'B', 'C', 'D'];
+
+      body.innerHTML = `
+        <div class="rounded-2xl bg-ivory dark:bg-navy-950 p-4 border border-slate-200 dark:border-slate-800">
+          <p class="font-teluguSerif text-base sm:text-lg font-bold text-navy-900 dark:text-white leading-relaxed">${escapeHtml(qText)}</p>
+        </div>
+        <div id="bible-quiz-options" class="space-y-2">
+          ${opts.map((opt, idx) => `
+            <button type="button" onclick="selectBibleQuizOption(${idx})" id="quiz-opt-${idx}" class="w-full text-left px-4 py-3 rounded-xl bg-white dark:bg-navy-950 border border-slate-300 dark:border-slate-700 hover:border-gold-500 text-sm font-semibold text-navy-900 dark:text-slate-100 transition flex items-center gap-3">
+              <span class="w-6 h-6 rounded-full bg-slate-100 dark:bg-navy-800 text-navy-900 dark:text-gold-400 text-xs font-bold flex items-center justify-center shrink-0">${letters[idx]}</span>
+              <span class="leading-snug">${escapeHtml(opt)}</span>
+            </button>
+          `).join('')}
+        </div>
+        <div id="bible-quiz-feedback" class="hidden rounded-xl p-3.5 border space-y-2"></div>
+      `;
+    }
+
+    function selectBibleQuizOption(selectedIdx) {
+      if (QUIZ_STATE.answered) return;
+      QUIZ_STATE.answered = true;
+      const q = QUIZ_STATE.questions[QUIZ_STATE.index];
+      const isEn = STATE.lang === 'en';
+      const isCorrect = selectedIdx === q.ans;
+      if (isCorrect) QUIZ_STATE.score += 1;
+
+      const scorePill = document.getElementById('bible-quiz-score-pill');
+      if (scorePill) scorePill.textContent = `${QUIZ_STATE.score} / 5`;
+
+      for (let i = 0; i < 4; i++) {
+        const btn = document.getElementById(`quiz-opt-${i}`);
+        if (!btn) continue;
+        btn.disabled = true;
+        if (i === q.ans) {
+          btn.className = 'w-full text-left px-4 py-3 rounded-xl bg-emerald-100 dark:bg-emerald-900/40 border-2 border-emerald-500 text-sm font-bold text-emerald-900 dark:text-emerald-200 flex items-center gap-3';
+        } else if (i === selectedIdx && !isCorrect) {
+          btn.className = 'w-full text-left px-4 py-3 rounded-xl bg-red-100 dark:bg-red-900/40 border-2 border-red-500 text-sm font-bold text-red-900 dark:text-red-200 flex items-center gap-3';
+        } else {
+          btn.className = 'w-full text-left px-4 py-3 rounded-xl bg-white dark:bg-navy-950 border border-slate-200 dark:border-slate-800 text-sm text-slate-400 flex items-center gap-3 opacity-60';
+        }
+      }
+
+      const fb = document.getElementById('bible-quiz-feedback');
+      if (fb) {
+        fb.classList.remove('hidden');
+        fb.className = isCorrect
+          ? 'rounded-xl p-3.5 border border-emerald-400/60 bg-emerald-100/60 dark:bg-emerald-900/20 space-y-2.5'
+          : 'rounded-xl p-3.5 border border-amber-400/60 bg-amber-100/60 dark:bg-amber-900/20 space-y-2.5';
+        const statusText = isCorrect
+          ? (isEn ? '✅ Correct!' : '✅ సరైన సమాధానం!')
+          : (isEn ? '💡 Good try! Here is the answer:' : '💡 పర్వాలేదు! సరైన సమాధానం:');
+        const refText = isEn ? q.refEn : q.refTe;
+        const nextLabel = QUIZ_STATE.index < 4
+          ? (isEn ? 'Next Question →' : 'తదుపరి ప్రశ్న →')
+          : (isEn ? 'See Results →' : 'ఫలితం చూడండి →');
+        fb.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-bold text-xs sm:text-sm text-navy-900 dark:text-white">${statusText}</span>
+            <button type="button" onclick="closeModal('modal-bible-quiz'); chooseChapterFromPicker(${q.bookId}, ${q.ch})" class="text-xs font-bold text-gold-600 dark:text-gold-400 hover:underline">📖 ${escapeHtml(refText)} →</button>
+          </div>
+          <button type="button" onclick="nextBibleQuizQuestion()" class="w-full py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 font-bold text-xs shadow">
+            ${nextLabel}
+          </button>
+        `;
+      }
+    }
+
+    function nextBibleQuizQuestion() {
+      QUIZ_STATE.index += 1;
+      QUIZ_STATE.answered = false;
+      if (QUIZ_STATE.index >= QUIZ_STATE.questions.length) {
+        renderBibleQuizResult();
+      } else {
+        renderBibleQuizQuestion();
+      }
+    }
+
+    function renderBibleQuizResult() {
+      const body = document.getElementById('bible-quiz-body');
+      const prog = document.getElementById('bible-quiz-progress');
+      if (!body) return;
+      const isEn = STATE.lang === 'en';
+      const score = QUIZ_STATE.score;
+      const prevBest = parseInt(localStorage.getItem('tb_quiz_best') || '0', 10);
+      const best = Math.max(prevBest, score);
+      safeStorageSet('tb_quiz_best', best);
+      renderBibleQuizBestBadge();
+
+      if (prog) prog.textContent = isEn ? 'Quiz Completed!' : 'క్విజ్ పూర్తయింది!';
+      const msg = score === 5
+        ? (isEn ? '🌟 Amazing! Perfect 5/5 score!' : '🌟 అద్భుతం! 5/5 పూర్తి మార్కులు సాధించారు!')
+        : score >= 3
+          ? (isEn ? '👏 Well done! Keep growing in God’s Word.' : '👏 చాలా బాగుంది! దేవుని వాక్యంలో మరింతగా ఎదగండి.')
+          : (isEn ? '📖 Great effort! Try another round to learn more.' : '📖 మంచి ప్రయత్నం! మరో సెట్ ఆడి మరిన్ని విషయాలు నేర్చుకోండి.');
+
+      body.innerHTML = `
+        <div class="text-center space-y-3 py-3">
+          <div class="text-4xl">${score >= 4 ? '🏆' : score >= 3 ? '🌟' : '📖'}</div>
+          <h4 class="font-teluguSerif text-2xl font-bold text-navy-900 dark:text-gold-400">${score} / 5</h4>
+          <p class="text-sm font-semibold text-slate-700 dark:text-slate-200 leading-relaxed">${msg}</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400">${isEn ? `Best Score: ${best}/5` : `అత్యుత్తమ స్కోర్: ${best}/5`}</p>
+          <div class="flex flex-col sm:flex-row gap-2 pt-2">
+            <button type="button" onclick="startBibleQuizSet(true)" class="flex-1 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-900 font-bold text-xs shadow">
+              🔄 ${isEn ? 'Play Another Set' : 'మరో సెట్ ఆడండి'}
+            </button>
+            <button type="button" onclick="closeModal('modal-bible-quiz')" class="flex-1 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-xs">
+              ✓ ${isEn ? 'Done' : 'పూర్తయింది'}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    ['modal-picker', 'modal-bookmark', 'modal-status-card', 'modal-dev-login', 'modal-reading-progress', 'modal-visual-study', 'modal-story-reader', 'modal-telugu-ocr', 'modal-bible-quiz'].forEach((id) => {
       const modal = document.getElementById(id);
       if (modal) {
         modal.addEventListener('click', (e) => {
@@ -8931,7 +9660,7 @@
         if ('speechSynthesis' in window && !document.getElementById('modal-story-reader').classList.contains('hidden')) {
           window.speechSynthesis.cancel();
         }
-        ['modal-picker', 'modal-bookmark', 'modal-status-card', 'modal-dev-login', 'modal-reading-progress', 'modal-visual-study', 'modal-story-reader', 'modal-telugu-ocr'].forEach(closeModal);
+        ['modal-picker', 'modal-bookmark', 'modal-status-card', 'modal-dev-login', 'modal-reading-progress', 'modal-visual-study', 'modal-story-reader', 'modal-telugu-ocr', 'modal-bible-quiz'].forEach(closeModal);
       } else if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.getAttribute('role') === 'button') {
         e.preventDefault();
         e.target.click();
