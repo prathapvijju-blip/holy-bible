@@ -323,6 +323,10 @@
         <button onclick="changeFontSize(2)" aria-label="అక్షర పరిమాణం పెంచు" title="అక్షర పరిమాణం పెంచు" class="px-1.5 sm:px-2.5 py-1.5 rounded-lg bg-navy-800 hover:bg-navy-700 text-xs sm:text-sm font-bold border border-white/10">
           A+
         </button>
+        <!-- Teachings Quick Access -->
+        <button onclick="switchTab('teachings')" id="btn-header-teachings" aria-label="బైబిలు బోధలు (Bible Teachings)" title="బైబిలు బోధలు (Bible Teachings)" class="px-2 sm:px-2.5 py-1.5 rounded-lg bg-navy-800 hover:bg-navy-700 text-xs sm:text-sm font-bold border border-white/10">
+          📚
+        </button>
         <!-- Language Toggle (Telugu / English) -->
         <button onclick="toggleEnglishLabels(STATE.lang !== 'en')" id="lang-btn" aria-label="Switch Language (Telugu / English)" title="Telugu / English" class="px-2 sm:px-2.5 py-1.5 rounded-lg bg-navy-800 hover:bg-navy-700 text-xs sm:text-sm font-bold border border-white/10">
           🌐 EN
@@ -442,80 +446,80 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
           <!-- Card 1: Creation -->
           <div role="button" tabindex="0" onclick="openStoryReader('creation')" class="cursor-pointer group rounded-2xl overflow-hidden bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-gold-500 transition">
-            <div class="relative h-24 sm:h-28 overflow-hidden bg-navy-900">
+            <div style="height: 96px;" class="relative overflow-hidden bg-navy-900">
               <img
                 src="./images/creation.jpg"
                 onerror="handleImgFallback(this)"
                 alt="దేవుడు లోకమును సృష్టించిన కథ"
+                style="object-position: center 22%;"
                 class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
               />
-              <span class="absolute bottom-2 left-2 text-xs font-bold px-2.5 py-1 rounded-lg bg-navy-950/85 text-gold-400" data-te="ఆదికాండము 1" data-en="Genesis 1">
+              <span class="absolute bottom-1.5 left-1.5 text-[11px] font-bold px-2 py-0.5 rounded-md bg-navy-950/85 text-gold-400" data-te="ఆదికాండము 1" data-en="Genesis 1">
                 ఆదికాండము 1
               </span>
             </div>
-            <div class="p-2.5 sm:p-3">
-              <h4 class="font-bold text-xs sm:text-sm text-navy-900 dark:text-white leading-relaxed" data-te="దేవుడు లోకమును సృష్టించిన కథ" data-en="How God Made the World">దేవుడు లోకమును సృష్టించిన కథ</h4>
-              <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-2 leading-relaxed" data-te="వెలుగు, చెట్లు, జంతువులు, మనుష్యుల సృష్టి" data-en="Light, nature, animals & people created">వెలుగు, చెట్లు, జంతువులు, మనుష్యుల సృష్టి</p>
+            <div class="p-2">
+              <h4 class="font-bold text-xs text-navy-900 dark:text-white leading-snug line-clamp-1" data-te="దేవుడు లోకమును సృష్టించిన కథ" data-en="How God Made the World">దేవుడు లోకమును సృష్టించిన కథ</h4>
             </div>
           </div>
 
           <!-- Card 2: Good Shepherd & Lost Sheep -->
           <div role="button" tabindex="0" onclick="openStoryReader('lost-sheep')" class="cursor-pointer group rounded-2xl overflow-hidden bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-gold-500 transition">
-            <div class="relative h-24 sm:h-28 overflow-hidden bg-emerald-950">
+            <div style="height: 96px;" class="relative overflow-hidden bg-emerald-950">
               <img
                 src="./images/shepherd.jpg"
                 onerror="handleImgFallback(this)"
                 alt="మంచి కాపరి & తప్పిపోయిన గొఱ్ఱెపిల్ల"
+                style="object-position: center 22%;"
                 class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
               />
-              <span class="absolute bottom-2 left-2 text-xs font-bold px-2.5 py-1 rounded-lg bg-navy-950/85 text-gold-400" data-te="కీర్తనలు 23 • లూకా 15" data-en="Psalms 23 • Luke 15">
+              <span class="absolute bottom-1.5 left-1.5 text-[11px] font-bold px-2 py-0.5 rounded-md bg-navy-950/85 text-gold-400" data-te="కీర్తనలు 23 • లూకా 15" data-en="Psalms 23 • Luke 15">
                 కీర్తనలు 23 • లూకా 15
               </span>
             </div>
-            <div class="p-2.5 sm:p-3">
-              <h4 class="font-bold text-xs sm:text-sm text-navy-900 dark:text-white leading-relaxed" data-te="మంచి కాపరి & తప్పిపోయిన గొఱ్ఱెపిల్ల" data-en="The Good Shepherd & Lost Sheep">మంచి కాపరి & తప్పిపోయిన గొఱ్ఱెపిల్ల</h4>
-              <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-2 leading-relaxed" data-te="తప్పిపోయిన గొఱ్ఱెపిల్లను వెతికిన కాపరి ప్రేమ" data-en="The shepherd who searched for one lost lamb">తప్పిపోయిన గొఱ్ఱెపిల్లను వెతికిన కాపరి ప్రేమ</p>
+            <div class="p-2">
+              <h4 class="font-bold text-xs text-navy-900 dark:text-white leading-snug line-clamp-1" data-te="మంచి కాపరి & తప్పిపోయిన గొఱ్ఱెపిల్ల" data-en="The Good Shepherd & Lost Sheep">మంచి కాపరి & తప్పిపోయిన గొఱ్ఱెపిల్ల</h4>
             </div>
           </div>
 
           <!-- Card 3: Jesus Blesses Little Children -->
           <div role="button" tabindex="0" onclick="openStoryReader('bless-children')" class="cursor-pointer group rounded-2xl overflow-hidden bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-gold-500 transition">
-            <div class="relative h-24 sm:h-28 overflow-hidden bg-red-950">
+            <div style="height: 96px;" class="relative overflow-hidden bg-red-950">
               <img
-                src="./images/sermon.jpg"
+                src="./images/story-bless-children.jpg"
                 onerror="handleImgFallback(this)"
                 alt="చిన్నపిల్లలను దీవించిన యేసయ్య"
+                style="object-position: center 15%;"
                 class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
               />
-              <span class="absolute bottom-2 left-2 text-xs font-bold px-2.5 py-1 rounded-lg bg-red-900/95 text-white" data-te="మార్కు 10:13-16" data-en="Mark 10:13-16">
+              <span class="absolute bottom-1.5 left-1.5 text-[11px] font-bold px-2 py-0.5 rounded-md bg-red-900/95 text-white" data-te="మార్కు 10:13-16" data-en="Mark 10:13-16">
                 మార్కు 10:13-16
               </span>
             </div>
-            <div class="p-2.5 sm:p-3">
-              <h4 class="font-bold text-xs sm:text-sm text-navy-900 dark:text-white leading-relaxed" data-te="చిన్నపిల్లలను దీవించిన యేసయ్య" data-en="Jesus Blesses the Children">చిన్నపిల్లలను దీవించిన యేసయ్య</h4>
-              <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-2 leading-relaxed" data-te="చిన్నపిల్లలను ప్రేమతో కౌగిలించుకున్న యేసు" data-en="Let the little children come to Me">చిన్నపిల్లలను ప్రేమతో కౌగిలించుకున్న యేసు</p>
+            <div class="p-2">
+              <h4 class="font-bold text-xs text-navy-900 dark:text-white leading-snug line-clamp-1" data-te="చిన్నపిల్లలను దీవించిన యేసయ్య" data-en="Jesus Blesses the Children">చిన్నపిల్లలను దీవించిన యేసయ్య</h4>
             </div>
           </div>
 
           <!-- Card 4: Five Loaves & Two Fish -->
           <div role="button" tabindex="0" onclick="openStoryReader('loaves')" class="cursor-pointer group rounded-2xl overflow-hidden bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-gold-500 transition">
-            <div class="relative h-24 sm:h-28 overflow-hidden bg-sky-950">
+            <div style="height: 96px;" class="relative overflow-hidden bg-sky-950">
               <img
-                src="./images/galilee.jpg"
+                src="./images/story-loaves.jpg"
                 onerror="handleImgFallback(this)"
                 alt="ఐదు రొట్టెలు, రెండు చిన్న చేపలు"
+                style="object-position: center 15%;"
                 class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
               />
-              <span class="absolute bottom-2 left-2 text-xs font-bold px-2.5 py-1 rounded-lg bg-navy-950/85 text-gold-400" data-te="యోహాను 6:1-14" data-en="John 6:1-14">
+              <span class="absolute bottom-1.5 left-1.5 text-[11px] font-bold px-2 py-0.5 rounded-md bg-navy-950/85 text-gold-400" data-te="యోహాను 6:1-14" data-en="John 6:1-14">
                 యోహాను 6:1-14
               </span>
             </div>
-            <div class="p-2.5 sm:p-3">
-              <h4 class="font-bold text-xs sm:text-sm text-navy-900 dark:text-white leading-relaxed" data-te="ఐదు రొట్టెలు, రెండు చిన్న చేపలు" data-en="Five Loaves & Two Fish">ఐదు రొట్టెలు, రెండు చిన్న చేపలు</h4>
-              <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-2 leading-relaxed" data-te="5,000 మందికి ఆహారమైన బాలుడి భోజనం" data-en="One boy’s lunch fed 5,000 people">5,000 మందికి ఆహారమైన బాలుడి భోజనం</p>
+            <div class="p-2">
+              <h4 class="font-bold text-xs text-navy-900 dark:text-white leading-snug line-clamp-1" data-te="ఐదు రొట్టెలు, రెండు చిన్న చేపలు" data-en="Five Loaves & Two Fish">ఐదు రొట్టెలు, రెండు చిన్న చేపలు</h4>
             </div>
           </div>
         </div>
@@ -549,6 +553,60 @@
         </div>
         <div class="w-10 h-10 shrink-0 rounded-2xl bg-gold-500/20 border border-gold-400/50 text-gold-400 flex items-center justify-center text-xl">
           🙏
+        </div>
+      </div>
+
+      <!-- Bible Teachings 4-Card Section (matches Kids Bible Stories layout) -->
+      <div class="space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-1">
+          <h3 class="font-bold text-sm sm:text-base text-navy-900 dark:text-gold-400" data-te="📚 బైబిలు బోధలు" data-en="📚 Bible Teachings">
+            📚 బైబిలు బోధలు
+          </h3>
+          <button onclick="switchTab('teachings')" data-te="📚 మరిన్ని బోధలు →" data-en="📚 More Teachings →" class="text-xs font-bold text-gold-600 dark:text-gold-400 hover:underline px-2 py-1 rounded-lg">
+            📚 మరిన్ని బోధలు →
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
+          <div role="button" tabindex="0" onclick="switchTab('teachings'); openTeachingDetail('gods-love')" class="cursor-pointer group rounded-2xl overflow-hidden bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-gold-500 transition">
+            <div style="height: 96px;" class="relative overflow-hidden bg-navy-900">
+              <img src="./images/teaching-love.jpg" onerror="handleImgFallback(this)" alt="దేవుని ప్రేమ" style="object-position: center 25%;" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+              <span class="absolute bottom-1.5 left-1.5 text-[11px] font-bold px-2 py-0.5 rounded-md bg-navy-950/85 text-gold-400" data-te="విశ్వాస పునాదులు" data-en="Foundations">విశ్వాస పునాదులు</span>
+            </div>
+            <div class="p-2">
+              <h4 class="font-bold text-xs text-navy-900 dark:text-white leading-snug line-clamp-1" data-te="దేవుడు నన్ను ప్రేమిస్తున్నాడా?" data-en="Does God Truly Love Me?">దేవుడు నన్ను ప్రేమిస్తున్నాడా?</h4>
+            </div>
+          </div>
+
+          <div role="button" tabindex="0" onclick="switchTab('teachings'); openTeachingDetail('how-to-pray')" class="cursor-pointer group rounded-2xl overflow-hidden bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-gold-500 transition">
+            <div style="height: 96px;" class="relative overflow-hidden bg-navy-900">
+              <img src="./images/teaching-prayer.jpg" onerror="handleImgFallback(this)" alt="ప్రార్థన ఎలా చేయాలి?" style="object-position: center 25%;" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+              <span class="absolute bottom-1.5 left-1.5 text-[11px] font-bold px-2 py-0.5 rounded-md bg-navy-950/85 text-gold-400" data-te="ఆత్మీయ జీవితం" data-en="Spiritual Life">ఆత్మీయ జీవితం</span>
+            </div>
+            <div class="p-2">
+              <h4 class="font-bold text-xs text-navy-900 dark:text-white leading-snug line-clamp-1" data-te="ప్రార్థన ఎలా చేయాలి?" data-en="How Should We Pray?">ప్రార్థన ఎలా చేయాలి?</h4>
+            </div>
+          </div>
+
+          <div role="button" tabindex="0" onclick="switchTab('teachings'); openTeachingDetail('christ-centered-marriage')" class="cursor-pointer group rounded-2xl overflow-hidden bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-gold-500 transition">
+            <div style="height: 96px;" class="relative overflow-hidden bg-navy-900">
+              <img src="./images/teaching-family.jpg" onerror="handleImgFallback(this)" alt="వివాహ జీవితం" style="object-position: center 15%;" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+              <span class="absolute bottom-1.5 left-1.5 text-[11px] font-bold px-2 py-0.5 rounded-md bg-navy-950/85 text-gold-400" data-te="కుటుంబం & వివాహం" data-en="Family & Marriage">కుటుంబం & వివాహం</span>
+            </div>
+            <div class="p-2">
+              <h4 class="font-bold text-xs text-navy-900 dark:text-white leading-snug line-clamp-1" data-te="క్రీస్తు కేంద్రమైన వివాహం" data-en="Christ-Centered Marriage">క్రీస్తు కేంద్రమైన వివాహం</h4>
+            </div>
+          </div>
+
+          <div role="button" tabindex="0" onclick="switchTab('teachings'); openTeachingDetail('overcoming-anxiety')" class="cursor-pointer group rounded-2xl overflow-hidden bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-gold-500 transition">
+            <div style="height: 96px;" class="relative overflow-hidden bg-emerald-950">
+              <img src="./images/teaching-peace.jpg" onerror="handleImgFallback(this)" alt="ఆందోళన & మనశ్శాంతి" style="object-position: center 25%;" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+              <span class="absolute bottom-1.5 left-1.5 text-[11px] font-bold px-2 py-0.5 rounded-md bg-navy-950/85 text-gold-400" data-te="మనశ్శాంతి & ఓదార్పు" data-en="Peace & Comfort">మనశ్శాంతి & ఓదార్పు</span>
+            </div>
+            <div class="p-2">
+              <h4 class="font-bold text-xs text-navy-900 dark:text-white leading-snug line-clamp-1" data-te="ఆందోళన & భయం నుండి శాంతి" data-en="Peace Over Anxiety & Fear">ఆందోళన & భయం నుండి శాంతి</h4>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -1049,6 +1107,62 @@
       </div>
     </section>
 
+    <!-- ==================== 7. BIBLE TEACHINGS & LIFE TOPICS HUB ==================== -->
+    <section id="view-teachings" class="hidden space-y-4 animate-fade">
+      <!-- Hub Screen -->
+      <div id="teachings-hub-screen" class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-teluguSerif text-xl sm:text-2xl font-bold text-navy-900 dark:text-gold-400" data-te="📚 బైబిలు బోధలు" data-en="📚 Bible Teachings">
+              📚 బైబిలు బోధలు
+            </h2>
+            <p class="text-xs text-slate-600 dark:text-slate-400" data-te="జీవిత ప్రశ్నలకు స్పష్టమైన బైబిల్ జవాబులు • 28 అంశాలు" data-en="Clear Bible answers to life’s questions • 28 Topics">
+              జీవిత ప్రశ్నలకు స్పష్టమైన బైబిల్ జవాబులు • 28 అంశాలు
+            </p>
+          </div>
+          <button onclick="toggleSavedTeachingsFilter()" id="teachings-saved-pill" class="px-3 py-1.5 rounded-full bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-xs font-bold flex items-center gap-1 shrink-0">
+            🔖 <span data-te="సేవ్ చేసినవి" data-en="Saved">సేవ్ చేసినవి</span> (<span id="saved-teachings-count">0</span>)
+          </button>
+        </div>
+
+        <input
+          type="text"
+          id="teachings-search-input"
+          oninput="renderTeachingsGrid()"
+          placeholder="బోధలను వెతకండి (ఉదా: ప్రేమ, ప్రార్థన, వివాహం, anxiety)..."
+          data-placeholder-te="బోధలను వెతకండి (ఉదా: ప్రేమ, ప్రార్థన, వివాహం, anxiety)..."
+          data-placeholder-en="Search teachings (e.g., love, prayer, marriage, anxiety)..."
+          class="w-full px-4 py-3 rounded-2xl bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 focus:outline-none focus:border-gold-500 text-sm"
+        />
+
+        <div id="teachings-categories-bar" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+        <div id="teachings-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </div>
+
+      <!-- Detail Screen -->
+      <div id="teachings-detail-screen" class="hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <button onclick="backFromTeachingDetail()" class="px-3.5 py-2 rounded-xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 font-bold text-xs">
+            ← <span data-te="అన్ని బోధలు" data-en="All Teachings">అన్ని బోధలు</span>
+          </button>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button onclick="toggleSaveTeaching(STATE.activeTeachingId)" id="teaching-detail-save-btn" class="px-3 py-2 rounded-xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 font-bold text-xs">
+              🔖 సేవ్
+            </button>
+            <div class="flex rounded-xl bg-slate-100 dark:bg-navy-950 p-1 text-xs font-bold">
+              <button onclick="setTeachingLang('te')" id="teaching-lang-te" class="px-2 py-1 rounded-lg bg-navy-900 text-white">తెలుగు</button>
+              <button onclick="setTeachingLang('en')" id="teaching-lang-en" class="px-2 py-1 rounded-lg text-slate-600 dark:text-slate-300">EN</button>
+            </div>
+            <button onclick="shareCurrentTeaching()" class="px-3 py-2 rounded-xl bg-navy-900 text-gold-400 font-bold text-xs">
+              📤 <span data-te="షేర్" data-en="Share">షేర్</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="teaching-detail-content" class="space-y-4"></div>
+      </div>
+    </section>
+
   </main>
 
   <!-- ==================== MULTI-VERSE FLOATING ACTION BAR ==================== -->
@@ -1304,7 +1418,7 @@
   <div id="modal-story-reader" class="fixed inset-0 z-50 bg-black/60 hidden items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white dark:bg-navy-900 w-full max-w-xl rounded-t-3xl sm:rounded-3xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="relative h-48 sm:h-56 bg-navy-900 shrink-0">
-        <img id="story-reader-img" src="./images/creation.jpg" alt="" onerror="handleImgFallback(this)" class="w-full h-full object-cover transition-opacity duration-200" />
+        <img id="story-reader-img" src="./images/creation.jpg" alt="" onerror="handleImgFallback(this)" style="object-position: center 20%;" class="w-full h-full object-cover transition-opacity duration-200" />
         <div class="absolute inset-0 bg-gradient-to-t from-navy-950 via-navy-950/40 to-transparent"></div>
         <span id="story-scene-badge" class="absolute top-3 left-3 text-[11px] font-bold px-2.5 py-1 rounded-full bg-navy-950/80 text-gold-400 border border-gold-500/40">1 / 5</span>
         <button onclick="closeStoryModal()" aria-label="Close" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/55 text-white font-bold">✕</button>
@@ -1794,6 +1908,7 @@
       renderDailyReminderUI();
       STATE.prayerLang = STATE.lang === 'en' ? 'en' : 'te';
       initDailyPrayersModule();
+      if (typeof initTeachingsModule === 'function') initTeachingsModule();
       const prayerDetailEl = document.getElementById('prayer-screen-detail');
       const prayerTopicsEl = document.getElementById('prayer-screen-topics');
       if (prayerDetailEl && !prayerDetailEl.classList.contains('hidden') && STATE.activePrayerId) {
@@ -1821,7 +1936,7 @@
       updateAudioAutoNextUI();
       applyDevModeVisibility();
       startLiveClock();
-      const validTabs = ['home', 'bible', 'prayers', 'search', 'bookmarks', 'settings'];
+      const validTabs = ['home', 'bible', 'prayers', 'teachings', 'search', 'bookmarks', 'settings'];
       const rawHash = location.hash ? location.hash.slice(1) : '';
       const bibleDeep = parseBibleHash(rawHash);
       if (bibleDeep) {
@@ -2087,7 +2202,7 @@
     }
 
     // ==================== NAVIGATION ====================
-    const VALID_TABS = ['home', 'bible', 'prayers', 'search', 'bookmarks', 'settings'];
+    const VALID_TABS = ['home', 'bible', 'prayers', 'teachings', 'search', 'bookmarks', 'settings'];
     let isPopstateNav = false;
     let currentActiveTab = 'home';
     const tabNavStack = [];
@@ -2102,17 +2217,33 @@
       currentActiveTab = tabName;
 
       if (tabName !== 'prayers' && typeof stopPrayerAudio === 'function') stopPrayerAudio();
+      if (tabName !== 'teachings' && typeof stopTeachingAudio === 'function') stopTeachingAudio();
       VALID_TABS.forEach((t) => {
-        document.getElementById(`view-${t}`).classList.add('hidden');
+        const viewEl = document.getElementById(`view-${t}`);
+        if (viewEl) viewEl.classList.add('hidden');
         const navBtn = document.getElementById(`nav-${t}`);
-        navBtn.classList.remove('text-navy-900', 'dark:text-gold-400', 'font-bold');
-        navBtn.classList.add('text-slate-500', 'dark:text-slate-400', 'font-medium');
+        if (navBtn) {
+          navBtn.classList.remove('text-navy-900', 'dark:text-gold-400', 'font-bold');
+          navBtn.classList.add('text-slate-500', 'dark:text-slate-400', 'font-medium');
+        }
       });
 
-      document.getElementById(`view-${tabName}`).classList.remove('hidden');
+      const activeView = document.getElementById(`view-${tabName}`);
+      if (activeView) activeView.classList.remove('hidden');
       const activeBtn = document.getElementById(`nav-${tabName}`);
-      activeBtn.classList.remove('text-slate-500', 'dark:text-slate-400', 'font-medium');
-      activeBtn.classList.add('text-navy-900', 'dark:text-gold-400', 'font-bold');
+      if (activeBtn) {
+        activeBtn.classList.remove('text-slate-500', 'dark:text-slate-400', 'font-medium');
+        activeBtn.classList.add('text-navy-900', 'dark:text-gold-400', 'font-bold');
+      }
+      const headerTeachBtn = document.getElementById('btn-header-teachings');
+      if (headerTeachBtn) {
+        headerTeachBtn.className = tabName === 'teachings'
+          ? 'px-2 sm:px-2.5 py-1.5 rounded-lg bg-gold-500 text-navy-900 text-xs sm:text-sm font-bold shadow'
+          : 'px-2 sm:px-2.5 py-1.5 rounded-lg bg-navy-800 hover:bg-navy-700 text-xs sm:text-sm font-bold border border-white/10';
+      }
+      if (tabName === 'teachings' && typeof initTeachingsModule === 'function') {
+        initTeachingsModule();
+      }
 
       safeStorageSet('tb_active_tab', tabName);
       if (!isPopstateNav && !fromBackNav && history && history.pushState && location.hash !== `#${tabName}`) {
@@ -2770,6 +2901,9 @@
     function stopChapterAudio(fromOther = false) {
       if (!fromOther && typeof stopPrayerAudio === 'function' && isPrayerAudioPlaying) {
         stopPrayerAudio(true);
+      }
+      if (!fromOther && typeof stopTeachingAudio === 'function' && isTeachingAudioPlaying) {
+        stopTeachingAudio(true);
       }
       isAudioPlaying = false;
       isAudioPaused = false;
@@ -5018,6 +5152,7 @@
       renderDailyReminderUI();
       STATE.prayerLang = STATE.lang === 'en' ? 'en' : 'te';
       initDailyPrayersModule();
+      if (typeof initTeachingsModule === 'function') initTeachingsModule();
       const prayerDetailEl = document.getElementById('prayer-screen-detail');
       const prayerTopicsEl = document.getElementById('prayer-screen-topics');
       if (prayerDetailEl && !prayerDetailEl.classList.contains('hidden') && STATE.activePrayerId) {
@@ -6029,6 +6164,9 @@
       if (!fromOther && typeof stopChapterAudio === 'function' && isAudioPlaying) {
         stopChapterAudio(true);
       }
+      if (!fromOther && typeof stopTeachingAudio === 'function' && isTeachingAudioPlaying) {
+        stopTeachingAudio(true);
+      }
       isPrayerAudioPlaying = false;
       isPrayerAudioPaused = false;
       prayerAudioToken += 1;
@@ -6485,6 +6623,1222 @@
       event.target.value = '';
     }
 
+
+    // ==================== BIBLE TEACHINGS & LIFE TOPICS HUB ====================
+    const TEACHINGS_CATEGORIES = [
+      { id: 'all', icon: '📚', te: 'అన్ని బోధలు', en: 'All Topics' },
+      { id: 'foundations', icon: '✝️', te: 'విశ్వాస పునాదులు', en: 'Foundations of Faith' },
+      { id: 'spiritual-life', icon: '🕊️', te: 'ఆత్మీయ జీవితం', en: 'Spiritual Life & Prayer' },
+      { id: 'family-life', icon: '🏡', te: 'కుటుంబం & వివాహం', en: 'Family & Marriage' },
+      { id: 'peace-healing', icon: '💛', te: 'మనశ్శాంతి & ఓదార్పు', en: 'Peace & Comfort' },
+      { id: 'teens-youth', icon: '🧑‍🎓', te: 'టీనేజర్లు, యౌవనులు', en: 'Teens & Youth' },
+      { id: 'science-bible', icon: '🔬', te: 'విజ్ఞాన శాస్త్రం, బైబిలు', en: 'Science & Bible' },
+      { id: 'history-bible', icon: '📜', te: 'చరిత్ర, బైబిలు', en: 'History & Bible' },
+      { id: 'verses-explained', icon: '💬', te: 'వచనాల వివరణ', en: 'Verses Explained' },
+      { id: 'work-wisdom', icon: '💼', te: 'పని, డబ్బు & జ్ఞానం', en: 'Work, Money & Wisdom' },
+      { id: 'hope-eternity', icon: '🌅', te: 'నిరీక్షణ & వాగ్దానములు', en: 'Hope & Eternity' }
+    ];
+
+    const BIBLE_TEACHINGS_DATA = [
+      {
+        id: 'gods-love',
+        category: 'foundations',
+        icon: '❤️',
+        questionTe: 'దేవుడు నన్ను నిజంగా ప్రేమిస్తున్నాడా? బైబిల్ ఏమి చెబుతోంది?',
+        questionEn: 'Does God truly love me? What does the Bible say?',
+        summaryTe: 'దేవుని ప్రేమ షరతులు లేనిది; మన పాపముల నుండి మనలను రక్షించుటకు ఆయన తన కుమారుని అనుగ్రహించెను.',
+        summaryEn: 'God’s love is unconditional—He gave His only Son so we could have eternal life.',
+        points: [
+          {
+            headingTe: '1. దేవుని స్వభావమే ప్రేమ',
+            headingEn: '1. God’s Very Nature is Love',
+            explanationTe: 'దేవుడు కేవలము ప్రేమ చూపించువాడు మాత్రమే కాదు, ఆయనే ప్రేమస్వరూపి. మన బలహీనతలను ఎరిగియుండి కూడా ఆయన మనలను నిత్యప్రేమతో ప్రేమిస్తున్నాడు.',
+            explanationEn: 'God does not merely show love; He is love itself, caring for us with an everlasting love.',
+            verses: [{ bookId: 62, ch: 4, v: 8, refTe: '1 యోహాను 4:8' }, { bookId: 24, ch: 31, v: 3, refTe: 'యిర్మీయా 31:3' }]
+          },
+          {
+            headingTe: '2. సిలువపై రుజువైన ప్రేమ',
+            headingEn: '2. Love Proven on the Cross',
+            explanationTe: 'మనము ఇంకను పాపులమై యుండగానే క్రీస్తు మన కొరకు చనిపోవుట ద్వారా దేవుడు తన ప్రేమను స్పష్టముగా రుజువు పరిచెను.',
+            explanationEn: 'While we were still sinners, Christ died for us, proving God’s sacrificial love.',
+            verses: [{ bookId: 43, ch: 3, v: 16, refTe: 'యోహాను 3:16' }, { bookId: 45, ch: 5, v: 8, refTe: 'రోమీయులకు 5:8' }]
+          },
+          {
+            headingTe: '3. ఏదీ మనలను ఆయన ప్రేమ నుండి ఎడబాపలేదు',
+            headingEn: '3. Nothing Can Separate Us from His Love',
+            explanationTe: 'శ్రమయైనా, బాధయైనా, మరణమైనా క్రీస్తు యేసునందలి దేవుని ప్రేమ నుండి మనలను ఎన్నటికీ వేరు చేయలేదు.',
+            explanationEn: 'Neither hardship, fear, nor anything in creation can separate us from God’s love in Christ.',
+            verses: [{ bookId: 45, ch: 8, v: 38, refTe: 'రోమీయులకు 8:38-39' }]
+          }
+        ],
+        actionStepTe: 'ఈరోజు ప్రార్థనలో "ప్రభువా, నీ అపారమైన ప్రేమను నేను విశ్వసిస్తున్నాను" అని కృతజ్ఞతలు చెప్పండి.',
+        actionStepEn: 'Pause today and thank God personally for His unconditional love in Christ.',
+        prayerTe: 'ప్రేమగల తండ్రీ, నా బలహీనతలను ఎరిగియుండి కూడా నన్ను ప్రేమించి యేసు క్రీస్తు ద్వారా రక్షణ అనుగ్రహించినందుకు వందనములు. ఆమేన్.',
+        prayerEn: 'Loving Father, thank You for loving me unconditionally and sending Jesus to save me. Amen.'
+      },
+      {
+        id: 'salvation-jesus',
+        category: 'foundations',
+        icon: '✝️',
+        questionTe: 'రక్షణ మరియు పాపక్షమాపణ ఎలా పొందాలి?',
+        questionEn: 'How can a person receive salvation and forgiveness of sins?',
+        summaryTe: 'మన స్వంత క్రియల వలన కాదు, యేసు క్రీస్తు నందు విశ్వాసముంచుట ద్వారా దేవుని కృప వలన రక్షణ కలుగును.',
+        summaryEn: 'Salvation is a free gift of God’s grace received through faith in Jesus Christ.',
+        points: [
+          {
+            headingTe: '1. అందరూ పాపము చేసి దేవుని మహిమను కోల్పోయిరి',
+            headingEn: '1. All Have Sinned and Need a Savior',
+            explanationTe: 'మానవులందరూ పాపము వలన దేవునికి దూరమైరి; మన స్వంత మంచి క్రియలు పాపపు రుణమును తీర్చలేవు.',
+            explanationEn: 'Every human being has fallen short of God’s standard and cannot earn heaven by good deeds alone.',
+            verses: [{ bookId: 45, ch: 3, v: 23, refTe: 'రోమీయులకు 3:23' }, { bookId: 45, ch: 6, v: 23, refTe: 'రోమీయులకు 6:23' }]
+          },
+          {
+            headingTe: '2. యేసు క్రీస్తు ఒక్కడే మార్గము',
+            headingEn: '2. Jesus Christ is the Only Way',
+            explanationTe: 'యేసు క్రీస్తు మన పాపముల కొరకు సిలువపై రక్తము కార్చి మరణించి, మూడవ దినమున తిరిగి లేచెను.',
+            explanationEn: 'Jesus paid the full penalty for our sins on the cross and rose victorious over death.',
+            verses: [{ bookId: 43, ch: 14, v: 6, refTe: 'యోహాను 14:6' }, { bookId: 44, ch: 4, v: 12, refTe: 'అపొస్తలుల కార్యములు 4:12' }]
+          },
+          {
+            headingTe: '3. విశ్వాసముతో అంగీకరించుట',
+            headingEn: '3. Receiving Salvation by Faith',
+            explanationTe: 'పశ్చాత్తాపముతో యేసు ప్రభువును హృదయములో అంగీకరించు ప్రతివారికి నిత్యజీవము ఉచితముగా అనుగ్రహించబడును.',
+            explanationEn: 'Whoever repents and trusts in Jesus as Lord receives forgiveness and eternal life.',
+            verses: [{ bookId: 49, ch: 2, v: 8, refTe: 'ఎఫెసీయులకు 2:8-9' }, { bookId: 45, ch: 10, v: 9, refTe: 'రోమీయులకు 10:9' }]
+          }
+        ],
+        actionStepTe: 'మీ పాపములను ఒప్పుకొని, యేసు క్రీస్తును మీ వ్యక్తిగత రక్షకునిగా హృదయపూర్వకముగా ఆహ్వానించండి.',
+        actionStepEn: 'Confess your sins honestly and invite Jesus Christ to be Lord and Savior of your life.',
+        prayerTe: 'ప్రభువైన యేసయ్యా, నా పాపములను క్షమించి, నా హృదయములోనికి రండి. మిమ్మును నా రక్షకునిగా అంగీకరిస్తున్నాను. ఆమేన్.',
+        prayerEn: 'Lord Jesus, forgive my sins, cleanse my heart, and be my Lord and Savior forever. Amen.'
+      },
+      {
+        id: 'holy-spirit',
+        category: 'foundations',
+        icon: '🔥',
+        questionTe: 'పరిశుద్ధాత్మ ఎవరు? విశ్వాసి జీవితములో ఆయన పాత్ర ఏమిటి?',
+        questionEn: 'Who is the Holy Spirit and how does He help believers?',
+        summaryTe: 'పరిశుద్ధాత్మ దేవుడు మనకు ఆదరణకర్తగా, సత్యములో నడిపించు బోధకునిగా నిత్యము మనతో నివసించును.',
+        summaryEn: 'The Holy Spirit is God’s indwelling Comforter, Teacher, and source of spiritual strength.',
+        points: [
+          {
+            headingTe: '1. ఆదరణకర్త మరియు సహాయకుడు',
+            headingEn: '1. Our Comforter and Advocate',
+            explanationTe: 'యేసు ప్రభువు పరలోకమునకు ఆరోహణమగుటకు ముందు మనలను అనాథలుగా విడిచిపెట్టక పరిశుద్ధాత్మను పంపెదనని వాగ్దానమిచ్చెను.',
+            explanationEn: 'Jesus promised the Holy Spirit to remain with believers forever as our Helper and Comforter.',
+            verses: [{ bookId: 43, ch: 14, v: 16, refTe: 'యోహాను 14:16' }, { bookId: 43, ch: 14, v: 26, refTe: 'యోహాను 14:26' }]
+          },
+          {
+            headingTe: '2. సాక్ష్యమిచ్చుటకు శక్తినిచ్చును',
+            headingEn: '2. Power for Daily Witness',
+            explanationTe: 'పరిశుద్ధాత్మ మనపైకి వచ్చినప్పుడు భయము తొలగి, క్రీస్తు కొరకు ధైర్యముగా జీవించు శక్తి లభించును.',
+            explanationEn: 'The Spirit empowers believers with boldness and strength to live for Christ.',
+            verses: [{ bookId: 44, ch: 1, v: 8, refTe: 'అపొస్తలుల కార్యములు 1:8' }]
+          },
+          {
+            headingTe: '3. ఆత్మఫలమును ఫలింపజేయును',
+            headingEn: '3. Producing Christlike Character',
+            explanationTe: 'ప్రేమ, ఆనందము, సమాధానము, దీర్ఘశాంతము అను ఆత్మఫలములు పరిశుద్ధాత్మ ద్వారా మనలో వృద్ధి చెందును.',
+            explanationEn: 'He transforms our character from the inside out with love, joy, peace, and self-control.',
+            verses: [{ bookId: 48, ch: 5, v: 22, refTe: 'గలతీయులకు 5:22-23' }]
+          }
+        ],
+        actionStepTe: 'ప్రతిరోజూ బైబిల్ చదువుటకు ముందు "పరిశుద్ధాత్ముడా, ఈ వాక్యమును నాకు బోధించండి" అని ప్రార్థించండి.',
+        actionStepEn: 'Before reading Scripture today, ask the Holy Spirit to open your spiritual understanding.',
+        prayerTe: 'పరిశుద్ధాత్మ దేవా, నా హృదయములో నివసించి, సత్యమార్గములో నన్ను నడిపించి, ఆత్మఫలములతో నింపండి. ఆమేన్.',
+        prayerEn: 'Holy Spirit, fill my heart, teach me God’s truth, and produce Your fruit in my life. Amen.'
+      },
+      {
+        id: 'power-of-bible',
+        category: 'foundations',
+        icon: '📖',
+        questionTe: 'ప్రతిరోజూ బైబిల్ ఎందుకు చదవాలి? దాని శక్తి ఏమిటి?',
+        questionEn: 'Why should we read the Bible daily? What is its power?',
+        summaryTe: 'దేవుని వాక్యము సజీవమైనది; అది మన జీవిత మార్గమునకు వెలుగును, ఆత్మకు పోషణను ఇచ్చును.',
+        summaryEn: 'God’s Word is living and active—it lights our path and nourishes our soul.',
+        points: [
+          {
+            headingTe: '1. దైవావేశము వలన కలిగిన లేఖనములు',
+            headingEn: '1. Inspired by God for Our Guidance',
+            explanationTe: 'ప్రతి లేఖనము దేవుని ఆత్మ వలన కలిగినదై ఉపదేశించుటకును, తప్పు దిద్దుటకును, నీతియందు శిక్ష చేయుటకును ప్రయోజనకరమై యున్నది.',
+            explanationEn: 'Scripture is God-breathed and equips us thoroughly for every good work.',
+            verses: [{ bookId: 55, ch: 3, v: 16, refTe: '2 తిమోతికి 3:16-17' }]
+          },
+          {
+            headingTe: '2. పాదములకు దీపము, త్రోవకు వెలుగు',
+            headingEn: '2. A Lamp to Our Feet',
+            explanationTe: 'చీకటి లోకములో తప్పుడు నిర్ణయములు తీసుకొనకుండా దేవుని వాక్యము మనకు స్పష్టమైన వెలుగును చూపును.',
+            explanationEn: 'God’s Word illuminates our daily choices so we do not stumble in spiritual darkness.',
+            verses: [{ bookId: 19, ch: 119, v: 105, refTe: 'కీర్తనలు 119:105' }, { bookId: 19, ch: 119, v: 11, refTe: 'కీర్తనలు 119:11' }]
+          }
+        ],
+        actionStepTe: 'రోజుకు కనీసం ఒక అధ్యాయము చదివి, అందులో మీకు నచ్చిన ఒక వాక్యమును బుక్‌మార్క్ చేయండి.',
+        actionStepEn: 'Read at least one chapter today and bookmark one verse that speaks to your heart.',
+        prayerTe: 'తండ్రీ, నీ వాక్యము పట్ల నాకు ఆకలిదప్పులు కలిగించి, ప్రతిరోజూ నీ స్వరమును విను కృపను అనుగ్రహించండి. ఆమేన్.',
+        prayerEn: 'Father, give me a hunger for Your Word so I may hear Your voice every single day. Amen.'
+      },
+      {
+        id: 'how-to-pray',
+        category: 'spiritual-life',
+        icon: '🙏',
+        questionTe: 'దేవునికి ఇష్టమైన రీతిలో ప్రార్థన ఎలా చేయాలి?',
+        questionEn: 'How should we pray in a way that pleases God?',
+        summaryTe: 'ప్రార్థన అనగా పరలోకపు తండ్రితో హృదయపూర్వకముగా మాట్లాడుట; విశ్వాసముతో, కృతజ్ఞతతో ప్రార్థించాలి.',
+        summaryEn: 'Prayer is honest conversation with our Heavenly Father—marked by faith, humility, and gratitude.',
+        points: [
+          {
+            headingTe: '1. ఆడంబరము లేకుండా హృదయపూర్వకముగా',
+            headingEn: '1. Sincerely from the Heart, Not for Show',
+            explanationTe: 'ప్రజలకు కనబడవలెనని కాదు, రహస్యమందు చూచు తండ్రికి మన హృదయమును కుమ్మరించాలి.',
+            explanationEn: 'Jesus taught us to pray privately and sincerely rather than using empty repetition.',
+            verses: [{ bookId: 40, ch: 6, v: 6, refTe: 'మత్తయి 6:6-7' }]
+          },
+          {
+            headingTe: '2. కృతజ్ఞతతో కూడిన విజ్ఞాపన',
+            headingEn: '2. Bringing Requests with Thanksgiving',
+            explanationTe: 'దేనిని గూర్చియు చింతపడక, ప్రతి విషయములో ప్రార్థన విజ్ఞాపనముల చేత కృతజ్ఞతాపూర్వకముగా మన మనవులను దేవునికి తెలియజేయాలి.',
+            explanationEn: 'Present every worry to God with a thankful heart, trusting His wise answer.',
+            verses: [{ bookId: 50, ch: 4, v: 6, refTe: 'ఫిలిప్పీయులకు 4:6' }, { bookId: 62, ch: 5, v: 14, refTe: '1 యోహాను 5:14' }]
+          }
+        ],
+        actionStepTe: 'స్తుతి (Adoration), క్షమాపణ (Confession), కృతజ్ఞత (Thanksgiving), విజ్ఞాపన (Supplication) అను 4 అంశములతో నేడు 5 నిమిషాలు ప్రార్థించండి.',
+        actionStepEn: 'Spend 5 minutes praying through Praise, Confession, Thanksgiving, and Requests today.',
+        prayerTe: 'ప్రభువా, శిష్యులకు నేర్పినట్లుగా నాకును విశ్వాసముతో, నీ చిత్తానుసారముగా ప్రార్థించుట నేర్పించండి. ఆమేన్.',
+        prayerEn: 'Lord, teach me to pray with faith, humility, and alignment with Your perfect will. Amen.'
+      },
+      {
+        id: 'forgiving-others',
+        category: 'spiritual-life',
+        icon: '🕊️',
+        questionTe: 'మనలను బాధపెట్టిన వారిని క్షమించటం ఎందుకు అవసరం?',
+        questionEn: 'Why must we forgive those who hurt us?',
+        summaryTe: 'క్రీస్తు మన పాపములను క్షమించినట్లుగా ఇతరులను క్షమించుట ద్వారా మన హృదయములో చేదుభావము తొలగి శాంతి కలుగును.',
+        summaryEn: 'Forgiving others frees our heart from bitterness and reflects the mercy Christ showed us.',
+        points: [
+          {
+            headingTe: '1. క్రీస్తు క్షమించినట్లు క్షమించుట',
+            headingEn: '1. Forgiving Just as Christ Forgave Us',
+            explanationTe: 'ఒకని యెడల ఒకడు దయగలిగి కరుణాహృదయులై క్రీస్తునందు దేవుడు మిమ్మును క్షమించిన ప్రకారము మీరును ఒకరినొకరు క్షమించుడి.',
+            explanationEn: 'We forgive not because the other person deserves it, but because God forgave us in Christ.',
+            verses: [{ bookId: 49, ch: 4, v: 32, refTe: 'ఎఫెసీయులకు 4:32' }, { bookId: 51, ch: 3, v: 13, refTe: 'కొలొస్సయులకు 3:13' }]
+          },
+          {
+            headingTe: '2. క్షమాపణ మన ఆత్మకు విడుదల',
+            headingEn: '2. Forgiveness Releases Our Own Soul',
+            explanationTe: 'కోపమును, పగను మనస్సులో ఉంచుకొనుట వలన మన సమాధానమే నశించును; క్షమించుట ద్వారా దేవుని ఆశీర్వాదము పొందుదుము.',
+            explanationEn: 'Holding onto resentment harms our own spiritual peace and blocks fellowship with God.',
+            verses: [{ bookId: 41, ch: 11, v: 25, refTe: 'మార్కు 11:25' }]
+          }
+        ],
+        actionStepTe: 'మిమ్మును బాధపెట్టిన ఒక వ్యక్తి పేరును దేవుని సన్నిధిలో ఉంచి, వారిని క్షమించి ఆశీర్వదించమని ప్రార్థించండి.',
+        actionStepEn: 'Name one person who hurt you in prayer today and ask God to bless them as you release the offense.',
+        prayerTe: 'తండ్రీ, నా స్వశక్తితో క్షమించలేని వారిని నీ కృపతో హృదయపూర్వకముగా క్షమించుటకు నాకు బలము దయచేయండి. ఆమేన్.',
+        prayerEn: 'Father, grant me Your grace to forgive from my heart everyone who has wounded me. Amen.'
+      },
+      {
+        id: 'walking-by-faith',
+        category: 'spiritual-life',
+        icon: '⛰️',
+        questionTe: 'కష్టసమయములలో విశ్వాసముతో ఎలా నిలబడాలి?',
+        questionEn: 'How can we stand strong in faith during hard trials?',
+        summaryTe: 'విశ్వాసము అనగా నిరీక్షింపబడు వాటి యొక్క నిజస్వరూపము; శ్రమలు మన విశ్వాసమును బంగారమువలె శుద్ధి చేయును.',
+        summaryEn: 'Faith trusts God’s unseen promises; trials refine our faith like pure gold.',
+        points: [
+          {
+            headingTe: '1. కంటిచూపు వలన కాక విశ్వాసము వలన నడుచుట',
+            headingEn: '1. Walking by Faith, Not by Sight',
+            explanationTe: 'కనిపించు పరిస్థితులు ప్రతికూలముగా ఉన్నప్పటికీ, దేవుని వాగ్దానములు ఎన్నటికీ తప్పిపోవని నమ్ముటయే విశ్వాసము.',
+            explanationEn: 'True faith anchors itself in God’s unchanging character rather than temporary circumstances.',
+            verses: [{ bookId: 58, ch: 11, v: 1, refTe: 'హెబ్రీయులకు 11:1' }, { bookId: 47, ch: 5, v: 7, refTe: '2 కొరింథీయులకు 5:7' }]
+          },
+          {
+            headingTe: '2. శ్రమల ద్వారా ఓర్పు కలుగును',
+            headingEn: '2. Trials Produce Perseverance',
+            explanationTe: 'విశ్వాసమునకు కలుగు పరీక్ష ఓర్పును పుట్టించునని ఎరిగి శ్రమలలో కూడా ఆనందించాలి.',
+            explanationEn: 'Testing of our faith develops endurance and spiritual maturity.',
+            verses: [{ bookId: 59, ch: 1, v: 2, refTe: 'యాకోబు 1:2-4' }]
+          }
+        ],
+        actionStepTe: 'మీరు ఎదుర్కొంటున్న ఒక సమస్య పక్కన దేవుని వాగ్దాన వాక్యమును వ్రాసి ప్రతిరోజూ చదవండి.',
+        actionStepEn: 'Write down one Scripture promise next to a current challenge and declare it in prayer.',
+        prayerTe: 'యేసయ్యా, నా కంటికి కనిపించు భయముల కంటే నీ వాగ్దానములను ఎక్కువగా నమ్ము స్థిరమైన విశ్వాసమును నాకు అనుగ్రహించండి. ఆమేన్.',
+        prayerEn: 'Jesus, strengthen my faith to trust Your promises above everything my eyes see. Amen.'
+      },
+      {
+        id: 'overcoming-temptation',
+        category: 'spiritual-life',
+        icon: '🛡️',
+        questionTe: 'పాపపు శోధనలను ఎలా జయించాలి?',
+        questionEn: 'How can a believer overcome temptation?',
+        summaryTe: 'శోధన కలిగినప్పుడు దేవుడు తప్పించుకొను మార్గమును సిద్ధపరచును; వాక్యము మరియు ప్రార్థన ద్వారా విజయము పొందగలము.',
+        summaryEn: 'God always provides a way of escape; Scripture and watchful prayer bring victory.',
+        points: [
+          {
+            headingTe: '1. దేవుడు తప్పించుకొను మార్గము కలుగజేయును',
+            headingEn: '1. God Provides a Way of Escape',
+            explanationTe: 'సాధారణముగా మనుష్యులకు కలుగు శోధన తప్ప మరి ఏదియు మీకు సంభవింపలేదు; శోధనతో పాటు తప్పించుకొను మార్గమును దేవుడు కలుగజేయును.',
+            explanationEn: 'No temptation is irresistible when we look for the escape route God provides.',
+            verses: [{ bookId: 46, ch: 10, v: 13, refTe: '1 కొరింథీయులకు 10:13' }]
+          },
+          {
+            headingTe: '2. దేవునికి లోబడి అపవాదిని ఎదిరించుట',
+            headingEn: '2. Submit to God and Resist the Devil',
+            explanationTe: 'హృదయములో దేవుని వాక్యమును ఉంచుకొని ప్రార్థనలో మెలకువగా ఉన్నప్పుడు శత్రువు పారిపోవును.',
+            explanationEn: 'Drawing near to God and hiding His Word in our heart empowers us to resist evil.',
+            verses: [{ bookId: 59, ch: 4, v: 7, refTe: 'యాకోబు 4:7' }, { bookId: 40, ch: 26, v: 41, refTe: 'మత్తయి 26:41' }]
+          }
+        ],
+        actionStepTe: 'బలహీనత కలిగే సమయములో వెంటనే ఒక కీర్తన చదవండి లేదా ఒక విశ్వాసితో ప్రార్థించండి.',
+        actionStepEn: 'When tempted, immediately pause to read a Psalm or call a trusted Christian friend to pray.',
+        prayerTe: 'ప్రభువా, శోధనలలో పడిపోకుండా దేవుని సర్వాంగ కవచమును ధరించుకొని పవిత్రముగా జీవించు శక్తినిమ్ము. ఆమేన్.',
+        prayerEn: 'Lord, clothe me in Your spiritual armor so I may stand firm and walk in purity. Amen.'
+      },
+      {
+        id: 'christ-centered-marriage',
+        category: 'family-life',
+        icon: '💍',
+        questionTe: 'సంతోషకరమైన, క్రీస్తు కేంద్రమైన వివాహ జీవిత రహస్యం ఏమిటి?',
+        questionEn: 'What is the secret to a joyful, Christ-centered marriage?',
+        summaryTe: 'భార్యాభర్తలు ఒకరినొకరు గౌరవించుకొనుచు, క్రీస్తు సంఘమును ప్రేమించినట్లు త్యాగపూరిత ప్రేమతో జీవించుట.',
+        summaryEn: 'Mutual respect, sacrificial Christlike love, and keeping God at the center of the home.',
+        points: [
+          {
+            headingTe: '1. మూడు పేటల త్రాడు త్వరగా తెగిపోదు',
+            headingEn: '1. A Cord of Three Strands',
+            explanationTe: 'భార్య, భర్త మరియు వారి మధ్య క్రీస్తు ఉన్నప్పుడు ఆ కుటుంబ బంధము ఎంతో బలముగా నిలుచును.',
+            explanationEn: 'When Christ is woven into a marriage, the bond withstands life’s heaviest pressures.',
+            verses: [{ bookId: 21, ch: 4, v: 12, refTe: 'ప్రసంగి 4:12' }]
+          },
+          {
+            headingTe: '2. త్యాగపూరిత ప్రేమ మరియు గౌరవము',
+            headingEn: '2. Sacrificial Love and Mutual Honor',
+            explanationTe: 'భర్తలు తమ భార్యలను క్రీస్తు సంఘమును ప్రేమించినట్లు ప్రేమించాలి; భార్యలు తమ భర్తలను గౌరవించాలి.',
+            explanationEn: 'Husbands are called to love sacrificially and wives to show deep respect in Christ.',
+            verses: [{ bookId: 49, ch: 5, v: 25, refTe: 'ఎఫెసీయులకు 5:25' }, { bookId: 60, ch: 3, v: 7, refTe: '1 పేతురు 3:7' }]
+          }
+        ],
+        actionStepTe: 'ఈరోజు మీ జీవిత భాగస్వామితో కలిసి 2 నిమిషాలు చేతులు పట్టుకొని కుటుంబ క్షేమము కొరకు ప్రార్థించండి.',
+        actionStepEn: 'Hold hands with your spouse today and pray together for two minutes.',
+        prayerTe: 'తండ్రీ, మా వివాహ బంధములో క్రీస్తు ప్రేమను, ఓర్పును, ఐక్యతను నింపి మా గృహమును ఆశీర్వదించండి. ఆమేన్.',
+        prayerEn: 'Father, fill our marriage with Christ’s patience, selfless love, and lasting unity. Amen.'
+      },
+      {
+        id: 'parenting-godly-children',
+        category: 'family-life',
+        icon: '👶',
+        questionTe: 'పిల్లలను దైవభక్తిలో మరియు మంచి నడవడికలో ఎలా పెంచాలి?',
+        questionEn: 'How can parents raise children in faith and godly character?',
+        summaryTe: 'బాల్యము నుండే పిల్లలకు దేవుని వాక్యమును ప్రేమతో నేర్పిస్తూ, తల్లిదండ్రులు ఆదర్శముగా జీవించాలి.',
+        summaryEn: 'Teach children God’s Word early with gentleness and model Christlike love at home.',
+        points: [
+          {
+            headingTe: '1. నడువవలసిన త్రోవను నేర్పుట',
+            headingEn: '1. Training a Child in the Way They Should Go',
+            explanationTe: 'బాలుడు నడువవలసిన త్రోవను వానికి నేర్పుము; వాడు పెద్దవాడైనప్పుడు దాని నుండి తొలగిపోడు.',
+            explanationEn: 'Early spiritual training plants lifelong roots of wisdom and faith.',
+            verses: [{ bookId: 20, ch: 22, v: 6, refTe: 'సామెతలు 22:6' }, { bookId: 5, ch: 6, v: 6, refTe: 'ద్వితీయోపదేశకాండము 6:6-7' }]
+          },
+          {
+            headingTe: '2. కోపము రేపక ప్రభువు యొక్క శిక్షలో పెంచుట',
+            headingEn: '2. Nurturing Without Provoking Anger',
+            explanationTe: 'తల్లిదండ్రులు తమ పిల్లలకు కోపము పుట్టింపక ప్రభువు యొక్క శిక్షలోను బోధలోను వారిని పెంచాలి.',
+            explanationEn: 'Discipline paired with warmth, encouragement, and prayer shapes resilient hearts.',
+            verses: [{ bookId: 49, ch: 6, v: 4, refTe: 'ఎఫెసీయులకు 6:4' }]
+          }
+        ],
+        actionStepTe: 'ఈ రాత్రి మీ పిల్లలకు ఒక చిన్న బైబిల్ కథ చెప్పి, వారి తలపై చేయి ఉంచి ఆశీర్వాద ప్రార్థన చేయండి.',
+        actionStepEn: 'Share a short Bible story with your children tonight and pray a blessing over them.',
+        prayerTe: 'యేసయ్యా, మా పిల్లలకు జ్ఞానమును, మంచి స్నేహితులను, బాల్యము నుండే నీ యందలి భయభక్తులను అనుగ్రహించండి. ఆమేన్.',
+        prayerEn: 'Jesus, bless our children with wisdom, godly friends, and a lifelong love for You. Amen.'
+      },
+      {
+        id: 'honoring-parents',
+        category: 'family-life',
+        icon: '🙏',
+        questionTe: 'తల్లిదండ్రులను గౌరవించుట గురించి బైబిల్ ఏమి బోధిస్తోంది?',
+        questionEn: 'What does the Bible teach about honoring parents and elders?',
+        summaryTe: 'తల్లిదండ్రులను సన్మానించుట వాగ్దానముతో కూడిన మొదటి ఆజ్ఞ; వృద్ధాప్యములో వారిని ప్రేమతో ఆదరించాలి.',
+        summaryEn: 'Honoring parents is the first commandment with a promise, especially caring for them in old age.',
+        points: [
+          {
+            headingTe: '1. వాగ్దానముతో కూడిన ఆజ్ఞ',
+            headingEn: '1. The Commandment with a Promise',
+            explanationTe: 'నీవు దీర్ఘాయుష్మంతుడవై భూమి మీద క్షేమముగా ఉండునట్లు నీ తండ్రిని నీ తల్లిని సన్మానించుము.',
+            explanationEn: 'Honoring father and mother brings God’s blessing and well-being.',
+            verses: [{ bookId: 49, ch: 6, v: 2, refTe: 'ఎఫెసీయులకు 6:2-3' }, { bookId: 2, ch: 20, v: 12, refTe: 'నిర్గమకాండము 20:12' }]
+          },
+          {
+            headingTe: '2. వృద్ధాప్యములో ఆదరించుట',
+            headingEn: '2. Caring for Parents in Their Later Years',
+            explanationTe: 'తల్లిదండ్రులు ముసలివారైనప్పుడు వారిని తృణీకరింపక ప్రేమతో వారి అవసరతలు తీర్చుట దేవుని దృష్టికి అంగీకారము.',
+            explanationEn: 'Caring practically and affectionately for aging parents pleases God.',
+            verses: [{ bookId: 20, ch: 23, v: 22, refTe: 'సామెతలు 23:22' }, { bookId: 54, ch: 5, v: 4, refTe: '1 తిమోతికి 5:4' }]
+          }
+        ],
+        actionStepTe: 'ఈరోజు మీ తల్లిదండ్రులతో లేదా ఇంటిలోని పెద్దవారితో ప్రేమగా మాట్లాడి వారి క్షేమము విచారించండి.',
+        actionStepEn: 'Call or visit your parents or elders today to encourage them and ask how you can help.',
+        prayerTe: 'తండ్రీ, మా తల్లిదండ్రులను మంచి ఆరోగ్యముతో దీవించి, వారిని ప్రేమతో గౌరవించు హృదయమును మాకు అనుగ్రహించండి. ఆమేన్.',
+        prayerEn: 'Father, bless our parents with health and peace, and help us honor them with love. Amen.'
+      },
+      {
+        id: 'family-unity',
+        category: 'family-life',
+        icon: '🏡',
+        questionTe: 'కుటుంబములో ఐక్యత మరియు సమాధానము ఎలా నిలుస్తుంది?',
+        questionEn: 'How can a family maintain peace and unity at home?',
+        summaryTe: 'సహోదరులు ఐక్యత కలిగి నివసించుట ఎంతో మేలు; దీనమనస్సు, ఓర్పు మరియు కలిసి ప్రార్థించుట ద్వారా ఐక్యత నిలుచును.',
+        summaryEn: 'Humility, gentle words, and daily family prayer preserve harmony in the home.',
+        points: [
+          {
+            headingTe: '1. ఐక్యత గల చోట దేవుని ఆశీర్వాదము',
+            headingEn: '1. God Commands Blessing Where Unity Lives',
+            explanationTe: 'సహోదరులు ఐక్యత కలిగి నివసించుట ఎంత మేలు! అక్కడ యెహోవా ఆశీర్వాదమును శాశ్వత జీవమును ఆజ్ఞాపించియున్నాడు.',
+            explanationEn: 'Where family members dwell in harmony, God pours out His blessing.',
+            verses: [{ bookId: 19, ch: 133, v: 1, refTe: 'కీర్తనలు 133:1-3' }]
+          },
+          {
+            headingTe: '2. మృదువైన మాట క్రోధమును చల్లార్చును',
+            headingEn: '2. Gentle Words Turn Away Wrath',
+            explanationTe: 'కోపము వచ్చినప్పుడు కఠినమైన మాటలు కాక మృదువైన సమాధానము చెప్పుట వలన గృహశాంతి కాపాడబడును.',
+            explanationEn: 'Responding with patience and kindness defuses conflict before it grows.',
+            verses: [{ bookId: 20, ch: 15, v: 1, refTe: 'సామెతలు 15:1' }]
+          }
+        ],
+        actionStepTe: 'ఈరోజు సాయంత్రము కుటుంబ సభ్యులందరూ కలిసి కనీసం 5 నిమిషాలు ఒకే మనస్సుతో ప్రార్థించండి.',
+        actionStepEn: 'Gather your family for five minutes of shared evening prayer and thanksgiving.',
+        prayerTe: 'సమాధానకర్తయైన దేవా, మా గృహములో ప్రతి అపార్థమును తొలగించి, ఐక్యతను ఆనందమును నింపండి. ఆమేన్.',
+        prayerEn: 'God of Peace, remove every division from our home and unite us in Your love. Amen.'
+      },
+      {
+        id: 'overcoming-anxiety',
+        category: 'peace-healing',
+        icon: '💛',
+        questionTe: 'ఆందోళన మరియు భయము కలిగినప్పుడు బైబిల్ ఏమి బోధిస్తోంది?',
+        questionEn: 'What does the Bible teach when we feel anxious or afraid?',
+        summaryTe: 'మీ చింతయావత్తు దేవునిపై వేయుడి, ఆయన మిమ్మును గూర్చి చింతించుచున్నాడు; దేవుని సమాధానము మన హృదయమును కాపాడును.',
+        summaryEn: 'Cast every anxiety on God because He cares for you; His peace guards your heart.',
+        points: [
+          {
+            headingTe: '1. భయపడకుము నేను నీకు తోడైయున్నాను',
+            headingEn: '1. Do Not Fear, For I Am With You',
+            explanationTe: 'నీవు భయపడకుము నేను నీకు తోడైయున్నాను, దిగులుపడకుము నేను నీ దేవుడనై యున్నాను అని దేవుడు అభయమిస్తున్నాడు.',
+            explanationEn: 'God promises His personal presence, strength, and upholding hand in every fearful situation.',
+            verses: [{ bookId: 23, ch: 41, v: 10, refTe: 'యెషయా 41:10' }, { bookId: 60, ch: 5, v: 7, refTe: '1 పేతురు 5:7' }]
+          },
+          {
+            headingTe: '2. సమస్త జ్ఞానమునకు మించిన దేవుని సమాధానము',
+            headingEn: '2. Peace That Surpasses Understanding',
+            explanationTe: 'చింతించుటకు బదులు ప్రార్థన ద్వారా మన అవసరతలను దేవునికి చెప్పినప్పుడు ఆయన సమాధానము మన హృదయమునకు కావలి కాయును.',
+            explanationEn: 'Replacing worry with thankful prayer invites God’s supernatural calm into our minds.',
+            verses: [{ bookId: 50, ch: 4, v: 6, refTe: 'ఫిలిప్పీయులకు 4:6-7' }, { bookId: 43, ch: 14, v: 27, refTe: 'యోహాను 14:27' }]
+          }
+        ],
+        actionStepTe: 'మిమ్మును భయపెడుతున్న విషయమును ప్రార్థనలో దేవుని చేతులకు అప్పగించి, యెషయా 41:10ను 3 సార్లు ధ్యానించండి.',
+        actionStepEn: 'Surrender your biggest worry to God in prayer and meditate on Isaiah 41:10 three times.',
+        prayerTe: 'సమాధానకర్తయైన ప్రభువా, నా మనస్సులోని భయము ఆందోళన తొలగించి, నీ దివ్య శాంతితో నన్ను నింపండి. ఆమేన్.',
+        prayerEn: 'Prince of Peace, calm every storm in my mind and fill me with Your unshakable peace. Amen.'
+      },
+      {
+        id: 'comfort-in-sorrow',
+        category: 'peace-healing',
+        icon: '🕯️',
+        questionTe: 'దుఃఖము మరియు ఒంటరితనములో దేవుడు ఎలా ఆదరిస్తాడు?',
+        questionEn: 'How does God comfort us in grief, sorrow, and loneliness?',
+        summaryTe: 'విరిగిన హృదయము గలవారికి యెహోవా ఆసన్నుడు; ఆయన మన ప్రతి కన్నీటి బొట్టును తుడిచి ఓదార్చును.',
+        summaryEn: 'The Lord is close to the brokenhearted and comforts us in every sorrow.',
+        points: [
+          {
+            headingTe: '1. విరిగిన హృదయము గలవారికి సమీపముగా ఉండును',
+            headingEn: '1. Close to the Brokenhearted',
+            explanationTe: 'మనము ఒంటరిగా ఏడ్చుచున్నప్పుడు కూడా దేవుడు మనకు ఎంతో దగ్గరగా ఉండి మన వేదనను అర్థము చేసుకొనును.',
+            explanationEn: 'God never abandons us in grief; He draws nearest when our heart is crushed.',
+            verses: [{ bookId: 19, ch: 34, v: 18, refTe: 'కీర్తనలు 34:18' }, { bookId: 40, ch: 5, v: 4, refTe: 'మత్తయి 5:4' }]
+          },
+          {
+            headingTe: '2. సమస్తమైన ఆదరణను అనుగ్రహించు దేవుడు',
+            headingEn: '2. The Father of Compassion and Comfort',
+            explanationTe: 'మన శ్రమలన్నిటిలో దేవుడు మనలను ఆదరించి, ఇతరులను ఆదరించు శక్తిని కూడా మనకు అనుగ్రహించును.',
+            explanationEn: 'God comforts us in every trouble so we can also comfort others.',
+            verses: [{ bookId: 47, ch: 1, v: 3, refTe: '2 కొరింథీయులకు 1:3-4' }]
+          }
+        ],
+        actionStepTe: 'కీర్తనలు 23వ అధ్యాయమును నెమ్మదిగా చదివి, దేవుడు మీ పక్కనే ఉన్నాడని గుర్తుచేసుకోండి.',
+        actionStepEn: 'Read Psalm 23 slowly today, resting in the Shepherd’s comforting presence.',
+        prayerTe: 'ఆదరణకర్తయైన తండ్రీ, నా దుఃఖమును నీవు ఎరుగుదువు; నీ ప్రేమతో నన్ను ఆదరించి నూతన నిరీక్షణను దయచేయండి. ఆమేన్.',
+        prayerEn: 'Father of Compassion, hold my aching heart close and comfort me with Your love. Amen.'
+      },
+      {
+        id: 'healing-hope',
+        category: 'peace-healing',
+        icon: '🌿',
+        questionTe: 'అనారోగ్యములో స్వస్థత మరియు బలము కొరకు బైబిల్ ఏమి చెబుతోంది?',
+        questionEn: 'What does the Bible say about healing and strength in sickness?',
+        summaryTe: 'యెహోవా మనలను స్వస్థపరచు దేవుడు; విశ్వాసముతో కూడిన ప్రార్థన రోగిని స్వస్థపరచును.',
+        summaryEn: 'The Lord is our Healer; the prayer of faith brings strength, comfort, and restoration.',
+        points: [
+          {
+            headingTe: '1. నేనే నిన్ను స్వస్థపరచు యెహోవాను',
+            headingEn: '1. I Am the Lord Who Heals You',
+            explanationTe: 'దేవుడు మన సమస్త దోషములను క్షమించుచు, మన సంకటములన్నిటిని కుదుర్చువాడు.',
+            explanationEn: 'God forgives all our sins and heals all our diseases according to His wisdom.',
+            verses: [{ bookId: 19, ch: 103, v: 2, refTe: 'కీర్తనలు 103:2-3' }, { bookId: 2, ch: 15, v: 26, refTe: 'నిర్గమకాండము 15:26' }]
+          },
+          {
+            headingTe: '2. విశ్వాససహితమైన ప్రార్థన',
+            headingEn: '2. The Prayer Offered in Faith',
+            explanationTe: 'అనారోగ్యము కలిగినప్పుడు సంఘపెద్దలతో కలిసి విశ్వాసముతో ప్రార్థించుట ద్వారా దేవుడు స్వస్థతను బలమును అనుగ్రహించును.',
+            explanationEn: 'Praying together in faith invites God’s healing grace and sustaining strength.',
+            verses: [{ bookId: 59, ch: 5, v: 14, refTe: 'యాకోబు 5:14-15' }]
+          }
+        ],
+        actionStepTe: 'అనారోగ్యముతో ఉన్న ఒక వ్యక్తి కొరకు పేరు పెట్టి స్వస్థత ప్రార్థన చేసి, వారిని పరామర్శించండి.',
+        actionStepEn: 'Pray by name for someone who is sick today and send them an encouraging verse.',
+        prayerTe: 'యెహోవా రాఫా, నీ స్వస్థపరచు హస్తమును మాపై ఉంచి, శారీరక బలమును సంపూర్ణ ఆరోగ్యమును అనుగ్రహించండి. ఆమేన్.',
+        prayerEn: 'Jehovah Rapha, lay Your healing hand upon us and restore strength and wholeness. Amen.'
+      },
+      {
+        id: 'trusting-gods-timing',
+        category: 'peace-healing',
+        icon: '⏳',
+        questionTe: 'ప్రార్థనకు జవాబు ఆలస్యమైనప్పుడు దేవునిపై నమ్మకము ఎలా ఉంచాలి?',
+        questionEn: 'How can we trust God when answers to prayer seem delayed?',
+        summaryTe: 'దేవుడు సమస్తమును దాని దాని సమయమునకు అందముగా చేయును; యెహోవా కొరకు ఎదురుచూచువారు నూతన బలము పొందుదురు.',
+        summaryEn: 'God makes everything beautiful in His time; those who wait on the Lord renew their strength.',
+        points: [
+          {
+            headingTe: '1. యెహోవా కొరకు ఎదురుచూచువారు బలము పొందుదురు',
+            headingEn: '1. Renewed Strength While Waiting on God',
+            explanationTe: 'ఆలస్యము అనగా తిరస్కారము కాదు; వేచియుండు సమయములో దేవుడు మన విశ్వాసమును సిద్ధపరచును.',
+            explanationEn: 'Waiting is never wasted—God prepares both us and the blessing in His perfect timing.',
+            verses: [{ bookId: 23, ch: 40, v: 31, refTe: 'యెషయా 40:31' }, { bookId: 21, ch: 3, v: 11, refTe: 'ప్రసంగి 3:11' }]
+          },
+          {
+            headingTe: '2. సమస్తమును మేలు కొరకే సమకూడి జరుగును',
+            headingEn: '2. All Things Work Together for Good',
+            explanationTe: 'దేవుని ప్రేమించువారికి మేలు కలుగుటకై సమస్తమును సమకూడి జరుగుచున్నవని మనము ఎరుగుదుము.',
+            explanationEn: 'Even unseen delays are woven into God’s good purpose for those who love Him.',
+            verses: [{ bookId: 45, ch: 8, v: 28, refTe: 'రోమీయులకు 8:28' }]
+          }
+        ],
+        actionStepTe: 'మీరు ఎదురుచూస్తున్న ఒక ప్రార్థన అవసరతను దేవుని సమయమునకు అప్పగించి కృతజ్ఞత చెప్పండి.',
+        actionStepEn: 'Thank God in advance for working behind the scenes while you wait for His answer.',
+        prayerTe: 'తండ్రీ, తొందరపడక నీ సరైన సమయము కొరకు ఓర్పుతో విశ్వాసముతో ఎదురుచూచు హృదయమును నాకు అనుగ్రహించండి. ఆమేన్.',
+        prayerEn: 'Father, give me patience and unwavering faith to trust Your perfect timing. Amen.'
+      },
+      {
+        id: 'honest-work',
+        category: 'work-wisdom',
+        icon: '💼',
+        questionTe: 'ఉద్యోగము మరియు పని విషయములో బైబిల్ నియమములు ఏమిటి?',
+        questionEn: 'What principles does the Bible teach about work and career?',
+        summaryTe: 'మనుష్యుల నిమిత్తము కాక ప్రభువు నిమిత్తమే అన్నట్లు నిజాయితీతో, హృదయపూర్వకముగా పనిచేయాలి.',
+        summaryEn: 'Work heartily and with integrity as working for the Lord rather than for human eyes.',
+        points: [
+          {
+            headingTe: '1. ప్రభువు నిమిత్తమే పనిచేయుట',
+            headingEn: '1. Working as Unto the Lord',
+            explanationTe: 'మీరు ఏమి చేసినను అది మనుష్యుల నిమిత్తము కాక ప్రభువు నిమిత్తమే అన్నట్లు మనస్ఫూర్తిగా చేయుడి.',
+            explanationEn: 'Dedicating our daily work to Christ turns ordinary labor into meaningful service.',
+            verses: [{ bookId: 51, ch: 3, v: 23, refTe: 'కొలొస్సయులకు 3:23-24' }]
+          },
+          {
+            headingTe: '2. శ్రద్ధ మరియు నిజాయితీకి ప్రతిఫలము',
+            headingEn: '2. Diligence and Integrity Bring Blessing',
+            explanationTe: 'శ్రద్ధగలవారి చేతులు ఏలుబడి చేయును; నిజాయితీతో కూడిన కష్టమును దేవుడు తప్పక దీవించును.',
+            explanationEn: 'Faithful diligence and honesty earn trust and God’s favor.',
+            verses: [{ bookId: 20, ch: 12, v: 24, refTe: 'సామెతలు 12:24' }, { bookId: 19, ch: 90, v: 17, refTe: 'కీర్తనలు 90:17' }]
+          }
+        ],
+        actionStepTe: 'ఈరోజు మీ పనిని ప్రారంభించుటకు ముందు "ప్రభువా, నా చేతుల కష్టమును దీవించండి" అని ప్రార్థించండి.',
+        actionStepEn: 'Before starting work today, dedicate your tasks and workplace to the Lord in prayer.',
+        prayerTe: 'ప్రభువా, నా పని స్థలములో నిజాయితీతో, శ్రద్ధతో పనిచేయుచు నీ నామమునకు మహిమ తెచ్చు కృపను అనుగ్రహించండి. ఆమేన్.',
+        prayerEn: 'Lord, bless the work of my hands and help me serve with integrity and excellence. Amen.'
+      },
+      {
+        id: 'financial-wisdom',
+        category: 'work-wisdom',
+        icon: '🌾',
+        questionTe: 'డబ్బు, పొదుపు మరియు ఉదారత గురించి బైబిల్ ఏమి చెబుతోంది?',
+        questionEn: 'What does the Bible teach about money, contentment, and generosity?',
+        summaryTe: 'ధనాపేక్ష సమస్త కీడులకు మూలము; కలిగినదానితో తృప్తి కలిగి, అవసరతలో ఉన్నవారికి ఉదారముగా సహాయపడాలి.',
+        summaryEn: 'Contentment with godliness is great gain; steward resources wisely and give generously.',
+        points: [
+          {
+            headingTe: '1. సంతృప్తితో కూడిన దైవభక్తి',
+            headingEn: '1. Godliness with Contentment',
+            explanationTe: 'ధనాపేక్ష లేనివారై మీకు కలిగినవాటితో తృప్తిపొంది యుండుడి; నేను నిన్ను ఎన్నడును విడువను అని దేవుడు చెప్పెను.',
+            explanationEn: 'True security comes from God’s presence, not the size of our bank balance.',
+            verses: [{ bookId: 58, ch: 13, v: 5, refTe: 'హెబ్రీయులకు 13:5' }, { bookId: 54, ch: 6, v: 6, refTe: '1 తిమోతికి 6:6-10' }]
+          },
+          {
+            headingTe: '2. ఉదారముగా ఇచ్చువాడు వర్ధిల్లును',
+            headingEn: '2. A Generous Person Prospers',
+            explanationTe: 'సణుగుకొనక సంతోషముగా ఇచ్చువారిని దేవుడు ప్రేమించును; పేదలకు కనికరము చూపువాడు యెహోవాకు అప్పిచ్చును.',
+            explanationEn: 'God loves a cheerful giver and blesses those who share with people in need.',
+            verses: [{ bookId: 47, ch: 9, v: 7, refTe: '2 కొరింథీయులకు 9:7' }, { bookId: 20, ch: 19, v: 17, refTe: 'సామెతలు 19:17' }]
+          }
+        ],
+        actionStepTe: 'ఈ వారము మీ ఆదాయము నుండి కొంత భాగమును దేవుని పని కొరకు లేదా అవసరతలో ఉన్న ఒకరికి ప్రేమతో ఇవ్వండి.',
+        actionStepEn: 'Set aside a cheerful gift this week to bless someone in need or support God’s work.',
+        prayerTe: 'యెహోవా యీరే, మా అవసరతలన్నిటిని తీర్చుచున్నందుకు వందనములు; మాకు తృప్తిని ఉదార హృదయమును దయచేయండి. ఆమేన్.',
+        prayerEn: 'Jehovah Jireh, thank You for providing for us; grant us contentment and generous hearts. Amen.'
+      },
+      {
+        id: 'making-wise-decisions',
+        category: 'work-wisdom',
+        icon: '🧭',
+        questionTe: 'జీవితములో ముఖ్యమైన నిర్ణయములు ఎలా తీసుకోవాలి?',
+        questionEn: 'How should we make important decisions in life?',
+        summaryTe: 'మన స్వబుద్ధిని ఆధారము చేసుకొనక, ప్రార్థన ద్వారా దేవుని జ్ఞానమును అడిగినప్పుడు ఆయన మన త్రోవలను సరాళము చేయును.',
+        summaryEn: 'Trust in the Lord with all your heart rather than leaning only on your own understanding.',
+        points: [
+          {
+            headingTe: '1. పూర్ణహృదయముతో యెహోవాయందు నమ్మకముంచుట',
+            headingEn: '1. Trust the Lord With All Your Heart',
+            explanationTe: 'నీ ప్రవర్తన అంతటియందు ఆయన అధికారమునకు ఒప్పుకొనుము, అప్పుడు ఆయన నీ త్రోవలను సరాళము చేయును.',
+            explanationEn: 'Acknowledge God in every decision and He will direct your path.',
+            verses: [{ bookId: 20, ch: 3, v: 5, refTe: 'సామెతలు 3:5-6' }]
+          },
+          {
+            headingTe: '2. జ్ఞానము కొదువగా ఉన్నప్పుడు దేవుని అడుగుట',
+            headingEn: '2. Ask God Generously for Wisdom',
+            explanationTe: 'ఎవరికైనను జ్ఞానము కొదువగా ఉన్నయెడల దేవుని అడుగవలెను; ఆయన గద్దింపక అందరికిని ధారాళముగా దయచేయును.',
+            explanationEn: 'God promises generous wisdom whenever we ask Him in faith.',
+            verses: [{ bookId: 59, ch: 1, v: 5, refTe: 'యాకోబు 1:5' }]
+          }
+        ],
+        actionStepTe: 'ఏదైనా పెద్ద నిర్ణయము తీసుకొనుటకు ముందు 24 గంటలు ప్రార్థించి, దేవుని వాక్యము మరియు పెద్దల సలహా తీసుకోండి.',
+        actionStepEn: 'Before making a major decision, pray for 24 hours and seek biblical counsel.',
+        prayerTe: 'సర్వజ్ఞానియైన దేవా, నా స్వంత ఆలోచనల కంటే నీ చిత్తమును గుర్తించి సరైన మార్గములో నడుచు జ్ఞానమును దయచేయండి. ఆమేన్.',
+        prayerEn: 'All-Wise God, guide my choices so I walk squarely in Your good and pleasing will. Amen.'
+      },
+      {
+        id: 'gratitude-lifestyle',
+        category: 'work-wisdom',
+        icon: '🙌',
+        questionTe: 'ప్రతి పరిస్థితిలో కృతజ్ఞత కలిగి జీవించటం ఎలా?',
+        questionEn: 'How can we cultivate a lifestyle of gratitude in every season?',
+        summaryTe: 'ప్రతి విషయమునందు కృతజ్ఞతాస్తుతులు చెల్లించుడి; కృతజ్ఞత మన హృదయమును ఆనందముతో నింపును.',
+        summaryEn: 'Giving thanks in all circumstances aligns us with God’s will and fills us with joy.',
+        points: [
+          {
+            headingTe: '1. ప్రతి విషయమునందు కృతజ్ఞతాస్తుతులు',
+            headingEn: '1. Give Thanks in All Circumstances',
+            explanationTe: 'ఈలాగు చేయుట యేసు క్రీస్తునందు మీ విషయములో దేవుని చిత్తమైయున్నది.',
+            explanationEn: 'Gratitude is God’s will for us in Christ, shifting our focus to His faithfulness.',
+            verses: [{ bookId: 52, ch: 5, v: 18, refTe: '1 థెస్సలొనీకయులకు 5:18' }, { bookId: 19, ch: 103, v: 2, refTe: 'కీర్తనలు 103:2' }]
+          }
+        ],
+        actionStepTe: 'ఈరోజు దేవుడు మీకు చేసిన 5 మేలులను ఒక కాగితముపై లేదా నోట్స్‌లో వ్రాసి ఆయనకు స్తుతి చెప్పండి.',
+        actionStepEn: 'Write down 5 specific blessings God gave you this week and thank Him for each one.',
+        prayerTe: 'తండ్రీ, నీవు చేసిన ఉపకారములలో దేనిని మరువక ప్రతిరోజూ కృతజ్ఞతతో నిన్ను స్తుతించు హృదయమును దయచేయండి. ఆమేన్.',
+        prayerEn: 'Father, help me never forget Your benefits and live with a grateful heart every day. Amen.'
+      },
+      {
+        id: 'gods-promises',
+        category: 'hope-eternity',
+        icon: '🌈',
+        questionTe: 'దేవుని వాగ్దానములు ఎందుకు నమ్మదగినవి?',
+        questionEn: 'Why can we rely completely on God’s promises?',
+        summaryTe: 'దేవుడు అబద్ధమాడుటకు ఆయన మానవుడు కాడు; క్రీస్తు నందు దేవుని వాగ్దానములన్నియు "అవును, ఆమేన్" అని నెరవేరును.',
+        summaryEn: 'God never lies or breaks His word—every promise in Christ is "Yes" and "Amen."',
+        points: [
+          {
+            headingTe: '1. మాట తప్పని నమ్మకమైన దేవుడు',
+            headingEn: '1. God Never Breaks a Promise',
+            explanationTe: 'ఆకాశమును భూమియు గతించును గాని నా మాటలు ఏ మాత్రమును గతింపవని యేసు ప్రభువు సెలవిచ్చెను.',
+            explanationEn: 'Heaven and earth will pass away, but Christ’s words remain forever.',
+            verses: [{ bookId: 40, ch: 24, v: 35, refTe: 'మత్తయి 24:35' }, { bookId: 47, ch: 1, v: 20, refTe: '2 కొరింథీయులకు 1:20' }]
+          }
+        ],
+        actionStepTe: 'మీకు ఇష్టమైన దేవుని వాగ్దాన వాక్యమును Status Card గా తయారు చేసి మీ కుటుంబ సభ్యులకు పంపండి.',
+        actionStepEn: 'Create a Status Card with your favorite Bible promise and share it with your family.',
+        prayerTe: 'నమ్మకమైన దేవా, నీ వాగ్దానములన్నియు సత్యమని నమ్ముచు నీ కృపపై ఆధారపడుచున్నాను. ఆమేన్.',
+        prayerEn: 'Faithful God, I anchor my life on Your unfailing promises today. Amen.'
+      },
+      {
+        id: 'eternal-life',
+        category: 'hope-eternity',
+        icon: '👑',
+        questionTe: 'నిత్యజీవము మరియు పరలోక నిరీక్షణ గురించి బైబిల్ ఏమి చెబుతోంది?',
+        questionEn: 'What does the Bible teach about eternal life and heaven?',
+        summaryTe: 'యేసు క్రీస్తు నందు విశ్వాసముంచువారికి మరణము అంతము కాదు; పరలోకములో నిత్యజీవము సిద్ధపరచబడి యున్నది.',
+        summaryEn: 'For believers in Christ, death is not the end—eternal life in God’s presence awaits.',
+        points: [
+          {
+            headingTe: '1. మన కొరకు స్థలము సిద్ధపరచుచున్న యేసు',
+            headingEn: '1. Jesus Prepares a Place for Us',
+            explanationTe: 'నా తండ్రి యింట అనేక నివాసములు కలవు; నేను వెళ్లి మీకు స్థలము సిద్ధపరచి మరల వచ్చి మిమ్మును నా యొద్దకు తీసుకొనిపోవుదును.',
+            explanationEn: 'Jesus promised to prepare an eternal home for all who belong to Him.',
+            verses: [{ bookId: 43, ch: 14, v: 2, refTe: 'యోహాను 14:2-3' }, { bookId: 66, ch: 21, v: 4, refTe: 'ప్రకటన 21:4' }]
+          }
+        ],
+        actionStepTe: 'నిత్యజీవ నిరీక్షణను ఇచ్చిన యేసు ప్రభువుకు కృతజ్ఞతలు చెల్లిస్తూ, ఈ సువార్తను ఒకరికి పంచుకోండి.',
+        actionStepEn: 'Thank Jesus for the hope of eternal life and share this good news with someone today.',
+        prayerTe: 'యేసయ్యా, మరణమును జయించి మాకు నిత్యజీవమును పరలోక నిరీక్షణను అనుగ్రహించినందుకు స్తుతులు. ఆమేన్.',
+        prayerEn: 'Jesus, thank You for conquering death and giving us the certain hope of eternal life. Amen.'
+      },
+      {
+        id: 'second-coming',
+        category: 'hope-eternity',
+        icon: '🌅',
+        questionTe: 'యేసు క్రీస్తు రెండవ రాకడ కొరకు మనము ఎలా సిద్ధపడాలి?',
+        questionEn: 'How should believers prepare for the second coming of Jesus Christ?',
+        summaryTe: 'యేసు ప్రభువు మరల మహిమతో వచ్చును; పరిశుద్ధ జీవితముతో, ప్రార్థనతో, నమ్మకమైన సేవతో మెలకువగా ఉండాలి.',
+        summaryEn: 'Jesus will return in glory; we prepare through watchful prayer, holiness, and faithful service.',
+        points: [
+          {
+            headingTe: '1. మెలకువగా ఉండి ప్రార్థించుట',
+            headingEn: '1. Stay Watchful and Ready',
+            explanationTe: 'ఏ గడియలో మీ ప్రభువు వచ్చునో మీకు తెలియదు గనుక మెలకువగా ఉండి సిద్ధముగా ఉండాలి.',
+            explanationEn: 'Because no one knows the day or hour, believers live each day ready to meet Christ.',
+            verses: [{ bookId: 40, ch: 24, v: 42, refTe: 'మత్తయి 24:42-44' }, { bookId: 52, ch: 4, v: 16, refTe: '1 థెస్సలొనీకయులకు 4:16-17' }]
+          }
+        ],
+        actionStepTe: 'ప్రతిరోజూ రాత్రి పడుకొనుటకు ముందు మీ హృదయమును పరిశీలించుకొని దేవుని సన్నిధిలో సిద్ధపడండి.',
+        actionStepEn: 'Examine your heart in prayer tonight so you walk closely with Christ every day.',
+        prayerTe: 'ప్రభువైన యేసయ్యా, నీ రాకడ కొరకు మెలకువగా, పవిత్రముగా సిద్ధపడి ఉండు కృపను అనుగ్రహించండి. ఆమేన్.',
+        prayerEn: 'Lord Jesus, keep my heart watchful, pure, and ready for Your glorious return. Amen.'
+      },
+      {
+        id: 'fruit-of-spirit',
+        category: 'hope-eternity',
+        icon: '🍇',
+        questionTe: 'నిజమైన క్రైస్తవ జీవితమునకు గుర్తులు ఏమిటి?',
+        questionEn: 'What are the true marks of a genuine Christian life?',
+        summaryTe: 'ఒకరినొకరు ప్రేమించుట ద్వారాను, ఆత్మఫలములు ఫలించుట ద్వారాను మనము క్రీస్తు శిష్యులమని లోకము గుర్తించును.',
+        summaryEn: 'Christlike love and the nine-fold fruit of the Spirit reveal genuine discipleship.',
+        points: [
+          {
+            headingTe: '1. ఒకరియెడల ఒకరు ప్రేమ కలిగియుండుట',
+            headingEn: '1. Known by Our Love for One Another',
+            explanationTe: 'మీరు ఒకనియెడల ఒకడు ప్రేమ గలవారైనయెడల దీనిబట్టి మీరు నా శిష్యులని అందరును తెలిసికొందురని యేసు చెప్పెను.',
+            explanationEn: 'Jesus said our genuine love for each other is the clearest proof we belong to Him.',
+            verses: [{ bookId: 43, ch: 13, v: 35, refTe: 'యోహాను 13:35' }, { bookId: 48, ch: 5, v: 22, refTe: 'గలతీయులకు 5:22-23' }]
+          }
+        ],
+        actionStepTe: 'ఈరోజు ఆత్మఫలములోని ఒక లక్షణమును (ఓర్పు లేదా దయ) ప్రత్యేకముగా ఆచరణలో చూపించండి.',
+        actionStepEn: 'Practice one specific fruit of the Spirit—patience or kindness—intentionally today.',
+        prayerTe: 'తండ్రీ, నా మాటలలోను ప్రవర్తనలోను క్రీస్తు ప్రేమ ఆత్మఫలములు ప్రకాశించునట్లు నన్ను మార్చండి. ఆమేన్.',
+        prayerEn: 'Father, let the love of Christ and the fruit of Your Spirit shine through my life today. Amen.'
+      },
+      // 7. TEENS & YOUTH
+      {
+        id: 'youth-purity-purpose',
+        category: 'teens-youth',
+        icon: '🧑‍🎓',
+        questionTe: 'యౌవనస్థులు దేవుని మార్గములో పవిత్రముగా మరియు ఉద్దేశముతో ఎలా జీవించాలి?',
+        questionEn: 'How can teens and young people live with purpose and purity?',
+        summaryTe: 'నీ యౌవనమును బట్టి ఎవరును నిన్ను తృణీకరింపనీయకుము; మాటలోను ప్రవర్తనలోను విశ్వాసములోను మాదిరిగా ఉండాలి.',
+        summaryEn: 'Set an example in speech, conduct, love, faith, and purity, guarding your heart with God’s Word.',
+        points: [
+          {
+            headingTe: '1. వాక్యము ద్వారా నడవడిని శుద్ధి చేసుకొనుట',
+            headingEn: '1. Guarding Your Path Through Scripture',
+            explanationTe: 'యౌవనస్థులు తమ నడతను దేనిచేత శుద్ధిపరచుకొందురు? నీ వాక్యమును బట్టి దానిని జాగ్రత్తగా చూచుకొనుట చేతనే.',
+            explanationEn: 'Daily Scripture keeps young hearts grounded amidst peer pressure and distractions.',
+            verses: [{ bookId: 19, ch: 119, v: 9, refTe: 'కీర్తనలు 119:9' }, { bookId: 54, ch: 4, v: 12, refTe: '1 తిమోతికి 4:12' }]
+          }
+        ],
+        actionStepTe: 'ఈరోజు మీ స్నేహితులతో లేదా సోషల్ మీడియాలో మాట్లాడునప్పుడు ప్రోత్సాహకరమైన, మర్యాదగల మాటలు ఉపయోగించండి.',
+        actionStepEn: 'Choose encouraging, honoring words with your friends and online today.',
+        prayerTe: 'యేసయ్యా, నా యౌవన దినములలో మంచి స్నేహితులను, జ్ఞానమును మరియు నీ మార్గములో నడుచు ధైర్యమును దయచేయండి. ఆమేన్.',
+        prayerEn: 'Jesus, guide my youth with wisdom, true friends, and courage to honor You. Amen.'
+      },
+      {
+        id: 'youth-friendships-studies',
+        category: 'teens-youth',
+        icon: '🎓',
+        questionTe: 'చదువు, లక్ష్యాలు మరియు మంచి స్నేహితులను ఎంచుకొనుట గురించి బైబిల్ సలహా ఏమిటి?',
+        questionEn: 'What advice does the Bible give students on studies and choosing friends?',
+        summaryTe: 'జ్ఞానులతో సహవాసము చేయువాడు జ్ఞాని అగును; శ్రద్ధతో చదువుతూ దేవుని జ్ఞానమును కోరాలి.',
+        summaryEn: 'Walk with wise friends and pursue learning diligently with God’s wisdom.',
+        points: [
+          {
+            headingTe: '1. మంచి సహవాసము విలువ',
+            headingEn: '1. The Value of Wise Friendships',
+            explanationTe: 'ఇనుము ఇనుమును పదును చేయునట్లు మనుష్యుడు తన స్నేహితుని గుణమును పదును చేయును.',
+            explanationEn: 'Good friends sharpen our character and encourage our faith.',
+            verses: [{ bookId: 20, ch: 13, v: 20, refTe: 'సామెతలు 13:20' }, { bookId: 20, ch: 27, v: 17, refTe: 'సామెతలు 27:17' }]
+          }
+        ],
+        actionStepTe: 'మీ చదువు లేదా కెరీర్ లక్ష్యాల కొరకు ప్రార్థించి, ఒక మంచి స్నేహితునికి కృతజ్ఞత మెసేజ్ పంపండి.',
+        actionStepEn: 'Pray over your studies today and send an encouraging message to a good friend.',
+        prayerTe: 'తండ్రీ, నా చదువులో ఏకాగ్రతను, జ్ఞానమును మరియు నన్ను మంచి వైపు నడిపించు స్నేహితులను అనుగ్రహించండి. ఆమేన్.',
+        prayerEn: 'Father, bless my studies with focus and surround me with friends who lift me up. Amen.'
+      },
+      // 8. SCIENCE & BIBLE
+      {
+        id: 'science-and-creation',
+        category: 'science-bible',
+        icon: '🔬',
+        questionTe: 'విజ్ఞాన శాస్త్రమునకు మరియు బైబిల్‌కు మధ్య పొందిక ఉందా?',
+        questionEn: 'Do science and the Bible agree with each other?',
+        summaryTe: 'సృష్టిలో కనిపించు క్రమము మరియు నియమములు సృష్టికర్తయైన దేవుని అపార జ్ఞానమును చాటుచున్నవి.',
+        summaryEn: 'The order, beauty, and laws of nature reflect the wisdom of the Creator.',
+        points: [
+          {
+            headingTe: '1. ఆకాశములు దేవుని మహిమను వివరించుచున్నవి',
+            headingEn: '1. The Heavens Declare God’s Glory',
+            explanationTe: 'భూమి శూన్యముపై వ్రేలాడదీయబడి యున్నదని వేల ఏండ్ల క్రితమే యోబు గ్రంథము మరియు యెషయా గ్రంథములు వర్ణించాయి.',
+            explanationEn: 'Scripture speaks of Earth hung upon nothing and the orderly laws of the universe.',
+            verses: [{ bookId: 19, ch: 19, v: 1, refTe: 'కీర్తనలు 19:1' }, { bookId: 18, ch: 26, v: 7, refTe: 'యోబు 26:7' }]
+          }
+        ],
+        actionStepTe: 'ఈరోజు ప్రకృతిని (ఆకాశం, చెట్లు లేదా నక్షత్రాలు) చూసి సృష్టికర్తకు స్తుతి చెప్పండి.',
+        actionStepEn: 'Observe the beauty of creation today and praise God for His marvelous design.',
+        prayerTe: 'సృష్టికర్తయైన దేవా, నీ చేతి పనియైన ఈ విశ్వమును చూచి నీ మహాజ్ఞానమును స్తుతిస్తున్నాను. ఆమేన్.',
+        prayerEn: 'Creator God, Your handiwork in the universe fills my heart with wonder and praise. Amen.'
+      },
+      {
+        id: 'wonderfully-made',
+        category: 'science-bible',
+        icon: '🧬',
+        questionTe: 'మానవ శరీర నిర్మాణము గురించి బైబిల్ ఏమి చెబుతోంది?',
+        questionEn: 'What does the Bible say about how wonderfully humans are made?',
+        summaryTe: 'మనము భయభక్తులు పుట్టించునంత అద్భుతముగాను ఆశ్చర్యముగాను సృజించబడితిమి.',
+        summaryEn: 'Every human life is fearfully and wonderfully made by God with purpose.',
+        points: [
+          {
+            headingTe: '1. అద్భుతముగా సృజించబడిన జీవితము',
+            headingEn: '1. Fearfully and Wonderfully Made',
+            explanationTe: 'తల్లి గర్భములో ఉన్నప్పటి నుండే దేవుడు మనలను ఎరిగి ఎంతో శ్రద్ధతో రూపించెను.',
+            explanationEn: 'God carefully formed each of us and knows every detail of our lives.',
+            verses: [{ bookId: 19, ch: 139, v: 14, refTe: 'కీర్తనలు 139:14' }, { bookId: 1, ch: 1, v: 27, refTe: 'ఆదికాండము 1:27' }]
+          }
+        ],
+        actionStepTe: 'మీ ఆరోగ్యమును దేవుడు ఇచ్చిన ఆలయముగా భావించి ఈరోజు శరీరానికి మంచి విశ్రాంతి, ఆహారము ఇవ్వండి.',
+        actionStepEn: 'Care for your health today as a gift entrusted to you by your Creator.',
+        prayerTe: 'తండ్రీ, నన్ను ఇంత అద్భుతముగా సృజించినందుకు వందనములు; నా జీవితమును నీ మహిమ కొరకు వాడుకోండి. ఆమేన్.',
+        prayerEn: 'Father, thank You for creating me wonderfully; use my life for Your glory. Amen.'
+      },
+      // 9. HISTORY & BIBLE
+      {
+        id: 'how-bible-preserved',
+        category: 'history-bible',
+        icon: '📜',
+        questionTe: 'వేల సంవత్సరాలు గడిచినా బైబిల్ మన వరకు ఎలా భద్రపరచబడింది?',
+        questionEn: 'How was the Bible preserved accurately across thousands of years?',
+        summaryTe: 'దాదాపు 1,500 సంవత్సరాల కాలములో 40 మంది రచయితలు వ్రాసినా, బైబిల్ సందేశము ఏకరీతిగా భద్రపరచబడినది.',
+        summaryEn: 'Written over ~1,500 years by 40 authors yet unified in message, Scripture endures forever.',
+        points: [
+          {
+            headingTe: '1. నిరంతరము నిలుచు దేవుని వాక్యము',
+            headingEn: '1. The Word of Our God Endures Forever',
+            explanationTe: 'గడ్డి ఎండును, దాని పువ్వు వాడును; మన దేవుని వాక్యము నిత్యము నిలుచును.',
+            explanationEn: 'Empires rise and fall, yet God’s written Word remains trustworthy across generations.',
+            verses: [{ bookId: 23, ch: 40, v: 8, refTe: 'యెషయా 40:8' }, { bookId: 60, ch: 1, v: 25, refTe: '1 పేతురు 1:25' }]
+          }
+        ],
+        actionStepTe: 'మన భాషలో సులభముగా బైబిల్ చదవగలుగుతున్న భాగ్యమునకు దేవునికి కృతజ్ఞతలు చెప్పండి.',
+        actionStepEn: 'Thank God today that we can freely read His Word in Telugu and English.',
+        prayerTe: 'ప్రభువా, తరతరములుగా నీ వాక్యమును కాపాడి మా చేతులకు అందించినందుకు వందనములు. ఆమేన్.',
+        prayerEn: 'Lord, thank You for faithfully preserving Your Word across every generation. Amen.'
+      },
+      {
+        id: 'bible-timeline-jesus',
+        category: 'history-bible',
+        icon: '🕰️',
+        questionTe: 'పాత నిబంధన ప్రవచనాలు యేసు క్రీస్తులో ఎలా నెరవేరాయి?',
+        questionEn: 'How did Old Testament history and prophecies point to Jesus?',
+        summaryTe: 'బెత్లెహేములో జననము నుండి సిలువ, పునరుత్థానము వరకు వందలాది ప్రవచనాలు యేసులో నెరవేరాయి.',
+        summaryEn: 'From Bethlehem to the cross and resurrection, Scripture’s historical promises converge in Christ.',
+        points: [
+          {
+            headingTe: '1. లేఖనముల నెరవేర్పు',
+            headingEn: '1. Fulfilling Law and Prophets',
+            explanationTe: 'మోషే ధర్మశాస్త్రములోను ప్రవక్తల గ్రంథములలోను కీర్తనలలోను తనను గూర్చి వ్రాయబడినవన్నియు నెరవేరవలెనని యేసు వివరించెను.',
+            explanationEn: 'Jesus showed His disciples how all the Scriptures point to His saving work.',
+            verses: [{ bookId: 42, ch: 24, v: 27, refTe: 'లూకా 24:27' }, { bookId: 33, ch: 5, v: 2, refTe: 'మీకా 5:2' }]
+          }
+        ],
+        actionStepTe: 'యెషయా 53వ అధ్యాయమును చదివి యేసు త్యాగము గురించి ముందుగానే ఎలా వ్రాయబడిందో గమనించండి.',
+        actionStepEn: 'Read Isaiah 53 today and notice how clearly it foretold Jesus’ sacrifice.',
+        prayerTe: 'తండ్రీ, చరిత్రలో నీ ప్రణాళిక ఎంత ఖచ్చితమైనదో చూచి నీ నామమును స్తుతిస్తున్నాము. ఆమేన్.',
+        prayerEn: 'Father, we praise You for Your faithful plan woven across all of Bible history. Amen.'
+      },
+      // 10. BIBLE VERSES EXPLAINED
+      {
+        id: 'verse-explained-phil-4-13',
+        category: 'verses-explained',
+        icon: '💬',
+        questionTe: 'ఫిలిప్పీయులకు 4:13 — "నన్ను బలపరచువానియందే నేను సమస్తమును చేయగలను" అసలు అర్థమేమిటి?',
+        questionEn: 'Philippians 4:13 — What does "I can do all things through Christ" really mean?',
+        summaryTe: 'ఇది సంపద ఉన్నా లేమి ఉన్నా ప్రతి పరిస్థితిలో క్రీస్తు ఇచ్చే ఆత్మీయ బలముతో తృప్తిగా నిలబడుటను గూర్చిన వాక్యము.',
+        summaryEn: 'Paul wrote this in prison to show that Christ gives strength to stay content in both plenty and hardship.',
+        points: [
+          {
+            headingTe: '1. ప్రతి స్థితిలో తృప్తి మరియు క్రీస్తు బలము',
+            headingEn: '1. Contentment and Strength in Every Season',
+            explanationTe: 'పౌలు చెరసాలలో ఉండి ఈ మాటలు వ్రాశాడు—క్రీస్తు తోడైయుంటే కష్టమైన సమయాన్ని కూడా ధైర్యముగా ఎదుర్కొనగలము.',
+            explanationEn: 'Christ’s strength enables us to endure any trial with joy and faithfulness.',
+            verses: [{ bookId: 50, ch: 4, v: 12, refTe: 'ఫిలిప్పీయులకు 4:12-13' }]
+          }
+        ],
+        actionStepTe: 'ఫిలిప్పీయులకు 4:11-13 వచనాలను పూర్తిగా చదివి కష్టంలో కూడా క్రీస్తు బలాన్ని ఆశ్రయించండి.',
+        actionStepEn: 'Read Philippians 4:11-13 in context and lean on Christ’s strength today.',
+        prayerTe: 'యేసయ్యా, సుఖదుఃఖములన్నిటిలో నీ బలముపై ఆధారపడు హృదయమును నాకు అనుగ్రహించండి. ఆమేన్.',
+        prayerEn: 'Jesus, be my strength and peace in every season of abundance or need. Amen.'
+      },
+      {
+        id: 'verse-explained-rom-8-28',
+        category: 'verses-explained',
+        icon: '✨',
+        questionTe: 'రోమీయులకు 8:28 — "సమస్తమును మేలు కొరకే సమకూడి జరుగును" అంటే ఏమిటి?',
+        questionEn: 'Romans 8:28 — How do "all things work together for good"?',
+        summaryTe: 'ప్రతి సంఘటన మంచిది అని కాదు, కానీ దేవుడు కఠిన పరిస్థితులను సైతము మన ఆత్మీయ మేలు కొరకు మలచును.',
+        summaryEn: 'It does not mean everything that happens is good, but God redeems even hard things for our spiritual good.',
+        points: [
+          {
+            headingTe: '1. కష్టాలను మేలుగా మార్చు దేవుని శక్తి',
+            headingEn: '1. God Redeems Hardship for Good',
+            explanationTe: 'యోసేపు జీవితములో వలె, దేవుని ప్రేమించువారిని ఆయన కుమారుని సారూప్యములోనికి నడిపించుటకు సమస్తమును వాడుకొనును.',
+            explanationEn: 'Like Joseph’s story, God weaves even painful chapters into His redemptive purpose.',
+            verses: [{ bookId: 45, ch: 8, v: 28, refTe: 'రోమీయులకు 8:28-29' }]
+          }
+        ],
+        actionStepTe: 'గతములో కష్టముగా అనిపించినా తర్వాత మేలుగా మారిన ఒక అనుభవమును తలంచుకొని దేవునికి వందనాలు చెప్పండి.',
+        actionStepEn: 'Recall one difficult moment from the past that God turned into a blessing, and thank Him.',
+        prayerTe: 'తండ్రీ, నాకు అర్థము కాని పరిస్థితులలో కూడా నీవు మేలును సిద్ధపరచుచున్నావని నమ్ముచున్నాను. ఆమేన్.',
+        prayerEn: 'Father, I trust that You are working for my eternal good even when I cannot see the full picture. Amen.'
+      }
+    ];
+
+    let isTeachingAudioPlaying = false;
+    let teachingHydrationToken = 0;
+
+    function getSavedTeachings() {
+      const parsed = safeJsonParse(localStorage.getItem('tb_saved_teachings'), []);
+      return Array.isArray(parsed) ? parsed : [];
+    }
+
+    function updateSavedTeachingsBadge() {
+      const el = document.getElementById('saved-teachings-count');
+      if (el) el.textContent = String(getSavedTeachings().length);
+    }
+
+    function getTeachingOfTheDay() {
+      const today = new Date();
+      const dayOfYear = Math.floor((today - new Date(today.getFullYear(), 0, 0)) / 86400000);
+      return BIBLE_TEACHINGS_DATA[dayOfYear % BIBLE_TEACHINGS_DATA.length];
+    }
+
+    function updateHomeTeachingCard() {
+      const t = getTeachingOfTheDay();
+      const titleEl = document.getElementById('home-teaching-title');
+      if (titleEl && t) {
+        titleEl.textContent = STATE.lang === 'en' ? t.questionEn : t.questionTe;
+      }
+    }
+
+    function openTeachingsCategory(catId) {
+      switchTab('teachings');
+      selectTeachingCategory(catId || 'all');
+      backFromTeachingDetail();
+    }
+
+    function openTeachingOfTheDay() {
+      const t = getTeachingOfTheDay();
+      switchTab('teachings');
+      if (t) openTeachingDetail(t.id);
+    }
+
+    function initTeachingsModule() {
+      if (!STATE.activeTeachingCategory) STATE.activeTeachingCategory = 'all';
+      if (!STATE.teachingLang) STATE.teachingLang = STATE.lang === 'en' ? 'en' : 'te';
+      updateHomeTeachingCard();
+      updateSavedTeachingsBadge();
+      renderTeachingsCategories();
+      renderTeachingsGrid();
+    }
+
+    function renderTeachingsCategories() {
+      const bar = document.getElementById('teachings-categories-bar');
+      if (!bar) return;
+      const isEn = STATE.lang === 'en';
+      bar.innerHTML = TEACHINGS_CATEGORIES.map((c) => {
+        const active = !STATE.showSavedTeachingsOnly && STATE.activeTeachingCategory === c.id;
+        return `<button onclick="selectTeachingCategory('${c.id}')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition ${active ? 'bg-navy-900 text-gold-400 border-navy-900' : 'bg-white dark:bg-navy-900 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700 hover:border-gold-500'}">${c.icon} ${escapeHtml(isEn ? c.en : c.te)}</button>`;
+      }).join('');
+    }
+
+    function selectTeachingCategory(catId) {
+      STATE.activeTeachingCategory = catId;
+      STATE.showSavedTeachingsOnly = false;
+      renderTeachingsCategories();
+      renderTeachingsGrid();
+      const pill = document.getElementById('teachings-saved-pill');
+      if (pill) pill.className = 'px-3 py-1.5 rounded-full bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-xs font-bold flex items-center gap-1 shrink-0';
+    }
+
+    function toggleSavedTeachingsFilter() {
+      STATE.showSavedTeachingsOnly = !STATE.showSavedTeachingsOnly;
+      const pill = document.getElementById('teachings-saved-pill');
+      if (pill) {
+        pill.className = STATE.showSavedTeachingsOnly
+          ? 'px-3 py-1.5 rounded-full bg-navy-900 text-gold-400 border border-navy-900 text-xs font-bold flex items-center gap-1 shrink-0'
+          : 'px-3 py-1.5 rounded-full bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-xs font-bold flex items-center gap-1 shrink-0';
+      }
+      renderTeachingsCategories();
+      renderTeachingsGrid();
+    }
+
+    function renderTeachingsGrid() {
+      const grid = document.getElementById('teachings-grid');
+      if (!grid) return;
+      const isEn = STATE.lang === 'en';
+      const q = (document.getElementById('teachings-search-input')?.value || '').trim().toLowerCase();
+      const savedSet = new Set(getSavedTeachings());
+
+      const list = BIBLE_TEACHINGS_DATA.filter((t) => {
+        if (STATE.showSavedTeachingsOnly && !savedSet.has(t.id)) return false;
+        if (!STATE.showSavedTeachingsOnly && STATE.activeTeachingCategory !== 'all' && t.category !== STATE.activeTeachingCategory) return false;
+        if (!q) return true;
+        const cat = TEACHINGS_CATEGORIES.find((c) => c.id === t.category);
+        return (
+          t.questionTe.toLowerCase().includes(q) ||
+          t.questionEn.toLowerCase().includes(q) ||
+          t.summaryTe.toLowerCase().includes(q) ||
+          t.summaryEn.toLowerCase().includes(q) ||
+          (cat && (cat.te.toLowerCase().includes(q) || cat.en.toLowerCase().includes(q)))
+        );
+      });
+
+      if (!list.length) {
+        grid.innerHTML = `<p class="col-span-full text-center text-sm text-slate-500 py-8">${isEn ? 'No teachings found.' : 'బోధలు కనుగొనబడలేదు.'}</p>`;
+        return;
+      }
+
+      grid.innerHTML = list.map((t) => {
+        const cat = TEACHINGS_CATEGORIES.find((c) => c.id === t.category);
+        const verseCount = t.points.reduce((sum, pt) => sum + (pt.verses ? pt.verses.length : 0), 0);
+        const isSaved = savedSet.has(t.id);
+        return `
+          <div role="button" tabindex="0" onclick="openTeachingDetail('${t.id}')" class="cursor-pointer rounded-2xl bg-white dark:bg-navy-900 p-4 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-gold-500 transition space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <span class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-gold-100 dark:bg-navy-800 text-navy-900 dark:text-gold-400">
+                ${t.icon} ${escapeHtml(cat ? (isEn ? cat.en : cat.te) : '')}
+              </span>
+              <button type="button" onclick="event.stopPropagation(); toggleSaveTeaching('${t.id}')" aria-label="Save teaching" class="text-sm">${isSaved ? '🔖' : '🤍'}</button>
+            </div>
+            <h4 class="font-bold text-sm sm:text-base text-navy-900 dark:text-white leading-relaxed">${escapeHtml(isEn ? t.questionEn : t.questionTe)}</h4>
+            <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed">${escapeHtml(isEn ? t.summaryEn : t.summaryTe)}</p>
+            <p class="text-[11px] font-bold text-gold-600 dark:text-gold-400">📖 ${verseCount} ${isEn ? 'Bible verses' : 'బైబిల్ వాక్యములు'} →</p>
+          </div>`;
+      }).join('');
+    }
+
+    function toggleSaveTeaching(id) {
+      if (!id) return;
+      const list = getSavedTeachings();
+      const idx = list.indexOf(id);
+      if (idx >= 0) list.splice(idx, 1);
+      else list.push(id);
+      safeStorageSet('tb_saved_teachings', JSON.stringify(list));
+      updateSavedTeachingsBadge();
+      renderTeachingsGrid();
+      if (STATE.activeTeachingId === id) {
+        const isEn = STATE.teachingLang === 'en';
+        const btn = document.getElementById('teaching-detail-save-btn');
+        if (btn) btn.textContent = idx < 0 ? (isEn ? '🔖 Saved' : '🔖 సేవ్ అయింది') : (isEn ? '🤍 Save' : '🤍 సేవ్');
+      }
+      showToast(idx < 0 ? 'బోధ సేవ్ చేయబడింది 🔖' : 'సేవ్ నుండి తొలగించబడింది');
+    }
+
+    function setTeachingLang(lang) {
+      stopTeachingAudio();
+      STATE.teachingLang = lang === 'en' ? 'en' : 'te';
+      if (STATE.activeTeachingId) openTeachingDetail(STATE.activeTeachingId);
+    }
+
+    function backFromTeachingDetail() {
+      stopTeachingAudio();
+      document.getElementById('teachings-detail-screen')?.classList.add('hidden');
+      document.getElementById('teachings-hub-screen')?.classList.remove('hidden');
+    }
+
+    async function getTeachingVerseText(bookId, ch, v, lang) {
+      try {
+        const bookData = await fetchBookData(bookId, lang);
+        const chObj = (bookData.chapters || []).find((c) => parseInt(c.chapter, 10) === ch);
+        if (!chObj) return '';
+        const verseObj = (chObj.verses || []).find((x) => parseInt(x.verse, 10) === v);
+        return verseObj ? verseObj.text : '';
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function openTeachingStatusCard(verseId) {
+      const card = window.__teachingVerseCache && window.__teachingVerseCache[verseId];
+      if (!card) return;
+      STATE.statusCardPayload = {
+        header: '📚 బైబిలు బోధ • Bible Teaching',
+        date: new Date().toLocaleDateString(STATE.lang === 'en' ? 'en-IN' : 'te-IN', { day: 'numeric', month: 'long', year: 'numeric' }),
+        textTe: card.textTe || card.textEn || card.ref,
+        textEn: card.textEn || card.textTe || card.ref,
+        refTe: card.ref,
+        refEn: card.refEn || card.ref,
+        text: STATE.teachingLang === 'en' ? (card.textEn || card.textTe) : (card.textTe || card.textEn),
+        ref: STATE.teachingLang === 'en' ? (card.refEn || card.ref) : card.ref
+      };
+      renderStatusPhotoPicker();
+      openModal('modal-status-card');
+      renderStatusCanvas('photo:sunrise');
+    }
+
+    async function openTeachingDetail(id) {
+      stopTeachingAudio();
+      const t = BIBLE_TEACHINGS_DATA.find((x) => x.id === id);
+      if (!t) return;
+      STATE.activeTeachingId = t.id;
+      const isEn = STATE.teachingLang === 'en';
+      const token = ++teachingHydrationToken;
+      window.__teachingVerseCache = {};
+
+      document.getElementById('teachings-hub-screen')?.classList.add('hidden');
+      document.getElementById('teachings-detail-screen')?.classList.remove('hidden');
+
+      const isSaved = getSavedTeachings().includes(t.id);
+      const saveBtn = document.getElementById('teaching-detail-save-btn');
+      if (saveBtn) saveBtn.textContent = isSaved ? (isEn ? '🔖 Saved' : '🔖 సేవ్ అయింది') : (isEn ? '🤍 Save' : '🤍 సేవ్');
+      const teBtn = document.getElementById('teaching-lang-te');
+      const enBtn = document.getElementById('teaching-lang-en');
+      if (teBtn) teBtn.className = !isEn ? 'px-2 py-1 rounded-lg bg-navy-900 text-white' : 'px-2 py-1 rounded-lg text-slate-600 dark:text-slate-300';
+      if (enBtn) enBtn.className = isEn ? 'px-2 py-1 rounded-lg bg-navy-900 text-white' : 'px-2 py-1 rounded-lg text-slate-600 dark:text-slate-300';
+
+      const content = document.getElementById('teaching-detail-content');
+      content.innerHTML = `
+        <div style="background: linear-gradient(135deg, #0F2544 0%, #1B3B6B 100%);" class="rounded-3xl bg-navy-900 text-white p-5 border border-gold-500/40 space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <span class="text-3xl">${t.icon}</span>
+            <button onclick="toggleTeachingAudio()" id="btn-teaching-audio" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-900 text-xs font-bold shrink-0">
+              🔊 ${isEn ? 'Listen' : 'బోధ వినండి'}
+            </button>
+          </div>
+          <h3 class="font-teluguSerif text-lg sm:text-xl font-bold leading-relaxed">${escapeHtml(isEn ? t.questionEn : t.questionTe)}</h3>
+          <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">${escapeHtml(isEn ? t.summaryEn : t.summaryTe)}</p>
+        </div>
+
+        ${t.points.map((pt, pi) => `
+          <div class="rounded-2xl bg-white dark:bg-navy-900 p-4 border border-slate-200 dark:border-slate-800 space-y-3">
+            <h4 class="font-bold text-sm sm:text-base text-navy-900 dark:text-gold-400 leading-relaxed">${escapeHtml(isEn ? pt.headingEn : pt.headingTe)}</h4>
+            <p class="telugu-scripture text-sm sm:text-base text-slate-700 dark:text-slate-200">${escapeHtml(isEn ? pt.explanationEn : pt.explanationTe)}</p>
+            <div class="space-y-2">
+              ${(pt.verses || []).map((v, vi) => {
+                const vid = `tv_${pi}_${vi}`;
+                return `
+                  <div class="rounded-xl bg-gold-100/60 dark:bg-navy-950 p-3 border border-gold-500/40 space-y-2">
+                    <p id="${vid}" class="telugu-scripture text-sm text-navy-900 dark:text-slate-100 italic">${isEn ? 'Loading verse...' : 'వాక్యము లోడ్ అవుతోంది...'}</p>
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <span class="text-xs font-bold text-gold-600 dark:text-gold-400">📖 ${escapeHtml(v.refTe)}</span>
+                      <div class="flex gap-1.5">
+                        <button onclick="chooseChapterFromPicker(${v.bookId}, ${v.ch}, ${v.v})" class="px-2.5 py-1 rounded-lg bg-navy-900 text-white text-[11px] font-bold">📖 ${isEn ? 'Read Chapter' : 'పూర్తి అధ్యాయం'}</button>
+                        <button onclick="openTeachingStatusCard('${vid}')" class="px-2.5 py-1 rounded-lg bg-gold-500 text-navy-900 text-[11px] font-bold">🖼️ Status Card</button>
+                      </div>
+                    </div>
+                  </div>`;
+              }).join('')}
+            </div>
+          </div>
+        `).join('')}
+
+        <div class="rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 p-4 border border-emerald-300/60 dark:border-emerald-800 space-y-1">
+          <h4 class="font-bold text-sm text-emerald-900 dark:text-emerald-300">🎯 ${isEn ? 'Today’s Action Step' : 'నేటి ఆచరణ'}</h4>
+          <p class="telugu-scripture text-sm text-slate-800 dark:text-slate-200">${escapeHtml(isEn ? t.actionStepEn : t.actionStepTe)}</p>
+        </div>
+
+        <div class="rounded-2xl bg-gold-100/70 dark:bg-navy-900 p-4 border border-gold-500/50 space-y-1">
+          <h4 class="font-bold text-sm text-navy-900 dark:text-gold-400">🙏 ${isEn ? 'Closing Prayer' : 'ముగింపు ప్రార్థన'}</h4>
+          <p class="telugu-scripture text-sm text-slate-800 dark:text-slate-200">${escapeHtml(isEn ? t.prayerEn : t.prayerTe)}</p>
+        </div>
+      `;
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      // Hydrate live scripture verses asynchronously from IndexedDB / network
+      for (let pi = 0; pi < t.points.length; pi++) {
+        const pt = t.points[pi];
+        for (let vi = 0; vi < (pt.verses || []).length; vi++) {
+          const v = pt.verses[vi];
+          const vid = `tv_${pi}_${vi}`;
+          const [textTe, textEn] = await Promise.all([
+            getTeachingVerseText(v.bookId, v.ch, v.v, 'te'),
+            getTeachingVerseText(v.bookId, v.ch, v.v, 'en')
+          ]);
+          if (token !== teachingHydrationToken) return;
+          const bk = BOOKS_66.find((b) => b.id === v.bookId);
+          window.__teachingVerseCache[vid] = {
+            textTe,
+            textEn,
+            ref: v.refTe,
+            refEn: bk ? `${bk.en} ${v.ch}:${v.v}` : v.refTe
+          };
+          const el = document.getElementById(vid);
+          if (el) {
+            const shown = isEn ? (textEn || textTe) : (textTe || textEn);
+            el.textContent = shown ? `"${shown}"` : (isEn ? 'Open chapter to read offline.' : 'పూర్తి అధ్యాయము తెరిచి చదవండి.');
+          }
+        }
+      }
+    }
+
+    function stopTeachingAudio(fromOther = false) {
+      if (!fromOther && typeof stopChapterAudio === 'function' && isAudioPlaying) stopChapterAudio(true);
+      if (!fromOther && typeof stopPrayerAudio === 'function' && isPrayerAudioPlaying) stopPrayerAudio(true);
+      isTeachingAudioPlaying = false;
+      if ('speechSynthesis' in window && !fromOther) window.speechSynthesis.cancel();
+      const btn = document.getElementById('btn-teaching-audio');
+      if (btn) btn.textContent = STATE.teachingLang === 'en' ? '🔊 Listen' : '🔊 బోధ వినండి';
+    }
+
+    function toggleTeachingAudio() {
+      if (!('speechSynthesis' in window)) {
+        showToast('ఈ బ్రౌజర్‌లో ఆడియో సదుపాయం లేదు');
+        return;
+      }
+      if (isTeachingAudioPlaying) {
+        stopTeachingAudio();
+        return;
+      }
+      const t = BIBLE_TEACHINGS_DATA.find((x) => x.id === STATE.activeTeachingId);
+      if (!t) return;
+      stopChapterAudio(true);
+      stopPrayerAudio(true);
+      const isEn = STATE.teachingLang === 'en';
+      const script = [
+        isEn ? t.questionEn : t.questionTe,
+        isEn ? t.summaryEn : t.summaryTe,
+        ...t.points.map((pt) => `${isEn ? pt.headingEn : pt.headingTe}. ${isEn ? pt.explanationEn : pt.explanationTe}`),
+        isEn ? t.actionStepEn : t.actionStepTe,
+        isEn ? t.prayerEn : t.prayerTe
+      ].join(' ');
+      const utter = new SpeechSynthesisUtterance(normalizeTeluguForSpeech(script));
+      const bestVoice = getBestSpeechVoice(isEn ? 'en' : 'te', false);
+      if (bestVoice) {
+        utter.voice = bestVoice;
+        utter.lang = bestVoice.lang || (isEn ? 'en-US' : 'te-IN');
+      } else {
+        utter.lang = isEn ? 'en-US' : 'te-IN';
+      }
+      utter.rate = STATE.audioSpeed || 1.0;
+      utter.onend = () => stopTeachingAudio(true);
+      utter.onerror = () => stopTeachingAudio(true);
+      isTeachingAudioPlaying = true;
+      const btn = document.getElementById('btn-teaching-audio');
+      if (btn) btn.textContent = isEn ? '⏹ Stop' : '⏹ ఆపండి';
+      window.speechSynthesis.speak(utter);
+    }
+
+    function shareCurrentTeaching() {
+      const t = BIBLE_TEACHINGS_DATA.find((x) => x.id === STATE.activeTeachingId);
+      if (!t) return;
+      const isEn = STATE.teachingLang === 'en';
+      const body = t.points.map((pt) => `${isEn ? pt.headingEn : pt.headingTe}\n${isEn ? pt.explanationEn : pt.explanationTe}`).join('\n\n');
+      const msg = `📚 ${isEn ? t.questionEn : t.questionTe}\n\n${body}\n\n🎯 ${isEn ? t.actionStepEn : t.actionStepTe}\n\n🙏 ${isEn ? t.prayerEn : t.prayerTe}\n\nhttps://holy-bible-umber.vercel.app/#teachings`;
+      shareTextSafely(msg);
+    }
+
     function applyEnglishLabelVisibility() {
       const isEn = STATE.lang === 'en';
       const sub = document.getElementById('header-subtitle');
@@ -6539,7 +7893,7 @@
         return `
         <div role="button" tabindex="0" onclick="closeModal('modal-visual-study'); openStoryReader('${s.id}')" class="cursor-pointer group rounded-2xl overflow-hidden bg-ivory dark:bg-navy-950 border border-slate-200 dark:border-slate-800 hover:border-gold-500 transition flex flex-col">
           <div class="relative h-28 shrink-0 overflow-hidden bg-navy-900">
-            <img src="${s.img}" onerror="handleImgFallback(this)" alt="${escapeHtml(isEn ? s.titleEn : s.titleTe)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+            <img src="${s.img}" onerror="handleImgFallback(this)" alt="${escapeHtml(isEn ? s.titleEn : s.titleTe)}" style="object-position: center 18%;" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
             ${statusBadge}
             <span class="absolute bottom-2 left-2 text-xs font-bold px-2.5 py-1 rounded-lg bg-navy-950/85 text-gold-400">
               ${escapeHtml(isEn ? s.refEn : s.refTe)}
@@ -6640,7 +7994,7 @@
         "id": "joseph",
         "bookId": 1,
         "ch": 45,
-        "img": "./images/kingdom.jpg",
+        "img": "./images/story-joseph.jpg",
         "refTe": "ఆదికాండము 37–45",
         "refEn": "Genesis 37–45",
         "titleTe": "రంగుల చొక్కా వేసుకున్న యోసేపు & క్షమాపణ",
@@ -6649,7 +8003,7 @@
         "summaryEn": "How God turned Joseph’s hardest days into a blessing and helped him forgive his brothers.",
         "scenes": [
           {
-            "img": "./images/sunrise.jpg",
+            "img": "./images/story-joseph.jpg",
             "textTe": "యాకోబు తన చిన్న కొడుకు యోసేపును చాలా ప్రేమించి, ఒక అందమైన రంగురంగుల చొక్కాను కుట్టించాడు. దేవుడు యోసేపుకు భవిష్యత్తులో జరిగే ప్రత్యేక కలలను చూపించాడు. కానీ అన్నలు అది చూసి యోసేపుపై అసూయపడ్డారు.",
             "textEn": "Jacob loved his young son Joseph very much and gave him a gorgeous coat of many colors. God also gave Joseph special dreams about his future. Sadly, Joseph’s older brothers grew very jealous of him."
           },
@@ -6681,7 +8035,7 @@
         "id": "moses",
         "bookId": 2,
         "ch": 2,
-        "img": "./images/exodus.jpg",
+        "img": "./images/story-moses.jpg",
         "refTe": "నిర్గమకాండము 2",
         "refEn": "Exodus 2",
         "titleTe": "నదిలో బుట్టలో తేలిన చిన్నారి మోషే",
@@ -6690,12 +8044,12 @@
         "summaryEn": "How a brave mother, a caring sister, and a princess saved baby Moses.",
         "scenes": [
           {
-            "img": "./images/exodus.jpg",
+            "img": "./images/teaching-family.jpg",
             "textTe": "ఐగుప్తులో ఫరో రాజు ఇశ్రాయేలీయుల పట్ల చాలా కఠినంగా ఉండేవాడు. మగపిల్లలు పుడితే నదిలో వేయాలని ఒక భయంకరమైన చట్టం పెట్టాడు. సరిగ్గా ఆ సమయంలోనే ఒక మంచి తల్లికి అందమైన చిన్నారి బాబు పుట్టాడు.",
             "textEn": "In Egypt, a mean king named Pharaoh made a scary law against Israel’s baby boys. Right at that time, a loving mother named Jochebed had a sweet, healthy little baby boy."
           },
           {
-            "img": "./images/galilee.jpg",
+            "img": "./images/story-moses.jpg",
             "textTe": "ఆ అమ్మ బాబును మూడు నెలల పాటు దాచిపెట్టింది. ఇక దాచడం కష్టమైపోయాక, రెల్లుగడ్డితో ఒక చిన్న బుట్టను అల్లి, నీళ్ళు లోపలికి రాకుండా తారు రాసింది. బాబును మెత్తని బట్టలో చుట్టి, ప్రార్థన చేస్తూ ఆ బుట్టను నైలు నది రెల్లులో ఉంచింది.",
             "textEn": "She hid him safely for three whole months. When he grew too big to hide, she wove a little reed basket, sealed it tight so no water could leak in, and prayed as she floated her baby gently among the tall river reeds."
           },
@@ -6731,7 +8085,7 @@
         "summaryEn": "How God made a dry road right through the middle of the sea.",
         "scenes": [
           {
-            "img": "./images/exodus.jpg",
+            "img": "./images/flock.jpg",
             "textTe": "దేవుడు మోషేను పంపి ఇశ్రాయేలీయులను ఐగుప్తు బానిసత్వం నుండి బయటకు తీసుకువచ్చాడు. పగలు మేఘస్తంభం, రాత్రి అగ్నిస్తంభం దారి చూపిస్తూ ఉండగా లక్షలాది మంది ప్రజలు సంతోషంగా ప్రయాణం చేస్తున్నారు.",
             "textEn": "After years of hard slavery, God sent Moses to lead His people out of Egypt! A giant cloud led them by day and a glowing pillar of fire guided them at night as they marched toward freedom."
           },
@@ -6741,7 +8095,7 @@
             "textEn": "Suddenly, they reached the edge of the huge Red Sea—and behind them thundered Pharaoh’s chariots! Trapped with water ahead and an army behind, the people cried out to Moses in great fear."
           },
           {
-            "img": "./images/sunrise.jpg",
+            "img": "./images/teaching-prayer.jpg",
             "textTe": "అప్పుడు మోషే ప్రశాంతంగా \"భయపడకండి! స్థిరంగా నిలబడి ఈరోజు దేవుడు మనల్ని ఎలా కాపాడతాడో చూడండి\" అని చెప్పాడు. దేవుని మాట విని మోషే తన చేతిని, కర్రను సముద్రంపైకి చాపాడు.",
             "textEn": "Moses stood tall and said calmly, \"Do not be afraid! Stand still and watch how the Lord will rescue you today!\" Then, just as God commanded, Moses stretched his wooden staff over the water."
           },
@@ -6792,7 +8146,7 @@
             "textEn": "On the seventh morning, everyone woke up super early and marched around seven times! On the seventh lap, the priests blew a long, loud blast on the trumpets, and Joshua shouted, \"Shout, for the Lord has given you the city!\""
           },
           {
-            "img": "./images/kingdom.jpg",
+            "img": "./images/revelation.jpg",
             "textTe": "ప్రజలందరూ ఒక్కసారిగా జయధ్వానం చేయగానే, భూమి అదిరిపోయింది—ఆ ఎత్తైన, గట్టి రాతి గోడలన్నీ టపటపా కూలిపోయాయి! అందరూ నేరుగా లోపలికి వెళ్ళి దేవుడు చేసిన అద్భుతానికి స్తుతులు చెల్లించారు.",
             "textEn": "As the crowd shouted praises together, the ground shook and—WHOOSH, CRASH!—the mighty stone walls tumbled straight down! God won the battle because His people trusted and obeyed His exact word."
           }
@@ -6804,7 +8158,7 @@
         "id": "david",
         "bookId": 9,
         "ch": 17,
-        "img": "./images/kingdom.jpg",
+        "img": "./images/story-david.jpg",
         "refTe": "1 సమూయేలు 17",
         "refEn": "1 Samuel 17",
         "titleTe": "చిన్నారి దావీదు & మహావీరుడు గొల్యాతు",
@@ -6823,17 +8177,17 @@
             "textEn": "All the big soldiers trembled and hid. Just then, young shepherd David arrived bringing lunch to his older brothers. When he heard Goliath mock God, David asked bravely, \"Why is everyone afraid? With God’s help, I will fight him!\""
           },
           {
-            "img": "./images/shepherd.jpg",
+            "img": "./images/story-david.jpg",
             "textTe": "సౌలు రాజు తన పెద్ద ఇనుప కవచాన్ని దావీదుకు తొడిగాడు, కానీ అది చాలా బరువుగా ఉండి దావీదు నడవలేకపోయాడు! \"ఇవి నాకు అలవాటు లేవు, నా గొర్రెలను సింహం నుండి కాపాడిన దేవుడే ఇక్కడా కాపాడతాడు\" అని వాగులో నుండి ఐదు నున్నని రాళ్ళు ఏరుకున్నాడు.",
             "textEn": "King Saul gave David his giant armor, but it was way too heavy! David took it off and said, \"The Lord who saved me from lions and bears will save me from this giant.\" He picked five smooth stones from the stream and held his little sling."
           },
           {
-            "img": "./images/sunrise.jpg",
+            "img": "./images/teaching-love.jpg",
             "textTe": "చిన్న బాలుడు కర్ర, వడిసెలతో రావడం చూసి గొల్యాతు పగలబడి నవ్వాడు. కానీ దావీదు ధైర్యంగా \"నువ్వు కత్తితో వస్తున్నావు, నేను సర్వశక్తిమంతుడైన యెహోవా నామమున నీ దగ్గరకు వస్తున్నాను!\" అని అరిచి పరుగెత్తాడు.",
             "textEn": "Goliath laughed loudly at the boy holding a stick and sling. David stood firm and answered, \"You come with sword and spear, but I come against you in the name of the Lord Almighty!\" Then David ran straight toward the giant."
           },
           {
-            "img": "./images/kingdom.jpg",
+            "img": "./images/sunrise.jpg",
             "textTe": "దావీదు ఒక్క రాయిని వడిసెలలో పెట్టి గిరగిరా తిప్పి వదిలాడు—అది నేరుగా గొల్యాతు నుదిటికి తగిలింది! మహావీరుడు నేలకొరిగాడు! చిన్న బాలుడి విశ్వాసంతో దేవుడు దేశమంతటినీ కాపాడాడు.",
             "textEn": "David whirled his sling and let one smooth stone fly. ZIP—THUD! It hit Goliath right on the forehead, and the giant crashed to the ground! That day, everyone learned that God is far bigger than any giant."
           }
@@ -6845,7 +8199,7 @@
         "id": "daniel",
         "bookId": 27,
         "ch": 6,
-        "img": "./images/sunrise.jpg",
+        "img": "./images/story-daniel.jpg",
         "refTe": "దానియేలు 6",
         "refEn": "Daniel 6",
         "titleTe": "సింహాల గుహలో దానియేలు",
@@ -6859,7 +8213,7 @@
             "textEn": "Daniel was a wise and honest helper to King Darius, and the king trusted him above everyone else. Jealous leaders wanted to get Daniel in trouble, yet they couldn’t find a single bad thing he had done!"
           },
           {
-            "img": "./images/sunrise.jpg",
+            "img": "./images/teaching-prayer.jpg",
             "textTe": "ఆ అధికారులు రాజు దగ్గరకు వెళ్ళి \"30 రోజులు మిమ్మల్ని తప్ప వేరే ఏ దేవుడికీ ఎవరూ ప్రార్థించకూడదు, ప్రార్థిస్తే సింహాల గుహలో వేయాలి!\" అని సంతకం చేయించారు. దానియేలుకు ఆ చట్టం తెలిసినా, తన ఇంటి మేడమీద కిటికీలు తెరిచి రోజూలాగే మూడుసార్లు దేవునికి ప్రార్థించాడు.",
             "textEn": "So they tricked the king into signing a law: \"For 30 days, anyone who prays to anyone except the king will be thrown to the lions!\" Daniel knew the rule—yet he went straight home, opened his window, and knelt to pray three times a day just like always."
           },
@@ -6869,7 +8223,7 @@
             "textEn": "The jealous men caught Daniel praying and told the king. King Darius felt terrible and tried all day to save his friend, but the law couldn’t be undone. With tears, the king whispered, \"May your God rescue you!\" as Daniel was lowered into the dark lions’ den."
           },
           {
-            "img": "./images/shepherd.jpg",
+            "img": "./images/story-daniel.jpg",
             "textTe": "ఆ రాత్రంతా రాజు అన్నం తినలేదు, ఒక్క నిమిషం కూడా నిద్రపోలేదు. కానీ గుహ లోపల ఏం జరిగిందో తెలుసా? దేవుడు తన వెలుగుల దూతను పంపి సింహాలన్నింటి నోళ్ళనూ గట్టిగా మూసేశాడు! సింహాలు పెద్ద పిల్లుల్లా దానియేలు ప్రక్కన ప్రశాంతంగా పడుకున్నాయి.",
             "textEn": "All night long, the king couldn’t eat or sleep from worry. Inside the den, though, God sent a shining angel to gently close every hungry lion’s mouth! Daniel stayed completely calm and safe through the whole night."
           },
@@ -6886,7 +8240,7 @@
         "id": "jonah",
         "bookId": 32,
         "ch": 2,
-        "img": "./images/galilee.jpg",
+        "img": "./images/story-jonah.jpg",
         "refTe": "యోనా 1–3",
         "refEn": "Jonah 1–3",
         "titleTe": "యోనా & మహా చేప కథ",
@@ -6905,17 +8259,17 @@
             "textEn": "Out on the sea, God sent a huge, howling storm! Giant waves tossed the ship like a toy. The scared sailors cried out for help. Jonah admitted, \"This storm is my fault for running from God—throw me into the sea and it will grow calm.\""
           },
           {
-            "img": "./images/exodus.jpg",
+            "img": "./images/story-jonah.jpg",
             "textTe": "నావికులు యోనాను నీళ్ళలో వేయగానే తుఫాను వెంటనే ఆగిపోయింది! నీళ్ళలో మునిగిపోతున్న యోనాను కాపాడటానికి దేవుడు ఒక మహా చేపను పంపాడు. ఆ చేప గబుక్కున యోనాను మింగేసింది. మూడు పగళ్ళు, మూడు రాత్రులు యోనా ఆ చీకటి కడుపులో ఉండిపోయాడు.",
             "textEn": "The moment Jonah splashed into the waves, the storm stopped! As Jonah sank deep, God sent an enormous fish to swallow him whole and keep him alive. For three dark days and nights, Jonah sat inside the belly of the big fish."
           },
           {
-            "img": "./images/shepherd.jpg",
+            "img": "./images/teaching-prayer.jpg",
             "textTe": "ఆ చీకటిలో యోనా తన తప్పును తెలుసుకున్నాడు. పశ్చాత్తాపంతో \"ప్రభూ! నన్ను క్షమించు, నేను నీ మాట వింటాను\" అని హృదయపూర్వకంగా ప్రార్థించాడు. దేవుడు యోనా ప్రార్థనను ఆలకించి చేపకు ఆజ్ఞాపించగా, అది యోనాను సురక్షితంగా ఒడ్డున వదిలివేసింది!",
             "textEn": "Inside that fish, Jonah finally felt truly sorry and prayed, \"Lord, please forgive me! I will obey You now!\" God heard his prayer, and the big fish swam to the beach and gently spat Jonah right out onto dry sand!"
           },
           {
-            "img": "./images/sunrise.jpg",
+            "img": "./images/teaching-peace.jpg",
             "textTe": "ఈసారి యోనా వెంటనే నినెవెకు వెళ్ళి దేవుని సందేశం చెప్పాడు. రాజు నుండి చిన్నపిల్లల వరకు అందరూ తమ తప్పులు తెలుసుకుని దేవుణ్ణి క్షమాపణ అడిగారు. దేవుడు ఆ పట్టణమంతటినీ ప్రేమతో క్షమించి కాపాడాడు!",
             "textEn": "This time Jonah hurried straight to Nineveh and shared God’s message. Every single person—from the king to the families—said sorry and changed their ways. God showed His huge mercy and forgave the whole city!"
           }
@@ -6951,12 +8305,12 @@
             "textEn": "Out on the nearby hills, shepherds watching their sheep suddenly saw the dark sky explode with golden light! An angel smiled and announced, \"Don’t be afraid! Today a Savior has been born!\" Then a whole choir of angels sang joyfully to God."
           },
           {
-            "img": "./images/flock.jpg",
+            "img": "./images/shepherd.jpg",
             "textTe": "దేవదూతలు వెళ్ళిపోయాక గొర్రెల కాపరులు ఉత్సాహంతో బెత్లెహేముకు పరిగెత్తారు. దేవదూత చెప్పినట్లే గడ్డి తొట్టిలో పడుకున్న చిన్నారి యేసును చూసి, మోకాళ్ళపై కూర్చుని దేవునికి వందనాలు చెప్పారు. ఆ శుభవార్తను అందరికీ సంతోషంగా పంచారు.",
             "textEn": "The excited shepherds hurried into Bethlehem to see for themselves. When they found Mary, Joseph, and tiny Jesus sleeping peacefully in the manger, they worshipped Him and joyfully told everyone on the street what they had seen!"
           },
           {
-            "img": "./images/nativity.jpg",
+            "img": "./images/revelation.jpg",
             "textTe": "తూర్పు దేశం నుండి వచ్చిన జ్ఞానులు కూడా ఒక పెద్ద ప్రకాశించే నక్షత్రాన్ని వెంబడిస్తూ వచ్చి, బాలయేసుకు బంగారము, సాంబ్రాణి, బోళము బహుమతులుగా సమర్పించారు. ఆ రాత్రి ఈ ప్రపంచానికి దేవుని అతి పెద్ద ప్రేమ బహుమతి వచ్చింది!",
             "textEn": "Later, wise men followed a dazzling star from the far East, bringing gifts of gold, frankincense, and myrrh to honor the newborn King. Jesus came down from heaven to show the whole world how deeply God loves us!"
           }
@@ -6968,7 +8322,7 @@
         "id": "loaves",
         "bookId": 43,
         "ch": 6,
-        "img": "./images/galilee.jpg",
+        "img": "./images/story-loaves.jpg",
         "refTe": "యోహాను 6",
         "refEn": "John 6",
         "titleTe": "చిన్న బాలుడి 5 రొట్టెలు & 2 చేపలు",
@@ -6987,17 +8341,17 @@
             "textEn": "As the sun dipped low, everyone’s tummies began to rumble! The disciples worried, \"Lord, there are no stores out here—we don’t have enough money to buy dinner for all these people!\" But Jesus already knew what He was going to do."
           },
           {
-            "img": "./images/flock.jpg",
+            "img": "./images/story-loaves.jpg",
             "textTe": "శిష్యుడైన ఆంద్రెయ ఒక చిన్న బాలుడిని యేసు దగ్గరకు తీసుకొచ్చాడు. ఆ అబ్బాయి తన లంచ్ బాక్స్ చూపిస్తూ \"నా దగ్గర 5 చిన్న బార్లీ రొట్టెలు, 2 చిన్న చేపలు ఉన్నాయి... ఇవి సరిపోతాయి అనుకుంటే తీసుకోండి!\" అని సంతోషంగా ఇచ్చాడు.",
             "textEn": "Then Andrew brought forward a kind little boy who held up his lunch: five small barley loaves and two tiny fish. Even though it looked way too small for such a huge crowd, the boy gladly shared everything he had with Jesus!"
           },
           {
-            "img": "./images/sunrise.jpg",
+            "img": "./images/teaching-prayer.jpg",
             "textTe": "యేసు ప్రజలందరినీ పచ్చని గడ్డిపై వరుసగా కూర్చోబెట్టాడు. ఆ రొట్టెలను, చేపలను చేతిలోకి తీసుకుని ఆకాశం వైపు చూసి పరలోకపు తండ్రికి కృతజ్ఞతా ప్రార్థన చేశాడు. తర్వాత వాటిని తుంచి శిష్యులకు అందరికీ పంచమని ఇచ్చాడు.",
             "textEn": "Jesus told everyone to sit down comfortably on the soft green grass. Holding the boy’s little lunch, He looked up to heaven, smiled, and prayed a thank-you prayer to God. Then He broke the bread and started handing it out!"
           },
           {
-            "img": "./images/sermon.jpg",
+            "img": "./images/flock.jpg",
             "textTe": "ఆశ్చర్యం! శిష్యులు ఎంత పంచుతున్నా గంపలలో రొట్టెలు, చేపలు అయిపోనే లేదు! ప్రతి ఒక్కరూ కడుపునిండా తిన్నారు. చివరకు మిగిలిన ముక్కలను సేకరించగా 12 నిండు గంపలు వచ్చాయి! ఒక చిన్న అబ్బాయి పంచుకోవడంతో ఎంత పెద్ద అద్భుతం జరిగిందో చూశారా!",
             "textEn": "The miracle amazed everyone—the more the disciples handed out, the more bread and fish appeared! Every single person ate until completely full, and the helpers collected 12 full baskets of leftovers! What a joy came from one boy sharing his lunch!"
           }
@@ -7009,7 +8363,7 @@
         "id": "storm",
         "bookId": 41,
         "ch": 4,
-        "img": "./images/galilee.jpg",
+        "img": "./images/story-storm.jpg",
         "refTe": "మార్కు 4",
         "refEn": "Mark 4",
         "titleTe": "తుఫానును నిమ్మళపరచిన యేసు",
@@ -7028,17 +8382,17 @@
             "textEn": "Suddenly, black clouds rolled in and a wild wind roared across the lake! Huge waves crashed over the sides, filling the boat with water. Even the fishermen friends thought the boat was going to sink!"
           },
           {
-            "img": "./images/galilee.jpg",
+            "img": "./images/teaching-prayer.jpg",
             "textTe": "వారు పరుగెత్తుకుంటూ వెళ్ళి \"యేసయ్యా! మేము మునిగిపోతున్నాము, నీకు చింతలేదా? త్వరగా లేచి మమ్మల్ని కాపాడు!\" అని యేసును నిద్రలేపారు.",
             "textEn": "Panicking, they ran to the back of the boat and shook Jesus awake, crying out: \"Teacher, don’t You care that we’re drowning? Please save us!\""
           },
           {
-            "img": "./images/sunrise.jpg",
+            "img": "./images/story-storm.jpg",
             "textTe": "యేసు నెమ్మదిగా లేచి, ఆ గర్జిస్తున్న గాలిని సముద్రాన్ని చూసి గట్టిగా \"నిమ్మళమై ఊరకుండుము!\" అన్నాడు. క్షణంలో గాలి ఆగిపోయింది! పెద్ద అలలు వెంటనే అద్దంలా ప్రశాంతమైపోయాయి!",
             "textEn": "Jesus stood up calmly in the rocking boat, looked at the howling wind and wild waves, and spoke gently but firmly: \"Quiet! Be still!\" Instantly, the wind died down and the lake turned as smooth as glass!"
           },
           {
-            "img": "./images/shepherd.jpg",
+            "img": "./images/teaching-peace.jpg",
             "textTe": "యేసు ప్రేమగా శిష్యులను చూసి \"ఎందుకు ఇంత భయపడ్డారు? మీకు నాపై ఇంకా నమ్మకం లేదా?\" అన్నాడు. శిష్యులు ఆశ్చర్యంతో \"అబ్బో! గాలి, సముద్రం కూడా ఈయన మాట వింటున్నాయే, ఈయన ఎంత గొప్ప దేవుడు!\" అని ఒకరితో ఒకరు చెప్పుకున్నారు.",
             "textEn": "Jesus smiled kindly at His amazed friends and asked, \"Why were you so afraid? Do you still have no faith?\" Whispering in wonder, the disciples said, \"Who is this? Even the wind and the waves obey Him!\""
           }
@@ -7050,7 +8404,7 @@
         "id": "samaritan",
         "bookId": 42,
         "ch": 10,
-        "img": "./images/sermon.jpg",
+        "img": "./images/story-samaritan.jpg",
         "refTe": "లూకా 10",
         "refEn": "Luke 10",
         "titleTe": "దయగల మంచి సమరయుడు",
@@ -7074,12 +8428,12 @@
             "textEn": "Soon a priest walked by—but when he saw the hurt man, he crossed to the other side and hurried away! Next, a temple helper walked past, peeked over, and kept walking without helping either."
           },
           {
-            "img": "./images/shepherd.jpg",
+            "img": "./images/story-samaritan.jpg",
             "textTe": "చివరగా అటువైపు ఒక సమరయుడు వచ్చాడు. సాధారణంగా ఆ రెండు ప్రాంతాలవారు మాట్లాడుకోరు—కానీ ఈ సమరయుడి హృదయం జాలితో కరిగిపోయింది! వెంటనే ఆగి, గాయాలను శుభ్రం చేసి మందు రాసి, కట్టుకట్టి తన గాడిదపై కూర్చోబెట్టుకుని సత్రానికి తీసుకెళ్ళాడు.",
             "textEn": "Finally, a Samaritan man rode by. Even though people from their towns usually didn’t get along, his heart filled with kindness! He cleaned and bandaged the man’s hurts, lifted him onto his own donkey, and took him to an inn."
           },
           {
-            "img": "./images/sunrise.jpg",
+            "img": "./images/teaching-love.jpg",
             "textTe": "ఆ సమరయుడు సత్రపు యజమానికి డబ్బు ఇచ్చి \"ఈయన్ను జాగ్రత్తగా చూసుకోండి, ఇంకేమైనా ఖర్చయితే తిరిగి వచ్చాక ఇస్తాను\" అన్నాడు. కథ ముగించి యేసు \"వీరిలో ఎవరు నిజమైన పొరుగువారు? మీరు కూడా ఆలాగే దయ చూపండి!\" అని బోధించాడు.",
             "textEn": "He even paid the innkeeper to take care of the traveler until he got well! Jesus asked, \"Which of these three was a true neighbor?\" The teacher answered, \"The one who showed mercy.\" Jesus said, \"Go and do the same!\""
           }
@@ -7091,7 +8445,7 @@
         "id": "prodigal",
         "bookId": 42,
         "ch": 15,
-        "img": "./images/cross.jpg",
+        "img": "./images/story-prodigal.jpg",
         "refTe": "లూకా 15",
         "refEn": "Luke 15",
         "titleTe": "తిరిగి ఇంటికి వచ్చిన చిన్న కుమారుడు",
@@ -7110,17 +8464,17 @@
             "textEn": "The son traveled far away and wasted every coin on silly, selfish things. Soon a famine hit, his money was gone, and all his \"friends\" vanished. Hungry and alone, he got a job feeding pigs in a muddy field."
           },
           {
-            "img": "./images/sunrise.jpg",
+            "img": "./images/teaching-prayer.jpg",
             "textTe": "ఒకరోజు అతను కూర్చుని \"నా తండ్రి ఇంట్లో పనివారికి కూడా కడుపునిండా భోజనం దొరుకుతుంది, నేనేమో ఇక్కడ ఆకలితో చస్తున్నాను! నేను తిరిగి వెళ్ళి నాన్నకు సారీ చెప్పి, కనీసం ఒక పనివాడిలా ఉండనివ్వమని అడుగుతాను\" అని నిర్ణయించుకున్నాడు.",
             "textEn": "Sitting there hungry, he finally remembered home: \"Even the workers in my father’s house have plenty to eat! I’ll walk back home, tell Dad I’m truly sorry, and ask to be just one of his helpers.\""
           },
           {
-            "img": "./images/flock.jpg",
+            "img": "./images/story-prodigal.jpg",
             "textTe": "ఇంటికి దగ్గరకు వస్తుండగానే ఒక అద్భుతం జరిగింది! ఆ ప్రేమగల తండ్రి రోజూలాగే దారివైపు చూస్తున్నాడు. దూరం నుండే తన కొడుకును గుర్తుపట్టి, ఆగకుండా పరుగెత్తుకుంటూ వచ్చి గట్టిగా కౌగిలించుకుని ముద్దుపెట్టుకున్నాడు!",
             "textEn": "While the son was still far down the road, guess who spotted him? His loving father had been watching and waiting every day! He hiked up his robe, ran straight to his son, threw his arms around him, and hugged him tight!"
           },
           {
-            "img": "./images/sunrise.jpg",
+            "img": "./images/flock.jpg",
             "textTe": "కొడుకు \"నాన్నా, నన్ను క్షమించు!\" అని ఏడుస్తుండగా తండ్రి పనివారిని పిలిచి \"త్వరగా మంచి బట్టలు, ఉంగరం, చెప్పులు తీసుకురండి! నా తప్పిపోయిన కొడుకు తిరిగి దొరికాడు, పెద్ద విందు చేద్దాం!\" అని సంతోషపడ్డాడు. పరలోకపు తండ్రి మనల్ని కూడా అంతే ప్రేమిస్తాడు!",
             "textEn": "As the son apologized, the father joyfully called out, \"Bring the finest robe, a shiny ring, and sandals! Let’s celebrate—my lost son is home safe!\" Jesus told this story so we always know how eagerly God forgives and loves us."
           }
@@ -7132,7 +8486,7 @@
         "id": "zacchaeus",
         "bookId": 42,
         "ch": 19,
-        "img": "./images/sermon.jpg",
+        "img": "./images/story-zacchaeus.jpg",
         "refTe": "లూకా 19",
         "refEn": "Luke 19",
         "titleTe": "చెట్టుమీద కూర్చున్న చిన్న జక్కయ్య",
@@ -7151,17 +8505,17 @@
             "textEn": "One exciting day, everyone shouted, \"Jesus is coming through Jericho!\" Zacchaeus really wanted to see Jesus—but the crowd was packed shoulder to shoulder, and being so short, he couldn’t peek over anyone’s head."
           },
           {
-            "img": "./images/shepherd.jpg",
+            "img": "./images/story-zacchaeus.jpg",
             "textTe": "వెంటనే జక్కయ్య ఓ మంచి ఉపాయం చేశాడు! ముందుకు పరుగెత్తి, దారి ప్రక్కన ఉన్న ఒక పెద్ద మేడి చెట్టును చకచకా ఎక్కి కొమ్మమీద కూర్చున్నాడు. \"అమ్మయ్య, ఇక్కడి నుండి యేసు బాగా కనిపిస్తాడు!\" అనుకున్నాడు.",
             "textEn": "So Zacchaeus had a clever idea! He ran ahead down the road and scrambled right up into the branches of a big leafy sycamore tree. \"Aha! Now I can see Jesus clearly,\" he grinned."
           },
           {
-            "img": "./images/sunrise.jpg",
+            "img": "./images/teaching-love.jpg",
             "textTe": "యేసు సరిగ్గా ఆ చెట్టు క్రిందకు వచ్చి ఆగి, పైకి చూసి చిరునవ్వు నవ్వాడు! \"జక్కయ్యా! త్వరగా దిగిరా, ఈరోజు నేను నీ ఇంటికే భోజనానికి రావాలి!\" అన్నాడు. యేసు తన పేరు పెట్టి పిలవడంతో జక్కయ్య ఆనందంతో ఎగిరి గంతేసి దిగివచ్చాడు!",
             "textEn": "When Jesus reached that exact tree, He stopped, looked straight up into the leaves, and smiled warmly: \"Zacchaeus, hurry down! I want to come stay at your house today!\" Thrilled that Jesus even knew his name, Zacchaeus slid down right away!"
           },
           {
-            "img": "./images/flock.jpg",
+            "img": "./images/sunrise.jpg",
             "textTe": "యేసు ప్రేమను చూసి జక్కయ్య హృదయం పూర్తిగా మారిపోయింది! \"యేసయ్యా, నా ఆస్తిలో సగం పేదలకు ఇస్తాను, ఎవరికైనా మోసం చేసి ఉంటే నాలుగు రెట్లు తిరిగి ఇచ్చేస్తాను!\" అన్నాడు. యేసు సంతోషించి \"ఈరోజు ఈ ఇంటికి రక్షణ వచ్చింది!\" అన్నాడు.",
             "textEn": "Being treated with Jesus’ love completely changed Zacchaeus’ heart! He promised joyfully, \"Lord, I will give half of all I have to the poor, and pay back four times more to anyone I cheated!\" Jesus smiled and said, \"Today salvation has come to this house!\""
           }
@@ -7173,7 +8527,7 @@
         "id": "resurrection",
         "bookId": 43,
         "ch": 20,
-        "img": "./images/cross.jpg",
+        "img": "./images/story-resurrection.jpg",
         "refTe": "యోహాను 19–20",
         "refEn": "John 19–20",
         "titleTe": "ఖాళీ సమాధి — యేసు తిరిగి లేచాడు!",
@@ -7187,7 +8541,7 @@
             "textEn": "Because Jesus loved us so much, He gave His life on the cross so our sins could be forgiven. Feeling heartbroken, His friends placed Him gently in a stone cave tomb and rolled a huge heavy rock across the doorway."
           },
           {
-            "img": "./images/sunrise.jpg",
+            "img": "./images/story-resurrection.jpg",
             "textTe": "శనివారం నిశ్శబ్దంగా గడిచిపోయింది. ఆదివారం తెల్లవారుజామున ఇంకా చీకటి ఉండగానే, మగ్దలేనే మరియ సమాధి దగ్గరకు వెళ్ళింది. కానీ అక్కడ చూసి ఒక్కసారిగా ఆశ్చర్యపోయింది—ఆ పెద్ద రాయి ఎప్పుడో దొర్లించబడి, సమాధి తెరిచి ఉంది!",
             "textEn": "Saturday felt long and sad. Early on Sunday morning, while the sky was just turning pink, Mary Magdalene walked to the tomb. She gasped in shock—the gigantic stone had been rolled right away, and the tomb was wide open!"
           },
@@ -7233,17 +8587,17 @@
             "textEn": "As the sun began to set, the shepherd led the flock home and counted them: \"...97, 98, 99... Oh no! One little lamb is missing!\" That playful little sheep had wandered too far away and gotten lost."
           },
           {
-            "img": "./images/sunrise.jpg",
+            "img": "./images/exodus.jpg",
             "textTe": "\"పోనీలే, నా దగ్గర ఇంకా 99 ఉన్నాయి కదా\" అని కాపరి వదిలేయలేదు! ఆ 99 గొఱ్ఱెలను సురక్షితంగా ఉంచి, తన కర్ర పట్టుకుని కొండలు, ముళ్ళ పొదల మధ్య \"చిన్నారి గొఱ్ఱెపిల్లా, ఎక్కడున్నావు?\" అని పిలుస్తూ వెతకడానికి బయలుదేరాడు.",
             "textEn": "Did the shepherd say, \"Oh well, 99 is enough\"? No! He tucked the 99 safely in the meadow and climbed up rocky hills and dark valleys calling softly, \"Little lamb, where are you?\""
           },
           {
-            "img": "./images/shepherd.jpg",
+            "img": "./images/teaching-peace.jpg",
             "textTe": "కొద్దిసేపటికి ఒక రాళ్ళ చాటు నుండి \"మే... మే...\" అని చిన్న ఏడుపు వినిపించింది! ఆ తప్పిపోయిన గొఱ్ఱెపిల్ల భయంతో వణుకుతోంది. కాపరి వెంటనే పరుగెత్తి దానిని కౌగిలించుకుని, ప్రేమతో తన భుజాలపై ఎత్తుకుని ఇంటికి మోసుకొచ్చాడు!",
             "textEn": "At last he heard a tiny frightened \"Baa!\" hiding behind a rocky bush. The shepherd ran over with a huge smile, wrapped the shivering lamb in his arms, lifted it onto his shoulders, and carried it safely all the way home!"
           },
           {
-            "img": "./images/flock.jpg",
+            "img": "./images/sunrise.jpg",
             "textTe": "ఇంటికి రాగానే కాపరి స్నేహితులందరినీ పిలిచి \"నాతో కలిసి సంతోషించండి! తప్పిపోయిన నా గొఱ్ఱెపిల్ల మళ్ళీ దొరికింది!\" అన్నాడు. యేసు ప్రభువే మన మంచి కాపరి—మనం ఎప్పుడైనా భయపడినా లేదా దారి తప్పినా ఆయన ప్రేమతో మనల్ని వెతికి కాపాడతాడు!",
             "textEn": "Back home, the shepherd cheered with all his friends: \"Rejoice with me! I have found my lost sheep!\" Jesus is our Good Shepherd—no matter what, He knows our name and always loves us!"
           }
@@ -7255,7 +8609,7 @@
         "id": "bless-children",
         "bookId": 41,
         "ch": 10,
-        "img": "./images/sermon.jpg",
+        "img": "./images/story-bless-children.jpg",
         "refTe": "మార్కు 10:13-16",
         "refEn": "Mark 10:13-16",
         "titleTe": "చిన్నపిల్లలను దీవించిన యేసయ్య",
@@ -7264,7 +8618,7 @@
         "summaryEn": "How Jesus smiled warmly, hugged the little children, and blessed every one of them.",
         "scenes": [
           {
-            "img": "./images/sermon.jpg",
+            "img": "./images/teaching-family.jpg",
             "textTe": "ఒకరోజు యేసు ప్రభువు ఒక గ్రామంలో ప్రేమగా బోధిస్తుండగా, చుట్టుపక్కల తల్లులు తమ చిన్నపిల్లలను యేసు దగ్గరకు తీసుకొచ్చారు. \"యేసయ్య మా పిల్లల తలపై చేయి ఉంచి ఆశీర్వదిస్తే ఎంత బాగుండు!\" అని ఆశగా వచ్చారు.",
             "textEn": "One bright day, parents hurried through the village carrying their smiling little boys and girls to meet Jesus. They wanted Jesus to touch their children and say a special blessing over them."
           },
@@ -7279,7 +8633,7 @@
             "textEn": "When Jesus saw this, He wasn’t happy with His disciples. With loving eyes, He said clearly: \"Let the little children come to Me, and do not stop them! The kingdom of God belongs to little ones just like these!\""
           },
           {
-            "img": "./images/sunrise.jpg",
+            "img": "./images/story-bless-children.jpg",
             "textTe": "వెంటనే పిల్లలందరూ నవ్వుతూ పరుగెత్తుకుంటూ యేసయ్య దగ్గరకు వచ్చారు! యేసు ఒక్కొక్కరినీ ప్రేమతో తన ఒడిలో కూర్చోబెట్టుకుని కౌగిలించుకున్నాడు. ఆయన ముఖంలో ఎంతో సంతోషం, ప్రశాంతత వెల్లివిరిసింది.",
             "textEn": "With big giggles and bright smiles, the children ran right into Jesus’ open arms! Jesus hugged them closely, listened to them laugh, and made every single child feel loved and important."
           },
