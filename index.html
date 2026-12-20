@@ -2549,7 +2549,9 @@
       window.speechSynthesis.addEventListener('voiceschanged', refreshSpeechVoices);
     }
 
-    function getBestSpeechVoice(lang = STATE.lang) {
+    const MALE_VOICE_HINT_RE = /\b(mohan|valluvar|prabhat|ravi|hemant|david|mark|george|daniel|guy|andrew|brian|christopher|eric|roger|ryan|jacob|thomas|alex|male)\b/i;
+
+    function getBestSpeechVoice(lang = STATE.lang, preferMale = false) {
       if (!cachedVoices.length) refreshSpeechVoices();
       const prefix = lang === 'en' ? 'en' : 'te';
       const matchingVoices = cachedVoices.filter((v) => v.lang && v.lang.toLowerCase().startsWith(prefix));
@@ -2559,6 +2561,7 @@
         let score = 0;
         const name = (v.name || '').toLowerCase();
         const vLang = (v.lang || '').toLowerCase();
+        const isMale = MALE_VOICE_HINT_RE.test(name);
         if (lang === 'en') {
           if (vLang === 'en-in' || vLang === 'en-us' || vLang === 'en-gb') score += 10;
           if (name.includes('google') || name.includes('natural')) score += 20;
@@ -2568,6 +2571,8 @@
           if (name.includes('natural') || name.includes('online')) score += 15;
           if (name.includes('shruti') || name.includes('valluvar') || name.includes('mohan')) score += 12;
         }
+        if (preferMale && isMale) score += 35;
+        if (!preferMale && isMale) score -= 6;
         if (!v.localService) score += 5;
         return score;
       };
@@ -2936,7 +2941,12 @@
       const chunks = splitSpeechIntoPhrases(speechText);
       const speechLang = STATE.lang === 'en' ? 'en-US' : 'te-IN';
       const speechRate = STATE.audioSpeed || 1.0;
-      const bestVoice = getBestSpeechVoice(STATE.lang);
+      const isGodsVerse = formatGodsWords(v.text, v.bookId, v.chapter, v.verse).includes('words-of-jesus');
+      const narratorVoice = getBestSpeechVoice(STATE.lang, false);
+      const bestVoice = isGodsVerse ? getBestSpeechVoice(STATE.lang, true) : narratorVoice;
+      const hasDistinctMaleVoice = Boolean(
+        isGodsVerse && bestVoice && narratorVoice && bestVoice.name !== narratorVoice.name
+      );
       let chunkIdx = 0;
 
       const speakChunk = () => {
@@ -2954,8 +2964,13 @@
         } else {
           utter.lang = speechLang;
         }
-        utter.rate = speechRate;
-        utter.pitch = 1.0;
+        if (isGodsVerse) {
+          utter.rate = Math.max(0.5, speechRate * (hasDistinctMaleVoice ? 0.95 : 0.92));
+          utter.pitch = hasDistinctMaleVoice ? 0.96 : 0.80;
+        } else {
+          utter.rate = speechRate;
+          utter.pitch = 1.0;
+        }
 
         utter.onend = () => {
           if (token !== activeSpeechToken || !isAudioPlaying || isAudioPaused) return;
