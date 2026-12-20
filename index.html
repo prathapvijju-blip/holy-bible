@@ -395,6 +395,24 @@
         </div>
       </div>
 
+      <!-- Featured Daily Prayer Quick Entry Banner -->
+      <div role="button" tabindex="0" onclick="switchTab('prayers')" style="background: linear-gradient(135deg, #0F2544 0%, #1B3B6B 100%);" class="cursor-pointer rounded-2xl bg-navy-900 text-white p-4 border border-gold-500/40 shadow-sm flex items-center justify-between gap-3 hover:border-gold-400 transition">
+        <div class="min-w-0 space-y-1">
+          <span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-gold-500 text-navy-900" data-te="🙏 నేటి ప్రత్యేక ప్రార్థన" data-en="🙏 Prayer of the Day">
+            🙏 నేటి ప్రత్యేక ప్రార్థన
+          </span>
+          <h3 id="home-daily-prayer-title" class="font-teluguSerif text-base sm:text-lg font-bold text-white truncate">
+            ఉదయకాల ప్రార్థన
+          </h3>
+          <p id="home-daily-prayer-desc" class="text-xs text-slate-300 line-clamp-1">
+            నూతన దినము కొరకు దేవునికి కృతజ్ఞతలు తెలుపుతూ ఆయన నడిపింపును కోరుట
+          </p>
+        </div>
+        <div class="w-10 h-10 shrink-0 rounded-2xl bg-gold-500/20 border border-gold-400/50 text-gold-400 flex items-center justify-center text-xl">
+          🙏
+        </div>
+      </div>
+
       <!-- Continue Reading Banner -->
       <div role="button" tabindex="0" onclick="continueReading()" class="cursor-pointer rounded-2xl bg-gold-100 dark:bg-navy-800/90 border border-gold-500/40 p-3.5 sm:p-4 flex items-center justify-between gap-3 hover:shadow-md transition">
         <div class="min-w-0 flex-1">
@@ -410,10 +428,23 @@
         </div>
       </div>
 
+      <!-- Recently Read Chapters -->
+      <div id="recent-history-section" class="hidden space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="font-bold text-base text-navy-900 dark:text-gold-400" data-te="ఇటీవల చదివిన అధ్యాయములు" data-en="Recently Read">
+            ఇటీవల చదివిన అధ్యాయములు
+          </h3>
+          <button onclick="openReadingProgressModal()" data-te="మరిన్ని →" data-en="More →" class="text-xs font-bold text-gold-600 dark:text-gold-400 hover:underline px-2 py-1 rounded-lg">
+            మరిన్ని →
+          </button>
+        </div>
+        <div id="recent-history-chips" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+      </div>
+
       <!-- Quick Testament Access (39 OT + 27 NT) -->
-      <div class="grid grid-cols-2 gap-2.5 sm:gap-4">
-        <div role="button" tabindex="0" onclick="openBookSelector('OT')" class="cursor-pointer rounded-2xl bg-white dark:bg-navy-900 p-3 sm:p-4 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-gold-500 transition flex items-center gap-2.5 sm:gap-3.5">
-          <div class="w-9 h-9 sm:w-11 sm:h-11 shrink-0 rounded-xl bg-navy-900/10 dark:bg-gold-500/10 text-navy-900 dark:text-gold-400 flex items-center justify-center text-lg sm:text-2xl">
+      <div class="grid grid-cols-2 gap-2.5 sm:gap-3">
+        <div role="button" tabindex="0" onclick="openBookSelector('OT')" class="cursor-pointer rounded-2xl bg-white dark:bg-navy-900 p-3 sm:p-3.5 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-gold-500 transition flex items-center gap-2.5 sm:gap-3.5">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl bg-navy-900/10 dark:bg-gold-500/10 text-navy-900 dark:text-gold-400 flex items-center justify-center text-lg sm:text-2xl">
             📜
           </div>
           <div class="min-w-0">
@@ -422,13 +453,67 @@
           </div>
         </div>
 
-        <div role="button" tabindex="0" onclick="openBookSelector('NT')" class="cursor-pointer rounded-2xl bg-white dark:bg-navy-900 p-3 sm:p-4 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-gold-500 transition flex items-center gap-2.5 sm:gap-3.5">
-          <div class="w-9 h-9 sm:w-11 sm:h-11 shrink-0 rounded-xl bg-navy-900/10 dark:bg-gold-500/10 text-navy-900 dark:text-gold-400 flex items-center justify-center text-lg sm:text-2xl">
+        <div role="button" tabindex="0" onclick="openBookSelector('NT')" class="cursor-pointer rounded-2xl bg-white dark:bg-navy-900 p-3 sm:p-3.5 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-gold-500 transition flex items-center gap-2.5 sm:gap-3.5">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl bg-navy-900/10 dark:bg-gold-500/10 text-navy-900 dark:text-gold-400 flex items-center justify-center text-lg sm:text-2xl">
             📖
           </div>
           <div class="min-w-0">
             <h3 class="font-bold text-sm sm:text-base text-navy-900 dark:text-white leading-snug" data-te="క్రొత్త నిబంధన" data-en="New Testament">క్రొత్త నిబంధన</h3>
             <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400" data-te="27 పుస్తకములు" data-en="27 Books">27 పుస్తకములు</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bible Teachings 4-Card Section (matches Kids Bible Stories layout) -->
+      <div class="space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-1">
+          <h3 class="font-bold text-sm sm:text-base text-navy-900 dark:text-gold-400" data-te="📚 బైబిలు బోధలు" data-en="📚 Bible Teachings">
+            📚 బైబిలు బోధలు
+          </h3>
+          <button onclick="switchTab('teachings')" data-te="📚 మరిన్ని బోధలు →" data-en="📚 More Teachings →" class="text-xs font-bold text-gold-600 dark:text-gold-400 hover:underline px-2 py-1 rounded-lg">
+            📚 మరిన్ని బోధలు →
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
+          <div role="button" tabindex="0" onclick="switchTab('teachings'); openTeachingDetail('gods-love')" class="cursor-pointer group rounded-2xl overflow-hidden bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-gold-500 transition">
+            <div style="height: 96px;" class="relative overflow-hidden bg-navy-900">
+              <img src="./images/teaching-love.jpg" onerror="handleImgFallback(this)" alt="దేవుని ప్రేమ" style="object-position: center 25%;" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+              <span class="absolute bottom-1.5 left-1.5 text-[11px] font-bold px-2 py-0.5 rounded-md bg-navy-950/85 text-gold-400" data-te="విశ్వాస పునాదులు" data-en="Foundations">విశ్వాస పునాదులు</span>
+            </div>
+            <div class="p-2">
+              <h4 class="font-bold text-xs text-navy-900 dark:text-white leading-snug line-clamp-1" data-te="దేవుడు నన్ను ప్రేమిస్తున్నాడా?" data-en="Does God Truly Love Me?">దేవుడు నన్ను ప్రేమిస్తున్నాడా?</h4>
+            </div>
+          </div>
+
+          <div role="button" tabindex="0" onclick="switchTab('teachings'); openTeachingDetail('how-to-pray')" class="cursor-pointer group rounded-2xl overflow-hidden bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-gold-500 transition">
+            <div style="height: 96px;" class="relative overflow-hidden bg-navy-900">
+              <img src="./images/teaching-prayer.jpg" onerror="handleImgFallback(this)" alt="ప్రార్థన ఎలా చేయాలి?" style="object-position: center 25%;" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+              <span class="absolute bottom-1.5 left-1.5 text-[11px] font-bold px-2 py-0.5 rounded-md bg-navy-950/85 text-gold-400" data-te="ఆత్మీయ జీవితం" data-en="Spiritual Life">ఆత్మీయ జీవితం</span>
+            </div>
+            <div class="p-2">
+              <h4 class="font-bold text-xs text-navy-900 dark:text-white leading-snug line-clamp-1" data-te="ప్రార్థన ఎలా చేయాలి?" data-en="How Should We Pray?">ప్రార్థన ఎలా చేయాలి?</h4>
+            </div>
+          </div>
+
+          <div role="button" tabindex="0" onclick="switchTab('teachings'); openTeachingDetail('christ-centered-marriage')" class="cursor-pointer group rounded-2xl overflow-hidden bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-gold-500 transition">
+            <div style="height: 96px;" class="relative overflow-hidden bg-navy-900">
+              <img src="./images/teaching-family.jpg" onerror="handleImgFallback(this)" alt="వివాహ జీవితం" style="object-position: center 15%;" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+              <span class="absolute bottom-1.5 left-1.5 text-[11px] font-bold px-2 py-0.5 rounded-md bg-navy-950/85 text-gold-400" data-te="కుటుంబం & వివాహం" data-en="Family & Marriage">కుటుంబం & వివాహం</span>
+            </div>
+            <div class="p-2">
+              <h4 class="font-bold text-xs text-navy-900 dark:text-white leading-snug line-clamp-1" data-te="క్రీస్తు కేంద్రమైన వివాహం" data-en="Christ-Centered Marriage">క్రీస్తు కేంద్రమైన వివాహం</h4>
+            </div>
+          </div>
+
+          <div role="button" tabindex="0" onclick="switchTab('teachings'); openTeachingDetail('overcoming-anxiety')" class="cursor-pointer group rounded-2xl overflow-hidden bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-gold-500 transition">
+            <div style="height: 96px;" class="relative overflow-hidden bg-emerald-950">
+              <img src="./images/teaching-peace.jpg" onerror="handleImgFallback(this)" alt="ఆందోళన & మనశ్శాంతి" style="object-position: center 25%;" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+              <span class="absolute bottom-1.5 left-1.5 text-[11px] font-bold px-2 py-0.5 rounded-md bg-navy-950/85 text-gold-400" data-te="మనశ్శాంతి & ఓదార్పు" data-en="Peace & Comfort">మనశ్శాంతి & ఓదార్పు</span>
+            </div>
+            <div class="p-2">
+              <h4 class="font-bold text-xs text-navy-900 dark:text-white leading-snug line-clamp-1" data-te="ఆందోళన & భయం నుండి శాంతి" data-en="Peace Over Anxiety & Fear">ఆందోళన & భయం నుండి శాంతి</h4>
+            </div>
           </div>
         </div>
       </div>
@@ -520,91 +605,6 @@
             </div>
             <div class="p-2">
               <h4 class="font-bold text-xs text-navy-900 dark:text-white leading-snug line-clamp-1" data-te="ఐదు రొట్టెలు, రెండు చిన్న చేపలు" data-en="Five Loaves & Two Fish">ఐదు రొట్టెలు, రెండు చిన్న చేపలు</h4>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Recently Read Chapters -->
-      <div id="recent-history-section" class="hidden space-y-2.5">
-        <div class="flex items-center justify-between gap-2">
-          <h3 class="font-bold text-base text-navy-900 dark:text-gold-400" data-te="ఇటీవల చదివిన అధ్యాయములు" data-en="Recently Read">
-            ఇటీవల చదివిన అధ్యాయములు
-          </h3>
-          <button onclick="openReadingProgressModal()" data-te="మరిన్ని →" data-en="More →" class="text-xs font-bold text-gold-600 dark:text-gold-400 hover:underline px-2 py-1 rounded-lg">
-            మరిన్ని →
-          </button>
-        </div>
-        <div id="recent-history-chips" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
-      </div>
-
-      <!-- Featured Daily Prayer Quick Entry Banner -->
-      <div role="button" tabindex="0" onclick="switchTab('prayers')" style="background: linear-gradient(135deg, #0F2544 0%, #1B3B6B 100%);" class="cursor-pointer rounded-2xl bg-navy-900 text-white p-4 border border-gold-500/40 shadow-sm flex items-center justify-between gap-3 hover:border-gold-400 transition">
-        <div class="min-w-0 space-y-1">
-          <span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-gold-500 text-navy-900" data-te="🙏 నేటి ప్రత్యేక ప్రార్థన" data-en="🙏 Prayer of the Day">
-            🙏 నేటి ప్రత్యేక ప్రార్థన
-          </span>
-          <h3 id="home-daily-prayer-title" class="font-teluguSerif text-base sm:text-lg font-bold text-white truncate">
-            ఉదయకాల ప్రార్థన (Morning Prayer)
-          </h3>
-          <p id="home-daily-prayer-desc" class="text-xs text-slate-300 line-clamp-1">
-            నూతన దినము కొరకు దేవునికి కృతజ్ఞతలు తెలుపుతూ ఆయన నడిపింపును కోరుట
-          </p>
-        </div>
-        <div class="w-10 h-10 shrink-0 rounded-2xl bg-gold-500/20 border border-gold-400/50 text-gold-400 flex items-center justify-center text-xl">
-          🙏
-        </div>
-      </div>
-
-      <!-- Bible Teachings 4-Card Section (matches Kids Bible Stories layout) -->
-      <div class="space-y-2.5">
-        <div class="flex flex-wrap items-center justify-between gap-1">
-          <h3 class="font-bold text-sm sm:text-base text-navy-900 dark:text-gold-400" data-te="📚 బైబిలు బోధలు" data-en="📚 Bible Teachings">
-            📚 బైబిలు బోధలు
-          </h3>
-          <button onclick="switchTab('teachings')" data-te="📚 మరిన్ని బోధలు →" data-en="📚 More Teachings →" class="text-xs font-bold text-gold-600 dark:text-gold-400 hover:underline px-2 py-1 rounded-lg">
-            📚 మరిన్ని బోధలు →
-          </button>
-        </div>
-
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
-          <div role="button" tabindex="0" onclick="switchTab('teachings'); openTeachingDetail('gods-love')" class="cursor-pointer group rounded-2xl overflow-hidden bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-gold-500 transition">
-            <div style="height: 96px;" class="relative overflow-hidden bg-navy-900">
-              <img src="./images/teaching-love.jpg" onerror="handleImgFallback(this)" alt="దేవుని ప్రేమ" style="object-position: center 25%;" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
-              <span class="absolute bottom-1.5 left-1.5 text-[11px] font-bold px-2 py-0.5 rounded-md bg-navy-950/85 text-gold-400" data-te="విశ్వాస పునాదులు" data-en="Foundations">విశ్వాస పునాదులు</span>
-            </div>
-            <div class="p-2">
-              <h4 class="font-bold text-xs text-navy-900 dark:text-white leading-snug line-clamp-1" data-te="దేవుడు నన్ను ప్రేమిస్తున్నాడా?" data-en="Does God Truly Love Me?">దేవుడు నన్ను ప్రేమిస్తున్నాడా?</h4>
-            </div>
-          </div>
-
-          <div role="button" tabindex="0" onclick="switchTab('teachings'); openTeachingDetail('how-to-pray')" class="cursor-pointer group rounded-2xl overflow-hidden bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-gold-500 transition">
-            <div style="height: 96px;" class="relative overflow-hidden bg-navy-900">
-              <img src="./images/teaching-prayer.jpg" onerror="handleImgFallback(this)" alt="ప్రార్థన ఎలా చేయాలి?" style="object-position: center 25%;" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
-              <span class="absolute bottom-1.5 left-1.5 text-[11px] font-bold px-2 py-0.5 rounded-md bg-navy-950/85 text-gold-400" data-te="ఆత్మీయ జీవితం" data-en="Spiritual Life">ఆత్మీయ జీవితం</span>
-            </div>
-            <div class="p-2">
-              <h4 class="font-bold text-xs text-navy-900 dark:text-white leading-snug line-clamp-1" data-te="ప్రార్థన ఎలా చేయాలి?" data-en="How Should We Pray?">ప్రార్థన ఎలా చేయాలి?</h4>
-            </div>
-          </div>
-
-          <div role="button" tabindex="0" onclick="switchTab('teachings'); openTeachingDetail('christ-centered-marriage')" class="cursor-pointer group rounded-2xl overflow-hidden bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-gold-500 transition">
-            <div style="height: 96px;" class="relative overflow-hidden bg-navy-900">
-              <img src="./images/teaching-family.jpg" onerror="handleImgFallback(this)" alt="వివాహ జీవితం" style="object-position: center 15%;" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
-              <span class="absolute bottom-1.5 left-1.5 text-[11px] font-bold px-2 py-0.5 rounded-md bg-navy-950/85 text-gold-400" data-te="కుటుంబం & వివాహం" data-en="Family & Marriage">కుటుంబం & వివాహం</span>
-            </div>
-            <div class="p-2">
-              <h4 class="font-bold text-xs text-navy-900 dark:text-white leading-snug line-clamp-1" data-te="క్రీస్తు కేంద్రమైన వివాహం" data-en="Christ-Centered Marriage">క్రీస్తు కేంద్రమైన వివాహం</h4>
-            </div>
-          </div>
-
-          <div role="button" tabindex="0" onclick="switchTab('teachings'); openTeachingDetail('overcoming-anxiety')" class="cursor-pointer group rounded-2xl overflow-hidden bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-gold-500 transition">
-            <div style="height: 96px;" class="relative overflow-hidden bg-emerald-950">
-              <img src="./images/teaching-peace.jpg" onerror="handleImgFallback(this)" alt="ఆందోళన & మనశ్శాంతి" style="object-position: center 25%;" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
-              <span class="absolute bottom-1.5 left-1.5 text-[11px] font-bold px-2 py-0.5 rounded-md bg-navy-950/85 text-gold-400" data-te="మనశ్శాంతి & ఓదార్పు" data-en="Peace & Comfort">మనశ్శాంతి & ఓదార్పు</span>
-            </div>
-            <div class="p-2">
-              <h4 class="font-bold text-xs text-navy-900 dark:text-white leading-snug line-clamp-1" data-te="ఆందోళన & భయం నుండి శాంతి" data-en="Peace Over Anxiety & Fear">ఆందోళన & భయం నుండి శాంతి</h4>
             </div>
           </div>
         </div>
@@ -1939,11 +1939,15 @@
       const validTabs = ['home', 'bible', 'prayers', 'teachings', 'search', 'bookmarks', 'settings'];
       const rawHash = location.hash ? location.hash.slice(1) : '';
       const bibleDeep = parseBibleHash(rawHash);
+      const teachingDeep = rawHash.startsWith('teachings/') ? rawHash.slice('teachings/'.length) : null;
       if (bibleDeep) {
         STATE.bookId = bibleDeep.bookId;
         STATE.chapter = bibleDeep.ch;
         switchTab('bible', false);
         loadChapter(bibleDeep.bookId, bibleDeep.ch, bibleDeep.verse);
+      } else if (teachingDeep && typeof openTeachingDetail === 'function') {
+        switchTab('teachings', false);
+        openTeachingDetail(teachingDeep, true);
       } else {
         const savedTab = validTabs.includes(rawHash) ? rawHash : (localStorage.getItem('tb_active_tab') || 'home');
         if (savedTab !== 'home' && validTabs.includes(savedTab)) {
@@ -2267,7 +2271,29 @@
       return { bookId, ch, verse };
     }
 
-    window.addEventListener('popstate', () => {
+    const MODAL_STACK = [];
+    let isClosingModalFromPopstate = false;
+
+    function getTopOpenModalId() {
+      for (let i = MODAL_STACK.length - 1; i >= 0; i--) {
+        const el = document.getElementById(MODAL_STACK[i]);
+        if (el && !el.classList.contains('hidden')) return MODAL_STACK[i];
+      }
+      return null;
+    }
+
+    window.addEventListener('popstate', (e) => {
+      const topModal = getTopOpenModalId();
+      if (topModal) {
+        isClosingModalFromPopstate = true;
+        if (topModal === 'modal-story-reader' && typeof closeStoryModal === 'function') {
+          closeStoryModal();
+        } else {
+          closeModal(topModal);
+        }
+        isClosingModalFromPopstate = false;
+        return;
+      }
       const rawHash = (location.hash || '').replace('#', '');
       const bibleDeep = parseBibleHash(rawHash);
       if (bibleDeep) {
@@ -2277,10 +2303,21 @@
         isPopstateNav = false;
         return;
       }
+      if (rawHash.startsWith('teachings/')) {
+        const tid = rawHash.slice('teachings/'.length);
+        isPopstateNav = true;
+        switchTab('teachings', false, true);
+        if (typeof openTeachingDetail === 'function') openTeachingDetail(tid, true);
+        isPopstateNav = false;
+        return;
+      }
       const hashTab = rawHash || 'home';
       if (VALID_TABS.includes(hashTab)) {
         isPopstateNav = true;
         switchTab(hashTab, false, true);
+        if (hashTab === 'teachings' && typeof showTeachingsHubScreen === 'function') {
+          showTeachingsHubScreen();
+        }
         isPopstateNav = false;
       }
     });
@@ -5694,7 +5731,7 @@
 
       const homeTitle = document.getElementById('home-daily-prayer-title');
       const homeDesc = document.getElementById('home-daily-prayer-desc');
-      if (homeTitle) homeTitle.textContent = isEn ? potd.titleEn : `${potd.titleTe} (${potd.titleEn})`;
+      if (homeTitle) homeTitle.textContent = isEn ? potd.titleEn : potd.titleTe;
       if (homeDesc) homeDesc.textContent = isEn ? potd.descEn : potd.descTe;
 
       const potdIcon = document.getElementById('potd-icon');
@@ -7534,7 +7571,7 @@
     function openTeachingsCategory(catId) {
       switchTab('teachings');
       selectTeachingCategory(catId || 'all');
-      backFromTeachingDetail();
+      showTeachingsHubScreen();
     }
 
     function openTeachingOfTheDay() {
@@ -7651,10 +7688,19 @@
       if (STATE.activeTeachingId) openTeachingDetail(STATE.activeTeachingId);
     }
 
-    function backFromTeachingDetail() {
+    function showTeachingsHubScreen() {
       stopTeachingAudio();
       document.getElementById('teachings-detail-screen')?.classList.add('hidden');
       document.getElementById('teachings-hub-screen')?.classList.remove('hidden');
+    }
+
+    function backFromTeachingDetail() {
+      showTeachingsHubScreen();
+      if (history.state && history.state.teachingDetail) {
+        history.back();
+      } else if (history && history.replaceState) {
+        history.replaceState({ tab: 'teachings' }, '', '#teachings');
+      }
     }
 
     async function getTeachingVerseText(bookId, ch, v, lang) {
@@ -7687,11 +7733,14 @@
       renderStatusCanvas('photo:sunrise');
     }
 
-    async function openTeachingDetail(id) {
+    async function openTeachingDetail(id, fromPopstate = false) {
       stopTeachingAudio();
       const t = BIBLE_TEACHINGS_DATA.find((x) => x.id === id);
       if (!t) return;
       STATE.activeTeachingId = t.id;
+      if (!fromPopstate && history && history.pushState && location.hash !== `#teachings/${t.id}`) {
+        history.pushState({ tab: 'teachings', teachingDetail: t.id }, '', `#teachings/${t.id}`);
+      }
       const isEn = STATE.teachingLang === 'en';
       const token = ++teachingHydrationToken;
       window.__teachingVerseCache = {};
@@ -7860,14 +7909,31 @@
 
     function openModal(id) {
       const el = document.getElementById(id);
+      if (!el) return;
+      const wasHidden = el.classList.contains('hidden');
       el.classList.remove('hidden');
       el.classList.add('flex');
+      if (wasHidden && !MODAL_STACK.includes(id)) {
+        MODAL_STACK.push(id);
+        if (history && history.pushState) {
+          history.pushState({ modal: id, tab: currentActiveTab }, '', location.hash || `#${currentActiveTab}`);
+        }
+      }
     }
 
     function closeModal(id) {
       const el = document.getElementById(id);
+      if (!el) return;
+      const wasOpen = !el.classList.contains('hidden');
       el.classList.add('hidden');
       el.classList.remove('flex');
+      const idx = MODAL_STACK.lastIndexOf(id);
+      if (idx >= 0) MODAL_STACK.splice(idx, 1);
+      if (wasOpen && !isClosingModalFromPopstate && history && history.state && history.state.modal === id) {
+        isClosingModalFromPopstate = true;
+        history.back();
+        setTimeout(() => { isClosingModalFromPopstate = false; }, 50);
+      }
     }
 
     function openVisualStudyModal() {
@@ -7962,7 +8028,7 @@
         "summaryEn": "How Noah obeyed God, saved his family and the animals, and saw the first rainbow.",
         "scenes": [
           {
-            "img": "./images/creation.jpg",
+            "img": "./images/noah.jpg",
             "textTe": "సృష్టి జరిగి చాలా సంవత్సరాల తర్వాత, భూమి మీద ఉన్న ప్రజలందరూ చెడ్డ పనులు చేయడం మొదలుపెట్టారు. దేవుని మాట వినడం మానేశారు. కానీ నోవహు మాత్రం రోజూ దేవునితో నడుస్తూ, మంచివాడిగా జీవించాడు.",
             "textEn": "Many years after God made the world, most people forgot God and were unkind to one another. This made God very sad. But there was one good man named Noah who loved God and obeyed Him every single day."
           },
@@ -7977,7 +8043,7 @@
             "textEn": "When the ark was finally ready, what an amazing parade began! Lions, elephants, giraffes, bunnies, and colorful birds walked right into the boat two by two. Once Noah and his family stepped inside, God Himself gently shut the big door."
           },
           {
-            "img": "./images/galilee.jpg",
+            "img": "./images/noah.jpg",
             "textTe": "వెంటనే ఆకాశం నల్లబడి 40 రోజులు రాత్రీ పగలూ కుండపోతగా వర్షం కురిసింది. నీళ్ళు కొండలను కూడా కప్పేశాయి. కానీ ఓడ లోపల నోవహు, ఆయన కుటుంబం, జంతువులన్నీ వెచ్చగా, సురక్షితంగా ఉన్నారు. తర్వాత దేవుడు గాలిని పంపి నీళ్ళను తగ్గించాడు.",
             "textEn": "Soon the sky grew dark and rain poured down for 40 days and 40 nights, covering even the tall mountains! Inside the ark, everyone stayed dry and safe while God watched over them. At last, God sent a warm wind and the waters began to go down."
           },
@@ -8008,12 +8074,12 @@
             "textEn": "Jacob loved his young son Joseph very much and gave him a gorgeous coat of many colors. God also gave Joseph special dreams about his future. Sadly, Joseph’s older brothers grew very jealous of him."
           },
           {
-            "img": "./images/exodus.jpg",
+            "img": "./images/story-joseph.jpg",
             "textTe": "ఒకరోజు అన్నలు యోసేపును పొలంలోకి వెళ్ళినప్పుడు పట్టుకుని, ఐగుప్తుకు వెళ్తున్న వ్యాపారులకు బానిసగా అమ్మేశారు! నాన్న దగ్గరకు వెళ్ళి అబద్ధం చెప్పారు. యోసేపు చాలా ఏడ్చాడు, కానీ చీకట్లోనూ దేవుడు అతని చేయి విడవలేదు.",
             "textEn": "One day, the brothers grabbed Joseph and sold him to travelers heading to Egypt, then lied to their father. Joseph was scared and lonely far from home, yet God never left his side for a single moment."
           },
           {
-            "img": "./images/cross.jpg",
+            "img": "./images/story-joseph.jpg",
             "textTe": "ఐగుప్తులో చేయని తప్పుకు యోసేపును జైలులో కూడా వేశారు. అయినా అతను కోపపడకుండా దేవునిపై నమ్మకం ఉంచాడు. ఒకరోజు ఫరో రాజుకు వచ్చిన అర్థం కాని కలకు దేవుని సహాయంతో యోసేపు చక్కని అర్థం చెప్పాడు: \"7 ఏళ్ళు పంటలు, తర్వాత 7 ఏళ్ళు కరువు వస్తుంది!\"",
             "textEn": "In Egypt, Joseph was even thrown into prison for something he didn’t do! Still, he stayed kind and trusted God. When Pharaoh had puzzling dreams, God helped Joseph explain them: \"Seven years of plenty are coming, followed by seven years of famine!\""
           },
@@ -8023,7 +8089,7 @@
             "textEn": "Amazed by Joseph’s wisdom, Pharaoh made him second-in-command over all Egypt! Joseph stored up mountains of grain. When the famine struck, Joseph’s own brothers traveled to Egypt to buy food—and didn’t even recognize him!"
           },
           {
-            "img": "./images/flock.jpg",
+            "img": "./images/story-joseph.jpg",
             "textTe": "యోసేపు అన్నలను శిక్షించాలని అనుకోలేదు. సంతోషంతో కళ్ళనీళ్ళు పెట్టుకుని \"నేనే మీ తమ్ముడు యోసేపును! భయపడకండి, మీరు కీడు అనుకున్నా దేవుడు దానిని అందరినీ కాపాడే మేలుగా మార్చాడు\" అని వారిని కౌగిలించుకుని క్షమించాడు. నాన్నను కూడా తీసుకొచ్చి కుటుంబమంతా కలిసిపోయారు.",
             "textEn": "Instead of paying them back, Joseph cried tears of joy: \"I am your brother Joseph! Don’t be afraid—what you meant for harm, God used for good to save many lives!\" He hugged them, forgave them, and brought their whole family together again."
           }
@@ -8044,7 +8110,7 @@
         "summaryEn": "How a brave mother, a caring sister, and a princess saved baby Moses.",
         "scenes": [
           {
-            "img": "./images/teaching-family.jpg",
+            "img": "./images/story-moses.jpg",
             "textTe": "ఐగుప్తులో ఫరో రాజు ఇశ్రాయేలీయుల పట్ల చాలా కఠినంగా ఉండేవాడు. మగపిల్లలు పుడితే నదిలో వేయాలని ఒక భయంకరమైన చట్టం పెట్టాడు. సరిగ్గా ఆ సమయంలోనే ఒక మంచి తల్లికి అందమైన చిన్నారి బాబు పుట్టాడు.",
             "textEn": "In Egypt, a mean king named Pharaoh made a scary law against Israel’s baby boys. Right at that time, a loving mother named Jochebed had a sweet, healthy little baby boy."
           },
@@ -8054,12 +8120,12 @@
             "textEn": "She hid him safely for three whole months. When he grew too big to hide, she wove a little reed basket, sealed it tight so no water could leak in, and prayed as she floated her baby gently among the tall river reeds."
           },
           {
-            "img": "./images/sunrise.jpg",
+            "img": "./images/story-moses.jpg",
             "textTe": "మోషే పెద్దక్క మిర్యాము ఏమీ జరగకుండా దూరం నుండి చెట్ల మధ్య దాక్కుని జాగ్రత్తగా చూస్తోంది. సరిగ్గా అప్పుడే ఫరో రాజు కుమార్తె స్నానానికి నదికి వచ్చి, ఆ బుట్టను చూసి తెరిచింది. చిన్నారి ఏడుస్తుంటే ఆమెకు ఎంతో జాలి వేసింది!",
             "textEn": "Moses’ big sister Miriam quietly hid nearby to watch over him. Soon, Pharaoh’s daughter came to the river and spotted the basket! When she peeked inside and heard the tiny baby cry, her heart filled with love and pity."
           },
           {
-            "img": "./images/shepherd.jpg",
+            "img": "./images/story-moses.jpg",
             "textTe": "వెంటనే మిర్యాము ధైర్యంగా ముందుకు వచ్చి \"అమ్మా, ఈ బాబును పెంచడానికి ఒక తల్లిని పిలిచి తీసుకురానా?\" అని అడిగింది. రాజు కుమార్తె సరే అనగానే మిర్యాము పరిగెత్తుకుంటూ వెళ్ళి మోషే సొంత అమ్మనే తీసుకొచ్చింది! దేవుడు ఎంత తెలివిగా బాబును అమ్మ చేతికే తిరిగిచ్చాడు!",
             "textEn": "Brave Miriam ran right up and asked, \"Shall I find a mother to help take care of this baby?\" The princess said yes—so Miriam dashed home and brought Moses’ very own mom! God gave baby Moses right back into his mother’s arms!"
           },
@@ -8085,17 +8151,17 @@
         "summaryEn": "How God made a dry road right through the middle of the sea.",
         "scenes": [
           {
-            "img": "./images/flock.jpg",
+            "img": "./images/exodus.jpg",
             "textTe": "దేవుడు మోషేను పంపి ఇశ్రాయేలీయులను ఐగుప్తు బానిసత్వం నుండి బయటకు తీసుకువచ్చాడు. పగలు మేఘస్తంభం, రాత్రి అగ్నిస్తంభం దారి చూపిస్తూ ఉండగా లక్షలాది మంది ప్రజలు సంతోషంగా ప్రయాణం చేస్తున్నారు.",
             "textEn": "After years of hard slavery, God sent Moses to lead His people out of Egypt! A giant cloud led them by day and a glowing pillar of fire guided them at night as they marched toward freedom."
           },
           {
-            "img": "./images/galilee.jpg",
+            "img": "./images/exodus.jpg",
             "textTe": "కానీ వారు ఎర్ర సముద్రం దగ్గరకు రాగానే ఒక పెద్ద సమస్య వచ్చింది! ముందు లోతైన సముద్రం, వెనుక మనస్సు మార్చుకుని వస్తున్న ఫరో గుర్రపు రథాలు! ప్రజలంతా భయంతో \"మోషే, మనం ఇక్కడే అయిపోయాం!\" అని ఏడ్చారు.",
             "textEn": "Suddenly, they reached the edge of the huge Red Sea—and behind them thundered Pharaoh’s chariots! Trapped with water ahead and an army behind, the people cried out to Moses in great fear."
           },
           {
-            "img": "./images/teaching-prayer.jpg",
+            "img": "./images/exodus.jpg",
             "textTe": "అప్పుడు మోషే ప్రశాంతంగా \"భయపడకండి! స్థిరంగా నిలబడి ఈరోజు దేవుడు మనల్ని ఎలా కాపాడతాడో చూడండి\" అని చెప్పాడు. దేవుని మాట విని మోషే తన చేతిని, కర్రను సముద్రంపైకి చాపాడు.",
             "textEn": "Moses stood tall and said calmly, \"Do not be afraid! Stand still and watch how the Lord will rescue you today!\" Then, just as God commanded, Moses stretched his wooden staff over the water."
           },
@@ -8117,7 +8183,7 @@
         "id": "jericho",
         "bookId": 6,
         "ch": 6,
-        "img": "./images/kingdom.jpg",
+        "img": "./images/story-jericho.jpg",
         "refTe": "యెహోషువ 6",
         "refEn": "Joshua 6",
         "titleTe": "కేకలతో కూలిపోయిన యెరికో గోడలు",
@@ -8126,27 +8192,27 @@
         "summaryEn": "How marching, trumpets, and trusting God brought giant stone walls tumbling down.",
         "scenes": [
           {
-            "img": "./images/kingdom.jpg",
+            "img": "./images/story-jericho.jpg",
             "textTe": "ఇశ్రాయేలీయులు వాగ్దాన దేశానికి చేరుకున్నారు. కానీ వాళ్ళ ముందు ‘యెరికో’ అనే పెద్ద పట్టణం ఉంది. దాని చుట్టూ ఎవరూ ఎక్కలేనంత ఎత్తైన, గట్టి రాతి గోడలు, గట్టిగా మూసిన తలుపులు ఉన్నాయి.",
             "textEn": "At last God’s people reached the promised land—but right in front of them stood Jericho! It had giant, super-thick stone walls locked up tight so no one could get in."
           },
           {
-            "img": "./images/exodus.jpg",
+            "img": "./images/story-jericho.jpg",
             "textTe": "మోషే తర్వాత నాయకుడైన యెహోషువ ఆ గోడలను చూసి ఆలోచిస్తుండగా, దేవుడు ఒక విచిత్రమైన ప్రణాళిక చెప్పాడు: \"యుద్ధం చేయవద్దు! రోజుకు ఒక్కసారి మీరంతా ఆ పట్టణం చుట్టూ నిశ్శబ్దంగా నడవండి.\"",
             "textEn": "Joshua, the new leader, wondered how they could ever pass those walls. Then God gave him a surprising plan: \"Don’t fight with swords! Just march quietly around the city once every day for six days.\""
           },
           {
-            "img": "./images/flock.jpg",
+            "img": "./images/story-jericho.jpg",
             "textTe": "గోడల మీద ఉన్న సైనికులు క్రిందకు చూసి ఆశ్చర్యపోయారు! యాజకులు పొట్టేలు కొమ్ము బూరలు పట్టుకుని, దేవుని నిబంధన మందసాన్ని మోస్తూ ఆరు రోజుల పాటు ప్రతి ఉదయం పట్టణం చుట్టూ నడిచి గుడారాలకు తిరిగి వెళ్ళారు.",
             "textEn": "People peeking from the walls must have been so confused! For six mornings, priests carried trumpets and the ark of God while everyone walked around silently—not a single shout, not a single stone thrown!"
           },
           {
-            "img": "./images/sunrise.jpg",
+            "img": "./images/story-jericho.jpg",
             "textTe": "ఇక ఏడవ రోజు తెల్లవారుజామున! ఈసారి ఒకసారి కాదు, ఏడుసార్లు పట్టణం చుట్టూ నడిచారు. ఏడవసారి బూరలు పెద్దగా మోగాయి. యెహోషువ \"దేవుడు ఈ పట్టణాన్ని మనకు ఇచ్చాడు, గట్టిగా కేక వేయండి!\" అన్నాడు.",
             "textEn": "On the seventh morning, everyone woke up super early and marched around seven times! On the seventh lap, the priests blew a long, loud blast on the trumpets, and Joshua shouted, \"Shout, for the Lord has given you the city!\""
           },
           {
-            "img": "./images/revelation.jpg",
+            "img": "./images/story-jericho.jpg",
             "textTe": "ప్రజలందరూ ఒక్కసారిగా జయధ్వానం చేయగానే, భూమి అదిరిపోయింది—ఆ ఎత్తైన, గట్టి రాతి గోడలన్నీ టపటపా కూలిపోయాయి! అందరూ నేరుగా లోపలికి వెళ్ళి దేవుడు చేసిన అద్భుతానికి స్తుతులు చెల్లించారు.",
             "textEn": "As the crowd shouted praises together, the ground shook and—WHOOSH, CRASH!—the mighty stone walls tumbled straight down! God won the battle because His people trusted and obeyed His exact word."
           }
@@ -8167,7 +8233,7 @@
         "summaryEn": "How a brave shepherd boy stood up to a towering giant with faith in God.",
         "scenes": [
           {
-            "img": "./images/kingdom.jpg",
+            "img": "./images/story-david.jpg",
             "textTe": "ఇశ్రాయేలు సైన్యం ఒక కొండపై, శత్రువుల సైన్యం ఎదుటి కొండపై నిలబడ్డాయి. శత్రువుల వైపు నుండి 9 అడుగులకు పైగా ఎత్తు ఉన్న ‘గొల్యాతు’ అనే మహావీరుడు రోజూ బయటకు వచ్చి గర్జిస్తూ \"నాతో పోరాడటానికి మీలో ఎవరైనా ఉన్నారా?\" అని అరిచేవాడు.",
             "textEn": "Israel’s army faced their enemies across a valley. Every morning and evening for 40 days, a giant named Goliath—over nine feet tall in heavy bronze armor!—roared, \"Send someone brave enough to fight me!\""
           },
@@ -8182,12 +8248,12 @@
             "textEn": "King Saul gave David his giant armor, but it was way too heavy! David took it off and said, \"The Lord who saved me from lions and bears will save me from this giant.\" He picked five smooth stones from the stream and held his little sling."
           },
           {
-            "img": "./images/teaching-love.jpg",
+            "img": "./images/story-david.jpg",
             "textTe": "చిన్న బాలుడు కర్ర, వడిసెలతో రావడం చూసి గొల్యాతు పగలబడి నవ్వాడు. కానీ దావీదు ధైర్యంగా \"నువ్వు కత్తితో వస్తున్నావు, నేను సర్వశక్తిమంతుడైన యెహోవా నామమున నీ దగ్గరకు వస్తున్నాను!\" అని అరిచి పరుగెత్తాడు.",
             "textEn": "Goliath laughed loudly at the boy holding a stick and sling. David stood firm and answered, \"You come with sword and spear, but I come against you in the name of the Lord Almighty!\" Then David ran straight toward the giant."
           },
           {
-            "img": "./images/sunrise.jpg",
+            "img": "./images/story-david.jpg",
             "textTe": "దావీదు ఒక్క రాయిని వడిసెలలో పెట్టి గిరగిరా తిప్పి వదిలాడు—అది నేరుగా గొల్యాతు నుదిటికి తగిలింది! మహావీరుడు నేలకొరిగాడు! చిన్న బాలుడి విశ్వాసంతో దేవుడు దేశమంతటినీ కాపాడాడు.",
             "textEn": "David whirled his sling and let one smooth stone fly. ZIP—THUD! It hit Goliath right on the forehead, and the giant crashed to the ground! That day, everyone learned that God is far bigger than any giant."
           }
@@ -8208,17 +8274,17 @@
         "summaryEn": "How Daniel kept praying faithfully and God shut the mouths of hungry lions.",
         "scenes": [
           {
-            "img": "./images/kingdom.jpg",
+            "img": "./images/story-daniel.jpg",
             "textTe": "దానియేలు దర్యావేషు రాజు రాజ్యంలో చాలా నిజాయితీగల, తెలివైన అధికారి. రాజు అతన్ని ఎంతో నమ్మి గొప్ప పదవి ఇచ్చాడు. కానీ తోటి అధికారులు అసూయపడి \"దానియేలును ఎలాగైనా ఇరికించాలి\" అని కుట్ర పన్నారు.",
             "textEn": "Daniel was a wise and honest helper to King Darius, and the king trusted him above everyone else. Jealous leaders wanted to get Daniel in trouble, yet they couldn’t find a single bad thing he had done!"
           },
           {
-            "img": "./images/teaching-prayer.jpg",
+            "img": "./images/story-daniel.jpg",
             "textTe": "ఆ అధికారులు రాజు దగ్గరకు వెళ్ళి \"30 రోజులు మిమ్మల్ని తప్ప వేరే ఏ దేవుడికీ ఎవరూ ప్రార్థించకూడదు, ప్రార్థిస్తే సింహాల గుహలో వేయాలి!\" అని సంతకం చేయించారు. దానియేలుకు ఆ చట్టం తెలిసినా, తన ఇంటి మేడమీద కిటికీలు తెరిచి రోజూలాగే మూడుసార్లు దేవునికి ప్రార్థించాడు.",
             "textEn": "So they tricked the king into signing a law: \"For 30 days, anyone who prays to anyone except the king will be thrown to the lions!\" Daniel knew the rule—yet he went straight home, opened his window, and knelt to pray three times a day just like always."
           },
           {
-            "img": "./images/cross.jpg",
+            "img": "./images/story-daniel.jpg",
             "textTe": "అధికారులు రహస్యంగా చూసి రాజుకు చెప్పారు! రాజు తన స్నేహితుడైన దానియేలును కాపాడటానికి సాయంత్రం వరకు ప్రయత్నించాడు, కానీ తన సొంత చట్టాన్ని మార్చలేకపోయాడు. \"నీవు సేవించే దేవుడే నిన్ను కాపాడునుగాక!\" అని ఏడుస్తూ దానియేలును ఆకలిగొన్న సింహాల గుహలో వేశారు.",
             "textEn": "The jealous men caught Daniel praying and told the king. King Darius felt terrible and tried all day to save his friend, but the law couldn’t be undone. With tears, the king whispered, \"May your God rescue you!\" as Daniel was lowered into the dark lions’ den."
           },
@@ -8249,12 +8315,12 @@
         "summaryEn": "How God caught a runaway prophet, heard his prayer inside a giant fish, and gave him a second chance.",
         "scenes": [
           {
-            "img": "./images/sunrise.jpg",
+            "img": "./images/story-jonah.jpg",
             "textTe": "ఒకరోజు దేవుడు ప్రవక్తయైన యోనాతో \"లేచి నినెవె అనే పెద్ద పట్టణానికి వెళ్ళు. అక్కడి ప్రజలకు చెడు పనులు మాని మంచిగా మారమని చెప్పు\" అన్నాడు. కానీ నినెవె ప్రజలు తనకు నచ్చరని యోనా వ్యతిరేక దిశలో ఓడ ఎక్కి పారిపోయాడు!",
             "textEn": "One day God told Jonah, \"Go to the big city of Nineveh and tell the people to stop being bad and turn back to Me.\" Jonah didn’t want to go there at all—so he ran to the docks and jumped on a boat sailing the opposite way!"
           },
           {
-            "img": "./images/galilee.jpg",
+            "img": "./images/story-jonah.jpg",
             "textTe": "ఓడ సముద్రం మధ్యలోకి వెళ్ళగానే దేవుడు పెద్ద తుఫానును పంపాడు. అలలు కొండల్లా లేచి ఓడ మునిగిపోబోయింది! నావికులు భయపడి సామాన్లన్నీ నీళ్ళలో పడేశారు. యోనా ధైర్యంగా \"ఈ తుఫాను నా వల్లే వచ్చింది, నన్ను సముద్రంలో వేయండి\" అన్నాడు.",
             "textEn": "Out on the sea, God sent a huge, howling storm! Giant waves tossed the ship like a toy. The scared sailors cried out for help. Jonah admitted, \"This storm is my fault for running from God—throw me into the sea and it will grow calm.\""
           },
@@ -8264,12 +8330,12 @@
             "textEn": "The moment Jonah splashed into the waves, the storm stopped! As Jonah sank deep, God sent an enormous fish to swallow him whole and keep him alive. For three dark days and nights, Jonah sat inside the belly of the big fish."
           },
           {
-            "img": "./images/teaching-prayer.jpg",
+            "img": "./images/story-jonah.jpg",
             "textTe": "ఆ చీకటిలో యోనా తన తప్పును తెలుసుకున్నాడు. పశ్చాత్తాపంతో \"ప్రభూ! నన్ను క్షమించు, నేను నీ మాట వింటాను\" అని హృదయపూర్వకంగా ప్రార్థించాడు. దేవుడు యోనా ప్రార్థనను ఆలకించి చేపకు ఆజ్ఞాపించగా, అది యోనాను సురక్షితంగా ఒడ్డున వదిలివేసింది!",
             "textEn": "Inside that fish, Jonah finally felt truly sorry and prayed, \"Lord, please forgive me! I will obey You now!\" God heard his prayer, and the big fish swam to the beach and gently spat Jonah right out onto dry sand!"
           },
           {
-            "img": "./images/teaching-peace.jpg",
+            "img": "./images/sunrise.jpg",
             "textTe": "ఈసారి యోనా వెంటనే నినెవెకు వెళ్ళి దేవుని సందేశం చెప్పాడు. రాజు నుండి చిన్నపిల్లల వరకు అందరూ తమ తప్పులు తెలుసుకుని దేవుణ్ణి క్షమాపణ అడిగారు. దేవుడు ఆ పట్టణమంతటినీ ప్రేమతో క్షమించి కాపాడాడు!",
             "textEn": "This time Jonah hurried straight to Nineveh and shared God’s message. Every single person—from the king to the families—said sorry and changed their ways. God showed His huge mercy and forgave the whole city!"
           }
@@ -8295,7 +8361,7 @@
             "textEn": "Long ago, Mary and Joseph traveled a long, dusty road to Bethlehem to be counted by the ruler’s decree. The tiny town was overflowing with visitors, so there wasn’t a single empty room left at any inn."
           },
           {
-            "img": "./images/flock.jpg",
+            "img": "./images/nativity.jpg",
             "textTe": "చివరగా ఒక దయాళువైన సత్రపు యజమాని వారికి చిన్న పశువుల పాకను ఇచ్చాడు. ఆ నిశ్శబ్ద రాత్రి, లోక రక్షకుడైన బాలయేసు జన్మించాడు! మరియ ఆ చిన్నారిని మెత్తని బట్టలలో చుట్టి, పశువుల గడ్డి తొట్టిలో ప్రేమతో పడుకోబెట్టింది.",
             "textEn": "Finally, they found shelter in a quiet stable where animals rested. That very night, baby Jesus—God’s own Son—was born! Mary wrapped Him snugly in warm cloths and laid Him gently in a manger filled with soft hay."
           },
@@ -8310,7 +8376,7 @@
             "textEn": "The excited shepherds hurried into Bethlehem to see for themselves. When they found Mary, Joseph, and tiny Jesus sleeping peacefully in the manger, they worshipped Him and joyfully told everyone on the street what they had seen!"
           },
           {
-            "img": "./images/revelation.jpg",
+            "img": "./images/nativity.jpg",
             "textTe": "తూర్పు దేశం నుండి వచ్చిన జ్ఞానులు కూడా ఒక పెద్ద ప్రకాశించే నక్షత్రాన్ని వెంబడిస్తూ వచ్చి, బాలయేసుకు బంగారము, సాంబ్రాణి, బోళము బహుమతులుగా సమర్పించారు. ఆ రాత్రి ఈ ప్రపంచానికి దేవుని అతి పెద్ద ప్రేమ బహుమతి వచ్చింది!",
             "textEn": "Later, wise men followed a dazzling star from the far East, bringing gifts of gold, frankincense, and myrrh to honor the newborn King. Jesus came down from heaven to show the whole world how deeply God loves us!"
           }
@@ -8331,7 +8397,7 @@
         "summaryEn": "How Jesus blessed one boy’s small lunch to feed more than 5,000 hungry people.",
         "scenes": [
           {
-            "img": "./images/sermon.jpg",
+            "img": "./images/story-loaves.jpg",
             "textTe": "ఒకరోజు గలిలయ సముద్రం ప్రక్కన ఉన్న కొండపై యేసు ప్రభువు ప్రేమగా బోధిస్తూ, జబ్బుపడినవారిని బాగుచేస్తున్నాడు. ఆయన మాటలు వినడానికి దాదాపు 5,000 మంది పురుషులు, ఎంతోమంది తల్లులు, చిన్నపిల్లలు తరలివచ్చారు.",
             "textEn": "One sunny afternoon by the Sea of Galilee, a gigantic crowd—5,000 men plus lots of women and children—gathered on a green hillside just to listen to Jesus’ wonderful stories and watch Him heal the sick."
           },
@@ -8346,12 +8412,12 @@
             "textEn": "Then Andrew brought forward a kind little boy who held up his lunch: five small barley loaves and two tiny fish. Even though it looked way too small for such a huge crowd, the boy gladly shared everything he had with Jesus!"
           },
           {
-            "img": "./images/teaching-prayer.jpg",
+            "img": "./images/story-loaves.jpg",
             "textTe": "యేసు ప్రజలందరినీ పచ్చని గడ్డిపై వరుసగా కూర్చోబెట్టాడు. ఆ రొట్టెలను, చేపలను చేతిలోకి తీసుకుని ఆకాశం వైపు చూసి పరలోకపు తండ్రికి కృతజ్ఞతా ప్రార్థన చేశాడు. తర్వాత వాటిని తుంచి శిష్యులకు అందరికీ పంచమని ఇచ్చాడు.",
             "textEn": "Jesus told everyone to sit down comfortably on the soft green grass. Holding the boy’s little lunch, He looked up to heaven, smiled, and prayed a thank-you prayer to God. Then He broke the bread and started handing it out!"
           },
           {
-            "img": "./images/flock.jpg",
+            "img": "./images/story-loaves.jpg",
             "textTe": "ఆశ్చర్యం! శిష్యులు ఎంత పంచుతున్నా గంపలలో రొట్టెలు, చేపలు అయిపోనే లేదు! ప్రతి ఒక్కరూ కడుపునిండా తిన్నారు. చివరకు మిగిలిన ముక్కలను సేకరించగా 12 నిండు గంపలు వచ్చాయి! ఒక చిన్న అబ్బాయి పంచుకోవడంతో ఎంత పెద్ద అద్భుతం జరిగిందో చూశారా!",
             "textEn": "The miracle amazed everyone—the more the disciples handed out, the more bread and fish appeared! Every single person ate until completely full, and the helpers collected 12 full baskets of leftovers! What a joy came from one boy sharing his lunch!"
           }
@@ -8377,12 +8443,12 @@
             "textEn": "After a long, busy day of teaching crowds, Jesus climbed into a wooden boat with His disciples to sail across the Sea of Galilee. Tired from His work, Jesus rested His head on a cushion in the back and fell fast asleep."
           },
           {
-            "img": "./images/exodus.jpg",
+            "img": "./images/story-storm.jpg",
             "textTe": "కొద్దిసేపటికే ఆకాశం చీకటిగా మారి భయంకరమైన గాలితుఫాను లేచింది! పెద్ద అలలు దోనెను అటుఇటూ ఊపేస్తూ లోపలికి నీళ్ళు పోస్తున్నాయి. అనుభవం ఉన్న జాలర్లైన శిష్యులు కూడా ఇక దోనె మునిగిపోతుందని భయపడిపోయారు!",
             "textEn": "Suddenly, black clouds rolled in and a wild wind roared across the lake! Huge waves crashed over the sides, filling the boat with water. Even the fishermen friends thought the boat was going to sink!"
           },
           {
-            "img": "./images/teaching-prayer.jpg",
+            "img": "./images/story-storm.jpg",
             "textTe": "వారు పరుగెత్తుకుంటూ వెళ్ళి \"యేసయ్యా! మేము మునిగిపోతున్నాము, నీకు చింతలేదా? త్వరగా లేచి మమ్మల్ని కాపాడు!\" అని యేసును నిద్రలేపారు.",
             "textEn": "Panicking, they ran to the back of the boat and shook Jesus awake, crying out: \"Teacher, don’t You care that we’re drowning? Please save us!\""
           },
@@ -8392,7 +8458,7 @@
             "textEn": "Jesus stood up calmly in the rocking boat, looked at the howling wind and wild waves, and spoke gently but firmly: \"Quiet! Be still!\" Instantly, the wind died down and the lake turned as smooth as glass!"
           },
           {
-            "img": "./images/teaching-peace.jpg",
+            "img": "./images/galilee.jpg",
             "textTe": "యేసు ప్రేమగా శిష్యులను చూసి \"ఎందుకు ఇంత భయపడ్డారు? మీకు నాపై ఇంకా నమ్మకం లేదా?\" అన్నాడు. శిష్యులు ఆశ్చర్యంతో \"అబ్బో! గాలి, సముద్రం కూడా ఈయన మాట వింటున్నాయే, ఈయన ఎంత గొప్ప దేవుడు!\" అని ఒకరితో ఒకరు చెప్పుకున్నారు.",
             "textEn": "Jesus smiled kindly at His amazed friends and asked, \"Why were you so afraid? Do you still have no faith?\" Whispering in wonder, the disciples said, \"Who is this? Even the wind and the waves obey Him!\""
           }
@@ -8413,17 +8479,17 @@
         "summaryEn": "Jesus’ famous story showing that a true neighbor helps anyone in need.",
         "scenes": [
           {
-            "img": "./images/sermon.jpg",
+            "img": "./images/story-samaritan.jpg",
             "textTe": "ఒక పండితుడు యేసు దగ్గరకు వచ్చి \"నేను ఎవరిని ప్రేమించాలి? నా పొరుగువారు ఎవరు?\" అని అడిగాడు. అప్పుడు యేసు అందరికీ అర్థమయ్యేలా ఒక హృదయాన్ని తాకే కథ చెప్పడం మొదలుపెట్టాడు.",
             "textEn": "One day a teacher asked Jesus, \"Who is my neighbor that I should love?\" Instead of a hard answer, Jesus smiled and told a wonderful story everyone could picture."
           },
           {
-            "img": "./images/exodus.jpg",
+            "img": "./images/story-samaritan.jpg",
             "textTe": "ఒక ప్రయాణికుడు యెరూషలేము నుండి యెరికోకు ఒంటరిగా నడుచుకుంటూ వెళ్తున్నాడు. దారిలో కొందరు దొంగలు దాడి చేసి, అతని బట్టలు డబ్బు లాక్కుని, గట్టిగా కొట్టి రోడ్డు ప్రక్కన వదిలేశారు. అతను కదలలేక సహాయం కోసం చూస్తూ పడి ఉన్నాడు.",
             "textEn": "A traveler was walking down a rocky road from Jerusalem to Jericho when robbers jumped out! They stole everything he had, hurt him badly, and left him all alone on the side of the road."
           },
           {
-            "img": "./images/kingdom.jpg",
+            "img": "./images/story-samaritan.jpg",
             "textTe": "కొద్దిసేపటికి ఒక యాజకుడు ఆ దారిలో వచ్చాడు. గాయపడిన మనిషిని చూసి కూడా, ఆగకుండా అవతలి ప్రక్క నుండి దాటిపోయాడు! తర్వాత ఒక లేవీయుడు వచ్చి, ఒక్క క్షణం చూసి అతనూ సహాయం చేయకుండా వెళ్ళిపోయాడు.",
             "textEn": "Soon a priest walked by—but when he saw the hurt man, he crossed to the other side and hurried away! Next, a temple helper walked past, peeked over, and kept walking without helping either."
           },
@@ -8433,7 +8499,7 @@
             "textEn": "Finally, a Samaritan man rode by. Even though people from their towns usually didn’t get along, his heart filled with kindness! He cleaned and bandaged the man’s hurts, lifted him onto his own donkey, and took him to an inn."
           },
           {
-            "img": "./images/teaching-love.jpg",
+            "img": "./images/story-samaritan.jpg",
             "textTe": "ఆ సమరయుడు సత్రపు యజమానికి డబ్బు ఇచ్చి \"ఈయన్ను జాగ్రత్తగా చూసుకోండి, ఇంకేమైనా ఖర్చయితే తిరిగి వచ్చాక ఇస్తాను\" అన్నాడు. కథ ముగించి యేసు \"వీరిలో ఎవరు నిజమైన పొరుగువారు? మీరు కూడా ఆలాగే దయ చూపండి!\" అని బోధించాడు.",
             "textEn": "He even paid the innkeeper to take care of the traveler until he got well! Jesus asked, \"Which of these three was a true neighbor?\" The teacher answered, \"The one who showed mercy.\" Jesus said, \"Go and do the same!\""
           }
@@ -8454,17 +8520,17 @@
         "summaryEn": "Jesus’ heartwarming story about God’s forgiving welcome when we come home.",
         "scenes": [
           {
-            "img": "./images/kingdom.jpg",
+            "img": "./images/story-prodigal.jpg",
             "textTe": "ఒక ప్రేమగల తండ్రికి ఇద్దరు కొడుకులు ఉండేవారు. ఒకరోజు చిన్న కొడుకు \"నాన్నా, నాకు వచ్చే ఆస్తి వాటా ఇప్పుడే ఇచ్చేయండి, నేను దూరంగా వెళ్ళి నాకు నచ్చినట్లు బతుకుతాను\" అని అడిగాడు. తండ్రి బాధపడినా అతని వాటాను ఇచ్చాడు.",
             "textEn": "A loving father had two sons. One day the younger son said, \"Dad, give me my share of your money now—I want to go far away and live my own way!\" With a heavy heart, the father gave it to him."
           },
           {
-            "img": "./images/sermon.jpg",
+            "img": "./images/story-prodigal.jpg",
             "textTe": "ఆ కొడుకు దూరదేశానికి వెళ్ళి డబ్బంతా అల్లరి పనులకు, అనవసర ఖర్చులకు వృథా చేసేశాడు. సరిగ్గా అప్పుడే ఆ దేశంలో కరువు వచ్చింది! డబ్బు అయిపోయింది, స్నేహితులంతా వెళ్ళిపోయారు. తినడానికి ఏమీ లేక పందులను కాసే పనిలో చేరాడు.",
             "textEn": "The son traveled far away and wasted every coin on silly, selfish things. Soon a famine hit, his money was gone, and all his \"friends\" vanished. Hungry and alone, he got a job feeding pigs in a muddy field."
           },
           {
-            "img": "./images/teaching-prayer.jpg",
+            "img": "./images/story-prodigal.jpg",
             "textTe": "ఒకరోజు అతను కూర్చుని \"నా తండ్రి ఇంట్లో పనివారికి కూడా కడుపునిండా భోజనం దొరుకుతుంది, నేనేమో ఇక్కడ ఆకలితో చస్తున్నాను! నేను తిరిగి వెళ్ళి నాన్నకు సారీ చెప్పి, కనీసం ఒక పనివాడిలా ఉండనివ్వమని అడుగుతాను\" అని నిర్ణయించుకున్నాడు.",
             "textEn": "Sitting there hungry, he finally remembered home: \"Even the workers in my father’s house have plenty to eat! I’ll walk back home, tell Dad I’m truly sorry, and ask to be just one of his helpers.\""
           },
@@ -8474,7 +8540,7 @@
             "textEn": "While the son was still far down the road, guess who spotted him? His loving father had been watching and waiting every day! He hiked up his robe, ran straight to his son, threw his arms around him, and hugged him tight!"
           },
           {
-            "img": "./images/flock.jpg",
+            "img": "./images/story-prodigal.jpg",
             "textTe": "కొడుకు \"నాన్నా, నన్ను క్షమించు!\" అని ఏడుస్తుండగా తండ్రి పనివారిని పిలిచి \"త్వరగా మంచి బట్టలు, ఉంగరం, చెప్పులు తీసుకురండి! నా తప్పిపోయిన కొడుకు తిరిగి దొరికాడు, పెద్ద విందు చేద్దాం!\" అని సంతోషపడ్డాడు. పరలోకపు తండ్రి మనల్ని కూడా అంతే ప్రేమిస్తాడు!",
             "textEn": "As the son apologized, the father joyfully called out, \"Bring the finest robe, a shiny ring, and sandals! Let’s celebrate—my lost son is home safe!\" Jesus told this story so we always know how eagerly God forgives and loves us."
           }
@@ -8495,12 +8561,12 @@
         "summaryEn": "How climbing a tree to see Jesus changed Zacchaeus’ heart forever.",
         "scenes": [
           {
-            "img": "./images/kingdom.jpg",
+            "img": "./images/story-zacchaeus.jpg",
             "textTe": "యెరికో పట్టణంలో జక్కయ్య అనే పెద్ద ధనవంతుడు ఉండేవాడు. అతను ప్రజల నుండి అవసరానికి మించి పన్నులు వసూలు చేసేవాడు కాబట్టి ఎవరూ అతనితో స్నేహం చేయలేదు. దానికితోడు జక్కయ్య చాలా పొట్టిగా ఉండేవాడు!",
             "textEn": "In the busy city of Jericho lived a rich tax collector named Zacchaeus. Nobody liked him because he often took extra money that didn’t belong to him. Plus, Zacchaeus was very short!"
           },
           {
-            "img": "./images/sermon.jpg",
+            "img": "./images/story-zacchaeus.jpg",
             "textTe": "ఒకరోజు యేసు ప్రభువు యెరికో గుండా వస్తున్నాడని తెలిసింది. జక్కయ్యకు యేసు ఎలా ఉంటాడో చూడాలని ఎంతో ఆశగా ఉంది. కానీ జనాలంతా అడ్డుగా నిలబడటంతో అతనికి ఏమీ కనిపించలేదు!",
             "textEn": "One exciting day, everyone shouted, \"Jesus is coming through Jericho!\" Zacchaeus really wanted to see Jesus—but the crowd was packed shoulder to shoulder, and being so short, he couldn’t peek over anyone’s head."
           },
@@ -8510,12 +8576,12 @@
             "textEn": "So Zacchaeus had a clever idea! He ran ahead down the road and scrambled right up into the branches of a big leafy sycamore tree. \"Aha! Now I can see Jesus clearly,\" he grinned."
           },
           {
-            "img": "./images/teaching-love.jpg",
+            "img": "./images/story-zacchaeus.jpg",
             "textTe": "యేసు సరిగ్గా ఆ చెట్టు క్రిందకు వచ్చి ఆగి, పైకి చూసి చిరునవ్వు నవ్వాడు! \"జక్కయ్యా! త్వరగా దిగిరా, ఈరోజు నేను నీ ఇంటికే భోజనానికి రావాలి!\" అన్నాడు. యేసు తన పేరు పెట్టి పిలవడంతో జక్కయ్య ఆనందంతో ఎగిరి గంతేసి దిగివచ్చాడు!",
             "textEn": "When Jesus reached that exact tree, He stopped, looked straight up into the leaves, and smiled warmly: \"Zacchaeus, hurry down! I want to come stay at your house today!\" Thrilled that Jesus even knew his name, Zacchaeus slid down right away!"
           },
           {
-            "img": "./images/sunrise.jpg",
+            "img": "./images/story-zacchaeus.jpg",
             "textTe": "యేసు ప్రేమను చూసి జక్కయ్య హృదయం పూర్తిగా మారిపోయింది! \"యేసయ్యా, నా ఆస్తిలో సగం పేదలకు ఇస్తాను, ఎవరికైనా మోసం చేసి ఉంటే నాలుగు రెట్లు తిరిగి ఇచ్చేస్తాను!\" అన్నాడు. యేసు సంతోషించి \"ఈరోజు ఈ ఇంటికి రక్షణ వచ్చింది!\" అన్నాడు.",
             "textEn": "Being treated with Jesus’ love completely changed Zacchaeus’ heart! He promised joyfully, \"Lord, I will give half of all I have to the poor, and pay back four times more to anyone I cheated!\" Jesus smiled and said, \"Today salvation has come to this house!\""
           }
@@ -8546,7 +8612,7 @@
             "textEn": "Saturday felt long and sad. Early on Sunday morning, while the sky was just turning pink, Mary Magdalene walked to the tomb. She gasped in shock—the gigantic stone had been rolled right away, and the tomb was wide open!"
           },
           {
-            "img": "./images/revelation.jpg",
+            "img": "./images/story-resurrection.jpg",
             "textTe": "మరియ పరుగెత్తి పేతురు, యోహానులను పిలుచుకొచ్చింది. వాళ్ళు లోపల చూసి ఖాళీగా ఉందని తిరిగి వెళ్ళిపోయారు. మరియ మాత్రం అక్కడే నిలబడి ఏడుస్తుండగా, సమాధి లోపల తెల్లని బట్టలలో ఇద్దరు దేవదూతలు \"ఎందుకు ఏడుస్తున్నావు?\" అని అడిగారు.",
             "textEn": "Mary ran to tell Peter and John, who hurried to peek inside and saw only folded cloths—Jesus wasn’t there! Later, while Mary stood outside crying softly, two shining angels in white asked, \"Woman, why are you weeping?\""
           },
@@ -8587,17 +8653,17 @@
             "textEn": "As the sun began to set, the shepherd led the flock home and counted them: \"...97, 98, 99... Oh no! One little lamb is missing!\" That playful little sheep had wandered too far away and gotten lost."
           },
           {
-            "img": "./images/exodus.jpg",
+            "img": "./images/shepherd.jpg",
             "textTe": "\"పోనీలే, నా దగ్గర ఇంకా 99 ఉన్నాయి కదా\" అని కాపరి వదిలేయలేదు! ఆ 99 గొఱ్ఱెలను సురక్షితంగా ఉంచి, తన కర్ర పట్టుకుని కొండలు, ముళ్ళ పొదల మధ్య \"చిన్నారి గొఱ్ఱెపిల్లా, ఎక్కడున్నావు?\" అని పిలుస్తూ వెతకడానికి బయలుదేరాడు.",
             "textEn": "Did the shepherd say, \"Oh well, 99 is enough\"? No! He tucked the 99 safely in the meadow and climbed up rocky hills and dark valleys calling softly, \"Little lamb, where are you?\""
           },
           {
-            "img": "./images/teaching-peace.jpg",
+            "img": "./images/shepherd.jpg",
             "textTe": "కొద్దిసేపటికి ఒక రాళ్ళ చాటు నుండి \"మే... మే...\" అని చిన్న ఏడుపు వినిపించింది! ఆ తప్పిపోయిన గొఱ్ఱెపిల్ల భయంతో వణుకుతోంది. కాపరి వెంటనే పరుగెత్తి దానిని కౌగిలించుకుని, ప్రేమతో తన భుజాలపై ఎత్తుకుని ఇంటికి మోసుకొచ్చాడు!",
             "textEn": "At last he heard a tiny frightened \"Baa!\" hiding behind a rocky bush. The shepherd ran over with a huge smile, wrapped the shivering lamb in his arms, lifted it onto his shoulders, and carried it safely all the way home!"
           },
           {
-            "img": "./images/sunrise.jpg",
+            "img": "./images/flock.jpg",
             "textTe": "ఇంటికి రాగానే కాపరి స్నేహితులందరినీ పిలిచి \"నాతో కలిసి సంతోషించండి! తప్పిపోయిన నా గొఱ్ఱెపిల్ల మళ్ళీ దొరికింది!\" అన్నాడు. యేసు ప్రభువే మన మంచి కాపరి—మనం ఎప్పుడైనా భయపడినా లేదా దారి తప్పినా ఆయన ప్రేమతో మనల్ని వెతికి కాపాడతాడు!",
             "textEn": "Back home, the shepherd cheered with all his friends: \"Rejoice with me! I have found my lost sheep!\" Jesus is our Good Shepherd—no matter what, He knows our name and always loves us!"
           }
@@ -8618,17 +8684,17 @@
         "summaryEn": "How Jesus smiled warmly, hugged the little children, and blessed every one of them.",
         "scenes": [
           {
-            "img": "./images/teaching-family.jpg",
+            "img": "./images/story-bless-children.jpg",
             "textTe": "ఒకరోజు యేసు ప్రభువు ఒక గ్రామంలో ప్రేమగా బోధిస్తుండగా, చుట్టుపక్కల తల్లులు తమ చిన్నపిల్లలను యేసు దగ్గరకు తీసుకొచ్చారు. \"యేసయ్య మా పిల్లల తలపై చేయి ఉంచి ఆశీర్వదిస్తే ఎంత బాగుండు!\" అని ఆశగా వచ్చారు.",
             "textEn": "One bright day, parents hurried through the village carrying their smiling little boys and girls to meet Jesus. They wanted Jesus to touch their children and say a special blessing over them."
           },
           {
-            "img": "./images/kingdom.jpg",
+            "img": "./images/story-bless-children.jpg",
             "textTe": "కానీ యేసు శిష్యులు \"యేసయ్య పెద్దవారితో ముఖ్యమైన విషయాలు మాట్లాడుతున్నారు, పిల్లల్ని ఇక్కడికి తీసుకురాకండి, వెళ్ళండి!\" అని అడ్డుకున్నారు. అది చూసి చిన్నపిల్లలు, తల్లులు ఎంతో నిరాశపడ్డారు.",
             "textEn": "Suddenly, the disciples stepped in front and scolded the parents: \"Jesus is way too busy with important grown-ups right now! Please take the children away!\" The families felt very sad."
           },
           {
-            "img": "./images/sermon.jpg",
+            "img": "./images/story-bless-children.jpg",
             "textTe": "యేసు అది చూసి వెంటనే శిష్యులను సున్నితంగా వారించి ఇలా అన్నాడు: \"చిన్నపిల్లలను నా యొద్దకు రానియ్యుడి! వారిని ఆపకండి. దేవుని రాజ్యం ఇలాంటి చిన్నపిల్లల వంటివారిదే!\"",
             "textEn": "When Jesus saw this, He wasn’t happy with His disciples. With loving eyes, He said clearly: \"Let the little children come to Me, and do not stop them! The kingdom of God belongs to little ones just like these!\""
           },
@@ -8638,7 +8704,7 @@
             "textEn": "With big giggles and bright smiles, the children ran right into Jesus’ open arms! Jesus hugged them closely, listened to them laugh, and made every single child feel loved and important."
           },
           {
-            "img": "./images/flock.jpg",
+            "img": "./images/story-bless-children.jpg",
             "textTe": "చివరగా యేసు తన చేతులను ఆ పిల్లల తలలపై ఉంచి అందరినీ ఆశీర్వదించాడు. ఈరోజు కూడా మనం చిన్నవారమైనా సరే, యేసయ్య మన ప్రార్థనలను ఎంతో ఇష్టంగా వింటాడు మరియు మనల్ని ఎల్లప్పుడూ దీవిస్తాడు!",
             "textEn": "Then Jesus gently placed His hands on their heads and blessed every child. Even today, you are never too small for Jesus—He loves hearing your prayers and being your best friend!"
           }
