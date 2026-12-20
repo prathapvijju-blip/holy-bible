@@ -380,25 +380,28 @@
             <button type="button" onclick="openDailyVerseChapter()" id="daily-verse-ref" title="Read full chapter & context" class="text-gold-400 hover:underline font-bold text-xs sm:text-sm whitespace-nowrap cursor-pointer" style="float: right; margin-left: 8px; margin-top: 2px;">యోహాను సువార్త 3:16 →</button>
           </p>
 
-          <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px;">
-            <button onclick="listenDailyVerse()" id="btn-daily-verse-listen" class="px-1.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1 whitespace-nowrap transition">
-              <span id="daily-listen-icon">🔊</span> <span id="daily-listen-label" data-te="వినండి" data-en="Listen">వినండి</span>
+          <div class="grid grid-cols-5 gap-1 sm:gap-2">
+            <button onclick="listenDailyVerse()" id="btn-daily-verse-listen" class="px-1 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur text-[10px] sm:text-xs font-semibold flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 whitespace-nowrap transition">
+              <span id="daily-listen-icon" class="text-sm sm:text-xs">🔊</span> <span id="daily-listen-label" data-te="వినండి" data-en="Listen">వినండి</span>
             </button>
-            <button onclick="copyDailyVerse()" class="px-1.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1 whitespace-nowrap transition">
-              <span>📋</span> <span data-te="కాపీ" data-en="Copy">కాపీ</span>
+            <button onclick="copyDailyVerse()" class="px-1 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur text-[10px] sm:text-xs font-semibold flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 whitespace-nowrap transition">
+              <span class="text-sm sm:text-xs">📋</span> <span data-te="కాపీ" data-en="Copy">కాపీ</span>
             </button>
-            <button onclick="shareDailyVerseText()" class="px-1.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1 whitespace-nowrap transition">
-              <span>📤</span> <span data-te="WhatsApp" data-en="WhatsApp">WhatsApp</span>
+            <button onclick="shareDailyVerseText()" class="px-1 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur text-[10px] sm:text-xs font-semibold flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 whitespace-nowrap transition">
+              <span class="text-sm sm:text-xs">📤</span> <span data-te="షేర్" data-en="Share">షేర్</span>
             </button>
-            <button onclick="openDailyStatusCard()" class="px-1.5 py-1.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-900 text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 whitespace-nowrap shadow transition">
-              <span>🖼️</span> <span>Status Card</span>
+            <button onclick="openMemorizeVerseModal()" class="px-1 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur text-[10px] sm:text-xs font-semibold flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 whitespace-nowrap transition">
+              <span class="text-sm sm:text-xs">🧠</span> <span data-te="కంఠస్థం" data-en="Memorize">కంఠస్థం</span>
+            </button>
+            <button onclick="openDailyStatusCard()" class="px-1 py-1.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-900 text-[10px] sm:text-xs font-bold flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 whitespace-nowrap shadow transition">
+              <span class="text-sm sm:text-xs">🖼️</span> <span data-te="కార్డ్" data-en="Card">కార్డ్</span>
             </button>
           </div>
         </div>
       </div>
 
       <!-- Featured Daily Prayer Quick Entry Banner -->
-      <div role="button" tabindex="0" onclick="switchTab('prayers')" style="background: linear-gradient(135deg, #0F2544 0%, #1B3B6B 100%);" class="cursor-pointer rounded-2xl bg-navy-900 text-white p-4 border border-gold-500/40 shadow-sm flex items-center justify-between gap-3 hover:border-gold-400 transition">
+      <div role="button" tabindex="0" onclick="switchTab('prayers')" style="background: linear-gradient(135deg, #0F2544 0%, #1B3B6B 100%);" class="cursor-pointer rounded-2xl bg-navy-900 text-white p-3 sm:p-3.5 border border-gold-500/40 shadow-sm flex items-center justify-between gap-3 hover:border-gold-400 transition">
         <div class="min-w-0 space-y-1">
           <span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-gold-500 text-navy-900" data-te="🙏 నేటి ప్రత్యేక ప్రార్థన" data-en="🙏 Prayer of the Day">
             🙏 నేటి ప్రత్యేక ప్రార్థన
@@ -406,9 +409,6 @@
           <h3 id="home-daily-prayer-title" class="font-teluguSerif text-base sm:text-lg font-bold text-white truncate">
             ఉదయకాల ప్రార్థన
           </h3>
-          <p id="home-daily-prayer-desc" class="text-xs text-slate-300 line-clamp-1">
-            నూతన దినము కొరకు దేవునికి కృతజ్ఞతలు తెలుపుతూ ఆయన నడిపింపును కోరుట
-          </p>
         </div>
         <div class="w-10 h-10 shrink-0 rounded-2xl bg-gold-500/20 border border-gold-400/50 text-gold-400 flex items-center justify-center text-xl">
           🙏
@@ -424,7 +424,7 @@
             </p>
             <span id="home-streak-pill" class="hidden text-[11px] font-bold px-2 py-0.5 rounded-full bg-navy-900 text-gold-400"></span>
           </div>
-          <h2 id="continue-reading-title" class="text-base sm:text-lg font-bold text-navy-900 dark:text-white mt-0.5 break-words">
+          <h2 id="continue-reading-title" class="text-sm sm:text-lg font-bold text-navy-900 dark:text-white mt-0.5 truncate">
             యోహాను సువార్త - అధ్యాయము 3
           </h2>
         </div>
@@ -481,50 +481,50 @@
         </div>
 
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
-          <div role="button" tabindex="0" onclick="switchTab('teachings'); openTeachingDetail('gods-love')" class="cursor-pointer group rounded-2xl overflow-hidden bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-gold-500 transition">
-            <div style="height: 96px;" class="relative overflow-hidden bg-navy-900">
+          <div role="button" tabindex="0" onclick="switchTab('teachings'); openTeachingDetail('gods-love')" class="cursor-pointer group rounded-xl overflow-hidden bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-gold-500 transition">
+            <div style="height: 68px;" class="relative overflow-hidden bg-navy-900">
               <img src="./images/teaching-love.jpg" onerror="handleImgFallback(this)" alt="దేవుని ప్రేమ" style="object-position: center 25%;" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
-              <span class="absolute bottom-1.5 left-1.5 text-[11px] font-bold px-2 py-0.5 rounded-md bg-navy-950/85 text-gold-400" data-te="విశ్వాస పునాదులు" data-en="Foundations">విశ్వాస పునాదులు</span>
+              <span class="absolute bottom-1 left-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-navy-950/85 text-gold-400" data-te="విశ్వాస పునాదులు" data-en="Foundations">విశ్వాస పునాదులు</span>
             </div>
-            <div class="p-2">
-              <h4 class="font-bold text-xs text-navy-900 dark:text-white leading-snug line-clamp-1" data-te="దేవుడు నన్ను ప్రేమిస్తున్నాడా?" data-en="Does God Truly Love Me?">దేవుడు నన్ను ప్రేమిస్తున్నాడా?</h4>
+            <div class="p-1.5">
+              <h4 class="font-bold text-[11px] sm:text-xs text-navy-900 dark:text-white leading-snug line-clamp-1" data-te="దేవుడు నన్ను ప్రేమిస్తున్నాడా?" data-en="Does God Truly Love Me?">దేవుడు నన్ను ప్రేమిస్తున్నాడా?</h4>
             </div>
           </div>
 
-          <div role="button" tabindex="0" onclick="switchTab('teachings'); openTeachingDetail('how-to-pray')" class="cursor-pointer group rounded-2xl overflow-hidden bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-gold-500 transition">
-            <div style="height: 96px;" class="relative overflow-hidden bg-navy-900">
+          <div role="button" tabindex="0" onclick="switchTab('teachings'); openTeachingDetail('salvation-jesus')" class="cursor-pointer group rounded-xl overflow-hidden bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-gold-500 transition">
+            <div style="height: 68px;" class="relative overflow-hidden bg-navy-900">
+              <img src="./images/cross.jpg" onerror="handleImgFallback(this)" alt="రక్షణ & పాపక్షమాపణ" style="object-position: center 25%;" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+              <span class="absolute bottom-1 left-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-navy-950/85 text-gold-400" data-te="రక్షణ & కృప" data-en="Salvation">రక్షణ & కృప</span>
+            </div>
+            <div class="p-1.5">
+              <h4 class="font-bold text-[11px] sm:text-xs text-navy-900 dark:text-white leading-snug line-clamp-1" data-te="రక్షణ & పాపక్షమాపణ ఎలా?" data-en="How to Receive Salvation?">రక్షణ & పాపక్షమాపణ ఎలా?</h4>
+            </div>
+          </div>
+
+          <div role="button" tabindex="0" onclick="switchTab('teachings'); openTeachingDetail('how-to-pray')" class="cursor-pointer group rounded-xl overflow-hidden bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-gold-500 transition">
+            <div style="height: 68px;" class="relative overflow-hidden bg-navy-900">
               <img src="./images/teaching-prayer.jpg" onerror="handleImgFallback(this)" alt="ప్రార్థన ఎలా చేయాలి?" style="object-position: center 25%;" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
-              <span class="absolute bottom-1.5 left-1.5 text-[11px] font-bold px-2 py-0.5 rounded-md bg-navy-950/85 text-gold-400" data-te="ఆత్మీయ జీవితం" data-en="Spiritual Life">ఆత్మీయ జీవితం</span>
+              <span class="absolute bottom-1 left-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-navy-950/85 text-gold-400" data-te="ఆత్మీయ జీవితం" data-en="Spiritual Life">ఆత్మీయ జీవితం</span>
             </div>
-            <div class="p-2">
-              <h4 class="font-bold text-xs text-navy-900 dark:text-white leading-snug line-clamp-1" data-te="ప్రార్థన ఎలా చేయాలి?" data-en="How Should We Pray?">ప్రార్థన ఎలా చేయాలి?</h4>
-            </div>
-          </div>
-
-          <div role="button" tabindex="0" onclick="switchTab('teachings'); openTeachingDetail('christ-centered-marriage')" class="cursor-pointer group rounded-2xl overflow-hidden bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-gold-500 transition">
-            <div style="height: 96px;" class="relative overflow-hidden bg-navy-900">
-              <img src="./images/teaching-family.jpg" onerror="handleImgFallback(this)" alt="వివాహ జీవితం" style="object-position: center 15%;" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
-              <span class="absolute bottom-1.5 left-1.5 text-[11px] font-bold px-2 py-0.5 rounded-md bg-navy-950/85 text-gold-400" data-te="కుటుంబం & వివాహం" data-en="Family & Marriage">కుటుంబం & వివాహం</span>
-            </div>
-            <div class="p-2">
-              <h4 class="font-bold text-xs text-navy-900 dark:text-white leading-snug line-clamp-1" data-te="క్రీస్తు కేంద్రమైన వివాహం" data-en="Christ-Centered Marriage">క్రీస్తు కేంద్రమైన వివాహం</h4>
+            <div class="p-1.5">
+              <h4 class="font-bold text-[11px] sm:text-xs text-navy-900 dark:text-white leading-snug line-clamp-1" data-te="ప్రార్థన ఎలా చేయాలి?" data-en="How Should We Pray?">ప్రార్థన ఎలా చేయాలి?</h4>
             </div>
           </div>
 
-          <div role="button" tabindex="0" onclick="switchTab('teachings'); openTeachingDetail('overcoming-anxiety')" class="cursor-pointer group rounded-2xl overflow-hidden bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-gold-500 transition">
-            <div style="height: 96px;" class="relative overflow-hidden bg-emerald-950">
+          <div role="button" tabindex="0" onclick="switchTab('teachings'); openTeachingDetail('overcoming-anxiety')" class="cursor-pointer group rounded-xl overflow-hidden bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-gold-500 transition">
+            <div style="height: 68px;" class="relative overflow-hidden bg-emerald-950">
               <img src="./images/teaching-peace.jpg" onerror="handleImgFallback(this)" alt="ఆందోళన & మనశ్శాంతి" style="object-position: center 25%;" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
-              <span class="absolute bottom-1.5 left-1.5 text-[11px] font-bold px-2 py-0.5 rounded-md bg-navy-950/85 text-gold-400" data-te="మనశ్శాంతి & ఓదార్పు" data-en="Peace & Comfort">మనశ్శాంతి & ఓదార్పు</span>
+              <span class="absolute bottom-1 left-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-navy-950/85 text-gold-400" data-te="మనశ్శాంతి & ఓదార్పు" data-en="Peace & Comfort">మనశ్శాంతి & ఓదార్పు</span>
             </div>
-            <div class="p-2">
-              <h4 class="font-bold text-xs text-navy-900 dark:text-white leading-snug line-clamp-1" data-te="ఆందోళన & భయం నుండి శాంతి" data-en="Peace Over Anxiety & Fear">ఆందోళన & భయం నుండి శాంతి</h4>
+            <div class="p-1.5">
+              <h4 class="font-bold text-[11px] sm:text-xs text-navy-900 dark:text-white leading-snug line-clamp-1" data-te="ఆందోళన & భయం నుండి శాంతి" data-en="Peace Over Anxiety & Fear">ఆందోళన & భయం నుండి శాంతి</h4>
             </div>
           </div>
         </div>
       </div>
 
       <!-- Kids Bible Stories Cards -->
-      <div class="space-y-2.5">
+      <div class="space-y-2">
         <div class="flex flex-wrap items-center justify-between gap-1">
           <h3 class="font-bold text-sm sm:text-base text-navy-900 dark:text-gold-400" data-te="🧒 పిల్లల బైబిల్ కథలు" data-en="🧒 Kids Bible Stories">
             🧒 పిల్లల బైబిల్ కథలు
@@ -538,8 +538,8 @@
 
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
           <!-- Card 1: Creation -->
-          <div role="button" tabindex="0" onclick="openStoryReader('creation')" class="cursor-pointer group rounded-2xl overflow-hidden bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-gold-500 transition">
-            <div style="height: 96px;" class="relative overflow-hidden bg-navy-900">
+          <div role="button" tabindex="0" onclick="openStoryReader('creation')" class="cursor-pointer group rounded-xl overflow-hidden bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-gold-500 transition">
+            <div style="height: 68px;" class="relative overflow-hidden bg-navy-900">
               <img
                 src="./images/creation.jpg"
                 onerror="handleImgFallback(this)"
@@ -547,18 +547,18 @@
                 style="object-position: center 22%;"
                 class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
               />
-              <span class="absolute bottom-1.5 left-1.5 text-[11px] font-bold px-2 py-0.5 rounded-md bg-navy-950/85 text-gold-400" data-te="ఆదికాండము 1" data-en="Genesis 1">
+              <span class="absolute bottom-1 left-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-navy-950/85 text-gold-400" data-te="ఆదికాండము 1" data-en="Genesis 1">
                 ఆదికాండము 1
               </span>
             </div>
-            <div class="p-2">
-              <h4 class="font-bold text-xs text-navy-900 dark:text-white leading-snug line-clamp-1" data-te="దేవుడు లోకమును సృష్టించిన కథ" data-en="How God Made the World">దేవుడు లోకమును సృష్టించిన కథ</h4>
+            <div class="p-1.5">
+              <h4 class="font-bold text-[11px] sm:text-xs text-navy-900 dark:text-white leading-snug line-clamp-1" data-te="దేవుడు లోకమును సృష్టించిన కథ" data-en="How God Made the World">దేవుడు లోకమును సృష్టించిన కథ</h4>
             </div>
           </div>
 
           <!-- Card 2: Good Shepherd & Lost Sheep -->
-          <div role="button" tabindex="0" onclick="openStoryReader('lost-sheep')" class="cursor-pointer group rounded-2xl overflow-hidden bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-gold-500 transition">
-            <div style="height: 96px;" class="relative overflow-hidden bg-emerald-950">
+          <div role="button" tabindex="0" onclick="openStoryReader('lost-sheep')" class="cursor-pointer group rounded-xl overflow-hidden bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-gold-500 transition">
+            <div style="height: 68px;" class="relative overflow-hidden bg-emerald-950">
               <img
                 src="./images/shepherd.jpg"
                 onerror="handleImgFallback(this)"
@@ -566,18 +566,18 @@
                 style="object-position: center 22%;"
                 class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
               />
-              <span class="absolute bottom-1.5 left-1.5 text-[11px] font-bold px-2 py-0.5 rounded-md bg-navy-950/85 text-gold-400" data-te="కీర్తనలు 23 • లూకా 15" data-en="Psalms 23 • Luke 15">
+              <span class="absolute bottom-1 left-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-navy-950/85 text-gold-400" data-te="కీర్తనలు 23 • లూకా 15" data-en="Psalms 23 • Luke 15">
                 కీర్తనలు 23 • లూకా 15
               </span>
             </div>
-            <div class="p-2">
-              <h4 class="font-bold text-xs text-navy-900 dark:text-white leading-snug line-clamp-1" data-te="మంచి కాపరి & తప్పిపోయిన గొఱ్ఱెపిల్ల" data-en="The Good Shepherd & Lost Sheep">మంచి కాపరి & తప్పిపోయిన గొఱ్ఱెపిల్ల</h4>
+            <div class="p-1.5">
+              <h4 class="font-bold text-[11px] sm:text-xs text-navy-900 dark:text-white leading-snug line-clamp-1" data-te="మంచి కాపరి & తప్పిపోయిన గొఱ్ఱెపిల్ల" data-en="The Good Shepherd & Lost Sheep">మంచి కాపరి & తప్పిపోయిన గొఱ్ఱెపిల్ల</h4>
             </div>
           </div>
 
           <!-- Card 3: Jesus Blesses Little Children -->
-          <div role="button" tabindex="0" onclick="openStoryReader('bless-children')" class="cursor-pointer group rounded-2xl overflow-hidden bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-gold-500 transition">
-            <div style="height: 96px;" class="relative overflow-hidden bg-red-950">
+          <div role="button" tabindex="0" onclick="openStoryReader('bless-children')" class="cursor-pointer group rounded-xl overflow-hidden bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-gold-500 transition">
+            <div style="height: 68px;" class="relative overflow-hidden bg-red-950">
               <img
                 src="./images/story-bless-children.jpg"
                 onerror="handleImgFallback(this)"
@@ -585,18 +585,18 @@
                 style="object-position: center 15%;"
                 class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
               />
-              <span class="absolute bottom-1.5 left-1.5 text-[11px] font-bold px-2 py-0.5 rounded-md bg-red-900/95 text-white" data-te="మార్కు 10:13-16" data-en="Mark 10:13-16">
+              <span class="absolute bottom-1 left-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-red-900/95 text-white" data-te="మార్కు 10:13-16" data-en="Mark 10:13-16">
                 మార్కు 10:13-16
               </span>
             </div>
-            <div class="p-2">
-              <h4 class="font-bold text-xs text-navy-900 dark:text-white leading-snug line-clamp-1" data-te="చిన్నపిల్లలను దీవించిన యేసయ్య" data-en="Jesus Blesses the Children">చిన్నపిల్లలను దీవించిన యేసయ్య</h4>
+            <div class="p-1.5">
+              <h4 class="font-bold text-[11px] sm:text-xs text-navy-900 dark:text-white leading-snug line-clamp-1" data-te="చిన్నపిల్లలను దీవించిన యేసయ్య" data-en="Jesus Blesses the Children">చిన్నపిల్లలను దీవించిన యేసయ్య</h4>
             </div>
           </div>
 
           <!-- Card 4: Five Loaves & Two Fish -->
-          <div role="button" tabindex="0" onclick="openStoryReader('loaves')" class="cursor-pointer group rounded-2xl overflow-hidden bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-gold-500 transition">
-            <div style="height: 96px;" class="relative overflow-hidden bg-sky-950">
+          <div role="button" tabindex="0" onclick="openStoryReader('loaves')" class="cursor-pointer group rounded-xl overflow-hidden bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-gold-500 transition">
+            <div style="height: 68px;" class="relative overflow-hidden bg-sky-950">
               <img
                 src="./images/story-loaves.jpg"
                 onerror="handleImgFallback(this)"
@@ -604,12 +604,12 @@
                 style="object-position: center 15%;"
                 class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
               />
-              <span class="absolute bottom-1.5 left-1.5 text-[11px] font-bold px-2 py-0.5 rounded-md bg-navy-950/85 text-gold-400" data-te="యోహాను 6:1-14" data-en="John 6:1-14">
+              <span class="absolute bottom-1 left-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-navy-950/85 text-gold-400" data-te="యోహాను 6:1-14" data-en="John 6:1-14">
                 యోహాను 6:1-14
               </span>
             </div>
-            <div class="p-2">
-              <h4 class="font-bold text-xs text-navy-900 dark:text-white leading-snug line-clamp-1" data-te="ఐదు రొట్టెలు, రెండు చిన్న చేపలు" data-en="Five Loaves & Two Fish">ఐదు రొట్టెలు, రెండు చిన్న చేపలు</h4>
+            <div class="p-1.5">
+              <h4 class="font-bold text-[11px] sm:text-xs text-navy-900 dark:text-white leading-snug line-clamp-1" data-te="ఐదు రొట్టెలు, రెండు చిన్న చేపలు" data-en="Five Loaves & Two Fish">ఐదు రొట్టెలు, రెండు చిన్న చేపలు</h4>
             </div>
           </div>
         </div>
@@ -904,16 +904,11 @@
             OFF
           </button>
         </div>
-        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div class="flex flex-wrap items-center gap-2">
-            <label for="daily-reminder-time" class="font-semibold text-slate-600 dark:text-slate-300" data-te="సమయము:" data-en="Time:">సమయము:</label>
-            <input type="time" id="daily-reminder-time" value="07:00" onchange="setDailyReminderTime(this.value)" class="px-2.5 py-1.5 rounded-lg bg-ivory dark:bg-navy-950 border border-slate-300 dark:border-slate-700 font-bold text-xs text-navy-900 dark:text-white" />
-            <button type="button" onclick="testDailyReminderNotification()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-navy-800 hover:bg-slate-200 dark:hover:bg-navy-700 text-navy-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 font-bold text-xs transition">
-              🔔 <span data-te="టెస్ట్" data-en="Test">టెస్ట్</span>
-            </button>
-          </div>
-          <button type="button" onclick="downloadDailyReminderICS()" class="px-3 py-1.5 rounded-xl bg-gold-100 dark:bg-navy-800 text-navy-900 dark:text-gold-400 border border-gold-500/40 font-bold text-xs hover:border-gold-500 transition">
-            📅 <span data-te="ఫోన్ క్యాలెండర్‌లో జోడించండి (.ics)" data-en="Add to Phone Calendar (.ics)">ఫోన్ క్యాలెండర్‌లో జోడించండి (.ics)</span>
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <label for="daily-reminder-time" class="font-semibold text-slate-600 dark:text-slate-300" data-te="సమయము:" data-en="Time:">సమయము:</label>
+          <input type="time" id="daily-reminder-time" value="07:00" onchange="setDailyReminderTime(this.value)" class="px-2.5 py-1.5 rounded-lg bg-ivory dark:bg-navy-950 border border-slate-300 dark:border-slate-700 font-bold text-xs text-navy-900 dark:text-white" />
+          <button type="button" onclick="testDailyReminderNotification()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-navy-800 hover:bg-slate-200 dark:hover:bg-navy-700 text-navy-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 font-bold text-xs transition">
+            🔔 <span data-te="టెస్ట్" data-en="Test">టెస్ట్</span>
           </button>
         </div>
       </div>
@@ -997,66 +992,58 @@
           <h2 class="font-teluguSerif text-xl sm:text-2xl font-bold text-navy-900 dark:text-gold-400" data-te="అనుదిన ప్రార్థనలు" data-en="Daily Prayers">
             అనుదిన ప్రార్థనలు
           </h2>
-          <p class="text-xs text-slate-600 dark:text-slate-400" data-te="5 ప్రధాన విభాగములు • 25 జీవిత అవసరతల ప్రార్థనలు" data-en="5 Categories • 25 Bilingual Prayers with Audio">
-            5 ప్రధాన విభాగములు • 25 జీవిత అవసరతల ప్రార్థనలు
+          <p class="text-xs text-slate-600 dark:text-slate-400" data-te="5 ప్రధాన విభాగములు • 26 జీవిత అవసరతల ప్రార్థనలు" data-en="5 Categories • 26 Bilingual Prayers with Audio">
+            5 ప్రధాన విభాగములు • 26 జీవిత అవసరతల ప్రార్థనలు
           </p>
         </div>
-        <div class="flex items-center gap-1.5">
-          <button onclick="setPrayerSubView('categories')" id="prayer-pill-all" data-te="అన్ని విభాగాలు" data-en="All Categories" class="px-3 py-1.5 rounded-full bg-navy-900 text-white text-xs font-bold">
-            అన్ని విభాగాలు
+        <div class="flex flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar w-full sm:w-auto">
+          <button onclick="setPrayerSubView('categories')" id="prayer-pill-all" data-te="అన్నీ" data-en="All" class="px-2.5 sm:px-3 py-1.5 rounded-full bg-navy-900 text-white text-[11px] sm:text-xs font-bold whitespace-nowrap shrink-0">
+            అన్నీ
           </button>
-          <button onclick="setPrayerSubView('favorites')" id="prayer-pill-fav" class="px-3 py-1.5 rounded-full bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-xs font-bold">
+          <button onclick="setPrayerSubView('favorites')" id="prayer-pill-fav" class="px-2.5 sm:px-3 py-1.5 rounded-full bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-[11px] sm:text-xs font-bold whitespace-nowrap shrink-0">
             ❤️ <span data-te="ఇష్టమైనవి" data-en="Saved">ఇష్టమైనవి</span> (<span id="prayer-fav-count">0</span>)
+          </button>
+          <button onclick="setPrayerSubView('personal')" id="prayer-pill-personal" class="px-2.5 sm:px-3 py-1.5 rounded-full bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-[11px] sm:text-xs font-bold whitespace-nowrap shrink-0">
+            🙏 <span data-te="నా ప్రార్థనలు" data-en="My Prayers">నా ప్రార్థనలు</span> (<span id="prayer-personal-count">0</span>)
           </button>
         </div>
       </div>
 
-      <input
-        type="text"
-        id="prayer-search-input"
-        oninput="handlePrayerSearch(this.value)"
-        placeholder="ప్రార్థన అంశమును వెతకండి (ఉదా: ఆరోగ్యము, కుటుంబము, శాంతి, Peace)..."
-        data-placeholder-te="ప్రార్థన అంశమును వెతకండి (ఉదా: ఆరోగ్యము, కుటుంబము, శాంతి, Peace)..."
-        data-placeholder-en="Search prayer topics (e.g., Health, Family, Peace, Morning)..."
-        class="w-full px-4 py-3 rounded-2xl bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 focus:outline-none focus:border-gold-500 text-sm"
-      />
-
       <!-- 6A. CATEGORIES + PRAYER OF THE DAY SCREEN -->
       <div id="prayer-screen-categories" class="space-y-5">
-        <div id="prayer-of-day-card" style="background: linear-gradient(135deg, #081220 0%, #0F2544 55%, #1B3B6B 100%);" class="rounded-3xl bg-navy-900 text-white p-5 border border-gold-500/40 shadow-xl space-y-3">
+        <div id="prayer-of-day-card" style="background: linear-gradient(135deg, #081220 0%, #0F2544 55%, #1B3B6B 100%);" class="rounded-2xl bg-navy-900 text-white p-3.5 sm:p-4 border border-gold-500/40 shadow-md space-y-2.5">
           <div class="flex items-center justify-between">
-            <span class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-gold-500 text-navy-900">
+            <span class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-gold-500 text-navy-900">
               <span>✨</span>
               <span data-te="నేటి ప్రార్థన" data-en="Prayer of the Day">నేటి ప్రార్థన</span>
             </span>
-            <span id="potd-verse-badge" class="text-xs text-gold-400 font-semibold">కీర్తనలు 5:3</span>
+            <span id="potd-verse-badge" class="text-[11px] text-gold-400 font-semibold">కీర్తనలు 5:3</span>
           </div>
-          <div class="flex items-start gap-3">
-            <div id="potd-icon" class="w-11 h-11 rounded-2xl bg-white/10 flex items-center justify-center text-2xl shrink-0">🌅</div>
+          <div class="flex items-start gap-2.5">
+            <div id="potd-icon" class="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center text-xl shrink-0">🌅</div>
             <div class="min-w-0">
-              <h3 id="potd-title" class="font-teluguSerif text-lg sm:text-xl font-bold text-white">ఉదయకాల ప్రార్థన</h3>
-              <p id="potd-desc" class="text-xs text-slate-300 mt-0.5">నూతన దినము కొరకు దేవునికి కృతజ్ఞతలు తెలుపుతూ ఆయన నడిపింపును కోరుట.</p>
+              <h3 id="potd-title" class="font-teluguSerif text-base sm:text-lg font-bold text-white leading-snug">ఉదయకాల ప్రార్థన</h3>
+              <p id="potd-desc" class="text-xs text-slate-300 mt-0.5 line-clamp-1">నూతన దినము కొరకు దేవునికి కృతజ్ఞతలు తెలుపుతూ ఆయన నడిపింపును కోరుట.</p>
             </div>
           </div>
-          <p id="potd-excerpt" class="text-xs sm:text-sm text-slate-200 leading-relaxed line-clamp-2 italic"></p>
-          <div class="flex flex-wrap gap-2 pt-1">
-            <button onclick="openPrayerOfTheDay()" data-te="📖 పూర్తి ప్రార్థన & ఆడియో →" data-en="📖 Full Prayer & Audio →" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-900 font-bold text-xs shadow">
+          <div class="flex flex-wrap gap-1.5 pt-0.5">
+            <button onclick="openPrayerOfTheDay()" data-te="📖 పూర్తి ప్రార్థన & ఆడియో →" data-en="📖 Full Prayer & Audio →" class="w-full sm:w-auto px-3 py-1.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-900 font-bold text-xs shadow">
               📖 పూర్తి ప్రార్థన & ఆడియో →
             </button>
-            <button onclick="quickPlayPOTD()" data-te="🔊 వినండి" data-en="🔊 Listen" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold text-xs">
+            <button onclick="quickPlayPOTD()" data-te="🔊 వినండి" data-en="🔊 Listen" class="flex-1 sm:flex-none px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold text-xs">
               🔊 వినండి
             </button>
-            <button onclick="sharePrayerById(STATE.prayerOfTheDayId)" data-te="📤 షేర్" data-en="📤 Share" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold text-xs">
+            <button onclick="sharePrayerById(STATE.prayerOfTheDayId)" data-te="📤 షేర్" data-en="📤 Share" class="flex-1 sm:flex-none px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold text-xs">
               📤 షేర్
             </button>
           </div>
         </div>
 
-        <div class="space-y-2.5">
-          <h3 class="font-bold text-base text-navy-900 dark:text-gold-400" data-te="ప్రార్థనా విభాగములు (5 Categories)" data-en="Prayer Categories (5)">
+        <div class="space-y-2">
+          <h3 class="font-bold text-sm sm:text-base text-navy-900 dark:text-gold-400" data-te="ప్రార్థనా విభాగములు (5 Categories)" data-en="Prayer Categories (5)">
             ప్రార్థనా విభాగములు (5 Categories)
           </h3>
-          <div id="prayer-categories-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+          <div id="prayer-categories-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
         </div>
       </div>
 
@@ -1141,6 +1128,19 @@
           <p id="detail-prayer-reflection" class="text-xs sm:text-sm text-navy-950 dark:text-slate-200 leading-relaxed"></p>
         </div>
       </div>
+
+      <!-- 6D. PERSONAL PRAYER JOURNAL SCREEN -->
+      <div id="prayer-screen-personal" class="hidden space-y-4">
+        <div class="rounded-2xl bg-white dark:bg-navy-900 p-4 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+          <h3 class="font-bold text-sm sm:text-base text-navy-900 dark:text-gold-400" data-te="✍️ నా వ్యక్తిగత ప్రార్థన విన్నపము (Prayer Journal)" data-en="✍️ Add Personal Prayer Request">✍️ నా వ్యక్తిగత ప్రార్థన విన్నపము (Prayer Journal)</h3>
+          <input type="text" id="personal-prayer-title" placeholder="ప్రార్థన అంశము (ఉదా: కుటుంబ ఆరోగ్యము, పరీక్షలు...)" data-placeholder-te="ప్రార్థన అంశము (ఉదా: కుటుంబ ఆరోగ్యము, పరీక్షలు...)" data-placeholder-en="Prayer title (e.g., Family health, Exams...)" class="w-full px-3.5 py-2.5 rounded-xl bg-ivory dark:bg-navy-950 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:border-gold-500" />
+          <textarea id="personal-prayer-body" rows="2" placeholder="మీ ప్రార్థన లేదా కృతజ్ఞతను వ్రాయండి..." data-placeholder-te="మీ ప్రార్థన లేదా కృతజ్ఞతను వ్రాయండి..." data-placeholder-en="Write your prayer request or thanksgiving..." class="w-full px-3.5 py-2.5 rounded-xl bg-ivory dark:bg-navy-950 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:border-gold-500"></textarea>
+          <button type="button" onclick="addPersonalPrayer()" class="px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 font-bold text-xs shadow">
+            ➕ <span data-te="ప్రార్థన జోడించండి" data-en="Save Prayer">ప్రార్థన జోడించండి</span>
+          </button>
+        </div>
+        <div id="personal-prayers-list" class="space-y-2.5"></div>
+      </div>
     </section>
 
     <!-- ==================== 7. BIBLE TEACHINGS & LIFE TOPICS HUB ==================== -->
@@ -1216,20 +1216,23 @@
         <button onclick="clearVerseSelection()" class="text-slate-300 hover:text-white font-bold px-1">✕</button>
       </div>
 
-      <div class="grid grid-cols-5 gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-bold">
-        <button onclick="listenSelectedVerses()" class="py-2 rounded-xl bg-white/10 hover:bg-white/20 flex flex-col items-center gap-1">
-          <span>🔊</span><span>వినండి</span>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;" class="text-[11px] sm:text-xs font-bold">
+        <button onclick="listenSelectedVerses()" class="py-2 px-1 rounded-xl bg-white/10 hover:bg-white/20 flex flex-col items-center gap-0.5">
+          <span>🔊</span><span data-te="వినండి" data-en="Listen">వినండి</span>
         </button>
-        <button onclick="copySelectedVerses()" class="py-2 rounded-xl bg-white/10 hover:bg-white/20 flex flex-col items-center gap-1">
-          <span>📋</span><span>కాపీ</span>
+        <button onclick="copySelectedVerses()" class="py-2 px-1 rounded-xl bg-white/10 hover:bg-white/20 flex flex-col items-center gap-0.5">
+          <span>📋</span><span data-te="కాపీ" data-en="Copy">కాపీ</span>
         </button>
-        <button onclick="shareSelectedVerses()" class="py-2 rounded-xl bg-white/10 hover:bg-white/20 flex flex-col items-center gap-1">
-          <span>📤</span><span>షేర్</span>
+        <button onclick="shareSelectedVerses()" class="py-2 px-1 rounded-xl bg-white/10 hover:bg-white/20 flex flex-col items-center gap-0.5">
+          <span>📤</span><span data-te="షేర్" data-en="Share">షేర్</span>
         </button>
-        <button onclick="openBookmarkModal()" class="py-2 rounded-xl bg-white/10 hover:bg-white/20 flex flex-col items-center gap-1">
-          <span>🔖</span><span>సేవ్ / నోట్</span>
+        <button onclick="openBookmarkModal()" class="py-2 px-1 rounded-xl bg-white/10 hover:bg-white/20 flex flex-col items-center gap-0.5">
+          <span>🔖</span><span data-te="సేవ్ / నోట్" data-en="Save / Note">సేవ్ / నోట్</span>
         </button>
-        <button onclick="openSelectedStatusCard()" class="py-2 rounded-xl bg-gold-500 text-navy-900 hover:bg-gold-400 flex flex-col items-center gap-1">
+        <button onclick="openVerseCompareModal()" class="py-2 px-1 rounded-xl bg-white/10 hover:bg-white/20 flex flex-col items-center gap-0.5">
+          <span>🔄</span><span data-te="సరళ తెలుగు" data-en="Compare">సరళ తెలుగు</span>
+        </button>
+        <button onclick="openSelectedStatusCard()" class="py-2 px-1 rounded-xl bg-gold-500 text-navy-900 hover:bg-gold-400 flex flex-col items-center gap-0.5">
           <span>🖼️</span><span>Status Card</span>
         </button>
       </div>
@@ -1238,42 +1241,33 @@
 
   <audio id="bible-mp3-audio" preload="none" class="hidden"></audio>
   <!-- ==================== FLOATING AUDIO PLAYER BAR ==================== -->
-  <div id="audio-player-bar" class="fixed bottom-16 left-1/2 -translate-x-1/2 z-30 w-[94%] max-w-2xl hidden">
-    <div class="bg-navy-900 text-white rounded-2xl px-4 py-2.5 shadow-2xl border border-gold-500 space-y-2">
-      <div class="flex items-center justify-between gap-2.5">
-        <div class="min-w-0 flex-1 flex items-center gap-2">
-          <span id="audio-bar-icon" class="text-base shrink-0">🔊</span>
-          <div class="min-w-0">
-            <p id="audio-bar-status" class="text-[11px] font-bold text-gold-400">వినబడుతోంది...</p>
-            <p id="audio-bar-ref" class="text-xs font-semibold text-white truncate">యోహాను సువార్త 3:16</p>
-          </div>
+  <div id="audio-player-bar" style="bottom: 70px;" class="fixed left-1/2 -translate-x-1/2 z-30 w-[94%] max-w-2xl hidden">
+    <div class="bg-navy-900 text-white rounded-2xl px-3.5 py-2.5 shadow-2xl border border-gold-500 space-y-2">
+      <!-- Row 1: Full-width reference + status badge -->
+      <div class="flex items-center justify-between gap-2 min-w-0">
+        <div class="min-w-0 flex-1 flex items-center gap-1.5">
+          <span id="audio-bar-icon" class="text-sm shrink-0">🔊</span>
+          <p id="audio-bar-ref" class="text-xs font-bold text-white truncate">యోహాను సువార్త 3:16</p>
         </div>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <select id="audio-speed-select" onchange="setAudioSpeed(this.value)" aria-label="ఆడియో వేగం" class="px-2 py-1.5 rounded-xl bg-white/15 text-white text-xs font-bold border border-white/20 focus:outline-none">
-            <option value="0.25" class="text-slate-900">0.25x</option>
-            <option value="0.5" class="text-slate-900">0.5x</option>
-            <option value="0.75" class="text-slate-900">0.75x</option>
-            <option value="1" selected class="text-slate-900">1.0x</option>
-            <option value="1.25" class="text-slate-900">1.25x</option>
-            <option value="1.5" class="text-slate-900">1.5x</option>
-            <option value="1.75" class="text-slate-900">1.75x</option>
-            <option value="2" class="text-slate-900">2.0x</option>
-          </select>
-          <button onclick="stepAudioVerse(-1)" aria-label="ముందు వాక్యము" title="Previous Verse" class="px-2 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold">
-            ⏮️
-          </button>
-          <button onclick="togglePauseAudio()" id="btn-audio-pause" aria-label="పాజ్ లేదా కొనసాగించు" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-900 text-xs font-bold flex items-center gap-1">
-            <span id="audio-pause-icon">⏸️</span>
-            <span id="audio-pause-label">పాజ్</span>
-          </button>
-          <button onclick="stepAudioVerse(1)" aria-label="తర్వాతి వాక్యము" title="Next Verse" class="px-2 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold">
-            ⏭️
-          </button>
-          <button onclick="stopChapterAudio()" aria-label="ఆడియో ఆపు" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold">
-            ⏹️ ఆపు
-          </button>
-        </div>
+        <span id="audio-bar-status" class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/10 text-gold-400 whitespace-nowrap">వినబడుతోంది...</span>
       </div>
+      <!-- Row 2: Main playback buttons -->
+      <div class="flex items-center justify-center gap-2">
+        <button onclick="stepAudioVerse(-1)" aria-label="ముందు వాక్యము" title="Previous Verse" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold">
+          ⏮️
+        </button>
+        <button onclick="togglePauseAudio()" id="btn-audio-pause" aria-label="పాజ్ లేదా కొనసాగించు" class="flex-1 max-w-[160px] px-3 py-1.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-900 text-xs font-bold flex items-center justify-center gap-1 whitespace-nowrap">
+          <span id="audio-pause-icon">⏸️</span>
+          <span id="audio-pause-label">పాజ్</span>
+        </button>
+        <button onclick="stepAudioVerse(1)" aria-label="తర్వాతి వాక్యము" title="Next Verse" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold">
+          ⏭️
+        </button>
+        <button onclick="stopChapterAudio()" aria-label="ఆడియో ఆపు" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold whitespace-nowrap">
+          ⏹️ ఆపు
+        </button>
+      </div>
+      <!-- Row 3: Verse scrubber -->
       <div class="flex items-center gap-2.5">
         <span id="audio-seek-current" class="text-[11px] font-bold text-gold-400 shrink-0">1</span>
         <input
@@ -1289,18 +1283,28 @@
         />
         <span id="audio-seek-total" class="text-[11px] font-semibold text-slate-300 shrink-0">1</span>
       </div>
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5 border-t border-white/10 text-[11px]">
+      <!-- Row 4: Speed, Sleep Timer & Auto-Next -->
+      <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1 border-t border-white/10 text-[11px]">
         <div class="flex items-center gap-1.5">
-          <span class="text-slate-300">⏲️</span>
+          <select id="audio-speed-select" onchange="setAudioSpeed(this.value)" aria-label="ఆడియో వేగం" class="px-2 py-1 rounded-lg bg-white/10 text-white font-bold border border-white/15 focus:outline-none">
+            <option value="0.25" class="text-slate-900">0.25x</option>
+            <option value="0.5" class="text-slate-900">0.5x</option>
+            <option value="0.75" class="text-slate-900">0.75x</option>
+            <option value="1" selected class="text-slate-900">1.0x</option>
+            <option value="1.25" class="text-slate-900">1.25x</option>
+            <option value="1.5" class="text-slate-900">1.5x</option>
+            <option value="1.75" class="text-slate-900">1.75x</option>
+            <option value="2" class="text-slate-900">2.0x</option>
+          </select>
           <select id="audio-sleep-select" onchange="setAudioSleepTimer(this.value)" aria-label="Sleep Timer" class="px-2 py-1 rounded-lg bg-white/10 text-white font-semibold border border-white/15 focus:outline-none">
-            <option value="off" class="text-slate-900">Sleep: Off</option>
-            <option value="chapter" class="text-slate-900">End of Chapter</option>
-            <option value="15" class="text-slate-900">15 min</option>
-            <option value="30" class="text-slate-900">30 min</option>
-            <option value="45" class="text-slate-900">45 min</option>
+            <option value="off" class="text-slate-900">⏲️ Off</option>
+            <option value="chapter" class="text-slate-900">⏲️ End Ch</option>
+            <option value="15" class="text-slate-900">⏲️ 15m</option>
+            <option value="30" class="text-slate-900">⏲️ 30m</option>
+            <option value="45" class="text-slate-900">⏲️ 45m</option>
           </select>
         </div>
-        <button onclick="toggleAudioAutoNext()" id="btn-audio-autonext" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 font-bold text-slate-200">
+        <button onclick="toggleAudioAutoNext()" id="btn-audio-autonext" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 font-bold text-slate-200 whitespace-nowrap">
           🔁 Auto-Next: OFF
         </button>
       </div>
@@ -1400,6 +1404,9 @@
           <button onclick="renderStatusCanvas('navy')" class="px-3 py-1 rounded-full bg-navy-900 text-gold-400 text-xs font-bold border border-gold-500">Royal Navy</button>
           <button onclick="renderStatusCanvas('gold')" class="px-3 py-1 rounded-full bg-amber-900 text-amber-200 text-xs font-bold">Sunrise Gold</button>
           <button onclick="renderStatusCanvas('emerald')" class="px-3 py-1 rounded-full bg-emerald-950 text-emerald-200 text-xs font-bold">Peaceful Teal</button>
+          <button onclick="renderStatusCanvas('night')" class="px-3 py-1 rounded-full bg-indigo-950 text-amber-200 text-xs font-bold">Night Sky</button>
+          <button onclick="renderStatusCanvas('olive')" class="px-3 py-1 rounded-full bg-lime-950 text-lime-200 text-xs font-bold">Olive Grove</button>
+          <button onclick="renderStatusCanvas('crimson')" class="px-3 py-1 rounded-full bg-red-950 text-amber-200 text-xs font-bold">Crimson Cross</button>
         </div>
         <div id="status-photo-picker" class="flex gap-1.5 overflow-x-auto no-scrollbar py-1"></div>
       </div>
@@ -1515,6 +1522,55 @@
         </div>
       </div>
       <div id="bible-quiz-body" class="p-4 sm:p-5 overflow-y-auto flex-1 space-y-3.5"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: VERSE COMPARE & SIMPLE TELUGU GLOSSARY ==================== -->
+  <div id="modal-verse-compare" class="fixed inset-0 z-50 bg-black/60 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white dark:bg-navy-900 w-full max-w-xl rounded-t-3xl sm:rounded-3xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <h3 class="font-bold text-base sm:text-lg text-navy-900 dark:text-gold-400" data-te="🔄 వాక్య పోలిక & సరళ తెలుగు" data-en="🔄 Verse Comparison & Simple Telugu">🔄 వాక్య పోలిక & సరళ తెలుగు</h3>
+          <p id="verse-compare-ref" class="text-[11px] text-slate-500 dark:text-slate-400"></p>
+        </div>
+        <button onclick="closeModal('modal-verse-compare')" aria-label="Close" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-navy-800 font-bold shrink-0">✕</button>
+      </div>
+      <div id="verse-compare-body" class="p-4 sm:p-5 overflow-y-auto flex-1 space-y-3.5"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: SCRIPTURE MEMORY PRACTICE ==================== -->
+  <div id="modal-memorize-verse" class="fixed inset-0 z-50 bg-black/60 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white dark:bg-navy-900 w-full max-w-xl rounded-t-3xl sm:rounded-3xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <h3 class="font-bold text-base sm:text-lg text-navy-900 dark:text-gold-400" data-te="🧠 వాక్య కంఠస్థ సాధన" data-en="🧠 Scripture Memory Practice">🧠 వాక్య కంఠస్థ సాధన</h3>
+          <p id="memorize-verse-ref" class="text-[11px] text-slate-500 dark:text-slate-400"></p>
+        </div>
+        <button onclick="closeModal('modal-memorize-verse')" aria-label="Close" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-navy-800 font-bold shrink-0">✕</button>
+      </div>
+      <div class="p-4 sm:p-5 overflow-y-auto flex-1 space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex gap-1.5">
+            <button type="button" onclick="setMemorizeLevel(1)" id="mem-lvl-1" class="px-3 py-1 rounded-full bg-navy-900 text-gold-400 text-xs font-bold" data-te="సులభం (25%)" data-en="Easy (25%)">సులభం (25%)</button>
+            <button type="button" onclick="setMemorizeLevel(2)" id="mem-lvl-2" class="px-3 py-1 rounded-full bg-slate-100 dark:bg-navy-800 text-xs font-bold" data-te="మధ్యమం (50%)" data-en="Medium (50%)">మధ్యమం (50%)</button>
+            <button type="button" onclick="setMemorizeLevel(3)" id="mem-lvl-3" class="px-3 py-1 rounded-full bg-slate-100 dark:bg-navy-800 text-xs font-bold" data-te="కఠినం (80%)" data-en="Hard (80%)">కఠినం (80%)</button>
+          </div>
+          <button type="button" onclick="listenDailyVerse()" class="px-3 py-1 rounded-full bg-gold-100 dark:bg-navy-800 text-navy-900 dark:text-gold-400 text-xs font-bold">
+            🔊 <span data-te="వినండి" data-en="Listen">వినండి</span>
+          </button>
+        </div>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400" data-te="దాచబడిన పదాన్ని చూడటానికి _____ పై నొక్కండి." data-en="Tap any _____ blank to reveal the hidden word.">దాచబడిన పదాన్ని చూడటానికి _____ పై నొక్కండి.</p>
+        <div id="memorize-verse-words" class="telugu-scripture rounded-2xl bg-ivory dark:bg-navy-950 p-4 border border-slate-200 dark:border-slate-800 text-base sm:text-lg leading-relaxed flex flex-wrap gap-1.5"></div>
+        <div class="flex gap-2">
+          <button type="button" onclick="revealAllMemorizeWords()" class="flex-1 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-900 font-bold text-xs shadow">
+            👁️ <span data-te="పూర్తి వాక్యం చూపించు" data-en="Reveal All">పూర్తి వాక్యం చూపించు</span>
+          </button>
+          <button type="button" onclick="renderMemorizeVerse()" class="flex-1 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-xs">
+            🔄 <span data-te="మళ్ళీ సాధన చేయండి" data-en="Reset">మళ్ళీ సాధన చేయండి</span>
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1943,6 +1999,7 @@
       statusCardPayload: { text: '', ref: '' },
       deferredPrompt: null,
       prayerFavorites: safeJsonParse(localStorage.getItem('tb_prayer_favs'), []),
+      personalPrayers: safeJsonParse(localStorage.getItem('tb_personal_prayers'), []),
       prayerOfTheDayId: 'morning-prayer',
       activePrayerCategory: null,
       activePrayerId: null,
@@ -2313,6 +2370,9 @@
         history.pushState({ tab: tabName }, '', `#${tabName}`);
       }
       if (tabName === 'search') renderSearchHistory();
+      if (tabName !== 'bible' && STATE.selectedVerses && STATE.selectedVerses.size > 0) {
+        clearVerseSelection();
+      }
 
       if (tabName === 'bible' && STATE.currentVerses.length === 0) {
         loadChapter(STATE.bookId, STATE.chapter);
@@ -2351,6 +2411,10 @@
           closeModal(topModal);
         }
         isClosingModalFromPopstate = false;
+        return;
+      }
+      if (STATE.selectedVerses && STATE.selectedVerses.size > 0) {
+        clearVerseSelection();
         return;
       }
       const rawHash = (location.hash || '').replace('#', '');
@@ -2534,6 +2598,7 @@
         await Promise.all(
           batch.map((b) =>
             fetchBookData(b.id)
+              .catch(() => fetchBookData(b.id))
               .catch(() => { failed += 1; })
               .finally(() => {
                 completed += 1;
@@ -2558,10 +2623,39 @@
       return String(text || '')
         // Fix misordered Telugu vowel sign + halant + consonant (325 hits in Bible-telugu, e.g. తొమి్మది -> తొమ్మిది)
         .replace(/([\u0C3E-\u0C4C])(\u0C4D[\u0C15-\u0C39])/g, '$2$1')
-        // Fix stray OCR space inside common Telugu words (అప్పు డతడు -> అప్పుడతడు, etc.)
+        // Add missing space after punctuation followed immediately by a Telugu/English letter (keeps 1,000 and 3:16 intact)
+        .replace(/([,;:.])([\u0C00-\u0C7FA-Za-z])/g, '$1 $2')
+        // Fix stray OCR space inside common Telugu words (అప్పు డతడు -> అప్పుడతడు, పరి శుద్ధ -> పరిశుద్ధ, etc.)
         .replace(/(అప్పు|ఇప్పు|ఎప్పు)\s+(డతడు|డాయన|డది|డవన్నియు|డును)/g, '$1$2')
+        .replace(/(పరి)\s+(శుద్ధ[\u0C00-\u0C7F]*)/g, '$1$2')
+        .replace(/(మను)\s+(ష్యు[\u0C00-\u0C7F]*)/g, '$1$2')
+        .replace(/(కుమా)\s+(రు[\u0C00-\u0C7F]*)/g, '$1$2')
+        .replace(/(ధర్మ)\s+(శాస్త్ర[\u0C00-\u0C7F]*)/g, '$1$2')
+        .replace(/(ఆజ్ఞా)\s+(పించ[\u0C00-\u0C7F]*)/g, '$1$2')
+        .replace(/(ప్రత్య)\s+(క్ష[\u0C00-\u0C7F]*)/g, '$1$2')
+        .replace(/(ప్రభు)\s+(వైన)/g, '$1$2')
+        .replace(/(సమా)\s+(చార[\u0C00-\u0C7F]*)/g, '$1$2')
+        .replace(/(నాయ)\s+(కు[\u0C00-\u0C7F]*)/g, '$1$2')
+        .replace(/(అరణ్య)\s+(ము[\u0C00-\u0C7F]*)/g, '$1$2')
         // Fix orphan Telugu vowel signs / halant after a stray space (e.g. "న ా" -> "నా", "స ్" -> "స్")
         .replace(/([\u0C05-\u0C39])\s+([\u0C3E-\u0C4D])/g, '$1$2')
+        // Fix verified accidentally joined Telugu words across the 66-book Bible-telugu source
+        .replace(/(అందుకాయన)(మనుష్యుడు|మీతో|వారితో|అతనితో|ఆయనతో|తండ్రితో|నీవు|మీరైతే)/g, '$1 $2')
+        .replace(/(అందుకు)(యెహోవా)/g, '$1 $2')
+        .replace(/(వచ్చి)(నీవు|బోధకుడా|మేము|ఇదిగో|మీరు|ప్రభువా|రాజా|చిత్తగించుము|ఈమె|యెహోవా|దావీదు|ఇది|రాజకుమారుల)/g, '$1 $2')
+        .replace(/(నా)(కుమారుడా)/g, '$1 $2')
+        .replace(/కువూరునిగూర్చి/g, 'కుమారునిగూర్చి')
+        .replace(/(దుముకుము)(ఆయన)/g, '$1 $2')
+        .replace(/(యేసు)(ప్రభువైన)/g, '$1 $2')
+        .replace(/(యేసుక్రీస్తు)(ద్వారా)/g, '$1 $2')
+        .replace(/(మరియు)(నీవు|మీరు|వారు)/g, '$1 $2')
+        .replace(/(అంతట)(వారు|ఆయన)/g, '$1 $2')
+        .replace(/(అని)(చెప్పెను|చెప్పి)/g, '$1 $2')
+        .replace(/(ఆయన)(తన)/g, '$1 $2')
+        .replace(/(వారు)(ఆయన)/g, '$1 $2')
+        .replace(/(అబ్రాహాముతో)(వృద్ధురాలనైన)/g, '$1 $2')
+        .replace(/(ధర్మశాస్త్రము)(వినబడకుండ)/g, '$1 $2')
+        .replace(/(కొందరు)(విశ్రాంతిదినమున)/g, '$1 $2')
         // Canonical NFC composition so aksharas and vowel marks stay intact
         .normalize('NFC');
     }
@@ -2621,10 +2715,15 @@
       return data;
     }
 
+    let chapterLoadReqId = 0;
+
     async function loadChapter(bookId, chapterNum, targetVerse = null) {
+      const reqId = ++chapterLoadReqId;
       stopChapterAudio();
-      const bookMeta = BOOKS_66.find((b) => b.id === bookId) || BOOKS_66[42];
-      const validCh = Math.max(1, Math.min(chapterNum, bookMeta.ch));
+      const numericBookId = parseInt(bookId, 10);
+      const numericCh = parseInt(chapterNum, 10) || 1;
+      const bookMeta = BOOKS_66.find((b) => b.id === numericBookId) || BOOKS_66[42];
+      const validCh = Math.max(1, Math.min(numericCh, bookMeta.ch));
 
       STATE.bookId = bookMeta.id;
       STATE.chapter = validCh;
@@ -2659,6 +2758,12 @@
           fetchBookData(bookMeta.id, STATE.lang),
           STATE.bilingualMode ? fetchBookData(bookMeta.id, otherLang).catch(() => null) : Promise.resolve(null)
         ]);
+        if (reqId !== chapterLoadReqId) return;
+        document.getElementById('reader-book-btn-label').textContent = bookLabel;
+        document.getElementById('reader-chapter-btn-label').textContent = isEn ? `Chapter ${validCh}` : `అధ్యాయము ${validCh}`;
+        document.getElementById('chapter-heading').textContent = isEn
+          ? `${bookMeta.en} - Chapter ${validCh}`
+          : `${bookMeta.te} (${bookMeta.en}) - అధ్యాయము ${validCh}`;
         const chapterObj = bookJson.chapters.find((c) => parseInt(c.chapter, 10) === validCh);
         const altChapterObj = altBookJson && Array.isArray(altBookJson.chapters)
           ? altBookJson.chapters.find((c) => parseInt(c.chapter, 10) === validCh)
@@ -2684,13 +2789,16 @@
 
         updateBilingualButtonUI();
         updateMarkChapterReadBtn();
-        renderVersesList(targetVerse);
+        loader.classList.add('hidden');
+        container.classList.remove('hidden');
+        renderVersesList(targetVerse ? parseInt(targetVerse, 10) : null);
         updateOfflineBooksStatus();
         // Silently prefetch next book in background when at the end of a book while online
         if (navigator.onLine && validCh >= bookMeta.ch && bookMeta.id < 66) {
           fetchBookData(bookMeta.id + 1, STATE.lang).catch(() => {});
         }
       } catch (err) {
+        if (reqId !== chapterLoadReqId) return;
         document.getElementById('verses-list').innerHTML = `
           <div class="p-4 rounded-xl bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300 text-sm">
             ${STATE.lang === 'en'
@@ -2698,8 +2806,10 @@
               : 'అధ్యాయము లోడ్ చేయడంలో ఇంటర్నెట్ సమస్య ఏర్పడింది. దయచేసి మీ నెట్‌వర్క్ తనిఖీ చేసి మళ్ళీ ప్రయత్నించండి.'}
           </div>`;
       } finally {
-        loader.classList.add('hidden');
-        container.classList.remove('hidden');
+        if (reqId === chapterLoadReqId) {
+          loader.classList.add('hidden');
+          container.classList.remove('hidden');
+        }
       }
     }
 
@@ -2729,27 +2839,37 @@
           div.classList.add('dark:text-slate-900');
         }
 
+        const noteBm = STATE.bookmarks.find((bm) => bm.bookId === v.bookId && bm.chapter === v.chapter && bm.note && String(bm.verseRange).split(/[-,]/).map((n) => parseInt(n, 10)).includes(v.verse));
         div.innerHTML = `
           <span class="font-bold text-navy-900 dark:text-gold-400 mr-2 text-sm align-top ${hlColor && !isSelected ? '!text-navy-900' : ''}">${v.verse}</span>
           <span>${formatGodsWords(v.text, v.bookId, v.chapter, v.verse)}</span>
+          ${noteBm ? `<span class="inline-block ml-1.5 text-xs align-middle" title="${escapeHtml(noteBm.note)}">📝</span>` : ''}
           ${STATE.bilingualMode && v.altText ? `<p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1 pl-5 leading-relaxed">${escapeHtml(v.altText)}</p>` : ''}
+          ${noteBm ? `<p class="text-xs text-amber-800 dark:text-amber-300 mt-1 pl-5 italic">📝 ${escapeHtml(noteBm.note)}</p>` : ''}
         `;
         listEl.appendChild(div);
       });
 
       if (targetVerse) {
-        const targetEl = document.getElementById(`verse-${targetVerse}`);
-        if (targetEl) {
-          requestAnimationFrame(() => {
-            targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            targetEl.classList.add('ring-2', 'ring-gold-500', 'bg-gold-100/80', 'dark:bg-navy-800');
-            setTimeout(() => {
-              if (!STATE.selectedVerses.has(targetVerse)) {
-                targetEl.classList.remove('ring-2', 'ring-gold-500', 'bg-gold-100/80', 'dark:bg-navy-800');
-              }
-            }, 2500);
-          });
-        }
+        const vId = parseInt(targetVerse, 10);
+        const scrollAndHighlight = () => {
+          const targetEl = document.getElementById(`verse-${vId}`);
+          if (!targetEl) return;
+          targetEl.style.boxShadow = '0 0 0 2px #D4AF37';
+          targetEl.style.backgroundColor = STATE.darkMode ? '#1B3B6B' : '#FEF3C7';
+          targetEl.style.borderLeft = '4px solid #D4AF37';
+          const rect = targetEl.getBoundingClientRect();
+          const targetTop = Math.max(0, window.scrollY + rect.top - (window.innerHeight * 0.35));
+          window.scrollTo({ top: targetTop, behavior: 'smooth' });
+          setTimeout(() => {
+            if (!STATE.selectedVerses.has(vId)) {
+              targetEl.style.boxShadow = '';
+              targetEl.style.backgroundColor = STATE.highlights[`${STATE.bookId}:${STATE.chapter}:${vId}`] || '';
+              targetEl.style.borderLeft = '';
+            }
+          }, 6000);
+        };
+        requestAnimationFrame(() => setTimeout(scrollAndHighlight, 100));
       }
     }
 
@@ -3063,6 +3183,7 @@
         el.classList.remove('audio-speaking-verse', 'ring-2', 'ring-gold-400');
       });
       updateAudioPlayerBar();
+      if (typeof updateActionBar === 'function') updateActionBar();
     }
 
     function togglePauseAudio() {
@@ -3080,12 +3201,14 @@
           audioEl.pause();
         }
         updateAudioPlayerBar();
+      if (typeof updateActionBar === 'function') updateActionBar();
         return;
       }
       if (isAudioPaused) {
         isAudioPaused = false;
         acquireWakeLock();
         updateAudioPlayerBar();
+      if (typeof updateActionBar === 'function') updateActionBar();
         if (window.speechSynthesis.paused) {
           window.speechSynthesis.resume();
         } else if (!window.speechSynthesis.speaking) {
@@ -3097,6 +3220,7 @@
         releaseWakeLock();
         window.speechSynthesis.pause();
         updateAudioPlayerBar();
+      if (typeof updateActionBar === 'function') updateActionBar();
       }
     }
 
@@ -3255,6 +3379,7 @@
           console.warn('Speech synthesis error:', e && e.error);
           isAudioPaused = true;
           updateAudioPlayerBar();
+      if (typeof updateActionBar === 'function') updateActionBar();
         };
         window.speechSynthesis.speak(utter);
       };
@@ -3286,6 +3411,7 @@
         return;
       }
       if (!STATE.currentVerses.length) return;
+      if (STATE.selectedVerses && STATE.selectedVerses.size > 0) clearVerseSelection();
 
       if (getBibleBrainApiKey() && navigator.onLine) {
         const label = document.getElementById('audio-btn-label');
@@ -3550,7 +3676,7 @@
       let buttonsHtml = '';
       for (let i = 1; i <= book.ch; i++) {
         buttonsHtml += `
-          <button onclick="chooseChapterFromPicker(${book.id}, ${i})" class="py-3 rounded-xl font-bold text-base ${
+          <button onclick="openVerseGrid(${book.id}, ${i})" class="py-3 rounded-xl font-bold text-base ${
             book.id === STATE.bookId && i === STATE.chapter
               ? 'bg-gold-500 text-navy-900'
               : 'bg-ivory dark:bg-navy-950 border border-slate-200 dark:border-slate-800 hover:border-gold-500'
@@ -3567,18 +3693,69 @@
       openModal('modal-picker');
     }
 
+    async function openVerseGrid(bookId, ch) {
+      const numBookId = parseInt(bookId, 10);
+      const numCh = parseInt(ch, 10) || 1;
+      const book = BOOKS_66.find((b) => b.id === numBookId);
+      if (!book) return;
+      const isEn = STATE.lang === 'en';
+      document.getElementById('picker-modal-title').textContent = isEn
+        ? `${book.en} ${numCh} - Select Verse`
+        : `${book.te} ${numCh} - వచనము ఎంచుకోండి`;
+      document.getElementById('picker-testament-tabs').classList.add('hidden');
+      const body = document.getElementById('picker-body');
+      body.innerHTML = `
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <button onclick="openChapterGrid(${book.id})" class="text-xs font-bold text-gold-600 dark:text-gold-400">${isEn ? '← Chapters' : '← అధ్యాయాలు'}</button>
+          <button onclick="chooseChapterFromPicker(${book.id}, ${numCh})" class="px-3 py-1.5 rounded-xl bg-navy-900 text-gold-400 text-xs font-bold">${isEn ? '📖 Whole Chapter' : '📖 పూర్తి అధ్యాయం'}</button>
+        </div>
+        <p class="text-xs text-slate-500 py-4 text-center">${isEn ? 'Loading verses...' : 'వచనములు లోడ్ అవుతున్నాయి...'}</p>
+      `;
+      openModal('modal-picker');
+
+      let verseCount = 0;
+      try {
+        const data = await fetchBookData(book.id, STATE.lang);
+        const chObj = data && data.chapters && data.chapters.find((c) => parseInt(c.chapter, 10) === numCh);
+        if (chObj && Array.isArray(chObj.verses)) verseCount = chObj.verses.length;
+      } catch (e) {}
+
+      if (verseCount <= 0) {
+        chooseChapterFromPicker(book.id, numCh);
+        return;
+      }
+
+      let btns = '';
+      for (let v = 1; v <= verseCount; v++) {
+        btns += `<button onclick="chooseChapterFromPicker(${book.id}, ${numCh}, ${v})" class="py-2.5 rounded-xl font-bold text-sm bg-ivory dark:bg-navy-950 border border-slate-200 dark:border-slate-800 hover:border-gold-500">${v}</button>`;
+      }
+      body.innerHTML = `
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <button onclick="openChapterGrid(${book.id})" class="text-xs font-bold text-gold-600 dark:text-gold-400">${isEn ? '← Chapters' : '← అధ్యాయాలు'}</button>
+          <button onclick="chooseChapterFromPicker(${book.id}, ${numCh})" class="px-3 py-1.5 rounded-xl bg-navy-900 text-gold-400 text-xs font-bold">${isEn ? '📖 Whole Chapter' : '📖 పూర్తి అధ్యాయం'}</button>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px;">${btns}</div>
+      `;
+    }
+
     function chooseChapterFromPicker(bookId, ch, targetVerse = null) {
-      closeModal('modal-picker');
-      switchTab('bible');
-      loadChapter(bookId, ch, targetVerse);
+      closeModal('modal-picker', true);
+      STATE.bookId = parseInt(bookId, 10) || STATE.bookId;
+      STATE.chapter = parseInt(ch, 10) || 1;
+      switchTab('bible', !targetVerse);
+      loadChapter(STATE.bookId, STATE.chapter, targetVerse);
     }
 
     // ==================== MULTI-VERSE SELECTION, HIGHLIGHTS & BOOKMARKS ====================
     function toggleVerseSelection(verseNum) {
+      const wasEmpty = STATE.selectedVerses.size === 0;
       if (STATE.selectedVerses.has(verseNum)) {
         STATE.selectedVerses.delete(verseNum);
       } else {
         STATE.selectedVerses.add(verseNum);
+      }
+      if (wasEmpty && STATE.selectedVerses.size === 1 && history && history.pushState) {
+        history.pushState({ tab: currentActiveTab, verseActionBar: true }, '', location.hash || '#bible');
       }
       renderVersesList();
       updateActionBar();
@@ -3592,10 +3769,19 @@
 
     function updateActionBar() {
       const bar = document.getElementById('verse-action-bar');
+      if (!bar) return;
       if (STATE.selectedVerses.size === 0) {
         bar.classList.add('hidden');
+        bar.style.bottom = '';
       } else {
         bar.classList.remove('hidden');
+        const audioBar = document.getElementById('audio-player-bar');
+        if (audioBar && !audioBar.classList.contains('hidden')) {
+          const audioHeight = audioBar.offsetHeight || 156;
+          bar.style.bottom = `${70 + audioHeight + 8}px`;
+        } else {
+          bar.style.bottom = '74px';
+        }
         document.getElementById('selected-count-label').textContent =
           `${STATE.selectedVerses.size} వాక్యము(లు) ఎంచుకోబడ్డాయి`;
       }
@@ -3674,8 +3860,15 @@
     function openBookmarkModal() {
       const selected = getSelectedVerseObjects();
       if (!selected.length) return;
+      const first = selected[0];
+      const range = formatVerseRange(selected);
+      const existing = STATE.bookmarks.find((bm) => bm.bookId === first.bookId && bm.chapter === first.chapter && bm.verseRange === range);
       document.getElementById('bm-modal-preview').textContent = formatVersesForShare(selected);
-      document.getElementById('bm-note').value = '';
+      document.getElementById('bm-note').value = existing && existing.note ? existing.note : '';
+      if (existing && existing.category) {
+        const catEl = document.getElementById('bm-category');
+        if (catEl) catEl.value = existing.category;
+      }
       openModal('modal-bookmark');
     }
 
@@ -4654,6 +4847,18 @@
         const pct = Math.round((p.done / p.total) * 100);
         const portion = getPlanPortion(p);
         const isDone = p.done >= p.total;
+        const upcomingDays = [];
+        if (!isDone) {
+          for (let dOffset = 0; dOffset < 3 && (p.done + dOffset) < p.total; dOffset++) {
+            const simPlan = { ...p, done: p.done + dOffset };
+            const simPortion = getPlanPortion(simPlan);
+            upcomingDays.push({
+              dayNum: p.done + dOffset + 1,
+              portion: simPortion,
+              isToday: dOffset === 0
+            });
+          }
+        }
         return `
           <div class="p-5 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 space-y-3">
             <div class="flex justify-between items-start">
@@ -4666,11 +4871,17 @@
             <div class="w-full h-2.5 bg-slate-200 dark:bg-navy-950 rounded-full overflow-hidden">
               <div class="h-full bg-gold-500 transition-all" style="width: ${pct}%"></div>
             </div>
-            <p class="text-xs text-navy-800 dark:text-gold-400 font-semibold">
-              ${isDone
-                ? (isEn ? '🎉 Plan completed!' : '🎉 ఈ ప్రణాళిక పూర్తయింది!')
-                : (isEn ? `📖 Day ${p.done + 1}: ${escapeHtml(portion.label)}` : `📖 ${p.done + 1}వ రోజు భాగము: ${escapeHtml(portion.label)}`)}
-            </p>
+            ${isDone ? `
+              <p class="text-xs text-emerald-700 dark:text-emerald-400 font-semibold">${isEn ? '🎉 Plan completed!' : '🎉 ఈ ప్రణాళిక పూర్తయింది!'}</p>
+            ` : `
+              <div class="flex flex-wrap gap-1.5">
+                ${upcomingDays.map((ud) => `
+                  <button type="button" onclick="chooseChapterFromPicker(${ud.portion.bookId}, ${ud.portion.ch})" class="px-2.5 py-1 rounded-full text-xs font-bold border transition ${ud.isToday ? 'bg-gold-100 dark:bg-navy-800 border-gold-500 text-navy-900 dark:text-gold-400' : 'bg-ivory dark:bg-navy-950 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-gold-500'}">
+                    ${ud.isToday ? '📖 ' : ''}${isEn ? `Day ${ud.dayNum}` : `${ud.dayNum}వ రోజు`}: ${escapeHtml(ud.portion.label)} →
+                  </button>
+                `).join('')}
+              </div>
+            `}
             <div class="flex flex-wrap items-center justify-between gap-2">
               <span class="text-xs font-semibold">${isEn ? `Days completed: ${p.done} / ${p.total}` : `పూర్తయిన రోజులు: ${p.done} / ${p.total}`}</span>
               <div class="flex gap-2">
@@ -4764,7 +4975,24 @@
         list.push(STATE.chapter);
         list.sort((a, b) => a - b);
         recordReadingStreak();
-        showToast(isEn ? 'Chapter marked as read 🎉' : 'అధ్యాయము పూర్తయిందిగా గుర్తించబడింది 🎉');
+        let advancedPlanName = '';
+        STATE.plans.forEach((p) => {
+          if (p.done < p.total) {
+            const portion = getPlanPortion(p);
+            if (portion && portion.bookId === STATE.bookId && portion.ch === STATE.chapter) {
+              p.done += 1;
+              advancedPlanName = isEn ? p.en : p.te;
+            }
+          }
+        });
+        if (advancedPlanName) {
+          safeStorageSet('tb_plans', JSON.stringify(STATE.plans));
+          if (window.CloudSync) window.CloudSync.saveUserPrefs({ plans: STATE.plans });
+          renderReadingPlans();
+          showToast(isEn ? `Chapter marked read & "${advancedPlanName}" advanced! 🎉` : `అధ్యాయము పూర్తి! "${advancedPlanName}" తదుపరి రోజుకు చేరింది 🎉`);
+        } else {
+          showToast(isEn ? 'Chapter marked as read 🎉' : 'అధ్యాయము పూర్తయిందిగా గుర్తించబడింది 🎉');
+        }
       }
       STATE.readChapters[bKey] = list;
       safeStorageSet('tb_read_chapters', JSON.stringify(STATE.readChapters));
@@ -5166,6 +5394,9 @@
         navy: { c1: '#081220', c2: '#1B3B6B', accent: '#D4AF37' },
         gold: { c1: '#2B1810', c2: '#5E3820', accent: '#F4C95D' },
         emerald: { c1: '#082624', c2: '#134E4A', accent: '#E5C158' },
+        night: { c1: '#090D16', c2: '#312E81', accent: '#FDE68A' },
+        olive: { c1: '#1A2E05', c2: '#3F6212', accent: '#FEF08A' },
+        crimson: { c1: '#450A0A', c2: '#991B1B', accent: '#FCD34D' },
         cloudinary_sunrise: { c1: '#0C2442', c2: '#1E3A5F', accent: '#FACC15' }
       };
       const t = themes[themeName] || themes.navy;
@@ -5503,61 +5734,12 @@
       }
     }
 
-    function downloadDailyReminderICS() {
-      const cfg = getDailyReminderConfig();
-      const [hhStr, mmStr] = String(cfg.time || '07:00').split(':');
-      const hh = String(parseInt(hhStr, 10) || 7).padStart(2, '0');
-      const mm = String(parseInt(mmStr, 10) || 0).padStart(2, '0');
-      const now = new Date();
-      const pad = (n) => String(n).padStart(2, '0');
-      const dtStartDate = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}`;
-      const dtStamp = `${now.getUTCFullYear()}${pad(now.getUTCMonth() + 1)}${pad(now.getUTCDate())}T${pad(now.getUTCHours())}${pad(now.getUTCMinutes())}${pad(now.getUTCSeconds())}Z`;
-      const isEn = STATE.lang === 'en';
-      const summary = isEn ? 'Daily Bible Reading & Prayer (Telugu Holy Bible)' : 'అనుదిన బైబిల్ పఠనం & ప్రార్థన (తెలుగు పరిశుద్ధ బైబిల్)';
-      const desc = isEn
-        ? 'Read today\'s Bible verse and spend a few quiet minutes in prayer: https://holy-bible-umber.vercel.app/#home'
-        : 'నేటి బైబిల్ వాక్యము చదివి ప్రార్థనలో గడపండి: https://holy-bible-umber.vercel.app/#home';
-      const icsLines = [
-        'BEGIN:VCALENDAR',
-        'VERSION:2.0',
-        'PRODID:-//Telugu Holy Bible PWA//Daily Reminder//EN',
-        'CALSCALE:GREGORIAN',
-        'METHOD:PUBLISH',
-        'BEGIN:VEVENT',
-        `UID:telugu-holy-bible-daily-${hh}${mm}@holy-bible-umber.vercel.app`,
-        `DTSTAMP:${dtStamp}`,
-        `DTSTART:${dtStartDate}T${hh}${mm}00`,
-        'DURATION:PT15M',
-        'RRULE:FREQ=DAILY',
-        `SUMMARY:${summary}`,
-        `DESCRIPTION:${desc}`,
-        'BEGIN:VALARM',
-        'TRIGGER:-PT0M',
-        'ACTION:DISPLAY',
-        `DESCRIPTION:${summary}`,
-        'END:VALARM',
-        'END:VEVENT',
-        'END:VCALENDAR'
-      ].join('\r\n');
-
-      const blob = new Blob([icsLines], { type: 'text/calendar;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `telugu-bible-daily-${hh}${mm}.ics`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showToast(isEn ? `Calendar reminder (.ics) downloaded for ${hh}:${mm}` : `${hh}:${mm} కు క్యాలెండర్ రిమైండర్ (.ics) డౌన్‌లోడ్ అయింది 📅`);
-    }
-
     let dailyReminderTimerId = null;
     let dailyReminderVisibilityWired = false;
 
     async function sendDailyVerseNotification(isTest = false) {
       if (!('Notification' in window)) {
-        if (isTest) showToast(STATE.lang === 'en' ? 'Notifications are not supported on this browser — use Add to Calendar (.ics)' : 'ఈ బ్రౌజర్‌లో నోటిఫికేషన్‌లు సపోర్ట్ చేయవు — క్యాలెండర్ (.ics) ఉపయోగించండి');
+        if (isTest) showToast(STATE.lang === 'en' ? 'Notifications are not supported on this browser' : 'ఈ బ్రౌజర్‌లో నోటిఫికేషన్‌లు సపోర్ట్ చేయవు');
         return false;
       }
       if (Notification.permission === 'default' && isTest) {
@@ -5591,7 +5773,7 @@
         new Notification(title, options);
         return true;
       } catch (e) {
-        if (isTest) showToast(STATE.lang === 'en' ? 'Could not show notification here — try Add to Calendar (.ics)' : 'ఇక్కడ నోటిఫికేషన్ చూపలేకపోయాము — క్యాలెండర్ (.ics) ఉపయోగించండి');
+        if (isTest) showToast(STATE.lang === 'en' ? 'Could not show notification on this device' : 'ఈ పరికరంలో నోటిఫికేషన్ చూపలేకపోయాము');
         return false;
       }
     }
@@ -5705,6 +5887,20 @@
     ];
 
     const DAILY_PRAYERS_DATA = [
+      {
+        id: 'lords-prayer',
+        category: 'daily-prayers',
+        icon: '✝️',
+        titleEn: 'The Lord’s Prayer',
+        titleTe: 'పరలోకపు ప్రార్థన',
+        descEn: 'The model prayer Jesus taught His disciples (Matthew 6:9-13).',
+        descTe: 'యేసు ప్రభువు తన శిష్యులకు నేర్పిన ఆదర్శ ప్రార్థన (మత్తయి 6:9-13).',
+        prayerEn: 'Our Father which art in heaven, Hallowed be thy name. Thy kingdom come. Thy will be done in earth, as it is in heaven. Give us this day our daily bread. And forgive us our debts, as we forgive our debtors. And lead us not into temptation, but deliver us from evil: For thine is the kingdom, and the power, and the glory, for ever. Amen.',
+        prayerTe: 'పరలోకమందున్న మా తండ్రీ, నీ నామము పరిశుద్ధపరచబడును గాక; నీ రాజ్యము వచ్చును గాక; నీ చిత్తము పరలోకమందు నెరవేరుచున్నట్లు భూమియందును నెరవేరును గాక. మా అనుదినాహారము నేడు మాకు దయచేయుము. మా ఋణస్థులను మేము క్షమించియున్న ప్రకారము మా ఋణములను క్షమించుము. మమ్మును శోధనలోనికి తేక దుష్టుని నుండి మమ్మును తప్పించుము. రాజ్యమును శక్తియు మహిమయు నిరంతరము నీవై యున్నవి, ఆమేన్.',
+        verses: [{ ref: 'మత్తయి 6:9-13', bookId: 40, ch: 6 }, { ref: 'లూకా 11:2-4', bookId: 42, ch: 11 }],
+        reflectionEn: 'The Lord’s Prayer teaches us to honor God first, trust Him for our daily needs, forgive others, and rely on His deliverance every day.',
+        reflectionTe: 'పరలోకపు ప్రార్థన ముందుగా దేవుని నామమును ఘనపరచుట, అనుదిన అవసరతల కొరకు ఆయనపై ఆధారపడుట, ఇతరులను క్షమించుట మరియు ప్రతిరోజూ ఆయన కాపుదలను కోరుటను మనకు నేర్పుతుంది.'
+      },
       {
         id: 'morning-prayer',
         category: 'daily-prayers',
@@ -6072,15 +6268,14 @@
       const potdIcon = document.getElementById('potd-icon');
       const potdTitle = document.getElementById('potd-title');
       const potdDesc = document.getElementById('potd-desc');
-      const potdExcerpt = document.getElementById('potd-excerpt');
       const potdVerse = document.getElementById('potd-verse-badge');
       if (potdIcon) potdIcon.textContent = potd.icon;
       if (potdTitle) potdTitle.textContent = isEn ? potd.titleEn : potd.titleTe;
       if (potdDesc) potdDesc.textContent = isEn ? potd.descEn : potd.descTe;
-      if (potdExcerpt) potdExcerpt.textContent = `"${(isEn ? potd.prayerEn : potd.prayerTe).slice(0, 140)}..."`;
       if (potdVerse) potdVerse.textContent = potd.verses[0].ref;
 
       updatePrayerFavBadge();
+      if (typeof renderPersonalPrayers === 'function') renderPersonalPrayers();
       renderPrayerCategoriesGrid();
       renderTopicalPromises();
     }
@@ -6245,15 +6440,15 @@
       grid.innerHTML = PRAYER_CATEGORIES.map((cat) => {
         const count = DAILY_PRAYERS_DATA.filter((p) => p.category === cat.id).length;
         return `
-          <div onclick="openPrayerCategory('${cat.id}')" class="cursor-pointer rounded-2xl bg-white dark:bg-navy-900 p-4 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-gold-500 transition flex items-start gap-3.5">
-            <div class="w-11 h-11 rounded-2xl bg-gold-100 dark:bg-navy-800 flex items-center justify-center text-2xl shrink-0">${cat.icon}</div>
+          <div onclick="openPrayerCategory('${cat.id}')" class="cursor-pointer rounded-2xl bg-white dark:bg-navy-900 p-2.5 sm:p-3 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-gold-500 transition flex items-start gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-gold-100 dark:bg-navy-800 flex items-center justify-center text-xl shrink-0">${cat.icon}</div>
             <div class="flex-1 min-w-0">
               <div class="flex items-center justify-between gap-2">
-                <h4 class="font-bold text-sm sm:text-base text-navy-900 dark:text-white truncate">${escapeHtml(isEn ? cat.titleEn : cat.titleTe)}</h4>
+                <h4 class="font-bold text-sm text-navy-900 dark:text-white truncate">${escapeHtml(isEn ? cat.titleEn : cat.titleTe)}</h4>
                 <span class="shrink-0 text-[11px] font-bold px-2 py-0.5 rounded-full bg-navy-900 text-gold-400">${count}</span>
               </div>
-              <p class="text-[11px] font-semibold text-gold-600 dark:text-gold-400">${escapeHtml(isEn ? cat.titleTe : cat.titleEn)}</p>
-              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">${escapeHtml(isEn ? cat.descEn : cat.descTe)}</p>
+              <p class="text-[11px] font-semibold text-gold-600 dark:text-gold-400 truncate">${escapeHtml(isEn ? cat.titleTe : cat.titleEn)}</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug line-clamp-1">${escapeHtml(isEn ? cat.descEn : cat.descTe)}</p>
             </div>
           </div>
         `;
@@ -6267,30 +6462,116 @@
       const catScreen = document.getElementById('prayer-screen-categories');
       const topicsScreen = document.getElementById('prayer-screen-topics');
       const detailScreen = document.getElementById('prayer-screen-detail');
+      const personalScreen = document.getElementById('prayer-screen-personal');
       const pillAll = document.getElementById('prayer-pill-all');
       const pillFav = document.getElementById('prayer-pill-fav');
+      const pillPersonal = document.getElementById('prayer-pill-personal');
       const isEn = STATE.lang === 'en';
 
       catScreen.classList.add('hidden');
       topicsScreen.classList.add('hidden');
       detailScreen.classList.add('hidden');
+      if (personalScreen) personalScreen.classList.add('hidden');
+
+      const activePillCls = 'px-2.5 sm:px-3 py-1.5 rounded-full bg-navy-900 text-white text-[11px] sm:text-xs font-bold whitespace-nowrap shrink-0';
+      const inactivePillCls = 'px-2.5 sm:px-3 py-1.5 rounded-full bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-[11px] sm:text-xs font-bold whitespace-nowrap shrink-0';
+      if (pillAll) pillAll.className = inactivePillCls;
+      if (pillFav) pillFav.className = inactivePillCls;
+      if (pillPersonal) pillPersonal.className = inactivePillCls;
 
       if (mode === 'categories') {
         catScreen.classList.remove('hidden');
         STATE.previousPrayerScreen = 'categories';
-        if (pillAll) pillAll.className = 'px-3 py-1.5 rounded-full bg-navy-900 text-white text-xs font-bold';
-        if (pillFav) pillFav.className = 'px-3 py-1.5 rounded-full bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-xs font-bold';
+        if (pillAll) pillAll.className = activePillCls;
         if (!fromPopstate && currentActiveTab === 'prayers' && history && history.replaceState && location.hash !== '#prayers') {
           history.replaceState({ tab: 'prayers' }, '', '#prayers');
         }
       } else if (mode === 'favorites') {
         topicsScreen.classList.remove('hidden');
         STATE.previousPrayerScreen = 'favorites';
-        if (pillFav) pillFav.className = 'px-3 py-1.5 rounded-full bg-navy-900 text-white text-xs font-bold';
-        if (pillAll) pillAll.className = 'px-3 py-1.5 rounded-full bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-xs font-bold';
+        if (pillFav) pillFav.className = activePillCls;
         const favList = DAILY_PRAYERS_DATA.filter((p) => (STATE.prayerFavorites || []).includes(p.id));
         renderPrayerTopicsList(favList, isEn ? 'Saved Prayers' : 'ఇష్టమైన ప్రార్థనలు', isEn ? 'Your bookmarked prayers' : 'మీరు సేవ్ చేసిన ప్రార్థనలు');
+      } else if (mode === 'personal') {
+        if (personalScreen) personalScreen.classList.remove('hidden');
+        STATE.previousPrayerScreen = 'personal';
+        if (pillPersonal) pillPersonal.className = activePillCls;
+        renderPersonalPrayers();
       }
+    }
+
+    function renderPersonalPrayers() {
+      const listEl = document.getElementById('personal-prayers-list');
+      const countEl = document.getElementById('prayer-personal-count');
+      const list = Array.isArray(STATE.personalPrayers) ? STATE.personalPrayers : [];
+      if (countEl) countEl.textContent = list.length;
+      if (!listEl) return;
+      const isEn = STATE.lang === 'en';
+      if (list.length === 0) {
+        listEl.innerHTML = `<div class="p-6 text-center rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 text-xs text-slate-500">${isEn ? 'No personal prayer requests yet. Write your first prayer above.' : 'ఇంకా వ్యక్తిగత ప్రార్థనలు లేవు. పైన మీ మొదటి ప్రార్థనను వ్రాయండి.'}</div>`;
+        return;
+      }
+      listEl.innerHTML = list.map((item) => `
+        <div class="rounded-2xl bg-white dark:bg-navy-900 p-4 border ${item.answered ? 'border-emerald-500/60 bg-emerald-50/40 dark:bg-emerald-950/20' : 'border-slate-200 dark:border-slate-800'} space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <h4 class="font-bold text-sm text-navy-900 dark:text-white">${escapeHtml(item.title)}</h4>
+                ${item.answered ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-300">✅ ${isEn ? 'Answered' : 'జవాబు పొందింది'}</span>` : ''}
+              </div>
+              <p class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(item.date || '')}</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="togglePersonalPrayerAnswered(${item.id})" class="px-2.5 py-1 rounded-lg text-xs font-bold border ${item.answered ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-ivory dark:bg-navy-950 text-navy-900 dark:text-gold-400 border-slate-300 dark:border-slate-700'}">
+                ${item.answered ? '✓' : (isEn ? 'Answered?' : 'జవాబు?')}
+              </button>
+              <button type="button" onclick="deletePersonalPrayer(${item.id})" class="px-2 py-1 rounded-lg bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-300 text-xs font-bold">🗑️</button>
+            </div>
+          </div>
+          ${item.body ? `<p class="telugu-scripture text-xs sm:text-sm text-slate-700 dark:text-slate-200">${escapeHtml(item.body)}</p>` : ''}
+        </div>
+      `).join('');
+    }
+
+    function addPersonalPrayer() {
+      const titleInp = document.getElementById('personal-prayer-title');
+      const bodyInp = document.getElementById('personal-prayer-body');
+      const title = (titleInp ? titleInp.value : '').trim();
+      const body = (bodyInp ? bodyInp.value : '').trim();
+      const isEn = STATE.lang === 'en';
+      if (!title && !body) {
+        showToast(isEn ? 'Please enter a prayer request' : 'దయచేసి ప్రార్థన అంశమును వ్రాయండి');
+        return;
+      }
+      STATE.personalPrayers.unshift({
+        id: Date.now(),
+        title: title || (isEn ? 'Personal Prayer' : 'వ్యక్తిగత ప్రార్థన'),
+        body,
+        answered: false,
+        date: getTodayIsoDate()
+      });
+      safeStorageSet('tb_personal_prayers', JSON.stringify(STATE.personalPrayers));
+      if (window.CloudSync) window.CloudSync.saveUserPrefs({ personalPrayers: STATE.personalPrayers });
+      if (titleInp) titleInp.value = '';
+      if (bodyInp) bodyInp.value = '';
+      renderPersonalPrayers();
+      showToast(isEn ? 'Prayer saved to journal 🙏' : 'ప్రార్థన సేవ్ చేయబడింది 🙏');
+    }
+
+    function togglePersonalPrayerAnswered(id) {
+      const item = STATE.personalPrayers.find((p) => p.id === id);
+      if (!item) return;
+      item.answered = !item.answered;
+      safeStorageSet('tb_personal_prayers', JSON.stringify(STATE.personalPrayers));
+      if (window.CloudSync) window.CloudSync.saveUserPrefs({ personalPrayers: STATE.personalPrayers });
+      renderPersonalPrayers();
+    }
+
+    function deletePersonalPrayer(id) {
+      STATE.personalPrayers = STATE.personalPrayers.filter((p) => p.id !== id);
+      safeStorageSet('tb_personal_prayers', JSON.stringify(STATE.personalPrayers));
+      if (window.CloudSync) window.CloudSync.saveUserPrefs({ personalPrayers: STATE.personalPrayers });
+      renderPersonalPrayers();
     }
 
     function openPrayerCategory(catId, fromPopstate = false) {
@@ -6342,18 +6623,18 @@
       container.innerHTML = list.map((p) => {
         const isFav = (STATE.prayerFavorites || []).includes(p.id);
         return `
-          <div onclick="openPrayerDetail('${p.id}')" class="cursor-pointer rounded-2xl bg-white dark:bg-navy-900 p-4 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-gold-500 transition space-y-2">
+          <div onclick="openPrayerDetail('${p.id}')" class="cursor-pointer rounded-2xl bg-white dark:bg-navy-900 p-3 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-gold-500 transition space-y-1">
             <div class="flex items-start justify-between gap-2">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <span class="text-2xl shrink-0">${p.icon}</span>
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="text-xl shrink-0">${p.icon}</span>
                 <div class="min-w-0">
-                  <h4 class="font-bold text-sm sm:text-base text-navy-900 dark:text-white truncate">${escapeHtml(isEn ? p.titleEn : p.titleTe)}</h4>
-                  <p class="text-[11px] text-gold-600 dark:text-gold-400 font-semibold">${escapeHtml(isEn ? p.titleTe : p.titleEn)}</p>
+                  <h4 class="font-bold text-sm text-navy-900 dark:text-white truncate">${escapeHtml(isEn ? p.titleEn : p.titleTe)}</h4>
+                  <p class="text-[11px] text-gold-600 dark:text-gold-400 font-semibold truncate">${escapeHtml(isEn ? p.titleTe : p.titleEn)}</p>
                 </div>
               </div>
-              <span class="text-sm">${isFav ? '❤️' : '🤍'}</span>
+              <span class="text-sm shrink-0">${isFav ? '❤️' : '🤍'}</span>
             </div>
-            <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">${escapeHtml(isEn ? p.descEn : p.descTe)}</p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-1">${escapeHtml(isEn ? p.descEn : p.descTe)}</p>
           </div>
         `;
       }).join('');
@@ -8269,7 +8550,7 @@
       }
     }
 
-    function closeModal(id) {
+    function closeModal(id, skipHistoryBack = false) {
       const el = document.getElementById(id);
       if (!el) return;
       const wasOpen = !el.classList.contains('hidden');
@@ -8277,7 +8558,7 @@
       el.classList.remove('flex');
       const idx = MODAL_STACK.lastIndexOf(id);
       if (idx >= 0) MODAL_STACK.splice(idx, 1);
-      if (wasOpen && !isClosingModalFromPopstate && history && history.state && history.state.modal === id) {
+      if (!skipHistoryBack && wasOpen && !isClosingModalFromPopstate && history && history.state && history.state.modal === id) {
         isClosingModalFromPopstate = true;
         history.back();
         setTimeout(() => { isClosingModalFromPopstate = false; }, 50);
@@ -9643,7 +9924,158 @@
       `;
     }
 
-    ['modal-picker', 'modal-bookmark', 'modal-status-card', 'modal-dev-login', 'modal-reading-progress', 'modal-visual-study', 'modal-story-reader', 'modal-telugu-ocr', 'modal-bible-quiz'].forEach((id) => {
+    // ==================== VERSE COMPARE & SIMPLE TELUGU GLOSSARY ====================
+    const USFM_CODES_66 = [
+      'GEN','EXO','LEV','NUM','DEU','JOS','JDG','RUT','1SA','2SA','1KI','2KI','1CH','2CH','EZR','NEH','EST','JOB','PSA','PRO',
+      'ECC','SNG','ISA','JER','LAM','EZK','DAN','HOS','JOL','AMO','OBA','JON','MIC','NAM','HAB','ZEP','HAG','ZEC','MAL',
+      'MAT','MRK','LUK','JHN','ACT','ROM','1CO','2CO','GAL','EPH','PHP','COL','1TH','2TH','1TI','2TI','TIT','PHM','HEB','JAS',
+      '1PE','2PE','1JN','2JN','3JN','JUD','REV'
+    ];
+    const IRV_CHAPTER_CACHE = {};
+
+    async function fetchTeluguIrvChapter(bookId, ch) {
+      const cacheKey = `${bookId}:${ch}`;
+      if (IRV_CHAPTER_CACHE[cacheKey]) return IRV_CHAPTER_CACHE[cacheKey];
+      const usfm = USFM_CODES_66[bookId - 1];
+      if (!usfm) return null;
+      const url = `https://bible.helloao.org/api/tel_irv/${usfm}/${ch}.json`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`IRV HTTP ${res.status}`);
+      const json = await res.json();
+      const map = {};
+      const items = (json && json.chapter && Array.isArray(json.chapter.content)) ? json.chapter.content : [];
+      items.forEach((item) => {
+        if (item && item.type === 'verse' && item.number && Array.isArray(item.content)) {
+          const text = item.content.map((part) => {
+            if (typeof part === 'string') return part;
+            if (part && typeof part.text === 'string') return part.text;
+            return '';
+          }).join(' ').replace(/\s+/g, ' ').trim();
+          if (text) map[parseInt(item.number, 10)] = text;
+        }
+      });
+      IRV_CHAPTER_CACHE[cacheKey] = map;
+      return map;
+    }
+
+    async function openVerseCompareModal() {
+      const selected = getSelectedVerseObjects();
+      if (!selected.length) return;
+      const first = selected[0];
+      const range = formatVerseRange(selected);
+      const bookMeta = BOOKS_66.find((b) => b.id === first.bookId);
+      const isEn = STATE.lang === 'en';
+      const refEl = document.getElementById('verse-compare-ref');
+      const bodyEl = document.getElementById('verse-compare-body');
+      if (refEl) refEl.textContent = `${bookMeta ? bookMeta.te : first.bookTe} (${bookMeta ? bookMeta.en : first.bookEn}) ${first.chapter}:${range}`;
+      if (!bodyEl) return;
+
+      bodyEl.innerHTML = `<p class="text-xs text-slate-500">${isEn ? 'Loading BSI, IRV Simple Telugu & English...' : 'BSI, సరళ తెలుగు (IRV) & English లోడ్ అవుతోంది...'}</p>`;
+      openModal('modal-verse-compare');
+
+      const verseNums = selected.map((v) => v.verse);
+      let teText = '';
+      let irvText = '';
+      let enText = '';
+      const [teRes, irvRes, enRes] = await Promise.allSettled([
+        fetchBookData(first.bookId, 'te'),
+        fetchTeluguIrvChapter(first.bookId, first.chapter),
+        fetchBookData(first.bookId, 'en')
+      ]);
+
+      if (teRes.status === 'fulfilled' && teRes.value) {
+        const teCh = teRes.value.chapters.find((c) => parseInt(c.chapter, 10) === first.chapter);
+        if (teCh) teText = teCh.verses.filter((vo) => verseNums.includes(parseInt(vo.verse, 10))).map((vo) => `${vo.verse}. ${vo.text}`).join(' ');
+      }
+      if (irvRes.status === 'fulfilled' && irvRes.value) {
+        irvText = verseNums.filter((n) => irvRes.value[n]).map((n) => `${n}. ${irvRes.value[n]}`).join(' ');
+      }
+      if (enRes.status === 'fulfilled' && enRes.value) {
+        const enCh = enRes.value.chapters.find((c) => parseInt(c.chapter, 10) === first.chapter);
+        if (enCh) enText = enCh.verses.filter((vo) => verseNums.includes(parseInt(vo.verse, 10))).map((vo) => `${vo.verse}. ${vo.text}`).join(' ');
+      }
+
+      bodyEl.innerHTML = `
+        <div class="rounded-2xl bg-gold-100/60 dark:bg-navy-800/70 p-4 border border-gold-500/40 space-y-1.5">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-navy-900 dark:text-gold-400">✨ సరళ తెలుగు (IRV • Modern Simple Telugu)</span>
+          <p class="telugu-scripture text-base text-navy-950 dark:text-white leading-relaxed">${escapeHtml(irvText || (navigator.onLine ? (isEn ? 'Not available for this verse.' : 'ఈ వచనానికి అందుబాటులో లేదు.') : (isEn ? 'Internet connection needed to load Simple Telugu (IRV).' : 'సరళ తెలుగు (IRV) లోడ్ చేయడానికి ఇంటర్నెట్ అవసరం.')))}</p>
+        </div>
+        <div class="rounded-2xl bg-ivory dark:bg-navy-950 p-4 border border-slate-200 dark:border-slate-800 space-y-1.5">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-gold-600 dark:text-gold-400">📖 తెలుగు (BSI • Classic)</span>
+          <p class="telugu-scripture text-base text-navy-900 dark:text-white leading-relaxed">${escapeHtml(teText || (isEn ? 'Unavailable offline' : 'ఆఫ్‌లైన్‌లో అందుబాటులో లేదు'))}</p>
+        </div>
+        <div class="rounded-2xl bg-ivory dark:bg-navy-950 p-4 border border-slate-200 dark:border-slate-800 space-y-1.5">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-gold-600 dark:text-gold-400">🌍 English (KJV)</span>
+          <p class="text-sm sm:text-base text-slate-700 dark:text-slate-200 leading-relaxed">${escapeHtml(enText || (isEn ? 'Unavailable offline' : 'ఆఫ్‌లైన్‌లో అందుబాటులో లేదు'))}</p>
+        </div>
+      `;
+    }
+
+    // ==================== SCRIPTURE MEMORY PRACTICE MODULE ====================
+    const MEMORIZE_STATE = { level: 1, words: [], maskedIndices: new Set(), revealedIndices: new Set() };
+
+    function openMemorizeVerseModal() {
+      const d = STATE.dailyVerseObj || {};
+      const isEn = STATE.lang === 'en';
+      const rawText = (isEn ? d.en : d.text) || '';
+      const refText = (isEn ? d.refEn : d.ref) || '';
+      const refEl = document.getElementById('memorize-verse-ref');
+      if (refEl) refEl.textContent = refText;
+      MEMORIZE_STATE.words = rawText.replace(/^"|"$/g, '').trim().split(/\s+/).filter(Boolean);
+      MEMORIZE_STATE.level = 1;
+      setMemorizeLevel(1);
+      openModal('modal-memorize-verse');
+    }
+
+    function setMemorizeLevel(lvl) {
+      MEMORIZE_STATE.level = lvl;
+      [1, 2, 3].forEach((n) => {
+        const btn = document.getElementById(`mem-lvl-${n}`);
+        if (!btn) return;
+        btn.className = n === lvl
+          ? 'px-3 py-1 rounded-full bg-navy-900 text-gold-400 text-xs font-bold'
+          : 'px-3 py-1 rounded-full bg-slate-100 dark:bg-navy-800 text-xs font-bold';
+      });
+      renderMemorizeVerse();
+    }
+
+    function renderMemorizeVerse() {
+      const ratio = MEMORIZE_STATE.level === 3 ? 0.8 : MEMORIZE_STATE.level === 2 ? 0.5 : 0.25;
+      MEMORIZE_STATE.maskedIndices = new Set();
+      MEMORIZE_STATE.revealedIndices = new Set();
+      MEMORIZE_STATE.words.forEach((_, idx) => {
+        if (Math.random() < ratio) MEMORIZE_STATE.maskedIndices.add(idx);
+      });
+      if (MEMORIZE_STATE.maskedIndices.size === 0 && MEMORIZE_STATE.words.length > 1) {
+        MEMORIZE_STATE.maskedIndices.add(Math.floor(MEMORIZE_STATE.words.length / 2));
+      }
+      drawMemorizeWords();
+    }
+
+    function drawMemorizeWords() {
+      const wrap = document.getElementById('memorize-verse-words');
+      if (!wrap) return;
+      wrap.innerHTML = MEMORIZE_STATE.words.map((w, idx) => {
+        const isMasked = MEMORIZE_STATE.maskedIndices.has(idx) && !MEMORIZE_STATE.revealedIndices.has(idx);
+        if (isMasked) {
+          return `<button type="button" onclick="revealMemorizeWord(${idx})" class="px-2 py-0.5 rounded-lg bg-gold-100 dark:bg-navy-800 border border-gold-500/60 text-gold-700 dark:text-gold-400 font-bold text-sm">_____</button>`;
+        }
+        const wasRevealed = MEMORIZE_STATE.revealedIndices.has(idx);
+        return `<span class="${wasRevealed ? 'text-emerald-700 dark:text-emerald-400 font-bold underline decoration-dotted' : 'text-navy-900 dark:text-white'}">${escapeHtml(w)}</span>`;
+      }).join(' ');
+    }
+
+    function revealMemorizeWord(idx) {
+      MEMORIZE_STATE.revealedIndices.add(idx);
+      drawMemorizeWords();
+    }
+
+    function revealAllMemorizeWords() {
+      MEMORIZE_STATE.maskedIndices.forEach((idx) => MEMORIZE_STATE.revealedIndices.add(idx));
+      drawMemorizeWords();
+    }
+
+    ['modal-picker', 'modal-bookmark', 'modal-status-card', 'modal-dev-login', 'modal-reading-progress', 'modal-visual-study', 'modal-story-reader', 'modal-telugu-ocr', 'modal-bible-quiz', 'modal-verse-compare', 'modal-memorize-verse'].forEach((id) => {
       const modal = document.getElementById(id);
       if (modal) {
         modal.addEventListener('click', (e) => {
@@ -9660,7 +10092,7 @@
         if ('speechSynthesis' in window && !document.getElementById('modal-story-reader').classList.contains('hidden')) {
           window.speechSynthesis.cancel();
         }
-        ['modal-picker', 'modal-bookmark', 'modal-status-card', 'modal-dev-login', 'modal-reading-progress', 'modal-visual-study', 'modal-story-reader', 'modal-telugu-ocr', 'modal-bible-quiz'].forEach(closeModal);
+        ['modal-picker', 'modal-bookmark', 'modal-status-card', 'modal-dev-login', 'modal-reading-progress', 'modal-visual-study', 'modal-story-reader', 'modal-telugu-ocr', 'modal-bible-quiz', 'modal-verse-compare', 'modal-memorize-verse'].forEach(closeModal);
       } else if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.getAttribute('role') === 'button') {
         e.preventDefault();
         e.target.click();
