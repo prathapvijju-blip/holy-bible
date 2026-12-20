@@ -1,4 +1,4 @@
-const CACHE_NAME = 'telugu-bible-v39';
+const CACHE_NAME = 'telugu-bible-v42';
 const APP_SHELL = [
   './',
   './index.html',
@@ -7,20 +7,7 @@ const APP_SHELL = [
   './icon-192.png',
   './icon-512.png',
   './styles.css',
-  './daily-verses.json',
-  './images/sunrise.jpg',
-  './images/creation.jpg',
-  './images/noah.jpg',
-  './images/exodus.jpg',
-  './images/kingdom.jpg',
-  './images/shepherd.jpg',
-  './images/flock.jpg',
-  './images/nativity.jpg',
-  './images/sermon.jpg',
-  './images/galilee.jpg',
-  './images/cross.jpg',
-  './images/pentecost.jpg',
-  './images/revelation.jpg'
+  './daily-verses.json'
 ];
 
 self.addEventListener('install', (event) => {
@@ -43,8 +30,8 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
 
-  // Skip Firebase/Firestore real-time API requests
-  if (url.hostname.includes('firestore.googleapis.com') || url.hostname.includes('identitytoolkit.googleapis.com')) {
+  // Skip Firebase/Firestore real-time API and Tesseract OCR model CDN requests
+  if (url.hostname.includes('firestore.googleapis.com') || url.hostname.includes('identitytoolkit.googleapis.com') || url.hostname.includes('securetoken.googleapis.com') || url.hostname.includes('cdn.jsdelivr.net')) {
     return;
   }
 
@@ -59,7 +46,7 @@ self.addEventListener('fetch', (event) => {
           }
           return res;
         })
-        .catch(() => caches.match(request))
+        .catch(() => caches.match(request, { ignoreSearch: true }).then((cached) => cached || caches.match('./index.html')))
     );
     return;
   }

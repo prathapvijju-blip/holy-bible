@@ -8,7 +8,12 @@
   <meta name="description" content="తెలుగు పరిశుద్ధ బైబిల్ - Offline-ready Telugu Holy Bible Web App & PWA" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./icon-192.png" type="image/png" />
-  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Holy Bible" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png" />
 
   <!-- Google Fonts: Noto Serif Telugu & Noto Sans Telugu for authentic, crisp Telugu Unicode rendering -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -21,18 +26,23 @@
   <style>
     /* Ensure generous line-height so Telugu vowel signs (gunintalu) and conjuncts (vattulu) never clip */
     body {
-      font-family: 'Noto Sans Telugu', sans-serif;
+      font-family: 'Noto Sans Telugu', 'Nirmala UI', 'Gautami', 'Kohinoor Telugu', system-ui, -apple-system, sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
     .telugu-scripture {
-      line-height: 1.55 !important;
+      line-height: 1.8 !important;
       word-spacing: 0.03em;
     }
     /* Red Letter Edition: Words of Jesus Christ in distinct serif font & crimson red */
     .words-of-jesus {
       color: #B91C1C;
-      font-family: 'Noto Serif Telugu', serif;
+      font-family: 'Noto Serif Telugu', 'Nirmala UI', 'Gautami', 'Kohinoor Telugu', serif;
       font-weight: 600;
+    }
+    /* Prevent Telugu subscript conjuncts (ottulu) and vowel signs (gunintalu) from clipping */
+    .truncate, .line-clamp-1, .line-clamp-2 {
+      padding-top: 1px;
+      padding-bottom: 1px;
     }
     .dark .words-of-jesus {
       color: #F87171;
@@ -56,7 +66,7 @@
   <!-- Firebase SDK (Cloud Sync for Bookmarks, Highlights & Reading Plans) -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, setDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     /**
@@ -74,14 +84,12 @@
       appId: "1:1010169647294:web:cd17f12589a18403858eef"
     };
 
-    /**
-     * DEDICATED CLOUDINARY CONFIGURATION
-     * Cloud Name: llaiexhs
-     * Upload images with public IDs: bible/sunrise, bible/creation, bible/shepherd, bible/sermon, bible/galilee
-     */
-    window.CLOUDINARY_CLOUD_NAME = "llaiexhs";
-    window.getCloudinaryUrl = function (publicId, width = 1200, height = 520) {
-      return `https://res.cloudinary.com/${window.CLOUDINARY_CLOUD_NAME}/image/upload/c_fill,w_${width},h_${height},q_auto,f_auto/${publicId}`;
+    // Reusable gradient SVG fallback for any image that fails to load offline
+    window.handleImgFallback = function (img, c1 = '#081220', c2 = '#1B3B6B') {
+      if (!img) return;
+      img.onerror = null;
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs><rect width="800" height="400" fill="url(#g)"/><circle cx="640" cy="110" r="72" fill="#D4AF37" opacity="0.24"/></svg>`;
+      img.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
     };
 
     // Expose Firebase helpers to main app script safely
@@ -101,28 +109,23 @@
             : window.CUSTOM_FIREBASE_CONFIG || null;
 
           if (!rawConfig || !rawConfig.apiKey) {
-            this.updateBadge('ఆఫ్‌లైన్ మోడ్ (Local)', false);
             return;
           }
 
           const app = initializeApp(rawConfig);
           this.auth = getAuth(app);
           this.db = getFirestore(app);
+          getRedirectResult(this.auth).catch((e) => console.warn('Redirect sign-in note:', e.message));
 
           onAuthStateChanged(this.auth, (user) => {
             if (!user) {
               this.user = null;
               this.enabled = false;
-              this.updateBadge('ఆఫ్‌లైన్ మోడ్', false);
               this.updateAuthUI(null);
               return;
             }
             this.user = user;
             this.enabled = true;
-            const label = user.isAnonymous
-              ? (window.STATE && window.STATE.lang === 'en' ? '☁️ Cloud Sync Ready' : '☁️ Cloud Sync సిద్ధం')
-              : `☁️ ${user.displayName || user.email || 'Google Sync'}`;
-            this.updateBadge(label, true);
             this.updateAuthUI(user);
             this.subscribeBookmarks();
             this.subscribeUserPrefs();
@@ -138,7 +141,6 @@
           }
         } catch (err) {
           console.warn('Cloud sync fallback to local cache:', err.message);
-          this.updateBadge('ఆఫ్‌లైన్ మోడ్', false);
         }
       },
       signInGoogle: async function () {
@@ -146,13 +148,39 @@
           if (typeof window.showToast === 'function') window.showToast('Firebase సిద్ధంగా లేదు');
           return;
         }
+        const provider = new GoogleAuthProvider();
+        const isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+        if (isStandalone) {
+          try {
+            await signInWithRedirect(this.auth, provider);
+          } catch (err) {
+            console.error('Google redirect sign-in error:', err);
+            if (typeof window.showToast === 'function') window.showToast('Google సైన్ ఇన్ విఫలమైంది');
+          }
+          return;
+        }
         try {
-          const provider = new GoogleAuthProvider();
           await signInWithPopup(this.auth, provider);
           if (typeof window.showToast === 'function') window.showToast('Google ఖాతాతో సైన్ ఇన్ పూర్తయింది ✅');
         } catch (err) {
+          if (err && (err.code === 'auth/popup-closed-by-user' || err.code === 'auth/cancelled-popup-request')) {
+            return;
+          }
+          if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment')) {
+            try {
+              await signInWithRedirect(this.auth, provider);
+              return;
+            } catch (redirectErr) {
+              console.error('Google redirect fallback error:', redirectErr);
+            }
+          }
           console.error('Google sign-in error:', err);
-          if (typeof window.showToast === 'function') window.showToast('Google సైన్ ఇన్ విఫలమైంది (Popup అనుమతి లేదా Firebase settings తనిఖీ చేయండి)');
+          const codeHint = err && err.code ? ` [${err.code}]` : '';
+          if (typeof window.showToast === 'function') {
+            window.showToast(window.STATE && window.STATE.lang === 'en'
+              ? `Google Sign-In failed${codeHint}`
+              : `Google సైన్ ఇన్ విఫలమైంది${codeHint}`);
+          }
         }
       },
       signOutUser: async function () {
@@ -186,7 +214,6 @@
           signOutBtn.classList.add('hidden');
         }
       },
-      updateBadge: function () {},
       subscribeBookmarks: function () {
         if (!this.user || !this.db) return;
         if (this.unsubscribeSnapshot) {
@@ -329,7 +356,7 @@
         <img
           id="daily-verse-bg"
           src="./images/sunrise.jpg"
-          onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 1200 520&quot;><defs><linearGradient id=&quot;g&quot; x1=&quot;0&quot; y1=&quot;0&quot; x2=&quot;1&quot; y2=&quot;1&quot;><stop offset=&quot;0%&quot; stop-color=&quot;#081220&quot;/><stop offset=&quot;50%&quot; stop-color=&quot;#1B3B6B&quot;/><stop offset=&quot;100%&quot; stop-color=&quot;#854D0E&quot;/></linearGradient></defs><rect width=&quot;1200&quot; height=&quot;520&quot; fill=&quot;url(#g)&quot;/><circle cx=&quot;950&quot; cy=&quot;140&quot; r=&quot;110&quot; fill=&quot;#FACC15&quot; opacity=&quot;0.25&quot;/><path d=&quot;M0 420 Q300 330 600 400 T1200 360 L1200 520 L0 520 Z&quot; fill=&quot;#081220&quot; opacity=&quot;0.7&quot;/></svg>');"
+          onerror="handleImgFallback(this)"
           alt="ఉదయకాల ప్రార్థన మరియు వాక్య ధ్యానం"
           class="absolute inset-0 w-full h-full object-cover opacity-50 pointer-events-none transition-opacity duration-300"
         />
@@ -402,30 +429,27 @@
         </div>
       </div>
 
-      <!-- Visual Biblical Study & Context Cards -->
+      <!-- Kids Bible Stories Cards -->
       <div class="space-y-2.5">
         <div class="flex flex-wrap items-center justify-between gap-1">
-          <h3 class="font-bold text-sm sm:text-base text-navy-900 dark:text-gold-400" data-te="🖼️ బైబిల్ చరిత్ర & దృశ్య అవగాహన" data-en="🖼️ Visual Bible Study">
-            🖼️ బైబిల్ చరిత్ర & దృశ్య అవగాహన
+          <h3 class="font-bold text-sm sm:text-base text-navy-900 dark:text-gold-400" data-te="🧒 పిల్లల బైబిల్ కథలు" data-en="🧒 Kids Bible Stories">
+            🧒 పిల్లల బైబిల్ కథలు
           </h3>
           <div class="flex items-center gap-2">
-            <button onclick="openVisualStudyModal('stories')" data-te="📖 కథలు" data-en="📖 Stories" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-gold-100 dark:bg-navy-800 text-navy-900 dark:text-gold-400 hover:border-gold-500">
-              📖 కథలు
-            </button>
-            <button onclick="openVisualStudyModal('visual')" data-te="మరిన్ని →" data-en="More →" class="text-xs font-bold text-gold-600 dark:text-gold-400 hover:underline px-2 py-1 rounded-lg">
-              మరిన్ని →
+            <button onclick="openVisualStudyModal()" data-te="📖 మరిన్ని కథలు →" data-en="📖 More Stories →" class="text-xs font-bold text-gold-600 dark:text-gold-400 hover:underline px-2 py-1 rounded-lg">
+              📖 మరిన్ని కథలు →
             </button>
           </div>
         </div>
 
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
-          <!-- Card 1: Creation & Genesis -->
-          <div onclick="chooseChapterFromPicker(1, 1)" class="cursor-pointer group rounded-2xl overflow-hidden bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-gold-500 transition">
+          <!-- Card 1: Creation -->
+          <div role="button" tabindex="0" onclick="openStoryReader('creation')" class="cursor-pointer group rounded-2xl overflow-hidden bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-gold-500 transition">
             <div class="relative h-24 sm:h-28 overflow-hidden bg-navy-900">
               <img
                 src="./images/creation.jpg"
-                onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 600 340&quot;><defs><linearGradient id=&quot;c1&quot; x1=&quot;0&quot; y1=&quot;0&quot; x2=&quot;0&quot; y2=&quot;1&quot;><stop offset=&quot;0%&quot; stop-color=&quot;#0F2544&quot;/><stop offset=&quot;65%&quot; stop-color=&quot;#1D4ED8&quot;/><stop offset=&quot;100%&quot; stop-color=&quot;#F59E0B&quot;/></linearGradient></defs><rect width=&quot;600&quot; height=&quot;340&quot; fill=&quot;url(#c1)&quot;/><circle cx=&quot;300&quot; cy=&quot;150&quot; r=&quot;65&quot; fill=&quot;#FDE047&quot; opacity=&quot;0.9&quot;/><path d=&quot;M0 240 Q150 190 300 230 T600 210 L600 340 L0 340 Z&quot; fill=&quot;#064E3B&quot;/></svg>');"
-                alt="సృష్టి ఆరంభము"
+                onerror="handleImgFallback(this)"
+                alt="దేవుడు లోకమును సృష్టించిన కథ"
                 class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
               />
               <span class="absolute bottom-2 left-2 text-xs font-bold px-2.5 py-1 rounded-lg bg-navy-950/85 text-gold-400" data-te="ఆదికాండము 1" data-en="Genesis 1">
@@ -433,65 +457,65 @@
               </span>
             </div>
             <div class="p-2.5 sm:p-3">
-              <h4 class="font-bold text-xs sm:text-sm text-navy-900 dark:text-white" data-te="సృష్టి ఆరంభము" data-en="Creation">సృష్టి ఆరంభము</h4>
-              <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-2" data-te="భూమ్యాకాశముల సృష్టి" data-en="Heaven & earth created">భూమ్యాకాశముల సృష్టి</p>
+              <h4 class="font-bold text-xs sm:text-sm text-navy-900 dark:text-white leading-relaxed" data-te="దేవుడు లోకమును సృష్టించిన కథ" data-en="How God Made the World">దేవుడు లోకమును సృష్టించిన కథ</h4>
+              <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-2 leading-relaxed" data-te="వెలుగు, చెట్లు, జంతువులు, మనుష్యుల సృష్టి" data-en="Light, nature, animals & people created">వెలుగు, చెట్లు, జంతువులు, మనుష్యుల సృష్టి</p>
             </div>
           </div>
 
-          <!-- Card 2: Psalms & Good Shepherd -->
-          <div onclick="chooseChapterFromPicker(19, 23)" class="cursor-pointer group rounded-2xl overflow-hidden bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-gold-500 transition">
+          <!-- Card 2: Good Shepherd & Lost Sheep -->
+          <div role="button" tabindex="0" onclick="openStoryReader('lost-sheep')" class="cursor-pointer group rounded-2xl overflow-hidden bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-gold-500 transition">
             <div class="relative h-24 sm:h-28 overflow-hidden bg-emerald-950">
               <img
                 src="./images/shepherd.jpg"
-                onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 600 340&quot;><defs><linearGradient id=&quot;c2&quot; x1=&quot;0&quot; y1=&quot;0&quot; x2=&quot;0&quot; y2=&quot;1&quot;><stop offset=&quot;0%&quot; stop-color=&quot;#064E3B&quot;/><stop offset=&quot;100%&quot; stop-color=&quot;#10B981&quot;/></linearGradient></defs><rect width=&quot;600&quot; height=&quot;340&quot; fill=&quot;url(#c2)&quot;/><path d=&quot;M0 220 Q200 160 400 210 T600 190 L600 340 L0 340 Z&quot; fill=&quot;#022C22&quot;/><circle cx=&quot;460&quot; cy=&quot;85&quot; r=&quot;42&quot; fill=&quot;#FEF08A&quot; opacity=&quot;0.8&quot;/></svg>');"
-                alt="యెహోవా నా కాపరి"
+                onerror="handleImgFallback(this)"
+                alt="మంచి కాపరి & తప్పిపోయిన గొఱ్ఱెపిల్ల"
                 class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
               />
-              <span class="absolute bottom-2 left-2 text-xs font-bold px-2.5 py-1 rounded-lg bg-navy-950/85 text-gold-400" data-te="కీర్తనలు 23" data-en="Psalms 23">
-                కీర్తనలు 23
+              <span class="absolute bottom-2 left-2 text-xs font-bold px-2.5 py-1 rounded-lg bg-navy-950/85 text-gold-400" data-te="కీర్తనలు 23 • లూకా 15" data-en="Psalms 23 • Luke 15">
+                కీర్తనలు 23 • లూకా 15
               </span>
             </div>
             <div class="p-2.5 sm:p-3">
-              <h4 class="font-bold text-xs sm:text-sm text-navy-900 dark:text-white" data-te="యెహోవా నా కాపరి" data-en="The Good Shepherd">యెహోవా నా కాపరి</h4>
-              <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-2" data-te="కాపరి ప్రేమ & ఆదరణ" data-en="Shepherd's love & care">కాపరి ప్రేమ & ఆదరణ</p>
+              <h4 class="font-bold text-xs sm:text-sm text-navy-900 dark:text-white leading-relaxed" data-te="మంచి కాపరి & తప్పిపోయిన గొఱ్ఱెపిల్ల" data-en="The Good Shepherd & Lost Sheep">మంచి కాపరి & తప్పిపోయిన గొఱ్ఱెపిల్ల</h4>
+              <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-2 leading-relaxed" data-te="తప్పిపోయిన గొఱ్ఱెపిల్లను వెతికిన కాపరి ప్రేమ" data-en="The shepherd who searched for one lost lamb">తప్పిపోయిన గొఱ్ఱెపిల్లను వెతికిన కాపరి ప్రేమ</p>
             </div>
           </div>
 
-          <!-- Card 3: Sermon on the Mount & Jesus's Words -->
-          <div onclick="chooseChapterFromPicker(40, 5)" class="cursor-pointer group rounded-2xl overflow-hidden bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-gold-500 transition">
+          <!-- Card 3: Jesus Blesses Little Children -->
+          <div role="button" tabindex="0" onclick="openStoryReader('bless-children')" class="cursor-pointer group rounded-2xl overflow-hidden bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-gold-500 transition">
             <div class="relative h-24 sm:h-28 overflow-hidden bg-red-950">
               <img
                 src="./images/sermon.jpg"
-                onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 600 340&quot;><defs><linearGradient id=&quot;c3&quot; x1=&quot;0&quot; y1=&quot;0&quot; x2=&quot;1&quot; y2=&quot;1&quot;><stop offset=&quot;0%&quot; stop-color=&quot;#450A0A&quot;/><stop offset=&quot;100%&quot; stop-color=&quot;#B91C1C&quot;/></linearGradient></defs><rect width=&quot;600&quot; height=&quot;340&quot; fill=&quot;url(#c3)&quot;/><polygon points=&quot;300,60 480,280 120,280&quot; fill=&quot;#7F1D1D&quot;/><circle cx=&quot;300&quot; cy=&quot;75&quot; r=&quot;35&quot; fill=&quot;#FDE68A&quot; opacity=&quot;0.85&quot;/></svg>');"
-                alt="కొండమీది ప్రసంగము"
+                onerror="handleImgFallback(this)"
+                alt="చిన్నపిల్లలను దీవించిన యేసయ్య"
                 class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
               />
-              <span class="absolute bottom-2 left-2 text-xs font-bold px-2.5 py-1 rounded-lg bg-red-900/95 text-white" data-te="మత్తయి 5 • Red Letter" data-en="Matthew 5 • Red Letter">
-                మత్తయి 5 • Red Letter
+              <span class="absolute bottom-2 left-2 text-xs font-bold px-2.5 py-1 rounded-lg bg-red-900/95 text-white" data-te="మార్కు 10:13-16" data-en="Mark 10:13-16">
+                మార్కు 10:13-16
               </span>
             </div>
             <div class="p-2.5 sm:p-3">
-              <h4 class="font-bold text-xs sm:text-sm text-navy-900 dark:text-white" data-te="కొండమీది ప్రసంగము" data-en="Sermon on the Mount">కొండమీది ప్రసంగము</h4>
-              <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-2" data-te="యేసు పలికిన ధన్యతలు" data-en="Beatitudes of Jesus">యేసు పలికిన ధన్యతలు</p>
+              <h4 class="font-bold text-xs sm:text-sm text-navy-900 dark:text-white leading-relaxed" data-te="చిన్నపిల్లలను దీవించిన యేసయ్య" data-en="Jesus Blesses the Children">చిన్నపిల్లలను దీవించిన యేసయ్య</h4>
+              <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-2 leading-relaxed" data-te="చిన్నపిల్లలను ప్రేమతో కౌగిలించుకున్న యేసు" data-en="Let the little children come to Me">చిన్నపిల్లలను ప్రేమతో కౌగిలించుకున్న యేసు</p>
             </div>
           </div>
 
-          <!-- Card 4: Sea of Galilee / Walking on Water -->
-          <div onclick="chooseChapterFromPicker(43, 6)" class="cursor-pointer group rounded-2xl overflow-hidden bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-gold-500 transition">
+          <!-- Card 4: Five Loaves & Two Fish -->
+          <div role="button" tabindex="0" onclick="openStoryReader('loaves')" class="cursor-pointer group rounded-2xl overflow-hidden bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-gold-500 transition">
             <div class="relative h-24 sm:h-28 overflow-hidden bg-sky-950">
               <img
                 src="./images/galilee.jpg"
-                onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 600 340&quot;><defs><linearGradient id=&quot;c4&quot; x1=&quot;0&quot; y1=&quot;0&quot; x2=&quot;0&quot; y2=&quot;1&quot;><stop offset=&quot;0%&quot; stop-color=&quot;#0C4A6E&quot;/><stop offset=&quot;100%&quot; stop-color=&quot;#0284C7&quot;/></linearGradient></defs><rect width=&quot;600&quot; height=&quot;340&quot; fill=&quot;url(#c4)&quot;/><path d=&quot;M0 200 Q150 175 300 200 T600 200 L600 340 L0 340 Z&quot; fill=&quot;#082F49&quot; opacity=&quot;0.8&quot;/></svg>');"
-                alt="గలిలయ సముద్రము & జీవాహారము"
+                onerror="handleImgFallback(this)"
+                alt="ఐదు రొట్టెలు, రెండు చిన్న చేపలు"
                 class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
               />
-              <span class="absolute bottom-2 left-2 text-xs font-bold px-2.5 py-1 rounded-lg bg-navy-950/85 text-gold-400" data-te="యోహాను 6" data-en="John 6">
-                యోహాను 6
+              <span class="absolute bottom-2 left-2 text-xs font-bold px-2.5 py-1 rounded-lg bg-navy-950/85 text-gold-400" data-te="యోహాను 6:1-14" data-en="John 6:1-14">
+                యోహాను 6:1-14
               </span>
             </div>
             <div class="p-2.5 sm:p-3">
-              <h4 class="font-bold text-xs sm:text-sm text-navy-900 dark:text-white" data-te="జీవాహారము & అద్భుతాలు" data-en="Bread of Life">జీవాహారము & అద్భుతాలు</h4>
-              <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-2" data-te="సముద్రపు అద్భుతము" data-en="Miracles at Galilee">సముద్రపు అద్భుతము</p>
+              <h4 class="font-bold text-xs sm:text-sm text-navy-900 dark:text-white leading-relaxed" data-te="ఐదు రొట్టెలు, రెండు చిన్న చేపలు" data-en="Five Loaves & Two Fish">ఐదు రొట్టెలు, రెండు చిన్న చేపలు</h4>
+              <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-2 leading-relaxed" data-te="5,000 మందికి ఆహారమైన బాలుడి భోజనం" data-en="One boy’s lunch fed 5,000 people">5,000 మందికి ఆహారమైన బాలుడి భోజనం</p>
             </div>
           </div>
         </div>
@@ -595,7 +619,7 @@
           <img
             id="chapter-banner-img"
             src="./images/sunrise.jpg"
-            onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 1200 420&quot;><defs><linearGradient id=&quot;cb&quot; x1=&quot;0&quot; y1=&quot;0&quot; x2=&quot;1&quot; y2=&quot;1&quot;><stop offset=&quot;0%&quot; stop-color=&quot;#0F2544&quot;/><stop offset=&quot;100%&quot; stop-color=&quot;#1E3A8A&quot;/></linearGradient></defs><rect width=&quot;1200&quot; height=&quot;420&quot; fill=&quot;url(#cb)&quot;/><circle cx=&quot;980&quot; cy=&quot;110&quot; r=&quot;90&quot; fill=&quot;#D4AF37&quot; opacity=&quot;0.25&quot;/></svg>');"
+            onerror="handleImgFallback(this)"
             alt="అధ్యాయ దృశ్య చిత్రం"
             class="absolute inset-0 w-full h-full object-cover opacity-55"
           />
@@ -652,6 +676,9 @@
         />
         <button onclick="toggleVoiceSearch()" id="btn-voice-search" aria-label="వాయిస్ సెర్చ్ (Voice Search)" title="వాయిస్ సెర్చ్ (Voice Search)" class="px-3.5 py-3 rounded-2xl bg-navy-900 hover:bg-navy-800 text-gold-400 font-bold text-base shrink-0 flex items-center justify-center shadow-sm transition">
           🎤
+        </button>
+        <button onclick="openTeluguOCRModal()" id="btn-ocr-search" aria-label="తెలుగు స్కాన్ (OCR Scan)" title="తెలుగు స్కాన్ (OCR Scan)" class="px-3.5 py-3 rounded-2xl bg-gold-500 hover:bg-gold-400 text-navy-900 font-bold text-base shrink-0 flex items-center justify-center shadow-sm transition">
+          📷
         </button>
         <button onclick="clearSearch()" data-te="క్లియర్" data-en="Clear" class="px-3.5 py-3 rounded-2xl bg-slate-200 dark:bg-navy-800 font-bold text-sm shrink-0">
           క్లియర్
@@ -723,6 +750,16 @@
             </button>
           </div>
         </div>
+        <div class="pt-2 border-t border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center gap-2">
+          <button type="button" onclick="exportUserBackup()" class="px-3 py-1.5 rounded-xl bg-gold-100 dark:bg-navy-800 text-navy-900 dark:text-gold-400 border border-gold-500/40 text-xs font-bold hover:border-gold-500">
+            📥 <span data-te="బ్యాకప్ డౌన్‌లోడ్" data-en="Export Backup">బ్యాకప్ డౌన్‌లోడ్</span>
+          </button>
+          <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-navy-800 text-navy-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 text-xs font-bold hover:border-gold-500">
+            📤 <span data-te="బ్యాకప్ రీస్టోర్" data-en="Import Backup">బ్యాకప్ రీస్టోర్</span>
+            <input type="file" accept="application/json,.json" onchange="importUserBackup(event)" class="hidden" />
+          </label>
+          <span class="text-[11px] text-slate-500 dark:text-slate-400" data-te="ఫోన్ మారినప్పుడు సైన్-ఇన్ లేకుండా కూడా సేవ్ చేసినవి తిరిగి పొందవచ్చు." data-en="Move bookmarks & notes to a new phone without signing in.">ఫోన్ మారినప్పుడు సైన్-ఇన్ లేకుండా కూడా సేవ్ చేసినవి తిరిగి పొందవచ్చు.</span>
+        </div>
       </div>
 
       <!-- Typography Preview & Slider -->
@@ -788,13 +825,23 @@
       </div>
 
       <!-- Install & Share App Card -->
-      <div class="rounded-2xl bg-white dark:bg-navy-900 p-3.5 sm:p-4 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row gap-2">
-        <button onclick="handleInstallPWA()" data-te="📲 యాప్ ఇన్‌స్టాల్ చేయండి (Install App)" data-en="📲 Install App" class="flex-1 px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-xs shadow">
-          📲 యాప్ ఇన్‌స్టాల్ చేయండి (Install App)
-        </button>
-        <button onclick="shareAppLink()" data-te="📤 కుటుంబం & స్నేహితులతో షేర్ చేయండి" data-en="📤 Share App with Family & Friends" class="flex-1 px-4 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-900 font-bold text-xs shadow">
-          📤 కుటుంబం & స్నేహితులతో షేర్ చేయండి
-        </button>
+      <div class="rounded-2xl bg-white dark:bg-navy-900 p-3.5 sm:p-4 border border-slate-200 dark:border-slate-800 space-y-2.5">
+        <div class="flex flex-col sm:flex-row gap-2">
+          <button id="settings-install-btn" onclick="handleInstallPWA()" data-te="📲 యాప్ ఇన్‌స్టాల్ చేయండి (Install App)" data-en="📲 Install App" class="flex-1 px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-xs shadow">
+            📲 యాప్ ఇన్‌స్టాల్ చేయండి (Install App)
+          </button>
+          <button onclick="shareAppLink()" data-te="📤 కుటుంబం & స్నేహితులతో షేర్ చేయండి" data-en="📤 Share App with Family & Friends" class="flex-1 px-4 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-900 font-bold text-xs shadow">
+            📤 కుటుంబం & స్నేహితులతో షేర్ చేయండి
+          </button>
+        </div>
+        <p id="install-status-badge" class="hidden text-xs font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-100/70 dark:bg-emerald-900/30 rounded-xl px-3 py-2" data-te="✅ యాప్ ఇప్పటికే మీ ఫోన్‌లో ఇన్‌స్టాల్ చేయబడింది." data-en="✅ App is already installed on this device.">
+          ✅ యాప్ ఇప్పటికే మీ ఫోన్‌లో ఇన్‌స్టాల్ చేయబడింది.
+        </p>
+        <div id="pwa-install-guide" class="rounded-xl bg-ivory dark:bg-navy-950 border border-slate-200/80 dark:border-slate-800 p-3 text-xs text-slate-600 dark:text-slate-300 space-y-1">
+          <p class="font-bold text-navy-900 dark:text-gold-400" data-te="📲 హోమ్ స్క్రీన్‌కు జోడించే విధానం:" data-en="📲 How to Add to Home Screen:">📲 హోమ్ స్క్రీన్‌కు జోడించే విధానం:</p>
+          <p data-te="• iPhone / iPad (Safari): క్రింద ఉన్న Share (↑) నొక్కి → 'Add to Home Screen' ఎంచుకోండి." data-en="• iPhone / iPad (Safari): Tap Share (↑) → 'Add to Home Screen'.">• iPhone / iPad (Safari): క్రింద ఉన్న Share (↑) నొక్కి → 'Add to Home Screen' ఎంచుకోండి.</p>
+          <p data-te="• Android (Chrome): పై కుడి వైపు ⋮ మెనూ నొక్కి → 'Install app' లేదా 'Add to Home screen' ఎంచుకోండి." data-en="• Android (Chrome): Tap ⋮ menu → 'Install app' or 'Add to Home screen'.">• Android (Chrome): పై కుడి వైపు ⋮ మెనూ నొక్కి → 'Install app' లేదా 'Add to Home screen' ఎంచుకోండి.</p>
+        </div>
       </div>
 
       <!-- About & Credits Card -->
@@ -1242,50 +1289,140 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL: VISUAL BIBLE STUDY & STORIES ==================== -->
+  <!-- ==================== MODAL: KIDS BIBLE STORIES ==================== -->
   <div id="modal-visual-study" class="fixed inset-0 z-50 bg-black/60 hidden items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white dark:bg-navy-900 w-full max-w-3xl rounded-t-3xl sm:rounded-3xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
-        <h3 class="font-bold text-lg text-navy-900 dark:text-gold-400" data-te="🖼️ దృశ్య అవగాహన & బైబిల్ కథలు" data-en="🖼️ Visual Study & Bible Stories">🖼️ దృశ్య అవగాహన & బైబిల్ కథలు</h3>
+        <h3 class="font-bold text-lg text-navy-900 dark:text-gold-400" data-te="🧒 పిల్లల బైబిల్ కథలు" data-en="🧒 Kids Bible Stories">🧒 పిల్లల బైబిల్ కథలు</h3>
         <button onclick="closeModal('modal-visual-study')" aria-label="Close" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-navy-800 font-bold shrink-0">✕</button>
-      </div>
-      <div class="p-3 bg-ivory dark:bg-navy-950 border-b border-slate-200 dark:border-slate-800 flex gap-2">
-        <button onclick="switchVisualStudyTab('visual')" id="vstab-visual" data-te="🖼️ దృశ్య అవగాహన" data-en="🖼️ Visual Study" class="flex-1 py-2 rounded-xl bg-navy-900 text-white font-bold text-xs sm:text-sm transition">
-          🖼️ దృశ్య అవగాహన
-        </button>
-        <button onclick="switchVisualStudyTab('stories')" id="vstab-stories" data-te="📖 బైబిల్ కథలు" data-en="📖 Bible Stories" class="flex-1 py-2 rounded-xl bg-white dark:bg-navy-900 text-slate-700 dark:text-slate-300 font-bold text-xs sm:text-sm border border-slate-200 dark:border-slate-700 transition">
-          📖 బైబిల్ కథలు
-        </button>
       </div>
       <div id="visual-study-body" class="p-3.5 overflow-y-auto flex-1 grid grid-cols-1 sm:grid-cols-2 auto-rows-max content-start gap-2.5"></div>
     </div>
   </div>
 
-  <!-- ==================== MODAL: BIBLE STORY READER ==================== -->
+  <!-- ==================== MODAL: KIDS VISUAL BIBLE STORY READER ==================== -->
   <div id="modal-story-reader" class="fixed inset-0 z-50 bg-black/60 hidden items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white dark:bg-navy-900 w-full max-w-xl rounded-t-3xl sm:rounded-3xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
-      <div class="relative h-36 bg-navy-900 shrink-0">
-        <img id="story-reader-img" src="./images/creation.jpg" alt="" class="w-full h-full object-cover opacity-65" />
+    <div class="bg-white dark:bg-navy-900 w-full max-w-xl rounded-t-3xl sm:rounded-3xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="relative h-48 sm:h-56 bg-navy-900 shrink-0">
+        <img id="story-reader-img" src="./images/creation.jpg" alt="" onerror="handleImgFallback(this)" class="w-full h-full object-cover transition-opacity duration-200" />
         <div class="absolute inset-0 bg-gradient-to-t from-navy-950 via-navy-950/40 to-transparent"></div>
-        <button onclick="closeStoryModal()" aria-label="Close" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/50 text-white font-bold">✕</button>
-        <div class="absolute bottom-3 left-4 right-4">
-          <span id="story-reader-ref" class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-gold-500 text-navy-900 mb-1"></span>
-          <h3 id="story-reader-title" class="font-teluguSerif text-xl font-bold text-white"></h3>
+        <span id="story-scene-badge" class="absolute top-3 left-3 text-[11px] font-bold px-2.5 py-1 rounded-full bg-navy-950/80 text-gold-400 border border-gold-500/40">1 / 5</span>
+        <button onclick="closeStoryModal()" aria-label="Close" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/55 text-white font-bold">✕</button>
+        <div class="absolute bottom-3 left-4 right-4 space-y-1">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span id="story-reader-ref" class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-gold-500 text-navy-900"></span>
+            <div class="flex rounded-lg bg-navy-950/80 p-0.5 text-[11px] font-bold border border-white/15 shrink-0">
+              <button type="button" onclick="setStoryLangMode('te')" id="story-lang-te" class="px-2 py-0.5 rounded-md bg-gold-500 text-navy-900">తెలుగు</button>
+              <button type="button" onclick="setStoryLangMode('en')" id="story-lang-en" class="px-2 py-0.5 rounded-md text-slate-200">EN</button>
+              <button type="button" onclick="setStoryLangMode('both')" id="story-lang-both" class="px-2 py-0.5 rounded-md text-slate-200">Both</button>
+            </div>
+          </div>
+          <h3 id="story-reader-title" class="font-teluguSerif text-lg sm:text-xl font-bold text-white leading-relaxed drop-shadow"></h3>
         </div>
       </div>
       <div class="p-5 overflow-y-auto flex-1 space-y-4">
-        <p id="story-reader-text" class="telugu-scripture text-base sm:text-lg leading-relaxed text-slate-800 dark:text-slate-200"></p>
-        <div class="p-3.5 rounded-2xl bg-gold-100/70 dark:bg-navy-950 border border-gold-500/40">
-          <p id="story-reader-moral" class="text-xs sm:text-sm font-semibold text-navy-900 dark:text-gold-400"></p>
+        <div id="story-scene-dots" class="flex items-center justify-center gap-2"></div>
+        <p id="story-reader-text" class="telugu-scripture text-base sm:text-lg text-slate-800 dark:text-slate-100 text-center sm:text-left"></p>
+        <p id="story-reader-text-alt" class="hidden telugu-scripture text-sm sm:text-base text-slate-600 dark:text-slate-300 border-t border-slate-200 dark:border-slate-800 pt-3 text-center sm:text-left"></p>
+        <div id="story-reader-moral-box" class="hidden p-3.5 rounded-2xl bg-gold-100/80 dark:bg-navy-950 border border-gold-500/50 space-y-1.5">
+          <p id="story-reader-moral" class="telugu-scripture text-xs sm:text-sm font-bold text-navy-900 dark:text-gold-400"></p>
+          <p id="story-reader-moral-alt" class="hidden telugu-scripture text-xs text-slate-700 dark:text-slate-300"></p>
         </div>
       </div>
-      <div class="p-4 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
-        <button onclick="listenCurrentStory()" id="btn-story-listen" class="px-4 py-2 rounded-xl bg-navy-900 text-gold-400 text-xs font-bold flex items-center gap-1.5">
-          <span>🔊</span><span id="story-listen-label">వినండి</span>
+      <div class="p-3.5 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+        <button onclick="prevStoryScene()" id="btn-story-prev" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-navy-800 text-navy-900 dark:text-slate-100 text-xs font-bold disabled:opacity-40 whitespace-nowrap">
+          ◀ Back
         </button>
-        <button onclick="openStoryChapter()" id="btn-story-chapter" class="px-4 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-900 text-xs font-bold">
+        <button onclick="listenCurrentStory()" id="btn-story-listen" class="px-3.5 py-2 rounded-xl bg-navy-900 text-gold-400 text-xs font-bold flex items-center gap-1.5 whitespace-nowrap">
+          <span id="story-listen-icon">🔊</span><span id="story-listen-label">వినండి</span>
+        </button>
+        <button onclick="nextStoryScene()" id="btn-story-next" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-900 text-xs font-bold whitespace-nowrap">
+          Next ▶
+        </button>
+      </div>
+      <div class="px-3.5 pb-3.5 flex gap-2">
+        <button onclick="openStoryChapter()" id="btn-story-chapter" class="flex-1 py-2 rounded-xl bg-ivory dark:bg-navy-950 border border-gold-500/40 text-navy-900 dark:text-gold-400 text-xs font-bold hover:border-gold-500">
           📖 అధ్యాయము చదవండి →
         </button>
+        <button onclick="shareCurrentStory()" id="btn-story-share" class="px-3.5 py-2 rounded-xl bg-navy-900 text-gold-400 text-xs font-bold shrink-0">
+          📤 <span data-te="షేర్" data-en="Share">షేర్</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: TELUGU SCRIPTURE OCR SCANNER ==================== -->
+  <div id="modal-telugu-ocr" class="fixed inset-0 z-50 bg-black/60 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white dark:bg-navy-900 w-full max-w-xl rounded-t-3xl sm:rounded-3xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+        <div>
+          <h3 class="font-bold text-base sm:text-lg text-navy-900 dark:text-gold-400" data-te="📷 తెలుగు వాక్య స్కాన్ (OCR)" data-en="📷 Telugu Verse Scanner (OCR)">📷 తెలుగు వాక్య స్కాన్ (OCR)</h3>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400" data-te="బైబిల్ ఫోటో నుండి తెలుగు వచనాన్ని వెలికితీసి వెతకండి" data-en="Extract Telugu text from a photo and search the Bible">బైబిల్ ఫోటో నుండి తెలుగు వచనాన్ని వెలికితీసి వెతకండి</p>
+        </div>
+        <button onclick="closeModal('modal-telugu-ocr')" aria-label="Close" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-navy-800 font-bold shrink-0">✕</button>
+      </div>
+      <div class="p-4 overflow-y-auto flex-1 space-y-3.5">
+        <div id="ocr-offline-notice" class="hidden rounded-xl bg-amber-100/80 dark:bg-amber-900/30 border border-amber-400/50 p-3 text-xs text-amber-900 dark:text-amber-200" data-te="⚠️ మొదటిసారి OCR మోడల్ డౌన్‌లోడ్‌కు ఇంటర్నెట్ అవసరం. దయచేసి ఆన్‌లైన్‌లో ప్రయత్నించండి." data-en="⚠️ An internet connection is required to load the Telugu OCR engine. Please reconnect and try again.">
+          ⚠️ మొదటిసారి OCR మోడల్ డౌన్‌లోడ్‌కు ఇంటర్నెట్ అవసరం. దయచేసి ఆన్‌లైన్‌లో ప్రయత్నించండి.
+        </div>
+
+        <label class="cursor-pointer block rounded-2xl border-2 border-dashed border-gold-500/60 bg-ivory dark:bg-navy-950 p-4 text-center hover:border-gold-500 transition">
+          <input type="file" id="ocr-file-input" accept="image/*" capture="environment" onchange="handleOCRImageSelected(event)" class="hidden" />
+          <p class="font-bold text-sm text-navy-900 dark:text-gold-400" data-te="📸 ఫోటో తీయండి లేదా గ్యాలరీ నుండి ఎంచుకోండి" data-en="📸 Take Photo or Choose Image">📸 ఫోటో తీయండి లేదా గ్యాలరీ నుండి ఎంచుకోండి</p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5" data-te="తెలుగు అక్షరాలు స్పష్టంగా, వెలుతురులో ఉండేలా చూడండి" data-en="Best results with clear lighting and flat Telugu text">తెలుగు అక్షరాలు స్పష్టంగా, వెలుతురులో ఉండేలా చూడండి</p>
+        </label>
+
+        <div id="ocr-controls-wrap" class="hidden space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <label class="inline-flex items-center gap-1.5 font-semibold text-slate-700 dark:text-slate-200 cursor-pointer">
+              <input type="checkbox" id="ocr-binarize-toggle" checked onchange="reprocessOCRPreview()" />
+              <span data-te="హై-కాంట్రాస్ట్ (B&W) ఫిల్టర్" data-en="High-Contrast B&W Filter">హై-కాంట్రాస్ట్ (B&W) ఫిల్టర్</span>
+            </label>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="rotateOCRImage()" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-navy-800 text-navy-900 dark:text-slate-100 font-bold text-xs" title="Rotate 90°">↻ <span data-te="తిప్పండి" data-en="Rotate">తిప్పండి</span></button>
+              <select id="ocr-lang-select" class="px-2.5 py-1 rounded-lg bg-ivory dark:bg-navy-950 border border-slate-300 dark:border-slate-700 font-bold text-xs">
+                <option value="tel">తెలుగు (Telugu)</option>
+                <option value="tel+eng">తెలుగు + English</option>
+                <option value="eng">English</option>
+              </select>
+            </div>
+          </div>
+          <div class="rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-white">
+            <canvas id="ocr-preview-canvas" class="w-full max-h-48 object-contain block mx-auto"></canvas>
+          </div>
+          <button onclick="runTeluguOCR()" id="btn-run-ocr" class="w-full py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 font-bold text-xs sm:text-sm shadow">
+            🔍 <span data-te="వచనాన్ని వెలికితీయండి (Extract Text)" data-en="Extract Text (OCR)">వచనాన్ని వెలికితీయండి (Extract Text)</span>
+          </button>
+        </div>
+
+        <div id="ocr-progress-wrap" class="hidden space-y-1.5">
+          <div class="flex items-center justify-between text-xs font-semibold text-slate-600 dark:text-slate-300">
+            <span id="ocr-status-text">సిద్ధమవుతోంది...</span>
+            <span id="ocr-progress-pct">0%</span>
+          </div>
+          <div class="h-2 rounded-full bg-slate-200 dark:bg-navy-800 overflow-hidden">
+            <div id="ocr-progress-bar" class="h-full bg-gold-500 transition-all" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <div id="ocr-result-wrap" class="hidden space-y-2">
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <span class="font-bold text-navy-900 dark:text-gold-400" data-te="వెలికితీసిన వచనం (సవరించవచ్చు):" data-en="Extracted Text (Editable):">వెలికితీసిన వచనం (సవరించవచ్చు):</span>
+            <span id="ocr-confidence-badge" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300 font-bold"></span>
+          </div>
+          <textarea id="ocr-result-text" rows="4" class="telugu-scripture w-full p-3 rounded-xl bg-ivory dark:bg-navy-950 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:border-gold-500"></textarea>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="sendOCRTextToSearch()" class="flex-1 py-2 px-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-900 font-bold text-xs">
+              🔎 <span data-te="బైబిల్‌లో వెతకండి" data-en="Search in Bible">బైబిల్‌లో వెతకండి</span>
+            </button>
+            <button onclick="copyOCRText()" class="py-2 px-3 rounded-xl bg-navy-900 text-white font-bold text-xs">
+              📋 <span data-te="కాపీ" data-en="Copy">కాపీ</span>
+            </button>
+            <button onclick="clearOCRModal()" class="py-2 px-3 rounded-xl bg-slate-200 dark:bg-navy-800 font-bold text-xs">
+              <span data-te="క్లియర్" data-en="Clear">క్లియర్</span>
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -1443,6 +1580,16 @@
         return JSON.parse(raw);
       } catch (e) {
         return fallback;
+      }
+    }
+
+    function safeStorageSet(key, value) {
+      try {
+        localStorage.setItem(key, value);
+        return true;
+      } catch (e) {
+        console.warn('localStorage write skipped:', key, e.message);
+        return false;
       }
     }
 
@@ -1674,11 +1821,19 @@
       updateAudioAutoNextUI();
       applyDevModeVisibility();
       startLiveClock();
-      const validTabs = ['home', 'bible', 'search', 'bookmarks', 'settings'];
-      const hashTab = location.hash ? location.hash.slice(1) : '';
-      const savedTab = validTabs.includes(hashTab) ? hashTab : (localStorage.getItem('tb_active_tab') || 'home');
-      if (savedTab !== 'home' && validTabs.includes(savedTab)) {
-        switchTab(savedTab, false);
+      const validTabs = ['home', 'bible', 'prayers', 'search', 'bookmarks', 'settings'];
+      const rawHash = location.hash ? location.hash.slice(1) : '';
+      const bibleDeep = parseBibleHash(rawHash);
+      if (bibleDeep) {
+        STATE.bookId = bibleDeep.bookId;
+        STATE.chapter = bibleDeep.ch;
+        switchTab('bible', false);
+        loadChapter(bibleDeep.bookId, bibleDeep.ch, bibleDeep.verse);
+      } else {
+        const savedTab = validTabs.includes(rawHash) ? rawHash : (localStorage.getItem('tb_active_tab') || 'home');
+        if (savedTab !== 'home' && validTabs.includes(savedTab)) {
+          switchTab(savedTab, false);
+        }
       }
     });
 
@@ -1692,9 +1847,22 @@
       el.textContent = `🕒 ${dateStr} • ${timeStr}`;
     }
 
+    let liveClockTimer = null;
+    function syncLiveClockTimer() {
+      const shouldRun = !document.hidden && window.innerWidth >= 768;
+      if (shouldRun) {
+        updateLiveClock();
+        if (!liveClockTimer) liveClockTimer = setInterval(updateLiveClock, 1000);
+      } else if (liveClockTimer) {
+        clearInterval(liveClockTimer);
+        liveClockTimer = null;
+      }
+    }
+
     function startLiveClock() {
-      updateLiveClock();
-      setInterval(updateLiveClock, 1000);
+      syncLiveClockTimer();
+      document.addEventListener('visibilitychange', syncLiveClockTimer);
+      window.addEventListener('resize', syncLiveClockTimer);
     }
 
     function initTheme() {
@@ -1810,41 +1978,123 @@
     }
 
     // ==================== PWA SERVICE WORKER & INSTALL PROMPT ====================
+    function isAppInstalledStandalone() {
+      return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+    }
+
+    function updatePWAInstallUI() {
+      const installed = isAppInstalledStandalone();
+      const headerBtn = document.getElementById('install-pwa-btn');
+      const settingsBtn = document.getElementById('settings-install-btn');
+      const statusBadge = document.getElementById('install-status-badge');
+      const guideEl = document.getElementById('pwa-install-guide');
+
+      if (installed) {
+        if (headerBtn) {
+          headerBtn.classList.add('hidden');
+          headerBtn.classList.remove('flex', 'sm:flex');
+        }
+        if (settingsBtn) settingsBtn.classList.add('hidden');
+        if (statusBadge) statusBadge.classList.remove('hidden');
+        if (guideEl) guideEl.classList.add('hidden');
+        return;
+      }
+
+      if (statusBadge) statusBadge.classList.add('hidden');
+      if (settingsBtn) settingsBtn.classList.remove('hidden');
+      if (headerBtn && STATE.deferredPrompt) {
+        headerBtn.classList.remove('hidden');
+        headerBtn.classList.add('flex');
+      }
+      if (guideEl) {
+        guideEl.classList.toggle('hidden', Boolean(STATE.deferredPrompt));
+      }
+    }
+
+    function showSWUpdateToast() {
+      if (document.getElementById('sw-update-toast')) return;
+      const isEn = STATE.lang === 'en';
+      const bar = document.createElement('div');
+      bar.id = 'sw-update-toast';
+      bar.style.cssText = 'position:fixed;bottom:76px;left:50%;transform:translateX(-50%);z-index:60;';
+      bar.className = 'flex items-center gap-2.5 bg-navy-900 text-white border border-gold-500 px-4 py-2 rounded-full shadow-xl text-xs font-bold whitespace-nowrap';
+      bar.innerHTML = `<span>${isEn ? '✨ New update ready' : '✨ కొత్త అప్‌డేట్ సిద్ధంగా ఉంది'}</span><button onclick="location.reload()" class="px-2.5 py-1 rounded-full bg-gold-500 text-navy-900 font-bold">${isEn ? 'Refresh' : 'రిఫ్రెష్'}</button>`;
+      document.body.appendChild(bar);
+    }
+
+    let swHadController = Boolean(navigator.serviceWorker && navigator.serviceWorker.controller);
     function registerDynamicPWA() {
       if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
-        navigator.serviceWorker.register('./sw.js').catch((err) => {
+        navigator.serviceWorker.register('./sw.js').then((reg) => {
+          reg.addEventListener('updatefound', () => {
+            const nextWorker = reg.installing;
+            if (!nextWorker) return;
+            nextWorker.addEventListener('statechange', () => {
+              if (nextWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                showSWUpdateToast();
+              }
+            });
+          });
+        }).catch((err) => {
           console.warn('Service worker registration skipped:', err.message);
         });
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (swHadController) showSWUpdateToast();
+          swHadController = true;
+        });
       }
+
+      updatePWAInstallUI();
 
       // Listen for native Chrome/Android PWA install prompt
       window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
         STATE.deferredPrompt = e;
-        const btn = document.getElementById('install-pwa-btn');
-        btn.classList.remove('hidden');
-        btn.classList.add('flex');
+        updatePWAInstallUI();
       });
+
+      window.addEventListener('appinstalled', () => {
+        STATE.deferredPrompt = null;
+        updatePWAInstallUI();
+        showToast(STATE.lang === 'en' ? 'App installed successfully ✅' : 'యాప్ ఇన్‌స్టాల్ పూర్తయింది ✅');
+      });
+
+      if (window.matchMedia) {
+        const mq = window.matchMedia('(display-mode: standalone)');
+        if (mq.addEventListener) mq.addEventListener('change', updatePWAInstallUI);
+      }
     }
 
     async function handleInstallPWA() {
+      if (isAppInstalledStandalone()) {
+        showToast(STATE.lang === 'en' ? 'App is already installed ✅' : 'యాప్ ఇప్పటికే ఇన్‌స్టాల్ చేయబడింది ✅');
+        return;
+      }
       if (STATE.deferredPrompt) {
         STATE.deferredPrompt.prompt();
         await STATE.deferredPrompt.userChoice;
         STATE.deferredPrompt = null;
+        updatePWAInstallUI();
       } else {
         switchTab('settings');
-        showToast('యాప్ ఇన్‌స్టాల్ సూచనలు క్రింద చూడండి');
+        const guideEl = document.getElementById('pwa-install-guide');
+        if (guideEl) {
+          guideEl.classList.remove('hidden');
+          guideEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        showToast(STATE.lang === 'en' ? 'See Add to Home Screen steps below' : 'యాప్ ఇన్‌స్టాల్ సూచనలు క్రింద చూడండి');
       }
     }
 
     // ==================== NAVIGATION ====================
+    const VALID_TABS = ['home', 'bible', 'prayers', 'search', 'bookmarks', 'settings'];
     let isPopstateNav = false;
     let currentActiveTab = 'home';
     const tabNavStack = [];
     let lastNativeBackAt = 0;
 
     function switchTab(tabName, smoothScroll = true, fromBackNav = false) {
+      if (!VALID_TABS.includes(tabName)) tabName = 'home';
       if (!fromBackNav && !isPopstateNav && currentActiveTab && currentActiveTab !== tabName) {
         tabNavStack.push(currentActiveTab);
         if (tabNavStack.length > 20) tabNavStack.shift();
@@ -1852,7 +2102,7 @@
       currentActiveTab = tabName;
 
       if (tabName !== 'prayers' && typeof stopPrayerAudio === 'function') stopPrayerAudio();
-      ['home', 'bible', 'prayers', 'search', 'bookmarks', 'settings'].forEach((t) => {
+      VALID_TABS.forEach((t) => {
         document.getElementById(`view-${t}`).classList.add('hidden');
         const navBtn = document.getElementById(`nav-${t}`);
         navBtn.classList.remove('text-navy-900', 'dark:text-gold-400', 'font-bold');
@@ -1864,7 +2114,7 @@
       activeBtn.classList.remove('text-slate-500', 'dark:text-slate-400', 'font-medium');
       activeBtn.classList.add('text-navy-900', 'dark:text-gold-400', 'font-bold');
 
-      localStorage.setItem('tb_active_tab', tabName);
+      safeStorageSet('tb_active_tab', tabName);
       if (!isPopstateNav && !fromBackNav && history && history.pushState && location.hash !== `#${tabName}`) {
         history.pushState({ tab: tabName }, '', `#${tabName}`);
       }
@@ -1876,9 +2126,28 @@
       if (smoothScroll) window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    function parseBibleHash(rawHash) {
+      const m = String(rawHash || '').match(/^bible\/(\d+)\/(\d+)(?:\/(\d+))?$/);
+      if (!m) return null;
+      const bookId = parseInt(m[1], 10);
+      const ch = parseInt(m[2], 10);
+      const verse = m[3] ? parseInt(m[3], 10) : null;
+      if (!BOOKS_66.some((b) => b.id === bookId)) return null;
+      return { bookId, ch, verse };
+    }
+
     window.addEventListener('popstate', () => {
-      const hashTab = (location.hash || '').replace('#', '');
-      if (['home', 'bible', 'prayers', 'search', 'bookmarks', 'settings'].includes(hashTab)) {
+      const rawHash = (location.hash || '').replace('#', '');
+      const bibleDeep = parseBibleHash(rawHash);
+      if (bibleDeep) {
+        isPopstateNav = true;
+        switchTab('bible', false, true);
+        loadChapter(bibleDeep.bookId, bibleDeep.ch, bibleDeep.verse);
+        isPopstateNav = false;
+        return;
+      }
+      const hashTab = rawHash || 'home';
+      if (VALID_TABS.includes(hashTab)) {
         isPopstateNav = true;
         switchTab(hashTab, false, true);
         isPopstateNav = false;
@@ -1949,11 +2218,13 @@
           const req = tx.objectStore('books').getAllKeys();
           req.onsuccess = () => {
             const keys = req.result || [];
-            const matched = keys.filter((k) => {
+            const ids = new Set();
+            keys.forEach((k) => {
               const s = String(k);
-              return s.startsWith(`${lang}:`) || (lang === 'te' && !s.includes(':'));
+              if (s.startsWith(`${lang}:`)) ids.add(s.slice(lang.length + 1));
+              else if (lang === 'te' && !s.includes(':')) ids.add(s);
             });
-            resolve(matched.length);
+            resolve(ids.size);
           };
           req.onerror = () => resolve(Object.keys(BOOK_CACHE[lang] || {}).length);
         });
@@ -2037,13 +2308,41 @@
         : `${66 - failed} పుస్తకములు సేవ్ అయ్యాయి (${failed} విఫలమయ్యాయి)`);
     }
 
+    function fixTeluguUnicodeOrder(text) {
+      return String(text || '')
+        // Fix misordered Telugu vowel sign + halant + consonant (325 hits in Bible-telugu, e.g. తొమి్మది -> తొమ్మిది)
+        .replace(/([\u0C3E-\u0C4C])(\u0C4D[\u0C15-\u0C39])/g, '$2$1')
+        // Fix stray OCR space inside common Telugu words (అప్పు డతడు -> అప్పుడతడు, etc.)
+        .replace(/(అప్పు|ఇప్పు|ఎప్పు)\s+(డతడు|డాయన|డది|డవన్నియు|డును)/g, '$1$2')
+        // Fix orphan Telugu vowel signs / halant after a stray space (e.g. "న ా" -> "నా", "స ్" -> "స్")
+        .replace(/([\u0C05-\u0C39])\s+([\u0C3E-\u0C4D])/g, '$1$2')
+        // Canonical NFC composition so aksharas and vowel marks stay intact
+        .normalize('NFC');
+    }
+
+    function normalizeBookTelugu(data) {
+      if (!data || !Array.isArray(data.chapters)) return data;
+      for (const ch of data.chapters) {
+        if (!Array.isArray(ch.verses)) continue;
+        for (const v of ch.verses) {
+          if (typeof v.text === 'string') {
+            v.text = fixTeluguUnicodeOrder(v.text);
+          }
+        }
+      }
+      return data;
+    }
+
     async function fetchBookData(bookId, lang = STATE.lang) {
-      if (BOOK_CACHE[lang] && BOOK_CACHE[lang][bookId]) return BOOK_CACHE[lang][bookId];
+      if (BOOK_CACHE[lang] && BOOK_CACHE[lang][bookId]) {
+        return lang === 'te' ? normalizeBookTelugu(BOOK_CACHE[lang][bookId]) : BOOK_CACHE[lang][bookId];
+      }
 
       const idbCached = await BookDB.get(bookId, lang);
       if (idbCached) {
-        BOOK_CACHE[lang][bookId] = idbCached;
-        return idbCached;
+        const cleaned = lang === 'te' ? normalizeBookTelugu(idbCached) : idbCached;
+        BOOK_CACHE[lang][bookId] = cleaned;
+        return cleaned;
       }
 
       if (lang === 'te') {
@@ -2052,21 +2351,24 @@
         if (cached) {
           const parsed = safeJsonParse(cached, null);
           if (parsed) {
-            BOOK_CACHE.te[bookId] = parsed;
-            BookDB.set(bookId, parsed, 'te');
-            return parsed;
+            const cleaned = normalizeBookTelugu(parsed);
+            BOOK_CACHE.te[bookId] = cleaned;
+            BookDB.set(bookId, cleaned, 'te');
+            return cleaned;
           }
         }
       }
 
       const bookMeta = BOOKS_66.find((b) => b.id === bookId);
+      const teFileName = bookMeta.en === 'Song of Solomon' ? 'Song of Songs' : bookMeta.en;
       const url = lang === 'en'
         ? `https://raw.githubusercontent.com/aruljohn/Bible-kjv/master/${encodeURIComponent(bookMeta.en.replace(/\s+/g, ''))}.json`
-        : `https://raw.githubusercontent.com/aruljohn/Bible-telugu/master/${encodeURIComponent(bookMeta.en)}.json`;
+        : `https://raw.githubusercontent.com/aruljohn/Bible-telugu/master/${encodeURIComponent(teFileName)}.json`;
 
       const response = await fetch(url);
       if (!response.ok) throw new Error(`Network error fetching ${lang} scripture`);
-      const data = await response.json();
+      const rawData = await response.json();
+      const data = lang === 'te' ? normalizeBookTelugu(rawData) : rawData;
 
       BOOK_CACHE[lang][bookId] = data;
       await BookDB.set(bookId, data, lang);
@@ -2082,8 +2384,12 @@
       STATE.chapter = validCh;
       clearVerseSelection();
 
-      localStorage.setItem('tb_last_book', bookMeta.id);
-      localStorage.setItem('tb_last_ch', validCh);
+      safeStorageSet('tb_last_book', bookMeta.id);
+      safeStorageSet('tb_last_ch', validCh);
+      if (currentActiveTab === 'bible' && history && history.replaceState) {
+        const newHash = `#bible/${bookMeta.id}/${validCh}${targetVerse ? '/' + targetVerse : ''}`;
+        if (location.hash !== newHash) history.replaceState({ tab: 'bible' }, '', newHash);
+      }
       updateContinueReadingCard();
       recordHistory(bookMeta, validCh);
       updateChapterVisualBanner(bookMeta, validCh);
@@ -2117,6 +2423,10 @@
 
         renderVersesList(targetVerse);
         updateOfflineBooksStatus();
+        // Silently prefetch next book in background when at the end of a book while online
+        if (navigator.onLine && validCh >= bookMeta.ch && bookMeta.id < 66) {
+          fetchBookData(bookMeta.id + 1, STATE.lang).catch(() => {});
+        }
       } catch (err) {
         document.getElementById('verses-list').innerHTML = `
           <div class="p-4 rounded-xl bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300 text-sm">
@@ -2348,7 +2658,7 @@
 
       const [te, en] = await Promise.all([pickAudioFileset('tel'), pickAudioFileset('eng')]);
       const result = { key: apiKey, te, en };
-      if (te || en) localStorage.setItem('tb_biblebrain_filesets', JSON.stringify(result));
+      if (te || en) safeStorageSet('tb_biblebrain_filesets', JSON.stringify(result));
       return result;
     }
 
@@ -2362,7 +2672,7 @@
         if (statusEl) statusEl.textContent = 'Key cleared — using built-in TTS audio.';
         return;
       }
-      localStorage.setItem('tb_biblebrain_key', key);
+      safeStorageSet('tb_biblebrain_key', key);
       localStorage.removeItem('tb_biblebrain_filesets');
       if (statusEl) statusEl.textContent = 'Testing Bible Brain API key...';
       const filesets = await discoverBibleBrainFilesets(key);
@@ -2452,7 +2762,10 @@
       }
     }
 
-    function stopChapterAudio() {
+    function stopChapterAudio(fromOther = false) {
+      if (!fromOther && typeof stopPrayerAudio === 'function' && isPrayerAudioPlaying) {
+        stopPrayerAudio(true);
+      }
       isAudioPlaying = false;
       isAudioPaused = false;
       isMp3AudioMode = false;
@@ -2551,7 +2864,7 @@
 
     function toggleAudioAutoNext() {
       STATE.audioAutoNext = !STATE.audioAutoNext;
-      localStorage.setItem('tb_audio_autonext', String(STATE.audioAutoNext));
+      safeStorageSet('tb_audio_autonext', String(STATE.audioAutoNext));
       updateAudioAutoNextUI();
     }
 
@@ -2670,7 +2983,7 @@
     function setAudioSpeed(val) {
       const rate = Math.max(0.25, Math.min(2, parseFloat(val) || 1));
       STATE.audioSpeed = rate;
-      localStorage.setItem('tb_audio_speed', String(rate));
+      safeStorageSet('tb_audio_speed', String(rate));
       if (isMp3AudioMode) {
         const audioEl = document.getElementById('bible-mp3-audio');
         if (audioEl) audioEl.playbackRate = rate;
@@ -3058,7 +3371,7 @@
         if (hexColor) STATE.highlights[key] = hexColor;
         else delete STATE.highlights[key];
       });
-      localStorage.setItem('tb_highlights', JSON.stringify(STATE.highlights));
+      safeStorageSet('tb_highlights', JSON.stringify(STATE.highlights));
       if (window.CloudSync) window.CloudSync.saveUserPrefs({ highlights: STATE.highlights });
       clearVerseSelection();
       showToast(hexColor ? 'వాక్యము హైలైట్ చేయబడింది' : 'హైలైట్ తొలగించబడింది');
@@ -3100,7 +3413,7 @@
         category: document.getElementById('bm-category').value,
         note: document.getElementById('bm-note').value.trim()
       });
-      localStorage.setItem('tb_bookmarks', JSON.stringify(STATE.bookmarks));
+      safeStorageSet('tb_bookmarks', JSON.stringify(STATE.bookmarks));
       if (window.CloudSync) window.CloudSync.saveBookmarkDoc(STATE.bookmarks[0]);
       renderBookmarksList(STATE.activeBookmarkFilter);
       closeModal('modal-bookmark');
@@ -3114,7 +3427,7 @@
       STATE.bookmarks.forEach((b) => mergedMap.set(String(b.id), b));
       cloudBookmarks.forEach((b) => mergedMap.set(String(b.id), b));
       STATE.bookmarks = Array.from(mergedMap.values()).sort((a, b) => (b.id || 0) - (a.id || 0));
-      localStorage.setItem('tb_bookmarks', JSON.stringify(STATE.bookmarks));
+      safeStorageSet('tb_bookmarks', JSON.stringify(STATE.bookmarks));
       renderBookmarksList(STATE.activeBookmarkFilter);
     };
 
@@ -3123,7 +3436,7 @@
       if (!cloudPrefs || typeof cloudPrefs !== 'object') return;
       if (cloudPrefs.highlights && typeof cloudPrefs.highlights === 'object') {
         STATE.highlights = { ...STATE.highlights, ...cloudPrefs.highlights };
-        localStorage.setItem('tb_highlights', JSON.stringify(STATE.highlights));
+        safeStorageSet('tb_highlights', JSON.stringify(STATE.highlights));
         if (STATE.currentVerses.length > 0) renderVersesList();
       }
       if (cloudPrefs.readChapters && typeof cloudPrefs.readChapters === 'object') {
@@ -3132,7 +3445,7 @@
           const cloudArr = Array.isArray(cloudPrefs.readChapters[bKey]) ? cloudPrefs.readChapters[bKey] : [];
           STATE.readChapters[bKey] = Array.from(new Set([...localArr, ...cloudArr])).sort((a, b) => a - b);
         });
-        localStorage.setItem('tb_read_chapters', JSON.stringify(STATE.readChapters));
+        safeStorageSet('tb_read_chapters', JSON.stringify(STATE.readChapters));
       }
       if (Array.isArray(cloudPrefs.plans)) {
         STATE.plans = STATE.plans.map((localPlan) => {
@@ -3142,7 +3455,7 @@
           }
           return localPlan;
         });
-        localStorage.setItem('tb_plans', JSON.stringify(STATE.plans));
+        safeStorageSet('tb_plans', JSON.stringify(STATE.plans));
         renderReadingPlans();
       }
     };
@@ -3157,7 +3470,7 @@
         else map.set(key, data);
       });
       STATE.bookmarks = Array.from(map.values()).sort((a, b) => (b.id || 0) - (a.id || 0));
-      localStorage.setItem('tb_bookmarks', JSON.stringify(STATE.bookmarks));
+      safeStorageSet('tb_bookmarks', JSON.stringify(STATE.bookmarks));
       renderBookmarksList(STATE.activeBookmarkFilter);
     };
 
@@ -3433,8 +3746,8 @@
       if (resultLang && resultLang !== STATE.lang) {
         STATE.lang = resultLang;
         STATE.englishLabels = resultLang === 'en';
-        localStorage.setItem('tb_lang', STATE.lang);
-        localStorage.setItem('tb_english', STATE.englishLabels);
+        safeStorageSet('tb_lang', STATE.lang);
+        safeStorageSet('tb_english', STATE.englishLabels);
         applyEnglishLabelVisibility();
         initDailyVerse();
         updateContinueReadingCard();
@@ -3672,7 +3985,7 @@
       if (clean.length < 2) return;
       const list = getSearchHistory().filter((x) => x.toLowerCase() !== clean.toLowerCase());
       list.unshift(clean);
-      localStorage.setItem('tb_search_history', JSON.stringify(list.slice(0, 6)));
+      safeStorageSet('tb_search_history', JSON.stringify(list.slice(0, 6)));
       renderSearchHistory();
     }
 
@@ -3705,7 +4018,7 @@
 
     async function performSearch() {
       const token = ++searchRequestToken;
-      const q = document.getElementById('search-input').value.replace(/[.,!?]+$/g, '').trim();
+      const q = fixTeluguUnicodeOrder(document.getElementById('search-input').value.replace(/[.,!?]+$/g, '').trim());
       const btn = document.getElementById('btn-voice-search');
       const statusEl = document.getElementById('search-status');
       const listEl = document.getElementById('search-results-list');
@@ -3944,7 +4257,7 @@
 
     function deleteBookmark(id) {
       STATE.bookmarks = STATE.bookmarks.filter((b) => b.id !== id);
-      localStorage.setItem('tb_bookmarks', JSON.stringify(STATE.bookmarks));
+      safeStorageSet('tb_bookmarks', JSON.stringify(STATE.bookmarks));
       if (window.CloudSync) window.CloudSync.deleteBookmarkDoc(id);
       renderBookmarksList(STATE.activeBookmarkFilter);
       showToast('బుక్‌మార్క్ తొలగించబడింది');
@@ -4022,7 +4335,7 @@
       const yesterday = `${yesterdayD.getFullYear()}-${String(yesterdayD.getMonth() + 1).padStart(2, '0')}-${String(yesterdayD.getDate()).padStart(2, '0')}`;
       const nextCount = streak.lastDate === yesterday ? (streak.count || 0) + 1 : 1;
       const updated = { count: nextCount, lastDate: today };
-      localStorage.setItem('tb_reading_streak', JSON.stringify(updated));
+      safeStorageSet('tb_reading_streak', JSON.stringify(updated));
       return updated;
     }
 
@@ -4041,7 +4354,7 @@
       const isEn = STATE.lang === 'en';
       const streakCount = getReadingStreak();
       const streakHtml = `
-        <div class="p-3.5 rounded-2xl bg-gradient-to-r from-navy-900 to-navy-800 text-white border border-gold-500/40 flex items-center justify-between">
+        <div style="background: linear-gradient(135deg, #0F2544 0%, #1B3B6B 100%);" class="p-3.5 rounded-2xl bg-navy-900 bg-gradient-to-r from-navy-900 to-navy-800 text-white border border-gold-500/40 flex items-center justify-between">
           <div class="flex items-center gap-2.5">
             <span class="text-2xl">🔥</span>
             <div>
@@ -4090,7 +4403,7 @@
     function advancePlan(index) {
       if (STATE.plans[index].done < STATE.plans[index].total) {
         STATE.plans[index].done += 1;
-        localStorage.setItem('tb_plans', JSON.stringify(STATE.plans));
+        safeStorageSet('tb_plans', JSON.stringify(STATE.plans));
         if (window.CloudSync) window.CloudSync.saveUserPrefs({ plans: STATE.plans });
         recordReadingStreak();
         renderReadingPlans();
@@ -4104,7 +4417,7 @@
       STATE.history = STATE.history.filter((h) => h.key !== key);
       STATE.history.unshift({ key, bookId: bookMeta.id, te: bookMeta.te, ch });
       STATE.history = STATE.history.slice(0, 8);
-      localStorage.setItem('tb_history', JSON.stringify(STATE.history));
+      safeStorageSet('tb_history', JSON.stringify(STATE.history));
 
       const bKey = String(bookMeta.id);
       const list = Array.isArray(STATE.readChapters[bKey]) ? STATE.readChapters[bKey] : [];
@@ -4112,7 +4425,7 @@
         list.push(ch);
         list.sort((a, b) => a - b);
         STATE.readChapters[bKey] = list;
-        localStorage.setItem('tb_read_chapters', JSON.stringify(STATE.readChapters));
+        safeStorageSet('tb_read_chapters', JSON.stringify(STATE.readChapters));
         if (window.CloudSync) window.CloudSync.saveUserPrefs({ readChapters: STATE.readChapters });
       }
       renderRecentHistory();
@@ -4126,7 +4439,7 @@
           if (!list.includes(h.ch)) list.push(h.ch);
           STATE.readChapters[bKey] = list.sort((a, b) => a - b);
         });
-        localStorage.setItem('tb_read_chapters', JSON.stringify(STATE.readChapters));
+        safeStorageSet('tb_read_chapters', JSON.stringify(STATE.readChapters));
       }
     }
 
@@ -4139,8 +4452,8 @@
     function clearBookReadingProgress(bookId) {
       delete STATE.readChapters[String(bookId)];
       STATE.history = STATE.history.filter((h) => h.bookId !== bookId);
-      localStorage.setItem('tb_read_chapters', JSON.stringify(STATE.readChapters));
-      localStorage.setItem('tb_history', JSON.stringify(STATE.history));
+      safeStorageSet('tb_read_chapters', JSON.stringify(STATE.readChapters));
+      safeStorageSet('tb_history', JSON.stringify(STATE.history));
       if (window.CloudSync) window.CloudSync.saveUserPrefs({ readChapters: STATE.readChapters });
       renderRecentHistory();
       renderReadingProgressModal();
@@ -4150,8 +4463,8 @@
     function clearAllReadingProgress() {
       STATE.readChapters = {};
       STATE.history = [];
-      localStorage.setItem('tb_read_chapters', '{}');
-      localStorage.setItem('tb_history', '[]');
+      safeStorageSet('tb_read_chapters', '{}');
+      safeStorageSet('tb_history', '[]');
       if (window.CloudSync) window.CloudSync.saveUserPrefs({ readChapters: {} });
       renderRecentHistory();
       renderReadingProgressModal();
@@ -4621,7 +4934,7 @@
 
     function setFontSize(val, notify = true) {
       STATE.fontSize = Math.max(14, Math.min(36, parseInt(val, 10)));
-      localStorage.setItem('tb_font_size', STATE.fontSize);
+      safeStorageSet('tb_font_size', STATE.fontSize);
       document.getElementById('font-size-slider').value = STATE.fontSize;
       document.getElementById('font-size-display').textContent = `${STATE.fontSize}px`;
       document.getElementById('font-preview-text').style.fontSize = `${STATE.fontSize}px`;
@@ -4666,7 +4979,7 @@
       versesEl.addEventListener('touchend', (e) => {
         if (pinching && e.touches.length < 2) {
           pinching = false;
-          localStorage.setItem('tb_font_size', STATE.fontSize);
+          safeStorageSet('tb_font_size', STATE.fontSize);
           showToast(`${STATE.lang === 'en' ? 'Font Size' : 'అక్షర పరిమాణం'}: ${STATE.fontSize}px`);
         }
       }, { passive: true });
@@ -4674,7 +4987,7 @@
 
     function toggleDarkMode(forceVal = null) {
       STATE.darkMode = forceVal !== null ? forceVal : !STATE.darkMode;
-      localStorage.setItem('tb_dark', STATE.darkMode);
+      safeStorageSet('tb_dark', STATE.darkMode);
       document.documentElement.classList.toggle('dark', STATE.darkMode);
       document.getElementById('theme-btn').textContent = STATE.darkMode ? '☀️' : '🌙';
     }
@@ -4682,8 +4995,8 @@
     function toggleEnglishLabels(enabled) {
       STATE.lang = enabled ? 'en' : 'te';
       STATE.englishLabels = enabled;
-      localStorage.setItem('tb_lang', STATE.lang);
-      localStorage.setItem('tb_english', enabled);
+      safeStorageSet('tb_lang', STATE.lang);
+      safeStorageSet('tb_english', enabled);
       applyEnglishLabelVisibility();
       // Instant render from built-in pool, then upgrade to full 365-day pool
       initDailyVerse();
@@ -4712,9 +5025,6 @@
       updateOfflineBooksStatus();
       if (window.CloudSync) {
         window.CloudSync.updateAuthUI(window.CloudSync.user);
-        if (window.CloudSync.user && window.CloudSync.user.isAnonymous) {
-          window.CloudSync.updateBadge(enabled ? '☁️ Cloud Sync Ready' : '☁️ Cloud Sync సిద్ధం', true);
-        }
       }
       if (STATE.currentVerses.length > 0) loadChapter(STATE.bookId, STATE.chapter);
       showToast(enabled ? 'Switched to English Bible (KJV)' : 'తెలుగు బైబిల్ (Telugu Bible)');
@@ -4722,7 +5032,7 @@
 
     function toggleRedLetter(enabled) {
       STATE.redLetterMode = enabled;
-      localStorage.setItem('tb_red_letter', enabled);
+      safeStorageSet('tb_red_letter', enabled);
       if (STATE.currentVerses.length > 0) renderVersesList();
       showToast(enabled ? 'యేసు క్రీస్తు మాటలు (Red Letter) ఆన్ చేయబడింది' : 'Red Letter మోడ్ ఆఫ్ చేయబడింది');
     }
@@ -4760,7 +5070,7 @@
         return;
       }
       cfg.enabled = !cfg.enabled;
-      localStorage.setItem('tb_daily_reminder', JSON.stringify(cfg));
+      safeStorageSet('tb_daily_reminder', JSON.stringify(cfg));
       renderDailyReminderUI();
       showToast(cfg.enabled
         ? (STATE.lang === 'en' ? `Daily reminder set for ${cfg.time}` : `ప్రతిరోజూ ${cfg.time} కు రిమైండర్ సెట్ చేయబడింది 🔔`)
@@ -4770,7 +5080,7 @@
     function setDailyReminderTime(val) {
       const cfg = getDailyReminderConfig();
       cfg.time = val || '07:00';
-      localStorage.setItem('tb_daily_reminder', JSON.stringify(cfg));
+      safeStorageSet('tb_daily_reminder', JSON.stringify(cfg));
       renderDailyReminderUI();
       if (cfg.enabled) {
         showToast(STATE.lang === 'en' ? `Reminder time updated to ${cfg.time}` : `రిమైండర్ సమయం ${cfg.time} కు మార్చబడింది`);
@@ -4789,7 +5099,7 @@
         const nowMins = now.getHours() * 60 + now.getMinutes();
         if (nowMins >= targetMins) {
           cfg.lastNotified = today;
-          localStorage.setItem('tb_daily_reminder', JSON.stringify(cfg));
+          safeStorageSet('tb_daily_reminder', JSON.stringify(cfg));
           const d = STATE.dailyVerseObj || {};
           const title = STATE.lang === 'en' ? '✨ Verse of the Day' : '✨ నేటి వాక్యము';
           const body = STATE.lang === 'en' ? `${d.en || ''} — ${d.refEn || ''}` : `${d.text || ''} — ${d.ref || ''}`;
@@ -4803,17 +5113,29 @@
     }
 
     async function forceRefreshAppCache() {
+      const isEn = STATE.lang === 'en';
+      if (!navigator.onLine) {
+        showToast(isEn ? 'You are offline — keeping cached app safe.' : 'మీరు ఆఫ్‌లైన్‌లో ఉన్నారు — క్యాష్ సురక్షితంగా ఉంచబడింది.');
+        return;
+      }
       try {
-        if ('caches' in window) {
-          const keys = await caches.keys();
-          await Promise.all(keys.map((k) => caches.delete(k)));
+        const probe = await fetch('./sw.js', { cache: 'no-store' });
+        if (!probe || !probe.ok) {
+          showToast(isEn ? 'Could not reach server — keeping current version.' : 'సర్వర్ అందుబాటులో లేదు — ప్రస్తుత వెర్షన్ ఉంచబడింది.');
+          return;
         }
         if ('serviceWorker' in navigator) {
           const regs = await navigator.serviceWorker.getRegistrations();
           await Promise.all(regs.map((r) => r.update()));
         }
-      } catch (e) {}
-      location.reload();
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map((k) => caches.delete(k)));
+        }
+        location.reload();
+      } catch (e) {
+        showToast(isEn ? 'Network error — keeping cached app safe.' : 'నెట్‌వర్క్ లోపం — క్యాష్ సురక్షితంగా ఉంచబడింది.');
+      }
     }
 
     // ==================== DAILY PRAYER TOPICS MODULE (5 CATEGORIES • 25 PRAYERS) ====================
@@ -5585,7 +5907,7 @@
       if (idx >= 0) favs.splice(idx, 1);
       else favs.push(prayerId);
       STATE.prayerFavorites = favs;
-      localStorage.setItem('tb_prayer_favs', JSON.stringify(favs));
+      safeStorageSet('tb_prayer_favs', JSON.stringify(favs));
       updatePrayerFavBadge();
       if (STATE.activePrayerId === prayerId) {
         const isEn = STATE.prayerLang === 'en';
@@ -5688,7 +6010,10 @@
       playOrResumePrayerAudio();
     }
 
-    function stopPrayerAudio() {
+    function stopPrayerAudio(fromOther = false) {
+      if (!fromOther && typeof stopChapterAudio === 'function' && isAudioPlaying) {
+        stopChapterAudio(true);
+      }
       isPrayerAudioPlaying = false;
       isPrayerAudioPaused = false;
       prayerAudioToken += 1;
@@ -5828,6 +6153,323 @@
       }
     }
 
+    // ==================== CLIENT-SIDE TELUGU OCR WORKFLOW ====================
+    let ocrSourceImage = null;
+    let ocrRotation = 0;
+    let tesseractLoadPromise = null;
+
+    function openTeluguOCRModal() {
+      const notice = document.getElementById('ocr-offline-notice');
+      if (notice) notice.classList.toggle('hidden', navigator.onLine);
+      openModal('modal-telugu-ocr');
+    }
+
+    function clearOCRModal() {
+      ocrSourceImage = null;
+      ocrRotation = 0;
+      const inp = document.getElementById('ocr-file-input');
+      if (inp) inp.value = '';
+      document.getElementById('ocr-controls-wrap')?.classList.add('hidden');
+      document.getElementById('ocr-progress-wrap')?.classList.add('hidden');
+      document.getElementById('ocr-result-wrap')?.classList.add('hidden');
+      const resText = document.getElementById('ocr-result-text');
+      if (resText) resText.value = '';
+    }
+
+    function rotateOCRImage() {
+      if (!ocrSourceImage) return;
+      ocrRotation = (ocrRotation + 90) % 360;
+      reprocessOCRPreview();
+    }
+
+    function handleOCRImageSelected(event) {
+      const file = event && event.target && event.target.files ? event.target.files[0] : null;
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          ocrSourceImage = img;
+          ocrRotation = 0;
+          document.getElementById('ocr-controls-wrap').classList.remove('hidden');
+          document.getElementById('ocr-result-wrap').classList.add('hidden');
+          reprocessOCRPreview();
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function preprocessImageForTeluguOCR(img, binarize = true) {
+      const canvas = document.getElementById('ocr-preview-canvas');
+      if (!canvas || !img) return canvas;
+      const maxDim = 1600;
+      const swapped = ocrRotation === 90 || ocrRotation === 270;
+      const srcW = swapped ? img.height : img.width;
+      const srcH = swapped ? img.width : img.height;
+      const scale = Math.min(1, maxDim / Math.max(srcW, srcH));
+      const w = Math.max(1, Math.round(srcW * scale));
+      const h = Math.max(1, Math.round(srcH * scale));
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      ctx.save();
+      ctx.translate(w / 2, h / 2);
+      ctx.rotate((ocrRotation * Math.PI) / 180);
+      const drawW = swapped ? h : w;
+      const drawH = swapped ? w : h;
+      ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
+      ctx.restore();
+
+      if (!binarize) return canvas;
+
+      const imgData = ctx.getImageData(0, 0, w, h);
+      const d = imgData.data;
+      const hist = new Uint32Array(256);
+      const gray = new Uint8Array(w * h);
+
+      // Grayscale conversion (luminance weights preserve thin Telugu ottulu)
+      for (let i = 0, p = 0; i < d.length; i += 4, p++) {
+        const g = Math.round(0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]);
+        gray[p] = g;
+        hist[g]++;
+      }
+
+      // Compute Otsu threshold for clean paper-vs-ink separation
+      let sum = 0;
+      for (let t = 0; t < 256; t++) sum += t * hist[t];
+      let sumB = 0;
+      let wB = 0;
+      let maxVar = 0;
+      let threshold = 160;
+      const total = w * h;
+      for (let t = 0; t < 256; t++) {
+        wB += hist[t];
+        if (wB === 0) continue;
+        const wF = total - wB;
+        if (wF === 0) break;
+        sumB += t * hist[t];
+        const mB = sumB / wB;
+        const mF = (sum - sumB) / wF;
+        const varBetween = wB * wF * (mB - mF) * (mB - mF);
+        if (varBetween > maxVar) {
+          maxVar = varBetween;
+          threshold = t;
+        }
+      }
+
+      for (let i = 0, p = 0; i < d.length; i += 4, p++) {
+        const v = gray[p] >= threshold ? 255 : 0;
+        d[i] = v;
+        d[i + 1] = v;
+        d[i + 2] = v;
+        d[i + 3] = 255;
+      }
+      ctx.putImageData(imgData, 0, 0);
+      return canvas;
+    }
+
+    function reprocessOCRPreview() {
+      if (!ocrSourceImage) return;
+      const binarize = Boolean(document.getElementById('ocr-binarize-toggle')?.checked);
+      preprocessImageForTeluguOCR(ocrSourceImage, binarize);
+    }
+
+    function loadTesseractScript() {
+      if (window.Tesseract) return Promise.resolve(window.Tesseract);
+      if (tesseractLoadPromise) return tesseractLoadPromise;
+      tesseractLoadPromise = new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+        s.onload = () => resolve(window.Tesseract);
+        s.onerror = () => {
+          tesseractLoadPromise = null;
+          reject(new Error('Failed to load OCR library'));
+        };
+        document.head.appendChild(s);
+      });
+      return tesseractLoadPromise;
+    }
+
+    async function runTeluguOCR() {
+      const isEn = STATE.lang === 'en';
+      const canvas = document.getElementById('ocr-preview-canvas');
+      if (!ocrSourceImage || !canvas) {
+        showToast(isEn ? 'Please select an image first' : 'దయచేసి ముందుగా ఫోటోను ఎంచుకోండి');
+        return;
+      }
+      if (!navigator.onLine) {
+        document.getElementById('ocr-offline-notice')?.classList.remove('hidden');
+        showToast(isEn ? 'OCR requires internet to load language data' : 'OCR మోడల్ కోసం ఇంటర్నెట్ అవసరం');
+        return;
+      }
+
+      const btn = document.getElementById('btn-run-ocr');
+      const progWrap = document.getElementById('ocr-progress-wrap');
+      const statusEl = document.getElementById('ocr-status-text');
+      const pctEl = document.getElementById('ocr-progress-pct');
+      const barEl = document.getElementById('ocr-progress-bar');
+      const resWrap = document.getElementById('ocr-result-wrap');
+      const langCode = document.getElementById('ocr-lang-select')?.value || 'tel';
+
+      btn.disabled = true;
+      progWrap.classList.remove('hidden');
+      resWrap.classList.add('hidden');
+      statusEl.textContent = isEn ? 'Loading OCR engine...' : 'OCR ఇంజిన్ లోడ్ అవుతోంది...';
+      pctEl.textContent = '5%';
+      barEl.style.width = '5%';
+
+      try {
+        const Tesseract = await loadTesseractScript();
+        const result = await Tesseract.recognize(canvas, langCode, {
+          logger: (m) => {
+            if (typeof m.progress === 'number') {
+              const pct = Math.round(m.progress * 100);
+              pctEl.textContent = `${pct}%`;
+              barEl.style.width = `${pct}%`;
+            }
+            if (m.status) statusEl.textContent = m.status;
+          }
+        });
+
+        const rawText = (result && result.data && result.data.text ? result.data.text : '').trim();
+        const cleaned = fixTeluguUnicodeOrder(rawText).replace(/\n{3,}/g, '\n\n').trim();
+        const conf = Math.round((result && result.data && result.data.confidence) || 0);
+
+        document.getElementById('ocr-result-text').value = cleaned;
+        const badge = document.getElementById('ocr-confidence-badge');
+        if (!cleaned) {
+          badge.textContent = isEn ? 'No text found' : 'వచనం కనిపించలేదు';
+          badge.className = 'px-2 py-0.5 rounded-full bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300 font-bold';
+          showToast(isEn ? 'No readable text found. Try brighter lighting or toggle B&W filter.' : 'వచనం స్పష్టంగా లేదు. మంచి వెలుతురులో ప్రయత్నించండి.');
+        } else if (conf < 60) {
+          badge.textContent = `${conf}% (${isEn ? 'Low — review' : 'తక్కువ — సరిచూడండి'})`;
+          badge.className = 'px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 font-bold';
+        } else {
+          badge.textContent = `${conf}% ${isEn ? 'Confidence' : 'ఖచ్చితత్వం'}`;
+          badge.className = 'px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300 font-bold';
+        }
+        resWrap.classList.remove('hidden');
+      } catch (err) {
+        console.error('OCR error:', err);
+        showToast(isEn ? 'OCR failed — check connection and try again.' : 'OCR విఫలమైంది — ఇంటర్నెట్ తనిఖీ చేసి మళ్ళీ ప్రయత్నించండి.');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function sendOCRTextToSearch() {
+      const txt = (document.getElementById('ocr-result-text')?.value || '').replace(/\s+/g, ' ').trim();
+      if (!txt) return;
+      closeModal('modal-telugu-ocr');
+      switchTab('search');
+      const inp = document.getElementById('search-input');
+      if (inp) {
+        inp.value = txt.slice(0, 120);
+        performSearch();
+      }
+    }
+
+    function copyOCRText() {
+      const txt = document.getElementById('ocr-result-text')?.value || '';
+      if (!txt) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => showToast(STATE.lang === 'en' ? 'Copied OCR text 📋' : 'వచనం కాపీ చేయబడింది 📋'));
+      }
+    }
+
+    function exportUserBackup() {
+      const payload = {
+        app: 'telugu-holy-bible',
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        bookmarks: STATE.bookmarks || [],
+        highlights: STATE.highlights || {},
+        history: STATE.history || [],
+        readChapters: STATE.readChapters || {},
+        plans: STATE.plans || [],
+        prayerFavorites: STATE.prayerFavorites || [],
+        storyProgress: getStoryProgress(),
+        prefs: {
+          fontSize: STATE.fontSize,
+          darkMode: STATE.darkMode,
+          lang: STATE.lang,
+          bookId: STATE.bookId,
+          chapter: STATE.chapter
+        }
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `holy-bible-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(STATE.lang === 'en' ? 'Backup file downloaded ✅' : 'బ్యాకప్ ఫైల్ డౌన్‌లోడ్ అయింది ✅');
+    }
+
+    function importUserBackup(event) {
+      const file = event && event.target && event.target.files ? event.target.files[0] : null;
+      if (!file) return;
+      const isEn = STATE.lang === 'en';
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const data = safeJsonParse(e.target.result, null);
+        if (!data || typeof data !== 'object' || (data.app && data.app !== 'telugu-holy-bible')) {
+          showToast(isEn ? 'Invalid backup file' : 'సరైన బ్యాకప్ ఫైల్ కాదు');
+          return;
+        }
+        if (Array.isArray(data.bookmarks)) {
+          STATE.bookmarks = data.bookmarks;
+          safeStorageSet('tb_bookmarks', JSON.stringify(STATE.bookmarks));
+        }
+        if (data.highlights && typeof data.highlights === 'object') {
+          STATE.highlights = data.highlights;
+          safeStorageSet('tb_highlights', JSON.stringify(STATE.highlights));
+        }
+        if (Array.isArray(data.history)) {
+          STATE.history = data.history;
+          safeStorageSet('tb_history', JSON.stringify(STATE.history));
+        }
+        if (data.readChapters && typeof data.readChapters === 'object') {
+          STATE.readChapters = data.readChapters;
+          safeStorageSet('tb_read_chapters', JSON.stringify(STATE.readChapters));
+        }
+        if (Array.isArray(data.plans)) {
+          STATE.plans = data.plans;
+          safeStorageSet('tb_plans', JSON.stringify(STATE.plans));
+        }
+        if (Array.isArray(data.prayerFavorites)) {
+          STATE.prayerFavorites = data.prayerFavorites;
+          safeStorageSet('tb_prayer_favs', JSON.stringify(STATE.prayerFavorites));
+        }
+        if (data.storyProgress && typeof data.storyProgress === 'object') {
+          safeStorageSet('tb_story_progress', JSON.stringify(data.storyProgress));
+        }
+        if (data.prefs && typeof data.prefs === 'object') {
+          if (typeof data.prefs.fontSize === 'number') setFontSize(data.prefs.fontSize, false);
+          if (typeof data.prefs.bookId === 'number') {
+            STATE.bookId = data.prefs.bookId;
+            safeStorageSet('tb_last_book', STATE.bookId);
+          }
+          if (typeof data.prefs.chapter === 'number') {
+            STATE.chapter = data.prefs.chapter;
+            safeStorageSet('tb_last_ch', STATE.chapter);
+          }
+        }
+        renderBookmarksList();
+        renderReadingPlans();
+        renderRecentHistory();
+        updateContinueReadingCard();
+        updatePrayerFavBadge();
+        showToast(isEn ? 'Backup restored successfully ✅' : 'బ్యాకప్ విజయవంతంగా రీస్టోర్ చేయబడింది ✅');
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
     function applyEnglishLabelVisibility() {
       const isEn = STATE.lang === 'en';
       const sub = document.getElementById('header-subtitle');
@@ -5859,209 +6501,952 @@
       el.classList.remove('flex');
     }
 
-    const VISUAL_STUDY_CARDS = [
-      { bookId: 1, ch: 1, img: './images/creation.jpg', refTe: 'ఆదికాండము 1', refEn: 'Genesis 1', titleTe: 'సృష్టి ఆరంభము', titleEn: 'Creation of the World', descTe: 'దేవుడు భూమ్యాకాశములను వెలుగును సృజించిన విధము', descEn: 'God spoke light and life into the universe.' },
-      { bookId: 1, ch: 8, img: './images/noah.jpg', refTe: 'ఆదికాండము 8', refEn: 'Genesis 8', titleTe: 'నోవహు నిబంధన', titleEn: 'Noah & the Rainbow', descTe: 'జలప్రళయము తర్వాత దేవుని శాంతి నిబంధన', descEn: 'God’s covenant promise after the flood.' },
-      { bookId: 2, ch: 14, img: './images/exodus.jpg', refTe: 'నిర్గమకాండము 14', refEn: 'Exodus 14', titleTe: 'ఎర్ర సముద్రపు విమోచన', titleEn: 'Crossing the Red Sea', descTe: 'దేవుడు ఇశ్రాయేలీయులను సముద్రము మధ్య నడిపించుట', descEn: 'God parted the sea to deliver Israel.' },
-      { bookId: 11, ch: 8, img: './images/kingdom.jpg', refTe: '1 రాజులు 8', refEn: '1 Kings 8', titleTe: 'యెరూషలేము దేవాలయము', titleEn: 'Solomon’s Temple', descTe: 'సొలొమోను దేవాలయ ప్రతిష్ఠ & ప్రార్థన', descEn: 'The dedication of the Temple in Jerusalem.' },
-      { bookId: 19, ch: 23, img: './images/shepherd.jpg', refTe: 'కీర్తనలు 23', refEn: 'Psalms 23', titleTe: 'యెహోవా నా కాపరి', titleEn: 'The Good Shepherd', descTe: 'పచ్చికగల చోట్ల నడిపించు కాపరి ప్రేమ', descEn: 'The LORD is my shepherd; I shall not want.' },
-      { bookId: 23, ch: 53, img: './images/sunrise.jpg', refTe: 'యెషయా 53', refEn: 'Isaiah 53', titleTe: 'రక్షకుని ప్రవచనము', titleEn: 'The Suffering Servant', descTe: 'మెస్సీయ త్యాగమును గూర్చిన ప్రవచనము', descEn: 'Prophecy of Christ’s redeeming sacrifice.' },
-      { bookId: 42, ch: 2, img: './images/nativity.jpg', refTe: 'లూకా 2', refEn: 'Luke 2', titleTe: 'బెత్లెహేములో జననము', titleEn: 'Birth of Jesus', descTe: 'రక్షకుడైన క్రీస్తు బెత్లెహేములో జన్మించుట', descEn: 'A Savior is born in Bethlehem.' },
-      { bookId: 40, ch: 5, img: './images/sermon.jpg', refTe: 'మత్తయి 5 • Red Letter', refEn: 'Matthew 5 • Red Letter', titleTe: 'కొండమీది ప్రసంగము', titleEn: 'Sermon on the Mount', descTe: 'యేసు ప్రభువు పలికిన ధన్యతలు', descEn: 'The Beatitudes taught by Jesus on the mount.' },
-      { bookId: 43, ch: 6, img: './images/galilee.jpg', refTe: 'యోహాను 6', refEn: 'John 6', titleTe: 'జీవాహారము & అద్భుతాలు', titleEn: 'Bread of Life', descTe: 'ఐదు రొట్టెలు రెండు చేపలు & సముద్రపు అద్భుతము', descEn: 'Feeding the 5,000 and walking on the Sea of Galilee.' },
-      { bookId: 43, ch: 10, img: './images/flock.jpg', refTe: 'యోహాను 10', refEn: 'John 10', titleTe: 'గొర్రెల మంచి కాపరి', titleEn: 'The Good Shepherd’s Flock', descTe: 'తన గొర్రెల కొరకు ప్రాణము పెట్టు మంచి కాపరి', descEn: 'I am the good shepherd: my sheep hear my voice.' },
-      { bookId: 43, ch: 20, img: './images/cross.jpg', refTe: 'యోహాను 20', refEn: 'John 20', titleTe: 'సిలువ & పునరుత్థానము', titleEn: 'Cross & Resurrection', descTe: 'యేసు క్రీస్తు మరణమును జయించి లేచుట', descEn: 'The empty tomb and victory over death.' },
-      { bookId: 44, ch: 2, img: './images/pentecost.jpg', refTe: 'అపొస్తలుల 2', refEn: 'Acts 2', titleTe: 'పరిశుద్ధాత్మ ఆగమనము', titleEn: 'Day of Pentecost', descTe: 'శిష్యులపై పరిశుద్ధాత్మ కుమ్మరింపబడుట', descEn: 'The Holy Spirit poured out on the early church.' },
-      { bookId: 66, ch: 21, img: './images/revelation.jpg', refTe: 'ప్రకటన 21', refEn: 'Revelation 21', titleTe: 'నూతన యెరూషలేము', titleEn: 'New Jerusalem', descTe: 'దేవుడు సిద్ధపరచిన నిత్య పట్టణము', descEn: 'A new heaven, a new earth, and eternal peace.' }
-    ];
-
-    function openVisualStudyModal(tab = 'visual') {
-      switchVisualStudyTab(tab);
+    function openVisualStudyModal() {
+      renderKidsStoriesGrid();
       openModal('modal-visual-study');
     }
 
-    function switchVisualStudyTab(tab = 'visual') {
-      const isVisual = tab === 'visual';
-      const vsBtn = document.getElementById('vstab-visual');
-      const stBtn = document.getElementById('vstab-stories');
-      if (vsBtn && stBtn) {
-        vsBtn.className = isVisual
-          ? 'flex-1 py-2 rounded-xl bg-navy-900 text-white font-bold text-xs sm:text-sm transition'
-          : 'flex-1 py-2 rounded-xl bg-white dark:bg-navy-900 text-slate-700 dark:text-slate-300 font-bold text-xs sm:text-sm border border-slate-200 dark:border-slate-700 transition';
-        stBtn.className = !isVisual
-          ? 'flex-1 py-2 rounded-xl bg-navy-900 text-white font-bold text-xs sm:text-sm transition'
-          : 'flex-1 py-2 rounded-xl bg-white dark:bg-navy-900 text-slate-700 dark:text-slate-300 font-bold text-xs sm:text-sm border border-slate-200 dark:border-slate-700 transition';
-      }
-
+    function renderKidsStoriesGrid() {
       const body = document.getElementById('visual-study-body');
+      if (!body) return;
       const isEn = STATE.lang === 'en';
-      if (isVisual) {
-        body.innerHTML = VISUAL_STUDY_CARDS.map((c) => `
-          <div role="button" tabindex="0" onclick="chooseVisualStudyCard(${c.bookId}, ${c.ch})" class="cursor-pointer group rounded-2xl overflow-hidden bg-ivory dark:bg-navy-950 border border-slate-200 dark:border-slate-800 hover:border-gold-500 transition flex flex-col">
-            <div class="relative h-28 shrink-0 overflow-hidden bg-navy-900">
-              <img src="${c.img}" alt="${escapeHtml(isEn ? c.titleEn : c.titleTe)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
-              <span class="absolute bottom-2 left-2 text-xs font-bold px-2.5 py-1 rounded-lg bg-navy-950/85 text-gold-400">
-                ${escapeHtml(isEn ? c.refEn : c.refTe)}
-              </span>
-            </div>
-            <div class="p-3 flex flex-col justify-center">
-              <h4 class="font-bold text-sm text-navy-900 dark:text-white leading-snug">${escapeHtml(isEn ? c.titleEn : c.titleTe)}</h4>
-              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">${escapeHtml(isEn ? c.descEn : c.descTe)}</p>
-            </div>
+      const progress = getStoryProgress();
+      const completedSet = new Set(progress.completed || []);
+      body.innerHTML = BIBLE_STORIES.map((s) => {
+        const sceneCount = getStoryScenes(s).length;
+        const isDone = completedSet.has(s.id);
+        const isLastViewed = progress.lastStoryId === s.id && !isDone && (progress.lastSceneIdx || 0) > 0;
+        const statusBadge = isDone
+          ? `<span class="absolute top-2 right-2 text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-700/95 text-white">${isEn ? '✓ Read' : '✓ చదివారు'}</span>`
+          : (isLastViewed
+            ? `<span class="absolute top-2 right-2 text-[11px] font-bold px-2 py-0.5 rounded-full bg-gold-500 text-navy-900">${isEn ? `Resume ${progress.lastSceneIdx + 1}/${sceneCount}` : `${progress.lastSceneIdx + 1}/${sceneCount} కొనసాగించండి`}</span>`
+            : `<span class="absolute top-2 right-2 text-[11px] font-bold px-2 py-0.5 rounded-full bg-navy-950/80 text-white">${sceneCount} ${isEn ? 'scenes' : 'దృశ్యాలు'}</span>`);
+        return `
+        <div role="button" tabindex="0" onclick="closeModal('modal-visual-study'); openStoryReader('${s.id}')" class="cursor-pointer group rounded-2xl overflow-hidden bg-ivory dark:bg-navy-950 border border-slate-200 dark:border-slate-800 hover:border-gold-500 transition flex flex-col">
+          <div class="relative h-28 shrink-0 overflow-hidden bg-navy-900">
+            <img src="${s.img}" onerror="handleImgFallback(this)" alt="${escapeHtml(isEn ? s.titleEn : s.titleTe)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+            ${statusBadge}
+            <span class="absolute bottom-2 left-2 text-xs font-bold px-2.5 py-1 rounded-lg bg-navy-950/85 text-gold-400">
+              ${escapeHtml(isEn ? s.refEn : s.refTe)}
+            </span>
           </div>
-        `).join('');
-      } else {
-        body.innerHTML = BIBLE_STORIES.map((s) => `
-          <div role="button" tabindex="0" onclick="closeModal('modal-visual-study'); openStoryReader('${s.id}')" class="cursor-pointer group rounded-2xl overflow-hidden bg-ivory dark:bg-navy-950 border border-slate-200 dark:border-slate-800 hover:border-gold-500 transition flex flex-col">
-            <div class="relative h-28 shrink-0 overflow-hidden bg-navy-900">
-              <img src="${s.img}" alt="${escapeHtml(isEn ? s.titleEn : s.titleTe)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
-              <span class="absolute bottom-2 left-2 text-xs font-bold px-2.5 py-1 rounded-lg bg-navy-950/85 text-gold-400">
-                ${escapeHtml(isEn ? s.refEn : s.refTe)}
-              </span>
-            </div>
-            <div class="p-3 flex flex-col justify-center">
-              <h4 class="font-bold text-sm text-navy-900 dark:text-white leading-snug">${escapeHtml(isEn ? s.titleEn : s.titleTe)}</h4>
-              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">${escapeHtml(isEn ? s.summaryEn : s.summaryTe)}</p>
-            </div>
+          <div class="p-3 flex flex-col justify-center">
+            <h4 class="font-bold text-sm text-navy-900 dark:text-white leading-relaxed">${escapeHtml(isEn ? s.titleEn : s.titleTe)}</h4>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">${escapeHtml(isEn ? s.summaryEn : s.summaryTe)}</p>
           </div>
-        `).join('');
-      }
-    }
-
-    function chooseVisualStudyCard(bookId, ch) {
-      closeModal('modal-visual-study');
-      chooseChapterFromPicker(bookId, ch);
+        </div>`;
+      }).join('');
     }
 
     const BIBLE_STORIES = [
       {
-        id: 'noah',
-        bookId: 1, ch: 6,
-        img: './images/noah.jpg',
-        refTe: 'ఆదికాండము 6–9', refEn: 'Genesis 6–9',
-        titleTe: 'నోవహు ఓడ', titleEn: 'Noah’s Ark',
-        summaryTe: 'దేవుని మాటను నమ్మిన నోవహు విశ్వాసము', summaryEn: 'Faith and obedience in God’s promise.',
-        bodyTe: 'భూమిమీద చెడుతనము పెరిగినప్పుడు, నీతిమంతుడైన నోవహు దేవుని దృష్టిలో కృప పొందెను. దేవుడు నోవహుకు ఒక పెద్ద ఓడను కట్టమని ఆజ్ఞాపించెను. ప్రజలు నవ్వినప్పటికీ నోవహు విశ్వాసముతో ఓడను కట్టి, తన కుటుంబమును సమస్త జీవరాసులను జలప్రళయము నుండి కాపాడబడెను. జలప్రళయము తర్వాత దేవుడు ఆకాశములో ఇంద్రధనుస్సును తన నిబంధనకు గురుతుగా ఉంచెను.',
-        bodyEn: 'When wickedness filled the earth, righteous Noah found grace in the eyes of the LORD. God commanded Noah to build a great ark to save his family and two of every living creature. Though others mocked, Noah obeyed in faith. When the floodwaters receded, God placed a rainbow in the sky as His covenant promise.',
-        moralTe: 'నీతి: లోకము వ్యతిరేకించినా దేవుని మాటకు విధేయత చూపుట వలన రక్షణ కలుగును.',
-        moralEn: 'Lesson: Faithful obedience to God brings protection and hope.'
+        "id": "creation",
+        "bookId": 1,
+        "ch": 1,
+        "img": "./images/creation.jpg",
+        "refTe": "ఆదికాండము 1–2",
+        "refEn": "Genesis 1–2",
+        "titleTe": "దేవుడు ఈ అందమైన ప్రపంచాన్ని సృష్టించిన కథ",
+        "titleEn": "How God Made Our Wonderful World",
+        "summaryTe": "ఆరు రోజుల్లో దేవుడు వెలుగు, ప్రకృతి, జంతువులు మరియు మనుషులను ప్రేమతో సృష్టించిన పూర్తి కథ.",
+        "summaryEn": "The full story of how God lovingly created light, nature, animals, and people.",
+        "scenes": [
+          {
+            "img": "./images/creation.jpg",
+            "textTe": "చాలా కాలం క్రితం, ఈ ప్రపంచంలో చెట్లు గాని, నదులు గాని, పక్షులు గాని ఏమీ లేవు. అంతటా నిశ్శబ్దంగా, చీకటిగా ఉండేది. కానీ మన గొప్ప దేవుడు ఎప్పుడూ అక్కడే ఉన్నాడు. ఆ చీకటిలో ఒక అందమైన లోకాన్ని చేయాలని దేవుడు ఆలోచించాడు.",
+            "textEn": "Long, long ago, before there were any trees, rivers, birds, or children, everything was completely dark and quiet. Only God was there, and in His great love He had a wonderful plan to create a bright, beautiful world."
+          },
+          {
+            "img": "./images/sunrise.jpg",
+            "textTe": "మొదటి రోజు దేవుడు \"వెలుగు కలుగుగాక!\" అని పిలిచాడు. వెంటనే బంగారు వెలుగు విరబూసింది! దేవుడు వెలుగుకు ‘పగలు’ అని, చీకటికి ‘రాత్రి’ అని పేరు పెట్టాడు. రెండవ రోజు నీలి ఆకాశాన్ని, తెల్లని మేఘాలను చేశాడు.",
+            "textEn": "On the very first day, God spoke gently: \"Let there be light!\" Instantly, golden light filled the darkness. God called the light Day and the dark Night. On the second day, He stretched out the wide blue sky and fluffy white clouds."
+          },
+          {
+            "img": "./images/galilee.jpg",
+            "textTe": "మూడవ రోజు నీళ్ళన్నిటినీ ఒకచోట చేర్చి సముద్రాలు చేశాడు. పొడి నేల మీద పచ్చని గడ్డి, రంగురంగుల పూలు, తీపి పండ్లు ఇచ్చే పెద్ద చెట్లను పెంచాడు. నాలుగవ రోజు పగటి కోసం సూర్యుడిని, రాత్రి కోసం చంద్రుడిని, మెరిసే నక్షత్రాలను పెట్టాడు.",
+            "textEn": "On day three, God gathered the waters into sparkling oceans and covered the dry land with soft green grass, colorful flowers, and fruit trees. On day four, He placed the warm sun in the daytime sky, and the glowing moon and twinkling stars at night."
+          },
+          {
+            "img": "./images/flock.jpg",
+            "textTe": "ఐదవ రోజు సముద్రంలో ఈదే రంగుల చేపలను, ఆకాశంలో పాడే పక్షులను చేశాడు. ఆరవ రోజు కుందేళ్ళు, జింకలు, గొర్రెలు, ఏనుగులు లాంటి ఎన్నో జంతువులను సృష్టించాడు. అప్పుడు తన పోలికలో మొదటి మనిషి ఆదామును, ఆయనకు తోడుగా హవ్వను ప్రేమతో చేశాడు.",
+            "textEn": "On day five, God filled the seas with playful fish and the skies with singing birds. On day six, He made lions, rabbits, lambs, and every animal on land. Best of all, He lovingly created the first people—Adam and Eve—to be His special friends and care for the garden."
+          },
+          {
+            "img": "./images/shepherd.jpg",
+            "textTe": "దేవుడు తాను చేసిన లోకమంతటినీ చూసి ఎంతో సంతోషించి \"ఇది చాలా, చాలా బాగుంది!\" అన్నాడు. ఏడవ రోజు దేవుడు విశ్రాంతి తీసుకుని ఆ రోజును ఆశీర్వదించాడు. అందుకే మనం ప్రతి ఉదయం సూర్యుణ్ణి, పూలను చూసినప్పుడల్లా దేవునికి ‘థాంక్యూ’ చెప్పాలి.",
+            "textEn": "God looked around at everything He had made—the skies, the animals, and His children—and smiled. \"It is very good!\" He said. On the seventh day, God rested and blessed it. Every morning we see the sunrise or hear a bird sing, we can thank God for His love!"
+          }
+        ],
+        "moralTe": "🌟 పిల్లల నీతి: ఈ ప్రపంచంలో ఉన్న ప్రతి మంచిది, అందమైనది దేవుడు మనపై ప్రేమతో ఇచ్చిన బహుమతి. ఆయన సృష్టిని జాగ్రత్తగా కాపాడుదాం!",
+        "moralEn": "🌟 Kid’s Lesson: Everything good and beautiful in this world is a loving gift from God—let’s thank Him and take good care of it!"
       },
       {
-        id: 'david',
-        bookId: 9, ch: 17,
-        img: './images/kingdom.jpg',
-        refTe: '1 సమూయేలు 17', refEn: '1 Samuel 17',
-        titleTe: 'దావీదు & గొల్యాతు', titleEn: 'David & Goliath',
-        summaryTe: 'బాలుడైన దావీదు దేవుని నామమున జయము పొందుట', summaryEn: 'Victory through faith over fear.',
-        bodyTe: 'ఫిలిష్తీయుల మహావీరుడైన గొల్యాతు ఇశ్రాయేలు సైన్యమును చూచి భయపెట్టెను. అందరూ భయపడుచుండగా, గొర్రెల కాపరియైన దావీదు కేవలం ఒక వడిసెలను ఐదు నున్నని రాళ్లను తీసికొని "సైన్యములకధిపతియగు యెహోవా నామమున నేను వచ్చుచున్నాను" అని పలికి, ఒక్క రాయితో గొల్యాతును ఓడించెను.',
-        bodyEn: 'Goliath, a towering Philistine champion, terrified Israel’s army for forty days. Young shepherd David stepped forward with only a sling and five smooth stones, declaring that the battle belongs to the LORD. With one stone and unshakable faith, David defeated the giant.',
-        moralTe: 'నీతి: మన బలము కంటే దేవునియందు విశ్వాసము గొప్ప జయమును ఇచ్చును.',
-        moralEn: 'Lesson: Trust in God overcomes the greatest giants in our lives.'
+        "id": "noah",
+        "bookId": 1,
+        "ch": 6,
+        "img": "./images/noah.jpg",
+        "refTe": "ఆదికాండము 6–9",
+        "refEn": "Genesis 6–9",
+        "titleTe": "నోవహు పెద్ద ఓడ & రంగుల ఇంద్రధనుస్సు",
+        "titleEn": "Noah’s Big Boat & the Rainbow Promise",
+        "summaryTe": "ఎవరూ నమ్మకపోయినా దేవుని మాట విని, జంతువులన్నింటినీ కాపాడిన నోవహు కథ.",
+        "summaryEn": "How Noah obeyed God, saved his family and the animals, and saw the first rainbow.",
+        "scenes": [
+          {
+            "img": "./images/creation.jpg",
+            "textTe": "సృష్టి జరిగి చాలా సంవత్సరాల తర్వాత, భూమి మీద ఉన్న ప్రజలందరూ చెడ్డ పనులు చేయడం మొదలుపెట్టారు. దేవుని మాట వినడం మానేశారు. కానీ నోవహు మాత్రం రోజూ దేవునితో నడుస్తూ, మంచివాడిగా జీవించాడు.",
+            "textEn": "Many years after God made the world, most people forgot God and were unkind to one another. This made God very sad. But there was one good man named Noah who loved God and obeyed Him every single day."
+          },
+          {
+            "img": "./images/noah.jpg",
+            "textTe": "ఒకరోజు దేవుడు నోవహుతో \"పెద్ద జలప్రళయం రాబోతోంది. నువ్వు కొండంత పెద్ద చెక్క ఓడ కట్టు. అందులో నీ కుటుంబం, ప్రతి రకం జంతువులు సురక్షితంగా ఉంటాయి\" అన్నాడు. చుట్టుపక్కల వారు \"వాన లేనిచోట ఓడ ఏంటి?\" అని నవ్వుకున్నా నోవహు ఆపకుండా కట్టాడు.",
+            "textEn": "One day God told Noah, \"A great flood is coming. Build a giant wooden ark for your family and the animals.\" Neighbors laughed and teased him because there was not a single raindrop in sight—yet Noah trusted God and kept hammering every board."
+          },
+          {
+            "img": "./images/flock.jpg",
+            "textTe": "ఓడ సిద్ధమైనప్పుడు ఒక అద్భుతమైన దృశ్యం జరిగింది! సింహాలు, ఏనుగులు, జిరాఫీలు, కుందేళ్ళు, పావురాలు... అన్నీ దేవుడు పంపగా జతజతగా వరుసలో ఓడలోకి నడుచుకుంటూ వెళ్ళాయి. చివరగా నోవహు కుటుంబం లోపలికి వెళ్ళగానే దేవుడే స్వయంగా తలుపు మూశాడు.",
+            "textEn": "When the ark was finally ready, what an amazing parade began! Lions, elephants, giraffes, bunnies, and colorful birds walked right into the boat two by two. Once Noah and his family stepped inside, God Himself gently shut the big door."
+          },
+          {
+            "img": "./images/galilee.jpg",
+            "textTe": "వెంటనే ఆకాశం నల్లబడి 40 రోజులు రాత్రీ పగలూ కుండపోతగా వర్షం కురిసింది. నీళ్ళు కొండలను కూడా కప్పేశాయి. కానీ ఓడ లోపల నోవహు, ఆయన కుటుంబం, జంతువులన్నీ వెచ్చగా, సురక్షితంగా ఉన్నారు. తర్వాత దేవుడు గాలిని పంపి నీళ్ళను తగ్గించాడు.",
+            "textEn": "Soon the sky grew dark and rain poured down for 40 days and 40 nights, covering even the tall mountains! Inside the ark, everyone stayed dry and safe while God watched over them. At last, God sent a warm wind and the waters began to go down."
+          },
+          {
+            "img": "./images/sunrise.jpg",
+            "textTe": "నోవహు ఒక పావురాన్ని పంపగా అది పచ్చని ఆలివ్ ఆకును తెచ్చింది! నేల ఆరిపోయిందని అందరూ బయటకు వచ్చి దేవునికి స్తుతులు పాడారు. అప్పుడు దేవుడు ఆకాశంలో రంగుల ఇంద్రధనుస్సును చూపి \"మళ్ళీ భూమిని ప్రళయంతో నాశనం చేయను\" అని వాగ్దానం చేశాడు.",
+            "textEn": "Noah sent out a dove, and it returned with a fresh green olive leaf! Soon everyone stepped onto dry land and thanked God. Right then, God painted a shimmering rainbow across the clouds as His promise never to flood the whole earth again."
+          }
+        ],
+        "moralTe": "🌟 పిల్లల నీతి: ఇతరులు నవ్వినా సరే, దేవుని మాటకు విధేయత చూపితే ఆయన మనల్ని ఎల్లప్పుడూ భద్రంగా కాపాడుతాడు.",
+        "moralEn": "🌟 Kid’s Lesson: Even when others don’t understand, obeying God keeps us safe and brings beautiful promises."
       },
       {
-        id: 'daniel',
-        bookId: 27, ch: 6,
-        img: './images/sunrise.jpg',
-        refTe: 'దానియేలు 6', refEn: 'Daniel 6',
-        titleTe: 'సింహాల గుహలో దానియేలు', titleEn: 'Daniel in the Lions’ Den',
-        summaryTe: 'ఆపదలోనూ ప్రార్థన మానని దానియేలు విశ్వాసము', summaryEn: 'Unwavering prayer rewarded by God.',
-        bodyTe: 'రాజు శాసనమునకు భయపడక దానియేలు ప్రతిదినము మూడుమార్లు యెరూషలేము వైపు కిటికీలు తెరచి దేవునికి ప్రార్థించెను. అతనిని ఆకలిగొన్న సింహముల గుహలో వేసినప్పటికీ, దేవుడు తన దూతను పంపి సింహముల నోళ్ళు మూసెను. మరుసటి దినము దానియేలు ఒక్క గాయము లేకుండా బయటకు వచ్చెను.',
-        bodyEn: 'Even when a royal decree forbade praying to anyone except the king, Daniel knelt and prayed to God three times a day as always. Thrown into a den of hungry lions, Daniel was protected when God sent His angel to shut the lions’ mouths. By morning, Daniel came out unharmed.',
-        moralTe: 'నీతి: ఎలాంటి శ్రమలోనైనా ప్రార్థన విడువని వారిని దేవుడు కాపాడును.',
-        moralEn: 'Lesson: God delivers those who remain faithful in prayer.'
+        "id": "joseph",
+        "bookId": 1,
+        "ch": 45,
+        "img": "./images/kingdom.jpg",
+        "refTe": "ఆదికాండము 37–45",
+        "refEn": "Genesis 37–45",
+        "titleTe": "రంగుల చొక్కా వేసుకున్న యోసేపు & క్షమాపణ",
+        "titleEn": "Joseph’s Colorful Coat & Forgiveness",
+        "summaryTe": "అన్నలు కీడు చేసినా, దేవుడు యోసేపును గొప్పవాడిని చేసి కుటుంబాన్ని కలిపిన కథ.",
+        "summaryEn": "How God turned Joseph’s hardest days into a blessing and helped him forgive his brothers.",
+        "scenes": [
+          {
+            "img": "./images/sunrise.jpg",
+            "textTe": "యాకోబు తన చిన్న కొడుకు యోసేపును చాలా ప్రేమించి, ఒక అందమైన రంగురంగుల చొక్కాను కుట్టించాడు. దేవుడు యోసేపుకు భవిష్యత్తులో జరిగే ప్రత్యేక కలలను చూపించాడు. కానీ అన్నలు అది చూసి యోసేపుపై అసూయపడ్డారు.",
+            "textEn": "Jacob loved his young son Joseph very much and gave him a gorgeous coat of many colors. God also gave Joseph special dreams about his future. Sadly, Joseph’s older brothers grew very jealous of him."
+          },
+          {
+            "img": "./images/exodus.jpg",
+            "textTe": "ఒకరోజు అన్నలు యోసేపును పొలంలోకి వెళ్ళినప్పుడు పట్టుకుని, ఐగుప్తుకు వెళ్తున్న వ్యాపారులకు బానిసగా అమ్మేశారు! నాన్న దగ్గరకు వెళ్ళి అబద్ధం చెప్పారు. యోసేపు చాలా ఏడ్చాడు, కానీ చీకట్లోనూ దేవుడు అతని చేయి విడవలేదు.",
+            "textEn": "One day, the brothers grabbed Joseph and sold him to travelers heading to Egypt, then lied to their father. Joseph was scared and lonely far from home, yet God never left his side for a single moment."
+          },
+          {
+            "img": "./images/cross.jpg",
+            "textTe": "ఐగుప్తులో చేయని తప్పుకు యోసేపును జైలులో కూడా వేశారు. అయినా అతను కోపపడకుండా దేవునిపై నమ్మకం ఉంచాడు. ఒకరోజు ఫరో రాజుకు వచ్చిన అర్థం కాని కలకు దేవుని సహాయంతో యోసేపు చక్కని అర్థం చెప్పాడు: \"7 ఏళ్ళు పంటలు, తర్వాత 7 ఏళ్ళు కరువు వస్తుంది!\"",
+            "textEn": "In Egypt, Joseph was even thrown into prison for something he didn’t do! Still, he stayed kind and trusted God. When Pharaoh had puzzling dreams, God helped Joseph explain them: \"Seven years of plenty are coming, followed by seven years of famine!\""
+          },
+          {
+            "img": "./images/kingdom.jpg",
+            "textTe": "ఫరో రాజు ఎంతో సంతోషించి యోసేపును ఐగుప్తుకంతటికీ ప్రధానమంత్రిగా చేశాడు! యోసేపు తెలివిగా ధాన్యాన్ని గిడ్డంగులలో దాచి ఉంచాడు. కరువు వచ్చినప్పుడు ఆహారం కొనడానికి యోసేపు అన్నలే అక్కడికి వచ్చారు—కానీ యోసేపును గుర్తుపట్టలేదు!",
+            "textEn": "Amazed by Joseph’s wisdom, Pharaoh made him second-in-command over all Egypt! Joseph stored up mountains of grain. When the famine struck, Joseph’s own brothers traveled to Egypt to buy food—and didn’t even recognize him!"
+          },
+          {
+            "img": "./images/flock.jpg",
+            "textTe": "యోసేపు అన్నలను శిక్షించాలని అనుకోలేదు. సంతోషంతో కళ్ళనీళ్ళు పెట్టుకుని \"నేనే మీ తమ్ముడు యోసేపును! భయపడకండి, మీరు కీడు అనుకున్నా దేవుడు దానిని అందరినీ కాపాడే మేలుగా మార్చాడు\" అని వారిని కౌగిలించుకుని క్షమించాడు. నాన్నను కూడా తీసుకొచ్చి కుటుంబమంతా కలిసిపోయారు.",
+            "textEn": "Instead of paying them back, Joseph cried tears of joy: \"I am your brother Joseph! Don’t be afraid—what you meant for harm, God used for good to save many lives!\" He hugged them, forgave them, and brought their whole family together again."
+          }
+        ],
+        "moralTe": "🌟 పిల్లల నీతి: కష్టాలు వచ్చినప్పుడు దేవుడు మనతోనే ఉంటాడు. మనల్ని బాధపెట్టినవారిని కూడా క్షమిస్తే మన హృదయం ఆనందంతో నిండుతుంది.",
+        "moralEn": "🌟 Kid’s Lesson: Even when life feels unfair, God works things out for good—and forgiving others brings peace and joy."
       },
       {
-        id: 'samaritan',
-        bookId: 42, ch: 10,
-        img: './images/sermon.jpg',
-        refTe: 'లూకా సువార్త 10', refEn: 'Luke 10',
-        titleTe: 'మంచి సమరయుడు', titleEn: 'The Good Samaritan',
-        summaryTe: 'ప్రతి పొరుగువారిని ప్రేమించుట నేర్పిన యేసు ఉపమానము', summaryEn: 'Showing mercy and love to everyone.',
-        bodyTe: 'ఒక ప్రయాణికుడు దొంగల చేతిలో పడి గాయపడి త్రోవప్రక్కన పడియుండెను. యాజకుడును లేవీయుడును చూచి దాటిపోయిరి గాని, ఒక సమరయుడు అతనిమీద కనికరపడి, గాయములకు కట్టుకట్టి, సత్రమునకు తీసికొనిపోయి సంరక్షించెను. "నీవును ఆలాగుననే చేయుము" అని యేసు బోధించెను.',
-        bodyEn: 'A traveler beaten by robbers lay helpless on the road to Jericho. Others passed by, but a Samaritan stopped, bandaged his wounds, and paid for his care at an inn. Jesus taught that our neighbor is anyone in need whom we can show mercy to.',
-        moralTe: 'నీతి: కులమత భేదములు లేకుండా ఆపదలో ఉన్న ప్రతివారికి సహాయము చేయుట నిజమైన ప్రేమ.',
-        moralEn: 'Lesson: True love shows compassion to anyone in need.'
+        "id": "moses",
+        "bookId": 2,
+        "ch": 2,
+        "img": "./images/exodus.jpg",
+        "refTe": "నిర్గమకాండము 2",
+        "refEn": "Exodus 2",
+        "titleTe": "నదిలో బుట్టలో తేలిన చిన్నారి మోషే",
+        "titleEn": "Baby Moses in the Floating Basket",
+        "summaryTe": "ఒక అమ్మ విశ్వాసం, ఒక అక్క జాగ్రత్త, దేవుని అద్భుత కాపుదల కథ.",
+        "summaryEn": "How a brave mother, a caring sister, and a princess saved baby Moses.",
+        "scenes": [
+          {
+            "img": "./images/exodus.jpg",
+            "textTe": "ఐగుప్తులో ఫరో రాజు ఇశ్రాయేలీయుల పట్ల చాలా కఠినంగా ఉండేవాడు. మగపిల్లలు పుడితే నదిలో వేయాలని ఒక భయంకరమైన చట్టం పెట్టాడు. సరిగ్గా ఆ సమయంలోనే ఒక మంచి తల్లికి అందమైన చిన్నారి బాబు పుట్టాడు.",
+            "textEn": "In Egypt, a mean king named Pharaoh made a scary law against Israel’s baby boys. Right at that time, a loving mother named Jochebed had a sweet, healthy little baby boy."
+          },
+          {
+            "img": "./images/galilee.jpg",
+            "textTe": "ఆ అమ్మ బాబును మూడు నెలల పాటు దాచిపెట్టింది. ఇక దాచడం కష్టమైపోయాక, రెల్లుగడ్డితో ఒక చిన్న బుట్టను అల్లి, నీళ్ళు లోపలికి రాకుండా తారు రాసింది. బాబును మెత్తని బట్టలో చుట్టి, ప్రార్థన చేస్తూ ఆ బుట్టను నైలు నది రెల్లులో ఉంచింది.",
+            "textEn": "She hid him safely for three whole months. When he grew too big to hide, she wove a little reed basket, sealed it tight so no water could leak in, and prayed as she floated her baby gently among the tall river reeds."
+          },
+          {
+            "img": "./images/sunrise.jpg",
+            "textTe": "మోషే పెద్దక్క మిర్యాము ఏమీ జరగకుండా దూరం నుండి చెట్ల మధ్య దాక్కుని జాగ్రత్తగా చూస్తోంది. సరిగ్గా అప్పుడే ఫరో రాజు కుమార్తె స్నానానికి నదికి వచ్చి, ఆ బుట్టను చూసి తెరిచింది. చిన్నారి ఏడుస్తుంటే ఆమెకు ఎంతో జాలి వేసింది!",
+            "textEn": "Moses’ big sister Miriam quietly hid nearby to watch over him. Soon, Pharaoh’s daughter came to the river and spotted the basket! When she peeked inside and heard the tiny baby cry, her heart filled with love and pity."
+          },
+          {
+            "img": "./images/shepherd.jpg",
+            "textTe": "వెంటనే మిర్యాము ధైర్యంగా ముందుకు వచ్చి \"అమ్మా, ఈ బాబును పెంచడానికి ఒక తల్లిని పిలిచి తీసుకురానా?\" అని అడిగింది. రాజు కుమార్తె సరే అనగానే మిర్యాము పరిగెత్తుకుంటూ వెళ్ళి మోషే సొంత అమ్మనే తీసుకొచ్చింది! దేవుడు ఎంత తెలివిగా బాబును అమ్మ చేతికే తిరిగిచ్చాడు!",
+            "textEn": "Brave Miriam ran right up and asked, \"Shall I find a mother to help take care of this baby?\" The princess said yes—so Miriam dashed home and brought Moses’ very own mom! God gave baby Moses right back into his mother’s arms!"
+          },
+          {
+            "img": "./images/kingdom.jpg",
+            "textTe": "బాబు కొంచెం పెద్దయ్యాక రాజు కుమార్తె అతనికి ‘మోషే’ (నీళ్ళలో నుండి తీయబడినవాడు) అని పేరు పెట్టి రాజభవనంలో రాకుమారుడిలా పెంచింది. ఆ చిన్నారి మోషేనే పెద్దయ్యాక దేవుని ప్రజలందరినీ కాపాడే గొప్ప నాయకుడయ్యాడు.",
+            "textEn": "When the boy grew older, the princess named him Moses, meaning \"pulled from the water,\" and raised him in the palace. That tiny floating baby grew up to be the brave leader God used to rescue His whole people!"
+          }
+        ],
+        "moralTe": "🌟 పిల్లల నీతి: మనం ఎంత చిన్నవారైనా దేవుని కళ్ళు ఎప్పుడూ మనల్ని ప్రేమతో కాపాడుతూనే ఉంటాయి.",
+        "moralEn": "🌟 Kid’s Lesson: No matter how small you are, God is always watching over you and has a special plan for your life!"
       },
       {
-        id: 'joseph',
-        bookId: 1, ch: 45,
-        img: './images/kingdom.jpg',
-        refTe: 'ఆదికాండము 37–45', refEn: 'Genesis 37–45',
-        titleTe: 'యోసేపు క్షమాపణ', titleEn: 'Joseph Forgives His Brothers',
-        summaryTe: 'చెడును మేలుగా మార్చిన దేవుని ప్రణాళిక', summaryEn: 'God turns hardship into blessing.',
-        bodyTe: 'యోసేపు సహోదరులు అతనిని ఐగుప్తుకు బానిసగా అమ్మినప్పటికీ, దేవుడు అతనితో ఉండి కరువు కాలములో ఐగుప్తుకు అధిపతిగా హెచ్చించెను. తన సహోదరులు ఆహారము కొరకు వచ్చినప్పుడు యోసేపు వారిపై పగతీర్చుకొనక, ప్రేమతో క్షమించి వారి కుటుంబమంతటిని పోషించెను.',
-        bodyEn: 'Betrayed and sold into slavery by his brothers, Joseph remained faithful to God through prison and hardship. Elevated to ruler over Egypt, he later saved his family from famine and forgave his brothers, saying God meant it for good.',
-        moralTe: 'నీతి: ఇతరులను క్షమించుట ద్వారా దేవుని ఆశీర్వాదము పొందుదుము.',
-        moralEn: 'Lesson: Forgiveness heals families and reflects God’s grace.'
+        "id": "redsea",
+        "bookId": 2,
+        "ch": 14,
+        "img": "./images/exodus.jpg",
+        "refTe": "నిర్గమకాండము 14",
+        "refEn": "Exodus 14",
+        "titleTe": "రెండుగా చీలిన ఎర్ర సముద్రం",
+        "titleEn": "The Night the Red Sea Split Open",
+        "summaryTe": "ముందు సముద్రం, వెనుక సైన్యం ఉన్నప్పుడు దేవుడు అద్భుత దారి తీసిన కథ.",
+        "summaryEn": "How God made a dry road right through the middle of the sea.",
+        "scenes": [
+          {
+            "img": "./images/exodus.jpg",
+            "textTe": "దేవుడు మోషేను పంపి ఇశ్రాయేలీయులను ఐగుప్తు బానిసత్వం నుండి బయటకు తీసుకువచ్చాడు. పగలు మేఘస్తంభం, రాత్రి అగ్నిస్తంభం దారి చూపిస్తూ ఉండగా లక్షలాది మంది ప్రజలు సంతోషంగా ప్రయాణం చేస్తున్నారు.",
+            "textEn": "After years of hard slavery, God sent Moses to lead His people out of Egypt! A giant cloud led them by day and a glowing pillar of fire guided them at night as they marched toward freedom."
+          },
+          {
+            "img": "./images/galilee.jpg",
+            "textTe": "కానీ వారు ఎర్ర సముద్రం దగ్గరకు రాగానే ఒక పెద్ద సమస్య వచ్చింది! ముందు లోతైన సముద్రం, వెనుక మనస్సు మార్చుకుని వస్తున్న ఫరో గుర్రపు రథాలు! ప్రజలంతా భయంతో \"మోషే, మనం ఇక్కడే అయిపోయాం!\" అని ఏడ్చారు.",
+            "textEn": "Suddenly, they reached the edge of the huge Red Sea—and behind them thundered Pharaoh’s chariots! Trapped with water ahead and an army behind, the people cried out to Moses in great fear."
+          },
+          {
+            "img": "./images/sunrise.jpg",
+            "textTe": "అప్పుడు మోషే ప్రశాంతంగా \"భయపడకండి! స్థిరంగా నిలబడి ఈరోజు దేవుడు మనల్ని ఎలా కాపాడతాడో చూడండి\" అని చెప్పాడు. దేవుని మాట విని మోషే తన చేతిని, కర్రను సముద్రంపైకి చాపాడు.",
+            "textEn": "Moses stood tall and said calmly, \"Do not be afraid! Stand still and watch how the Lord will rescue you today!\" Then, just as God commanded, Moses stretched his wooden staff over the water."
+          },
+          {
+            "img": "./images/exodus.jpg",
+            "textTe": "రాత్రంతా బలమైన తూర్పు గాలి వీచింది. ఆశ్చర్యం! సముద్రం రెండుగా చీలిపోయి, రెండు వైపులా నీళ్ళు పెద్ద గోడల్లా నిలబడిపోయాయి! మధ్యలో నడవడానికి గట్టిగా, పొడిగా ఉండే ఒక పెద్ద దారి కనిపించింది!",
+            "textEn": "All night long, God sent a mighty wind. Suddenly the sea split right down the middle! Tall walls of sparkling water rose up on the left and right, leaving a wide, dry path straight across the ocean floor."
+          },
+          {
+            "img": "./images/sunrise.jpg",
+            "textTe": "చిన్నపిల్లలు, పెద్దలు, గొర్రెలు అందరూ సురక్షితంగా ఆరిన నేలమీద దాటి అవతలి ఒడ్డుకు చేరుకున్నారు. సైన్యం వెంబడించగా నీళ్ళు తిరిగి కలిసిపోయాయి! అప్పుడు ప్రజలంతా పాటలు పాడుతూ, నృత్యం చేస్తూ దేవుని స్తుతించారు.",
+            "textEn": "Every family, child, and sheep walked safely across to the other shore! When Pharaoh’s army rushed after them, the waters crashed back together. On the safe side, Miriam and everyone danced and sang joyful thank-you songs to God!"
+          }
+        ],
+        "moralTe": "🌟 పిల్లల నీతి: మన ముందు ఎంత పెద్ద సమస్య ఉన్నా, దేవుడు ఎవరూ ఊహించని అద్భుతమైన దారిని తెరుస్తాడు.",
+        "moralEn": "🌟 Kid’s Lesson: When you feel stuck with nowhere to go, trust God—He can open a path even through a sea!"
       },
       {
-        id: 'jonah',
-        bookId: 32, ch: 2,
-        img: './images/galilee.jpg',
-        refTe: 'యోనా 1–3', refEn: 'Jonah 1–3',
-        titleTe: 'యోనా & మహా మత్స్యము', titleEn: 'Jonah & the Great Fish',
-        summaryTe: 'పశ్చాత్తాపముతో కూడిన ప్రార్థనను దేవుడు ఆలకించును', summaryEn: 'God’s mercy and second chances.',
-        bodyTe: 'నినెవె పట్టణమునకు వెళ్ళమని దేవుడు చెప్పినప్పుడు యోనా పారిపోవడానికి ఓడ ఎక్కెను. పెద్ద తుఫాను రేగినప్పుడు అతడు సముద్రములో వేయబడెను. ఒక మహా మత్స్యము యోనాను మ్రింగగా, మూడు దినములు దాని కడుపులో నుండి ప్రార్థించినప్పుడు దేవుడు అతనిని క్షమించి బయటకు నడిపించెను.',
-        bodyEn: 'Running from God’s call to Nineveh, Jonah was caught in a violent storm and swallowed by a great fish. From inside the fish, Jonah prayed in repentance. God heard him, brought him safely to shore, and gave him a second chance.',
-        moralTe: 'నీతి: దేవుని పిలుపు నుండి పారిపోలేము; ఆయన కనికరము ఎల్లప్పుడూ సిద్ధముగా ఉండును.',
-        moralEn: 'Lesson: God hears repentant prayer and offers second chances.'
+        "id": "jericho",
+        "bookId": 6,
+        "ch": 6,
+        "img": "./images/kingdom.jpg",
+        "refTe": "యెహోషువ 6",
+        "refEn": "Joshua 6",
+        "titleTe": "కేకలతో కూలిపోయిన యెరికో గోడలు",
+        "titleEn": "The Tall Walls of Jericho",
+        "summaryTe": "ఆయుధాలతో కాదు, దేవునిపై నమ్మకంతో స్తుతించి విజయం సాధించిన కథ.",
+        "summaryEn": "How marching, trumpets, and trusting God brought giant stone walls tumbling down.",
+        "scenes": [
+          {
+            "img": "./images/kingdom.jpg",
+            "textTe": "ఇశ్రాయేలీయులు వాగ్దాన దేశానికి చేరుకున్నారు. కానీ వాళ్ళ ముందు ‘యెరికో’ అనే పెద్ద పట్టణం ఉంది. దాని చుట్టూ ఎవరూ ఎక్కలేనంత ఎత్తైన, గట్టి రాతి గోడలు, గట్టిగా మూసిన తలుపులు ఉన్నాయి.",
+            "textEn": "At last God’s people reached the promised land—but right in front of them stood Jericho! It had giant, super-thick stone walls locked up tight so no one could get in."
+          },
+          {
+            "img": "./images/exodus.jpg",
+            "textTe": "మోషే తర్వాత నాయకుడైన యెహోషువ ఆ గోడలను చూసి ఆలోచిస్తుండగా, దేవుడు ఒక విచిత్రమైన ప్రణాళిక చెప్పాడు: \"యుద్ధం చేయవద్దు! రోజుకు ఒక్కసారి మీరంతా ఆ పట్టణం చుట్టూ నిశ్శబ్దంగా నడవండి.\"",
+            "textEn": "Joshua, the new leader, wondered how they could ever pass those walls. Then God gave him a surprising plan: \"Don’t fight with swords! Just march quietly around the city once every day for six days.\""
+          },
+          {
+            "img": "./images/flock.jpg",
+            "textTe": "గోడల మీద ఉన్న సైనికులు క్రిందకు చూసి ఆశ్చర్యపోయారు! యాజకులు పొట్టేలు కొమ్ము బూరలు పట్టుకుని, దేవుని నిబంధన మందసాన్ని మోస్తూ ఆరు రోజుల పాటు ప్రతి ఉదయం పట్టణం చుట్టూ నడిచి గుడారాలకు తిరిగి వెళ్ళారు.",
+            "textEn": "People peeking from the walls must have been so confused! For six mornings, priests carried trumpets and the ark of God while everyone walked around silently—not a single shout, not a single stone thrown!"
+          },
+          {
+            "img": "./images/sunrise.jpg",
+            "textTe": "ఇక ఏడవ రోజు తెల్లవారుజామున! ఈసారి ఒకసారి కాదు, ఏడుసార్లు పట్టణం చుట్టూ నడిచారు. ఏడవసారి బూరలు పెద్దగా మోగాయి. యెహోషువ \"దేవుడు ఈ పట్టణాన్ని మనకు ఇచ్చాడు, గట్టిగా కేక వేయండి!\" అన్నాడు.",
+            "textEn": "On the seventh morning, everyone woke up super early and marched around seven times! On the seventh lap, the priests blew a long, loud blast on the trumpets, and Joshua shouted, \"Shout, for the Lord has given you the city!\""
+          },
+          {
+            "img": "./images/kingdom.jpg",
+            "textTe": "ప్రజలందరూ ఒక్కసారిగా జయధ్వానం చేయగానే, భూమి అదిరిపోయింది—ఆ ఎత్తైన, గట్టి రాతి గోడలన్నీ టపటపా కూలిపోయాయి! అందరూ నేరుగా లోపలికి వెళ్ళి దేవుడు చేసిన అద్భుతానికి స్తుతులు చెల్లించారు.",
+            "textEn": "As the crowd shouted praises together, the ground shook and—WHOOSH, CRASH!—the mighty stone walls tumbled straight down! God won the battle because His people trusted and obeyed His exact word."
+          }
+        ],
+        "moralTe": "🌟 పిల్లల నీతి: గొప్ప శబ్దం లేదా బలం కంటే దేవుని మాటకు ఓపికగా లోబడటం మనకు నిజమైన విజయాన్ని ఇస్తుంది.",
+        "moralEn": "🌟 Kid’s Lesson: Patient obedience and praising God can knock down the biggest walls in our lives."
       },
       {
-        id: 'prodigal',
-        bookId: 42, ch: 15,
-        img: './images/cross.jpg',
-        refTe: 'లూకా సువార్త 15', refEn: 'Luke 15',
-        titleTe: 'తప్పిపోయిన కుమారుడు', titleEn: 'The Prodigal Son',
-        summaryTe: 'పశ్చాత్తాపపడిన వారిని ప్రేమతో చేర్చుకొను తండ్రి ప్రేమ', summaryEn: 'The Father’s unconditional welcome.',
-        bodyTe: 'తండ్రి ఆస్తిని వ్యర్థము చేసి కష్టములో పడిన చిన్న కుమారుడు తన తప్పును గ్రహించి తిరిగి ఇంటికి వచ్చెను. తండ్రి దూరము నుండే అతనిని చూచి కనికరపడి, పరుగెత్తి కౌగిలించుకొని విందు చేసెను. పరలోకపు తండ్రి మనలను ఎంతగా ప్రేమించునో యేసు ఈ కథ ద్వారా వివరించెను.',
-        bodyEn: 'After wasting his inheritance in a distant land, a younger son humbled himself and returned home. While he was still far off, his father ran to embrace him and celebrated his return. Jesus shared this story to show God’s boundless love for every returning heart.',
-        moralTe: 'నీతి: మనము పశ్చాత్తాపముతో దేవుని వద్దకు తిరిగి వచ్చినప్పుడు ఆయన సంతోషముతో మనలను చేర్చుకొనును.',
-        moralEn: 'Lesson: God welcomes every repentant heart with open arms.'
+        "id": "david",
+        "bookId": 9,
+        "ch": 17,
+        "img": "./images/kingdom.jpg",
+        "refTe": "1 సమూయేలు 17",
+        "refEn": "1 Samuel 17",
+        "titleTe": "చిన్నారి దావీదు & మహావీరుడు గొల్యాతు",
+        "titleEn": "Young David & the Giant Goliath",
+        "summaryTe": "ఆయుధాలు లేకపోయినా దేవుని పేరుతో రాక్షస వీరుడిని ఓడించిన గొర్రెల కాపరి కథ.",
+        "summaryEn": "How a brave shepherd boy stood up to a towering giant with faith in God.",
+        "scenes": [
+          {
+            "img": "./images/kingdom.jpg",
+            "textTe": "ఇశ్రాయేలు సైన్యం ఒక కొండపై, శత్రువుల సైన్యం ఎదుటి కొండపై నిలబడ్డాయి. శత్రువుల వైపు నుండి 9 అడుగులకు పైగా ఎత్తు ఉన్న ‘గొల్యాతు’ అనే మహావీరుడు రోజూ బయటకు వచ్చి గర్జిస్తూ \"నాతో పోరాడటానికి మీలో ఎవరైనా ఉన్నారా?\" అని అరిచేవాడు.",
+            "textEn": "Israel’s army faced their enemies across a valley. Every morning and evening for 40 days, a giant named Goliath—over nine feet tall in heavy bronze armor!—roared, \"Send someone brave enough to fight me!\""
+          },
+          {
+            "img": "./images/shepherd.jpg",
+            "textTe": "సైనికులంతా భయంతో దాక్కున్నారు. ఆ సమయంలో తన అన్నలకు రొట్టెలు, జున్ను తీసుకొచ్చిన చిన్న గొర్రెల కాపరి దావీదు ఆ మాటలు విన్నాడు. \"మన జీవముగల దేవుడిని అవమానిస్తున్న ఇతన్ని చూసి ఎందుకు భయపడాలి? నేనే వెళ్తాను!\" అన్నాడు.",
+            "textEn": "All the big soldiers trembled and hid. Just then, young shepherd David arrived bringing lunch to his older brothers. When he heard Goliath mock God, David asked bravely, \"Why is everyone afraid? With God’s help, I will fight him!\""
+          },
+          {
+            "img": "./images/shepherd.jpg",
+            "textTe": "సౌలు రాజు తన పెద్ద ఇనుప కవచాన్ని దావీదుకు తొడిగాడు, కానీ అది చాలా బరువుగా ఉండి దావీదు నడవలేకపోయాడు! \"ఇవి నాకు అలవాటు లేవు, నా గొర్రెలను సింహం నుండి కాపాడిన దేవుడే ఇక్కడా కాపాడతాడు\" అని వాగులో నుండి ఐదు నున్నని రాళ్ళు ఏరుకున్నాడు.",
+            "textEn": "King Saul gave David his giant armor, but it was way too heavy! David took it off and said, \"The Lord who saved me from lions and bears will save me from this giant.\" He picked five smooth stones from the stream and held his little sling."
+          },
+          {
+            "img": "./images/sunrise.jpg",
+            "textTe": "చిన్న బాలుడు కర్ర, వడిసెలతో రావడం చూసి గొల్యాతు పగలబడి నవ్వాడు. కానీ దావీదు ధైర్యంగా \"నువ్వు కత్తితో వస్తున్నావు, నేను సర్వశక్తిమంతుడైన యెహోవా నామమున నీ దగ్గరకు వస్తున్నాను!\" అని అరిచి పరుగెత్తాడు.",
+            "textEn": "Goliath laughed loudly at the boy holding a stick and sling. David stood firm and answered, \"You come with sword and spear, but I come against you in the name of the Lord Almighty!\" Then David ran straight toward the giant."
+          },
+          {
+            "img": "./images/kingdom.jpg",
+            "textTe": "దావీదు ఒక్క రాయిని వడిసెలలో పెట్టి గిరగిరా తిప్పి వదిలాడు—అది నేరుగా గొల్యాతు నుదిటికి తగిలింది! మహావీరుడు నేలకొరిగాడు! చిన్న బాలుడి విశ్వాసంతో దేవుడు దేశమంతటినీ కాపాడాడు.",
+            "textEn": "David whirled his sling and let one smooth stone fly. ZIP—THUD! It hit Goliath right on the forehead, and the giant crashed to the ground! That day, everyone learned that God is far bigger than any giant."
+          }
+        ],
+        "moralTe": "🌟 పిల్లల నీతి: మనం ఎంత చిన్నవారైనా దేవుడు మన తోడుగా ఉంటే, మన ముందున్న పెద్ద భయాలను ధైర్యంగా జయించగలం.",
+        "moralEn": "🌟 Kid’s Lesson: With God on your side, you don’t have to be the biggest or strongest to be brave!"
       },
       {
-        id: 'storm',
-        bookId: 41, ch: 4,
-        img: './images/galilee.jpg',
-        refTe: 'మార్కు సువార్త 4', refEn: 'Mark 4',
-        titleTe: 'తుఫానును నిమ్మళపరచిన యేసు', titleEn: 'Jesus Calms the Storm',
-        summaryTe: 'భయము మధ్య యేసు ఇచ్చిన సమాధానము', summaryEn: 'Peace in life’s fiercest storms.',
-        bodyTe: 'శిష్యులు దోనెలో ప్రయాణించుచుండగా పెద్ద గాలితుఫాను లేచి దోనె మునుగబోయెను. శిష్యులు భయపడి నిద్రించుచున్న యేసును లేపిరి. యేసు లేచి గాలిని సముద్రమును గద్దించి "నిమ్మళమై ఊరకుండుము" అనగా, వెంటనే మహా నిమ్మళము కలిగెను.',
-        bodyEn: 'As a furious storm threatened to sink the disciples’ boat on the Sea of Galilee, they woke Jesus in fear. Jesus stood and rebuked the wind and waves, saying, "Peace, be still," and immediately the sea became completely calm.',
-        moralTe: 'నీతి: జీవితపు తుఫానులలో యేసు మన పడవలో ఉన్నప్పుడు మనకు సమాధానము కలుగును.',
-        moralEn: 'Lesson: With Jesus in our boat, no storm can overwhelm us.'
+        "id": "daniel",
+        "bookId": 27,
+        "ch": 6,
+        "img": "./images/sunrise.jpg",
+        "refTe": "దానియేలు 6",
+        "refEn": "Daniel 6",
+        "titleTe": "సింహాల గుహలో దానియేలు",
+        "titleEn": "Daniel in the Lions’ Den",
+        "summaryTe": "ప్రాణం పోయే ఆపదలోనూ ప్రార్థన మానని దానియేలును దేవదూత కాపాడిన కథ.",
+        "summaryEn": "How Daniel kept praying faithfully and God shut the mouths of hungry lions.",
+        "scenes": [
+          {
+            "img": "./images/kingdom.jpg",
+            "textTe": "దానియేలు దర్యావేషు రాజు రాజ్యంలో చాలా నిజాయితీగల, తెలివైన అధికారి. రాజు అతన్ని ఎంతో నమ్మి గొప్ప పదవి ఇచ్చాడు. కానీ తోటి అధికారులు అసూయపడి \"దానియేలును ఎలాగైనా ఇరికించాలి\" అని కుట్ర పన్నారు.",
+            "textEn": "Daniel was a wise and honest helper to King Darius, and the king trusted him above everyone else. Jealous leaders wanted to get Daniel in trouble, yet they couldn’t find a single bad thing he had done!"
+          },
+          {
+            "img": "./images/sunrise.jpg",
+            "textTe": "ఆ అధికారులు రాజు దగ్గరకు వెళ్ళి \"30 రోజులు మిమ్మల్ని తప్ప వేరే ఏ దేవుడికీ ఎవరూ ప్రార్థించకూడదు, ప్రార్థిస్తే సింహాల గుహలో వేయాలి!\" అని సంతకం చేయించారు. దానియేలుకు ఆ చట్టం తెలిసినా, తన ఇంటి మేడమీద కిటికీలు తెరిచి రోజూలాగే మూడుసార్లు దేవునికి ప్రార్థించాడు.",
+            "textEn": "So they tricked the king into signing a law: \"For 30 days, anyone who prays to anyone except the king will be thrown to the lions!\" Daniel knew the rule—yet he went straight home, opened his window, and knelt to pray three times a day just like always."
+          },
+          {
+            "img": "./images/cross.jpg",
+            "textTe": "అధికారులు రహస్యంగా చూసి రాజుకు చెప్పారు! రాజు తన స్నేహితుడైన దానియేలును కాపాడటానికి సాయంత్రం వరకు ప్రయత్నించాడు, కానీ తన సొంత చట్టాన్ని మార్చలేకపోయాడు. \"నీవు సేవించే దేవుడే నిన్ను కాపాడునుగాక!\" అని ఏడుస్తూ దానియేలును ఆకలిగొన్న సింహాల గుహలో వేశారు.",
+            "textEn": "The jealous men caught Daniel praying and told the king. King Darius felt terrible and tried all day to save his friend, but the law couldn’t be undone. With tears, the king whispered, \"May your God rescue you!\" as Daniel was lowered into the dark lions’ den."
+          },
+          {
+            "img": "./images/shepherd.jpg",
+            "textTe": "ఆ రాత్రంతా రాజు అన్నం తినలేదు, ఒక్క నిమిషం కూడా నిద్రపోలేదు. కానీ గుహ లోపల ఏం జరిగిందో తెలుసా? దేవుడు తన వెలుగుల దూతను పంపి సింహాలన్నింటి నోళ్ళనూ గట్టిగా మూసేశాడు! సింహాలు పెద్ద పిల్లుల్లా దానియేలు ప్రక్కన ప్రశాంతంగా పడుకున్నాయి.",
+            "textEn": "All night long, the king couldn’t eat or sleep from worry. Inside the den, though, God sent a shining angel to gently close every hungry lion’s mouth! Daniel stayed completely calm and safe through the whole night."
+          },
+          {
+            "img": "./images/sunrise.jpg",
+            "textTe": "ఉదయం తెల్లవారగానే రాజు గుహ దగ్గరకు పరిగెత్తుకుంటూ వచ్చి \"దానియేలూ! నీ దేవుడు నిన్ను కాపాడాడా?\" అని అరిచాడు. లోపల నుండి దానియేలు సంతోషంగా \"రాజా చిరంజీవి! నా దేవుడు దూతను పంపి సింహాల నోళ్ళు మూశాడు\" అన్నాడు! ఒక్క గీత కూడా లేకుండా బయటకు వచ్చాడు.",
+            "textEn": "At sunrise, the king ran to the stone door and cried, \"Daniel, did your God save you?\" Daniel answered warmly, \"O King! God sent His angel and shut the lions’ mouths!\" When they lifted him out, Daniel didn’t have a single scratch—and the whole kingdom praised God!"
+          }
+        ],
+        "moralTe": "🌟 పిల్లల నీతి: ఎవరు ఏమన్నా దేవునికి ప్రార్థించడం మానొద్దు—నమ్మకంగా ఉండేవారిని దేవుడు ఎప్పుడూ ఒంటరిగా వదిలేయడు.",
+        "moralEn": "🌟 Kid’s Lesson: Never stop talking to God—even on scary days, He hears your prayers and stays right beside you."
+      },
+      {
+        "id": "jonah",
+        "bookId": 32,
+        "ch": 2,
+        "img": "./images/galilee.jpg",
+        "refTe": "యోనా 1–3",
+        "refEn": "Jonah 1–3",
+        "titleTe": "యోనా & మహా చేప కథ",
+        "titleEn": "Jonah, the Storm & the Great Fish",
+        "summaryTe": "దేవుని నుండి పారిపోయిన యోనా ప్రార్థన విని రెండవ అవకాశం ఇచ్చిన దేవుడు.",
+        "summaryEn": "How God caught a runaway prophet, heard his prayer inside a giant fish, and gave him a second chance.",
+        "scenes": [
+          {
+            "img": "./images/sunrise.jpg",
+            "textTe": "ఒకరోజు దేవుడు ప్రవక్తయైన యోనాతో \"లేచి నినెవె అనే పెద్ద పట్టణానికి వెళ్ళు. అక్కడి ప్రజలకు చెడు పనులు మాని మంచిగా మారమని చెప్పు\" అన్నాడు. కానీ నినెవె ప్రజలు తనకు నచ్చరని యోనా వ్యతిరేక దిశలో ఓడ ఎక్కి పారిపోయాడు!",
+            "textEn": "One day God told Jonah, \"Go to the big city of Nineveh and tell the people to stop being bad and turn back to Me.\" Jonah didn’t want to go there at all—so he ran to the docks and jumped on a boat sailing the opposite way!"
+          },
+          {
+            "img": "./images/galilee.jpg",
+            "textTe": "ఓడ సముద్రం మధ్యలోకి వెళ్ళగానే దేవుడు పెద్ద తుఫానును పంపాడు. అలలు కొండల్లా లేచి ఓడ మునిగిపోబోయింది! నావికులు భయపడి సామాన్లన్నీ నీళ్ళలో పడేశారు. యోనా ధైర్యంగా \"ఈ తుఫాను నా వల్లే వచ్చింది, నన్ను సముద్రంలో వేయండి\" అన్నాడు.",
+            "textEn": "Out on the sea, God sent a huge, howling storm! Giant waves tossed the ship like a toy. The scared sailors cried out for help. Jonah admitted, \"This storm is my fault for running from God—throw me into the sea and it will grow calm.\""
+          },
+          {
+            "img": "./images/exodus.jpg",
+            "textTe": "నావికులు యోనాను నీళ్ళలో వేయగానే తుఫాను వెంటనే ఆగిపోయింది! నీళ్ళలో మునిగిపోతున్న యోనాను కాపాడటానికి దేవుడు ఒక మహా చేపను పంపాడు. ఆ చేప గబుక్కున యోనాను మింగేసింది. మూడు పగళ్ళు, మూడు రాత్రులు యోనా ఆ చీకటి కడుపులో ఉండిపోయాడు.",
+            "textEn": "The moment Jonah splashed into the waves, the storm stopped! As Jonah sank deep, God sent an enormous fish to swallow him whole and keep him alive. For three dark days and nights, Jonah sat inside the belly of the big fish."
+          },
+          {
+            "img": "./images/shepherd.jpg",
+            "textTe": "ఆ చీకటిలో యోనా తన తప్పును తెలుసుకున్నాడు. పశ్చాత్తాపంతో \"ప్రభూ! నన్ను క్షమించు, నేను నీ మాట వింటాను\" అని హృదయపూర్వకంగా ప్రార్థించాడు. దేవుడు యోనా ప్రార్థనను ఆలకించి చేపకు ఆజ్ఞాపించగా, అది యోనాను సురక్షితంగా ఒడ్డున వదిలివేసింది!",
+            "textEn": "Inside that fish, Jonah finally felt truly sorry and prayed, \"Lord, please forgive me! I will obey You now!\" God heard his prayer, and the big fish swam to the beach and gently spat Jonah right out onto dry sand!"
+          },
+          {
+            "img": "./images/sunrise.jpg",
+            "textTe": "ఈసారి యోనా వెంటనే నినెవెకు వెళ్ళి దేవుని సందేశం చెప్పాడు. రాజు నుండి చిన్నపిల్లల వరకు అందరూ తమ తప్పులు తెలుసుకుని దేవుణ్ణి క్షమాపణ అడిగారు. దేవుడు ఆ పట్టణమంతటినీ ప్రేమతో క్షమించి కాపాడాడు!",
+            "textEn": "This time Jonah hurried straight to Nineveh and shared God’s message. Every single person—from the king to the families—said sorry and changed their ways. God showed His huge mercy and forgave the whole city!"
+          }
+        ],
+        "moralTe": "🌟 పిల్లల నీతి: మనం తప్పు చేసి పారిపోవాలని చూసినా, నిజాయితీగా సారీ చెప్తే దేవుడు ప్రేమతో క్షమించి రెండో అవకాశం ఇస్తాడు.",
+        "moralEn": "🌟 Kid’s Lesson: You can’t run away from God—and when you say sorry from the heart, He always gives second chances!"
+      },
+      {
+        "id": "nativity",
+        "bookId": 42,
+        "ch": 2,
+        "img": "./images/nativity.jpg",
+        "refTe": "లూకా 2",
+        "refEn": "Luke 2",
+        "titleTe": "బెత్లెహేములో బాలయేసు జననం",
+        "titleEn": "The Night Baby Jesus Was Born",
+        "summaryTe": "పశువుల పాకలో జన్మించి, దేవదూతలు పాటలు పాడిన ఆ అద్భుత రాత్రి.",
+        "summaryEn": "Mary, Joseph, singing angels, shepherds, and the bright Bethlehem star.",
+        "scenes": [
+          {
+            "img": "./images/nativity.jpg",
+            "textTe": "రోమా చక్రవర్తి అందరూ తమ స్వగ్రామానికి వెళ్ళి పేర్లు రాయించుకోవాలని ఆజ్ఞాపించాడు. యోసేపు, మరియ చాలా దూరం ప్రయాణం చేసి బెత్లెహేము పట్టణానికి చేరుకున్నారు. అప్పటికే పట్టణంలో ఎక్కడ చూసినా జనం నిండిపోయారు—వారికి ఉండటానికి ఒక్క గది కూడా దొరకలేదు.",
+            "textEn": "Long ago, Mary and Joseph traveled a long, dusty road to Bethlehem to be counted by the ruler’s decree. The tiny town was overflowing with visitors, so there wasn’t a single empty room left at any inn."
+          },
+          {
+            "img": "./images/flock.jpg",
+            "textTe": "చివరగా ఒక దయాళువైన సత్రపు యజమాని వారికి చిన్న పశువుల పాకను ఇచ్చాడు. ఆ నిశ్శబ్ద రాత్రి, లోక రక్షకుడైన బాలయేసు జన్మించాడు! మరియ ఆ చిన్నారిని మెత్తని బట్టలలో చుట్టి, పశువుల గడ్డి తొట్టిలో ప్రేమతో పడుకోబెట్టింది.",
+            "textEn": "Finally, they found shelter in a quiet stable where animals rested. That very night, baby Jesus—God’s own Son—was born! Mary wrapped Him snugly in warm cloths and laid Him gently in a manger filled with soft hay."
+          },
+          {
+            "img": "./images/sunrise.jpg",
+            "textTe": "అదే రాత్రి, పొలాల్లో గొర్రెలను కాస్తున్న కాపరుల ముందు ఆకాశం వెలుగుతో నిండిపోయింది! ఒక దేవదూత కనిపించి \"భయపడకండి! మీ కోసం రక్షకుడు జన్మించాడు!\" అన్నాడు. వెంటనే వేలాది దేవదూతలు \"సర్వోన్నతమైన స్థలములలో దేవునికి మహిమ!\" అని పాడారు.",
+            "textEn": "Out on the nearby hills, shepherds watching their sheep suddenly saw the dark sky explode with golden light! An angel smiled and announced, \"Don’t be afraid! Today a Savior has been born!\" Then a whole choir of angels sang joyfully to God."
+          },
+          {
+            "img": "./images/flock.jpg",
+            "textTe": "దేవదూతలు వెళ్ళిపోయాక గొర్రెల కాపరులు ఉత్సాహంతో బెత్లెహేముకు పరిగెత్తారు. దేవదూత చెప్పినట్లే గడ్డి తొట్టిలో పడుకున్న చిన్నారి యేసును చూసి, మోకాళ్ళపై కూర్చుని దేవునికి వందనాలు చెప్పారు. ఆ శుభవార్తను అందరికీ సంతోషంగా పంచారు.",
+            "textEn": "The excited shepherds hurried into Bethlehem to see for themselves. When they found Mary, Joseph, and tiny Jesus sleeping peacefully in the manger, they worshipped Him and joyfully told everyone on the street what they had seen!"
+          },
+          {
+            "img": "./images/nativity.jpg",
+            "textTe": "తూర్పు దేశం నుండి వచ్చిన జ్ఞానులు కూడా ఒక పెద్ద ప్రకాశించే నక్షత్రాన్ని వెంబడిస్తూ వచ్చి, బాలయేసుకు బంగారము, సాంబ్రాణి, బోళము బహుమతులుగా సమర్పించారు. ఆ రాత్రి ఈ ప్రపంచానికి దేవుని అతి పెద్ద ప్రేమ బహుమతి వచ్చింది!",
+            "textEn": "Later, wise men followed a dazzling star from the far East, bringing gifts of gold, frankincense, and myrrh to honor the newborn King. Jesus came down from heaven to show the whole world how deeply God loves us!"
+          }
+        ],
+        "moralTe": "🌟 పిల్లల నీతి: యేసు ప్రభువు గొప్ప రాజైనప్పటికీ, మనందరినీ ప్రేమించడానికి ఒక చిన్న పాపగా ఎంతో దీనంగా ఈ లోకానికి వచ్చాడు.",
+        "moralEn": "🌟 Kid’s Lesson: Jesus is God’s greatest gift of love to everyone—rich or poor, big or small."
+      },
+      {
+        "id": "loaves",
+        "bookId": 43,
+        "ch": 6,
+        "img": "./images/galilee.jpg",
+        "refTe": "యోహాను 6",
+        "refEn": "John 6",
+        "titleTe": "చిన్న బాలుడి 5 రొట్టెలు & 2 చేపలు",
+        "titleEn": "The Boy Who Shared His Lunch",
+        "summaryTe": "ఒక అబ్బాయి ఇచ్చిన చిన్న భోజనాన్ని యేసు 5,000 మందికి పైగా పంచిన అద్భుతం.",
+        "summaryEn": "How Jesus blessed one boy’s small lunch to feed more than 5,000 hungry people.",
+        "scenes": [
+          {
+            "img": "./images/sermon.jpg",
+            "textTe": "ఒకరోజు గలిలయ సముద్రం ప్రక్కన ఉన్న కొండపై యేసు ప్రభువు ప్రేమగా బోధిస్తూ, జబ్బుపడినవారిని బాగుచేస్తున్నాడు. ఆయన మాటలు వినడానికి దాదాపు 5,000 మంది పురుషులు, ఎంతోమంది తల్లులు, చిన్నపిల్లలు తరలివచ్చారు.",
+            "textEn": "One sunny afternoon by the Sea of Galilee, a gigantic crowd—5,000 men plus lots of women and children—gathered on a green hillside just to listen to Jesus’ wonderful stories and watch Him heal the sick."
+          },
+          {
+            "img": "./images/galilee.jpg",
+            "textTe": "సాయంత్రం అయ్యేసరికి అందరికీ ఆకలి వేయడం మొదలైంది! శిష్యులు \"యేసయ్యా, దగ్గరలో దుకాణాలు లేవు, వీళ్ళందరికీ భోజనం ఎక్కడి నుండి వస్తుంది?\" అని కంగారుపడ్డారు. కానీ యేసుకి అప్పుడే ఒక అద్భుతమైన ఆలోచన ఉంది.",
+            "textEn": "As the sun dipped low, everyone’s tummies began to rumble! The disciples worried, \"Lord, there are no stores out here—we don’t have enough money to buy dinner for all these people!\" But Jesus already knew what He was going to do."
+          },
+          {
+            "img": "./images/flock.jpg",
+            "textTe": "శిష్యుడైన ఆంద్రెయ ఒక చిన్న బాలుడిని యేసు దగ్గరకు తీసుకొచ్చాడు. ఆ అబ్బాయి తన లంచ్ బాక్స్ చూపిస్తూ \"నా దగ్గర 5 చిన్న బార్లీ రొట్టెలు, 2 చిన్న చేపలు ఉన్నాయి... ఇవి సరిపోతాయి అనుకుంటే తీసుకోండి!\" అని సంతోషంగా ఇచ్చాడు.",
+            "textEn": "Then Andrew brought forward a kind little boy who held up his lunch: five small barley loaves and two tiny fish. Even though it looked way too small for such a huge crowd, the boy gladly shared everything he had with Jesus!"
+          },
+          {
+            "img": "./images/sunrise.jpg",
+            "textTe": "యేసు ప్రజలందరినీ పచ్చని గడ్డిపై వరుసగా కూర్చోబెట్టాడు. ఆ రొట్టెలను, చేపలను చేతిలోకి తీసుకుని ఆకాశం వైపు చూసి పరలోకపు తండ్రికి కృతజ్ఞతా ప్రార్థన చేశాడు. తర్వాత వాటిని తుంచి శిష్యులకు అందరికీ పంచమని ఇచ్చాడు.",
+            "textEn": "Jesus told everyone to sit down comfortably on the soft green grass. Holding the boy’s little lunch, He looked up to heaven, smiled, and prayed a thank-you prayer to God. Then He broke the bread and started handing it out!"
+          },
+          {
+            "img": "./images/sermon.jpg",
+            "textTe": "ఆశ్చర్యం! శిష్యులు ఎంత పంచుతున్నా గంపలలో రొట్టెలు, చేపలు అయిపోనే లేదు! ప్రతి ఒక్కరూ కడుపునిండా తిన్నారు. చివరకు మిగిలిన ముక్కలను సేకరించగా 12 నిండు గంపలు వచ్చాయి! ఒక చిన్న అబ్బాయి పంచుకోవడంతో ఎంత పెద్ద అద్భుతం జరిగిందో చూశారా!",
+            "textEn": "The miracle amazed everyone—the more the disciples handed out, the more bread and fish appeared! Every single person ate until completely full, and the helpers collected 12 full baskets of leftovers! What a joy came from one boy sharing his lunch!"
+          }
+        ],
+        "moralTe": "🌟 పిల్లల నీతి: మన దగ్గర ఉన్నది చిన్నదైనా సరే, ప్రేమతో ఇతరులతో పంచుకుంటే యేసు దానిని గొప్పగా ఆశీర్వదిస్తాడు.",
+        "moralEn": "🌟 Kid’s Lesson: Even a tiny gift becomes a huge miracle when you gladly share it with Jesus and others."
+      },
+      {
+        "id": "storm",
+        "bookId": 41,
+        "ch": 4,
+        "img": "./images/galilee.jpg",
+        "refTe": "మార్కు 4",
+        "refEn": "Mark 4",
+        "titleTe": "తుఫానును నిమ్మళపరచిన యేసు",
+        "titleEn": "Jesus Calms the Furious Storm",
+        "summaryTe": "భయంకరమైన తుఫానును ఒక్క మాటతో శాంతింపజేసిన యేసు ప్రభువు.",
+        "summaryEn": "When waves crashed over the disciples’ boat, one word from Jesus calmed the sea.",
+        "scenes": [
+          {
+            "img": "./images/galilee.jpg",
+            "textTe": "రోజంతా ప్రజలకు బోధించి అలసిపోయిన యేసు సాయంత్రం శిష్యులతో \"మనం దోనెలో అవతలి ఒడ్డుకు వెళ్దాం\" అన్నాడు. దోనె ప్రశాంతంగా నీళ్ళలో వెళ్తుండగా, యేసు వెనుక దిండుపై తలపెట్టి గాఢంగా నిద్రపోయాడు.",
+            "textEn": "After a long, busy day of teaching crowds, Jesus climbed into a wooden boat with His disciples to sail across the Sea of Galilee. Tired from His work, Jesus rested His head on a cushion in the back and fell fast asleep."
+          },
+          {
+            "img": "./images/exodus.jpg",
+            "textTe": "కొద్దిసేపటికే ఆకాశం చీకటిగా మారి భయంకరమైన గాలితుఫాను లేచింది! పెద్ద అలలు దోనెను అటుఇటూ ఊపేస్తూ లోపలికి నీళ్ళు పోస్తున్నాయి. అనుభవం ఉన్న జాలర్లైన శిష్యులు కూడా ఇక దోనె మునిగిపోతుందని భయపడిపోయారు!",
+            "textEn": "Suddenly, black clouds rolled in and a wild wind roared across the lake! Huge waves crashed over the sides, filling the boat with water. Even the fishermen friends thought the boat was going to sink!"
+          },
+          {
+            "img": "./images/galilee.jpg",
+            "textTe": "వారు పరుగెత్తుకుంటూ వెళ్ళి \"యేసయ్యా! మేము మునిగిపోతున్నాము, నీకు చింతలేదా? త్వరగా లేచి మమ్మల్ని కాపాడు!\" అని యేసును నిద్రలేపారు.",
+            "textEn": "Panicking, they ran to the back of the boat and shook Jesus awake, crying out: \"Teacher, don’t You care that we’re drowning? Please save us!\""
+          },
+          {
+            "img": "./images/sunrise.jpg",
+            "textTe": "యేసు నెమ్మదిగా లేచి, ఆ గర్జిస్తున్న గాలిని సముద్రాన్ని చూసి గట్టిగా \"నిమ్మళమై ఊరకుండుము!\" అన్నాడు. క్షణంలో గాలి ఆగిపోయింది! పెద్ద అలలు వెంటనే అద్దంలా ప్రశాంతమైపోయాయి!",
+            "textEn": "Jesus stood up calmly in the rocking boat, looked at the howling wind and wild waves, and spoke gently but firmly: \"Quiet! Be still!\" Instantly, the wind died down and the lake turned as smooth as glass!"
+          },
+          {
+            "img": "./images/shepherd.jpg",
+            "textTe": "యేసు ప్రేమగా శిష్యులను చూసి \"ఎందుకు ఇంత భయపడ్డారు? మీకు నాపై ఇంకా నమ్మకం లేదా?\" అన్నాడు. శిష్యులు ఆశ్చర్యంతో \"అబ్బో! గాలి, సముద్రం కూడా ఈయన మాట వింటున్నాయే, ఈయన ఎంత గొప్ప దేవుడు!\" అని ఒకరితో ఒకరు చెప్పుకున్నారు.",
+            "textEn": "Jesus smiled kindly at His amazed friends and asked, \"Why were you so afraid? Do you still have no faith?\" Whispering in wonder, the disciples said, \"Who is this? Even the wind and the waves obey Him!\""
+          }
+        ],
+        "moralTe": "🌟 పిల్లల నీతి: రాత్రి చీకటిగా ఉన్నా, మనసులో భయం వేసినా యేసు మనతోనే ఉన్నాడు—ఆయన్ను పిలిస్తే వెంటనే శాంతి ఇస్తాడు.",
+        "moralEn": "🌟 Kid’s Lesson: No storm is bigger than Jesus—when you feel scared, call on Him and He brings peace."
+      },
+      {
+        "id": "samaritan",
+        "bookId": 42,
+        "ch": 10,
+        "img": "./images/sermon.jpg",
+        "refTe": "లూకా 10",
+        "refEn": "Luke 10",
+        "titleTe": "దయగల మంచి సమరయుడు",
+        "titleEn": "The Kind Good Samaritan",
+        "summaryTe": "ఆపదలో ఉన్న ప్రతి ఒక్కరికీ సహాయం చేయడమే నిజమైన ప్రేమ అని చెప్పిన యేసు కథ.",
+        "summaryEn": "Jesus’ famous story showing that a true neighbor helps anyone in need.",
+        "scenes": [
+          {
+            "img": "./images/sermon.jpg",
+            "textTe": "ఒక పండితుడు యేసు దగ్గరకు వచ్చి \"నేను ఎవరిని ప్రేమించాలి? నా పొరుగువారు ఎవరు?\" అని అడిగాడు. అప్పుడు యేసు అందరికీ అర్థమయ్యేలా ఒక హృదయాన్ని తాకే కథ చెప్పడం మొదలుపెట్టాడు.",
+            "textEn": "One day a teacher asked Jesus, \"Who is my neighbor that I should love?\" Instead of a hard answer, Jesus smiled and told a wonderful story everyone could picture."
+          },
+          {
+            "img": "./images/exodus.jpg",
+            "textTe": "ఒక ప్రయాణికుడు యెరూషలేము నుండి యెరికోకు ఒంటరిగా నడుచుకుంటూ వెళ్తున్నాడు. దారిలో కొందరు దొంగలు దాడి చేసి, అతని బట్టలు డబ్బు లాక్కుని, గట్టిగా కొట్టి రోడ్డు ప్రక్కన వదిలేశారు. అతను కదలలేక సహాయం కోసం చూస్తూ పడి ఉన్నాడు.",
+            "textEn": "A traveler was walking down a rocky road from Jerusalem to Jericho when robbers jumped out! They stole everything he had, hurt him badly, and left him all alone on the side of the road."
+          },
+          {
+            "img": "./images/kingdom.jpg",
+            "textTe": "కొద్దిసేపటికి ఒక యాజకుడు ఆ దారిలో వచ్చాడు. గాయపడిన మనిషిని చూసి కూడా, ఆగకుండా అవతలి ప్రక్క నుండి దాటిపోయాడు! తర్వాత ఒక లేవీయుడు వచ్చి, ఒక్క క్షణం చూసి అతనూ సహాయం చేయకుండా వెళ్ళిపోయాడు.",
+            "textEn": "Soon a priest walked by—but when he saw the hurt man, he crossed to the other side and hurried away! Next, a temple helper walked past, peeked over, and kept walking without helping either."
+          },
+          {
+            "img": "./images/shepherd.jpg",
+            "textTe": "చివరగా అటువైపు ఒక సమరయుడు వచ్చాడు. సాధారణంగా ఆ రెండు ప్రాంతాలవారు మాట్లాడుకోరు—కానీ ఈ సమరయుడి హృదయం జాలితో కరిగిపోయింది! వెంటనే ఆగి, గాయాలను శుభ్రం చేసి మందు రాసి, కట్టుకట్టి తన గాడిదపై కూర్చోబెట్టుకుని సత్రానికి తీసుకెళ్ళాడు.",
+            "textEn": "Finally, a Samaritan man rode by. Even though people from their towns usually didn’t get along, his heart filled with kindness! He cleaned and bandaged the man’s hurts, lifted him onto his own donkey, and took him to an inn."
+          },
+          {
+            "img": "./images/sunrise.jpg",
+            "textTe": "ఆ సమరయుడు సత్రపు యజమానికి డబ్బు ఇచ్చి \"ఈయన్ను జాగ్రత్తగా చూసుకోండి, ఇంకేమైనా ఖర్చయితే తిరిగి వచ్చాక ఇస్తాను\" అన్నాడు. కథ ముగించి యేసు \"వీరిలో ఎవరు నిజమైన పొరుగువారు? మీరు కూడా ఆలాగే దయ చూపండి!\" అని బోధించాడు.",
+            "textEn": "He even paid the innkeeper to take care of the traveler until he got well! Jesus asked, \"Which of these three was a true neighbor?\" The teacher answered, \"The one who showed mercy.\" Jesus said, \"Go and do the same!\""
+          }
+        ],
+        "moralTe": "🌟 పిల్లల నీతి: ఎవరి కులమైనా, భాషయినా సరే—కష్టంలో ఉన్నవారికి సహాయం చేయడమే దేవుడు కోరుకునే నిజమైన ప్రేమ.",
+        "moralEn": "🌟 Kid’s Lesson: Anyone who needs a helping hand is our neighbor—let’s choose kindness every day!"
+      },
+      {
+        "id": "prodigal",
+        "bookId": 42,
+        "ch": 15,
+        "img": "./images/cross.jpg",
+        "refTe": "లూకా 15",
+        "refEn": "Luke 15",
+        "titleTe": "తిరిగి ఇంటికి వచ్చిన చిన్న కుమారుడు",
+        "titleEn": "The Lost Son Who Came Home",
+        "summaryTe": "ఎంత పెద్ద తప్పు చేసినా ప్రేమతో కౌగిలించుకునే తండ్రి హృదయం కథ.",
+        "summaryEn": "Jesus’ heartwarming story about God’s forgiving welcome when we come home.",
+        "scenes": [
+          {
+            "img": "./images/kingdom.jpg",
+            "textTe": "ఒక ప్రేమగల తండ్రికి ఇద్దరు కొడుకులు ఉండేవారు. ఒకరోజు చిన్న కొడుకు \"నాన్నా, నాకు వచ్చే ఆస్తి వాటా ఇప్పుడే ఇచ్చేయండి, నేను దూరంగా వెళ్ళి నాకు నచ్చినట్లు బతుకుతాను\" అని అడిగాడు. తండ్రి బాధపడినా అతని వాటాను ఇచ్చాడు.",
+            "textEn": "A loving father had two sons. One day the younger son said, \"Dad, give me my share of your money now—I want to go far away and live my own way!\" With a heavy heart, the father gave it to him."
+          },
+          {
+            "img": "./images/sermon.jpg",
+            "textTe": "ఆ కొడుకు దూరదేశానికి వెళ్ళి డబ్బంతా అల్లరి పనులకు, అనవసర ఖర్చులకు వృథా చేసేశాడు. సరిగ్గా అప్పుడే ఆ దేశంలో కరువు వచ్చింది! డబ్బు అయిపోయింది, స్నేహితులంతా వెళ్ళిపోయారు. తినడానికి ఏమీ లేక పందులను కాసే పనిలో చేరాడు.",
+            "textEn": "The son traveled far away and wasted every coin on silly, selfish things. Soon a famine hit, his money was gone, and all his \"friends\" vanished. Hungry and alone, he got a job feeding pigs in a muddy field."
+          },
+          {
+            "img": "./images/sunrise.jpg",
+            "textTe": "ఒకరోజు అతను కూర్చుని \"నా తండ్రి ఇంట్లో పనివారికి కూడా కడుపునిండా భోజనం దొరుకుతుంది, నేనేమో ఇక్కడ ఆకలితో చస్తున్నాను! నేను తిరిగి వెళ్ళి నాన్నకు సారీ చెప్పి, కనీసం ఒక పనివాడిలా ఉండనివ్వమని అడుగుతాను\" అని నిర్ణయించుకున్నాడు.",
+            "textEn": "Sitting there hungry, he finally remembered home: \"Even the workers in my father’s house have plenty to eat! I’ll walk back home, tell Dad I’m truly sorry, and ask to be just one of his helpers.\""
+          },
+          {
+            "img": "./images/flock.jpg",
+            "textTe": "ఇంటికి దగ్గరకు వస్తుండగానే ఒక అద్భుతం జరిగింది! ఆ ప్రేమగల తండ్రి రోజూలాగే దారివైపు చూస్తున్నాడు. దూరం నుండే తన కొడుకును గుర్తుపట్టి, ఆగకుండా పరుగెత్తుకుంటూ వచ్చి గట్టిగా కౌగిలించుకుని ముద్దుపెట్టుకున్నాడు!",
+            "textEn": "While the son was still far down the road, guess who spotted him? His loving father had been watching and waiting every day! He hiked up his robe, ran straight to his son, threw his arms around him, and hugged him tight!"
+          },
+          {
+            "img": "./images/sunrise.jpg",
+            "textTe": "కొడుకు \"నాన్నా, నన్ను క్షమించు!\" అని ఏడుస్తుండగా తండ్రి పనివారిని పిలిచి \"త్వరగా మంచి బట్టలు, ఉంగరం, చెప్పులు తీసుకురండి! నా తప్పిపోయిన కొడుకు తిరిగి దొరికాడు, పెద్ద విందు చేద్దాం!\" అని సంతోషపడ్డాడు. పరలోకపు తండ్రి మనల్ని కూడా అంతే ప్రేమిస్తాడు!",
+            "textEn": "As the son apologized, the father joyfully called out, \"Bring the finest robe, a shiny ring, and sandals! Let’s celebrate—my lost son is home safe!\" Jesus told this story so we always know how eagerly God forgives and loves us."
+          }
+        ],
+        "moralTe": "🌟 పిల్లల నీతి: మనం ఎంత దూరం వెళ్ళినా, తప్పు ఒప్పుకుని తిరిగి వస్తే దేవుడు ఎప్పుడూ తెరిచిన చేతులతో మనల్ని కౌగిలించుకుంటాడు.",
+        "moralEn": "🌟 Kid’s Lesson: No matter what mistake we make, God is always waiting to forgive us with a giant welcome hug."
+      },
+      {
+        "id": "zacchaeus",
+        "bookId": 42,
+        "ch": 19,
+        "img": "./images/sermon.jpg",
+        "refTe": "లూకా 19",
+        "refEn": "Luke 19",
+        "titleTe": "చెట్టుమీద కూర్చున్న చిన్న జక్కయ్య",
+        "titleEn": "Little Zacchaeus in the Sycamore Tree",
+        "summaryTe": "యేసు ప్రేమతో పేరు పెట్టి పిలిచినప్పుడు మారిపోయిన జక్కయ్య కథ.",
+        "summaryEn": "How climbing a tree to see Jesus changed Zacchaeus’ heart forever.",
+        "scenes": [
+          {
+            "img": "./images/kingdom.jpg",
+            "textTe": "యెరికో పట్టణంలో జక్కయ్య అనే పెద్ద ధనవంతుడు ఉండేవాడు. అతను ప్రజల నుండి అవసరానికి మించి పన్నులు వసూలు చేసేవాడు కాబట్టి ఎవరూ అతనితో స్నేహం చేయలేదు. దానికితోడు జక్కయ్య చాలా పొట్టిగా ఉండేవాడు!",
+            "textEn": "In the busy city of Jericho lived a rich tax collector named Zacchaeus. Nobody liked him because he often took extra money that didn’t belong to him. Plus, Zacchaeus was very short!"
+          },
+          {
+            "img": "./images/sermon.jpg",
+            "textTe": "ఒకరోజు యేసు ప్రభువు యెరికో గుండా వస్తున్నాడని తెలిసింది. జక్కయ్యకు యేసు ఎలా ఉంటాడో చూడాలని ఎంతో ఆశగా ఉంది. కానీ జనాలంతా అడ్డుగా నిలబడటంతో అతనికి ఏమీ కనిపించలేదు!",
+            "textEn": "One exciting day, everyone shouted, \"Jesus is coming through Jericho!\" Zacchaeus really wanted to see Jesus—but the crowd was packed shoulder to shoulder, and being so short, he couldn’t peek over anyone’s head."
+          },
+          {
+            "img": "./images/shepherd.jpg",
+            "textTe": "వెంటనే జక్కయ్య ఓ మంచి ఉపాయం చేశాడు! ముందుకు పరుగెత్తి, దారి ప్రక్కన ఉన్న ఒక పెద్ద మేడి చెట్టును చకచకా ఎక్కి కొమ్మమీద కూర్చున్నాడు. \"అమ్మయ్య, ఇక్కడి నుండి యేసు బాగా కనిపిస్తాడు!\" అనుకున్నాడు.",
+            "textEn": "So Zacchaeus had a clever idea! He ran ahead down the road and scrambled right up into the branches of a big leafy sycamore tree. \"Aha! Now I can see Jesus clearly,\" he grinned."
+          },
+          {
+            "img": "./images/sunrise.jpg",
+            "textTe": "యేసు సరిగ్గా ఆ చెట్టు క్రిందకు వచ్చి ఆగి, పైకి చూసి చిరునవ్వు నవ్వాడు! \"జక్కయ్యా! త్వరగా దిగిరా, ఈరోజు నేను నీ ఇంటికే భోజనానికి రావాలి!\" అన్నాడు. యేసు తన పేరు పెట్టి పిలవడంతో జక్కయ్య ఆనందంతో ఎగిరి గంతేసి దిగివచ్చాడు!",
+            "textEn": "When Jesus reached that exact tree, He stopped, looked straight up into the leaves, and smiled warmly: \"Zacchaeus, hurry down! I want to come stay at your house today!\" Thrilled that Jesus even knew his name, Zacchaeus slid down right away!"
+          },
+          {
+            "img": "./images/flock.jpg",
+            "textTe": "యేసు ప్రేమను చూసి జక్కయ్య హృదయం పూర్తిగా మారిపోయింది! \"యేసయ్యా, నా ఆస్తిలో సగం పేదలకు ఇస్తాను, ఎవరికైనా మోసం చేసి ఉంటే నాలుగు రెట్లు తిరిగి ఇచ్చేస్తాను!\" అన్నాడు. యేసు సంతోషించి \"ఈరోజు ఈ ఇంటికి రక్షణ వచ్చింది!\" అన్నాడు.",
+            "textEn": "Being treated with Jesus’ love completely changed Zacchaeus’ heart! He promised joyfully, \"Lord, I will give half of all I have to the poor, and pay back four times more to anyone I cheated!\" Jesus smiled and said, \"Today salvation has come to this house!\""
+          }
+        ],
+        "moralTe": "🌟 పిల్లల నీతి: మనం తప్పులు చేసినా యేసు మన పేరు పెట్టి పిలిచి ప్రేమిస్తాడు—ఆయన ప్రేమ మనల్ని మంచివారిగా మారుస్తుంది.",
+        "moralEn": "🌟 Kid’s Lesson: Jesus knows your name, loves you deeply, and helps your heart grow kind and generous."
+      },
+      {
+        "id": "resurrection",
+        "bookId": 43,
+        "ch": 20,
+        "img": "./images/cross.jpg",
+        "refTe": "యోహాను 19–20",
+        "refEn": "John 19–20",
+        "titleTe": "ఖాళీ సమాధి — యేసు తిరిగి లేచాడు!",
+        "titleEn": "The Empty Tomb — Jesus Is Alive!",
+        "summaryTe": "దుఃఖాన్ని శాశ్వత సంతోషంగా మార్చిన ఆదివారం ఉదయపు మహా అద్భుతం.",
+        "summaryEn": "How Sunday morning turned everyone’s tears into everlasting joy.",
+        "scenes": [
+          {
+            "img": "./images/cross.jpg",
+            "textTe": "యేసు మనందరినీ ఎంతో ప్రేమించి, మన తప్పులన్నింటినీ క్షమించడానికి సిలువపై తన ప్రాణం ఇచ్చాడు. ఆయన స్నేహితులు, తల్లి చాలా ఏడుస్తూ ఆయన శరీరాన్ని ఒక రాతి గుహ సమాధిలో ఉంచారు. దాని ముందు పెద్ద రాయిని దొర్లించి మూసేశారు.",
+            "textEn": "Because Jesus loved us so much, He gave His life on the cross so our sins could be forgiven. Feeling heartbroken, His friends placed Him gently in a stone cave tomb and rolled a huge heavy rock across the doorway."
+          },
+          {
+            "img": "./images/sunrise.jpg",
+            "textTe": "శనివారం నిశ్శబ్దంగా గడిచిపోయింది. ఆదివారం తెల్లవారుజామున ఇంకా చీకటి ఉండగానే, మగ్దలేనే మరియ సమాధి దగ్గరకు వెళ్ళింది. కానీ అక్కడ చూసి ఒక్కసారిగా ఆశ్చర్యపోయింది—ఆ పెద్ద రాయి ఎప్పుడో దొర్లించబడి, సమాధి తెరిచి ఉంది!",
+            "textEn": "Saturday felt long and sad. Early on Sunday morning, while the sky was just turning pink, Mary Magdalene walked to the tomb. She gasped in shock—the gigantic stone had been rolled right away, and the tomb was wide open!"
+          },
+          {
+            "img": "./images/revelation.jpg",
+            "textTe": "మరియ పరుగెత్తి పేతురు, యోహానులను పిలుచుకొచ్చింది. వాళ్ళు లోపల చూసి ఖాళీగా ఉందని తిరిగి వెళ్ళిపోయారు. మరియ మాత్రం అక్కడే నిలబడి ఏడుస్తుండగా, సమాధి లోపల తెల్లని బట్టలలో ఇద్దరు దేవదూతలు \"ఎందుకు ఏడుస్తున్నావు?\" అని అడిగారు.",
+            "textEn": "Mary ran to tell Peter and John, who hurried to peek inside and saw only folded cloths—Jesus wasn’t there! Later, while Mary stood outside crying softly, two shining angels in white asked, \"Woman, why are you weeping?\""
+          },
+          {
+            "img": "./images/sunrise.jpg",
+            "textTe": "మరియ వెనుకకు తిరిగేసరికి అక్కడ ఒకాయన నిలబడి \"మరియా!\" అని ప్రేమగా పిలిచాడు. ఆ స్వరం వినగానే మరియ ఆనందంతో \"రబ్బూనీ (గురువా)!\" అని గుర్తుపట్టింది! అది సాక్షాత్తూ మరణాన్ని జయించి తిరిగి లేచిన యేసు ప్రభువే!",
+            "textEn": "When Mary turned around, someone spoke her name warmly: \"Mary!\" Instantly she knew that loving voice—it was JESUS, alive again! Overwhelmed with joy, she ran straight back to tell all the disciples: \"I have seen the Lord!\""
+          },
+          {
+            "img": "./images/pentecost.jpg",
+            "textTe": "ఆ సాయంత్రం యేసు శిష్యుల మధ్యకు వచ్చి \"మీకు సమాధానం కలుగుగాక!\" అని ఆశీర్వదించి, తన చేతులను చూపించాడు. అందరి భయం పోయి మహా సంతోషం నిండింది! యేసు ఇప్పటికీ జీవించి ఉండి, మనందరినీ ప్రేమిస్తూ పరలోకంలో స్థలం సిద్ధం చేస్తున్నాడు.",
+            "textEn": "That evening, Jesus appeared right among His friends, saying, \"Peace be with you!\" Their sadness turned into cheers of pure joy! Best of all, Jesus is still alive today—listening to our prayers and loving us forever!"
+          }
+        ],
+        "moralTe": "🌟 పిల్లల నీతి: యేసు కేవలం కథలో ఉన్న వ్యక్తి కాదు—ఆయన ఈరోజు కూడా జీవించి ఉండి మనకు మంచి స్నేహితుడిగా తోడుంటాడు!",
+        "moralEn": "🌟 Kid’s Lesson: Because Jesus is alive forever, we never have to lose hope—He is always with us!"
+      },
+      {
+        "id": "lost-sheep",
+        "bookId": 42,
+        "ch": 15,
+        "img": "./images/shepherd.jpg",
+        "refTe": "కీర్తనలు 23 • లూకా 15",
+        "refEn": "Psalms 23 • Luke 15",
+        "titleTe": "మంచి కాపరి & తప్పిపోయిన గొఱ్ఱెపిల్ల",
+        "titleEn": "The Good Shepherd & the Lost Sheep",
+        "summaryTe": "వంద గొఱ్ఱెలలో తప్పిపోయిన ఒక్క గొఱ్ఱెపిల్లను కాపరి ప్రేమతో వెతికి భుజంపై ఎత్తుకున్న కథ.",
+        "summaryEn": "How a loving shepherd searched for one tiny lost lamb and carried it home with joy.",
+        "scenes": [
+          {
+            "img": "./images/shepherd.jpg",
+            "textTe": "ఒక మంచి కాపరికి వంద అందమైన గొఱ్ఱెలు ఉండేవి. ప్రతి ఉదయం ఆయన వాటిని పచ్చని గడ్డి మైదానాలకు, ప్రశాంతమైన నీటి చెలమల దగ్గరకు తీసుకెళ్ళి ఎంతో ప్రేమగా చూసుకునేవాడు. ఆ గొఱ్ఱెలన్నింటికీ కాపరి స్వరం బాగా తెలుసు!",
+            "textEn": "A kind shepherd cared for one hundred fluffy sheep. Every morning he led them to soft green grass and cool, quiet streams. Every single lamb knew the shepherd’s gentle voice!"
+          },
+          {
+            "img": "./images/flock.jpg",
+            "textTe": "సాయంత్రం చీకటి పడుతుండగా కాపరి గొఱ్ఱెలన్నింటినీ దొడ్డిలోకి పిలిచి ఒక్కొక్కటిగా లెక్కపెట్టాడు: \"...97, 98, 99... అయ్యో! ఒక్క చిన్న గొఱ్ఱెపిల్ల కనిపించడం లేదు!\" అని చాలా దిగులుపడ్డాడు. ఒక అల్లరి గొఱ్ఱెపిల్ల ఆటలాడుతూ దారి తప్పిపోయింది.",
+            "textEn": "As the sun began to set, the shepherd led the flock home and counted them: \"...97, 98, 99... Oh no! One little lamb is missing!\" That playful little sheep had wandered too far away and gotten lost."
+          },
+          {
+            "img": "./images/sunrise.jpg",
+            "textTe": "\"పోనీలే, నా దగ్గర ఇంకా 99 ఉన్నాయి కదా\" అని కాపరి వదిలేయలేదు! ఆ 99 గొఱ్ఱెలను సురక్షితంగా ఉంచి, తన కర్ర పట్టుకుని కొండలు, ముళ్ళ పొదల మధ్య \"చిన్నారి గొఱ్ఱెపిల్లా, ఎక్కడున్నావు?\" అని పిలుస్తూ వెతకడానికి బయలుదేరాడు.",
+            "textEn": "Did the shepherd say, \"Oh well, 99 is enough\"? No! He tucked the 99 safely in the meadow and climbed up rocky hills and dark valleys calling softly, \"Little lamb, where are you?\""
+          },
+          {
+            "img": "./images/shepherd.jpg",
+            "textTe": "కొద్దిసేపటికి ఒక రాళ్ళ చాటు నుండి \"మే... మే...\" అని చిన్న ఏడుపు వినిపించింది! ఆ తప్పిపోయిన గొఱ్ఱెపిల్ల భయంతో వణుకుతోంది. కాపరి వెంటనే పరుగెత్తి దానిని కౌగిలించుకుని, ప్రేమతో తన భుజాలపై ఎత్తుకుని ఇంటికి మోసుకొచ్చాడు!",
+            "textEn": "At last he heard a tiny frightened \"Baa!\" hiding behind a rocky bush. The shepherd ran over with a huge smile, wrapped the shivering lamb in his arms, lifted it onto his shoulders, and carried it safely all the way home!"
+          },
+          {
+            "img": "./images/flock.jpg",
+            "textTe": "ఇంటికి రాగానే కాపరి స్నేహితులందరినీ పిలిచి \"నాతో కలిసి సంతోషించండి! తప్పిపోయిన నా గొఱ్ఱెపిల్ల మళ్ళీ దొరికింది!\" అన్నాడు. యేసు ప్రభువే మన మంచి కాపరి—మనం ఎప్పుడైనా భయపడినా లేదా దారి తప్పినా ఆయన ప్రేమతో మనల్ని వెతికి కాపాడతాడు!",
+            "textEn": "Back home, the shepherd cheered with all his friends: \"Rejoice with me! I have found my lost sheep!\" Jesus is our Good Shepherd—no matter what, He knows our name and always loves us!"
+          }
+        ],
+        "moralTe": "🌟 పిల్లల నీతి: యేసు దృష్టిలో మనం ప్రతి ఒక్కరమూ ఎంతో విలువైనవారము—ఆయన ఎప్పుడూ మనల్ని ఒంటరిగా వదిలేయడు!",
+        "moralEn": "🌟 Kid’s Lesson: Every single one of us is deeply precious to Jesus—our Good Shepherd never stops loving us!"
+      },
+      {
+        "id": "bless-children",
+        "bookId": 41,
+        "ch": 10,
+        "img": "./images/sermon.jpg",
+        "refTe": "మార్కు 10:13-16",
+        "refEn": "Mark 10:13-16",
+        "titleTe": "చిన్నపిల్లలను దీవించిన యేసయ్య",
+        "titleEn": "Jesus Blesses the Little Children",
+        "summaryTe": "\"చిన్నపిల్లలను నా యొద్దకు రానియ్యుడి\" అని యేసు ప్రభువు పిల్లలను కౌగిలించుకొని ఆశీర్వదించిన కథ.",
+        "summaryEn": "How Jesus smiled warmly, hugged the little children, and blessed every one of them.",
+        "scenes": [
+          {
+            "img": "./images/sermon.jpg",
+            "textTe": "ఒకరోజు యేసు ప్రభువు ఒక గ్రామంలో ప్రేమగా బోధిస్తుండగా, చుట్టుపక్కల తల్లులు తమ చిన్నపిల్లలను యేసు దగ్గరకు తీసుకొచ్చారు. \"యేసయ్య మా పిల్లల తలపై చేయి ఉంచి ఆశీర్వదిస్తే ఎంత బాగుండు!\" అని ఆశగా వచ్చారు.",
+            "textEn": "One bright day, parents hurried through the village carrying their smiling little boys and girls to meet Jesus. They wanted Jesus to touch their children and say a special blessing over them."
+          },
+          {
+            "img": "./images/kingdom.jpg",
+            "textTe": "కానీ యేసు శిష్యులు \"యేసయ్య పెద్దవారితో ముఖ్యమైన విషయాలు మాట్లాడుతున్నారు, పిల్లల్ని ఇక్కడికి తీసుకురాకండి, వెళ్ళండి!\" అని అడ్డుకున్నారు. అది చూసి చిన్నపిల్లలు, తల్లులు ఎంతో నిరాశపడ్డారు.",
+            "textEn": "Suddenly, the disciples stepped in front and scolded the parents: \"Jesus is way too busy with important grown-ups right now! Please take the children away!\" The families felt very sad."
+          },
+          {
+            "img": "./images/sermon.jpg",
+            "textTe": "యేసు అది చూసి వెంటనే శిష్యులను సున్నితంగా వారించి ఇలా అన్నాడు: \"చిన్నపిల్లలను నా యొద్దకు రానియ్యుడి! వారిని ఆపకండి. దేవుని రాజ్యం ఇలాంటి చిన్నపిల్లల వంటివారిదే!\"",
+            "textEn": "When Jesus saw this, He wasn’t happy with His disciples. With loving eyes, He said clearly: \"Let the little children come to Me, and do not stop them! The kingdom of God belongs to little ones just like these!\""
+          },
+          {
+            "img": "./images/sunrise.jpg",
+            "textTe": "వెంటనే పిల్లలందరూ నవ్వుతూ పరుగెత్తుకుంటూ యేసయ్య దగ్గరకు వచ్చారు! యేసు ఒక్కొక్కరినీ ప్రేమతో తన ఒడిలో కూర్చోబెట్టుకుని కౌగిలించుకున్నాడు. ఆయన ముఖంలో ఎంతో సంతోషం, ప్రశాంతత వెల్లివిరిసింది.",
+            "textEn": "With big giggles and bright smiles, the children ran right into Jesus’ open arms! Jesus hugged them closely, listened to them laugh, and made every single child feel loved and important."
+          },
+          {
+            "img": "./images/flock.jpg",
+            "textTe": "చివరగా యేసు తన చేతులను ఆ పిల్లల తలలపై ఉంచి అందరినీ ఆశీర్వదించాడు. ఈరోజు కూడా మనం చిన్నవారమైనా సరే, యేసయ్య మన ప్రార్థనలను ఎంతో ఇష్టంగా వింటాడు మరియు మనల్ని ఎల్లప్పుడూ దీవిస్తాడు!",
+            "textEn": "Then Jesus gently placed His hands on their heads and blessed every child. Even today, you are never too small for Jesus—He loves hearing your prayers and being your best friend!"
+          }
+        ],
+        "moralTe": "🌟 పిల్లల నీతి: యేసు ప్రభువుకు చిన్నపిల్లలంటే ఎంతో ఇష్టం—మనం ఎప్పుడూ ఆయన దగ్గరకు ధైర్యంగా ప్రార్థనతో వెళ్ళవచ్చు.",
+        "moralEn": "🌟 Kid’s Lesson: You are never too small for Jesus—He always has time to listen to you and bless you!"
       }
     ];
 
     let activeStoryObj = null;
+    let activeStorySceneIdx = 0;
+    let storyLangMode = STATE.lang === 'en' ? 'en' : 'te';
+    let isStoryAudioSpeaking = false;
+
+    function getStoryProgress() {
+      const fallback = { completed: [], lastStoryId: null, lastSceneIdx: 0 };
+      const parsed = safeJsonParse(localStorage.getItem('tb_story_progress'), fallback);
+      if (!parsed || typeof parsed !== 'object') return fallback;
+      return {
+        completed: Array.isArray(parsed.completed) ? parsed.completed : [],
+        lastStoryId: parsed.lastStoryId || null,
+        lastSceneIdx: Number.isInteger(parsed.lastSceneIdx) ? parsed.lastSceneIdx : 0
+      };
+    }
+
+    function saveStoryProgress(storyId, sceneIdx, completedNow = false) {
+      const p = getStoryProgress();
+      p.lastStoryId = storyId;
+      p.lastSceneIdx = sceneIdx;
+      if (completedNow && !p.completed.includes(storyId)) {
+        p.completed.push(storyId);
+      }
+      safeStorageSet('tb_story_progress', JSON.stringify(p));
+    }
+
+    function getStoryScenes(story) {
+      if (Array.isArray(story.scenes) && story.scenes.length > 0) return story.scenes;
+      return [{ img: story.img, textTe: story.bodyTe || story.summaryTe, textEn: story.bodyEn || story.summaryEn }];
+    }
+
+    function setStoryAudioButtonUI(speaking) {
+      isStoryAudioSpeaking = speaking;
+      const isEn = storyLangMode === 'en';
+      const iconEl = document.getElementById('story-listen-icon');
+      const labelEl = document.getElementById('story-listen-label');
+      if (iconEl) iconEl.textContent = speaking ? '⏹' : '🔊';
+      if (labelEl) labelEl.textContent = speaking ? (isEn ? 'Stop' : 'ఆపండి') : (isEn ? 'Listen' : 'వినండి');
+    }
+
+    function stopStoryAudio() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      setStoryAudioButtonUI(false);
+    }
+
+    function setStoryLangMode(mode) {
+      stopStoryAudio();
+      storyLangMode = (mode === 'en' || mode === 'both') ? mode : 'te';
+      renderStoryScene();
+    }
+
+    function renderStoryScene() {
+      if (!activeStoryObj) return;
+      const isEn = storyLangMode === 'en';
+      const isBoth = storyLangMode === 'both';
+      const scenes = getStoryScenes(activeStoryObj);
+      const total = scenes.length;
+      activeStorySceneIdx = Math.max(0, Math.min(activeStorySceneIdx, total - 1));
+      const scene = scenes[activeStorySceneIdx];
+      const isLast = activeStorySceneIdx === total - 1;
+
+      saveStoryProgress(activeStoryObj.id, activeStorySceneIdx, isLast);
+
+      const imgEl = document.getElementById('story-reader-img');
+      if (imgEl) imgEl.src = scene.img || activeStoryObj.img;
+      document.getElementById('story-scene-badge').textContent = `${activeStorySceneIdx + 1} / ${total}`;
+      document.getElementById('story-reader-ref').textContent = isEn ? activeStoryObj.refEn : activeStoryObj.refTe;
+      document.getElementById('story-reader-title').textContent = isBoth
+        ? `${activeStoryObj.titleTe} • ${activeStoryObj.titleEn}`
+        : (isEn ? activeStoryObj.titleEn : activeStoryObj.titleTe);
+
+      document.getElementById('story-reader-text').textContent = isEn ? scene.textEn : scene.textTe;
+      const altTextEl = document.getElementById('story-reader-text-alt');
+      if (altTextEl) {
+        altTextEl.textContent = isBoth ? scene.textEn : '';
+        altTextEl.classList.toggle('hidden', !isBoth);
+      }
+
+      document.getElementById('story-reader-moral').textContent = isEn ? activeStoryObj.moralEn : activeStoryObj.moralTe;
+      const altMoralEl = document.getElementById('story-reader-moral-alt');
+      if (altMoralEl) {
+        altMoralEl.textContent = isBoth ? activeStoryObj.moralEn : '';
+        altMoralEl.classList.toggle('hidden', !isBoth);
+      }
+      document.getElementById('story-reader-moral-box').classList.toggle('hidden', !isLast);
+
+      ['te', 'en', 'both'].forEach((m) => {
+        const b = document.getElementById(`story-lang-${m}`);
+        if (!b) return;
+        b.className = m === storyLangMode
+          ? 'px-2 py-0.5 rounded-md bg-gold-500 text-navy-900'
+          : 'px-2 py-0.5 rounded-md text-slate-200 hover:text-white';
+      });
+
+      const dotsEl = document.getElementById('story-scene-dots');
+      if (dotsEl) {
+        dotsEl.innerHTML = scenes.map((_, i) => `
+          <button onclick="goToStoryScene(${i})" aria-label="Scene ${i + 1}" class="h-2 rounded-full transition-all ${i === activeStorySceneIdx ? 'w-6 bg-gold-500' : 'w-2 bg-slate-300 dark:bg-slate-600'}"></button>
+        `).join('');
+      }
+
+      const prevBtn = document.getElementById('btn-story-prev');
+      const nextBtn = document.getElementById('btn-story-next');
+      prevBtn.disabled = activeStorySceneIdx === 0;
+      prevBtn.textContent = isEn ? '◀ Back' : '◀ వెనుకకు';
+      nextBtn.textContent = isLast ? (isEn ? '✓ Done' : '✓ పూర్తయింది') : (isEn ? 'Next ▶' : 'తర్వాత ▶');
+      setStoryAudioButtonUI(isStoryAudioSpeaking);
+      document.getElementById('btn-story-chapter').textContent = isEn ? '📖 Read Full Chapter →' : '📖 అధ్యాయము చదవండి →';
+    }
 
     function openStoryReader(storyId) {
       const story = BIBLE_STORIES.find((s) => s.id === storyId);
       if (!story) return;
+      stopStoryAudio();
       activeStoryObj = story;
-      const isEn = STATE.lang === 'en';
-      document.getElementById('story-reader-img').src = story.img;
-      document.getElementById('story-reader-ref').textContent = isEn ? story.refEn : story.refTe;
-      document.getElementById('story-reader-title').textContent = isEn ? story.titleEn : story.titleTe;
-      document.getElementById('story-reader-text').textContent = isEn ? story.bodyEn : story.bodyTe;
-      document.getElementById('story-reader-moral').textContent = isEn ? story.moralEn : story.moralTe;
-      document.getElementById('story-listen-label').textContent = isEn ? 'Listen' : 'వినండి';
-      document.getElementById('btn-story-chapter').textContent = isEn ? '📖 Read Full Chapter →' : '📖 అధ్యాయము చదవండి →';
+      storyLangMode = STATE.lang === 'en' ? 'en' : 'te';
+      const progress = getStoryProgress();
+      const isDone = (progress.completed || []).includes(story.id);
+      if (!isDone && progress.lastStoryId === story.id) {
+        activeStorySceneIdx = Math.max(0, Math.min(progress.lastSceneIdx || 0, getStoryScenes(story).length - 1));
+      } else {
+        activeStorySceneIdx = 0;
+      }
+      renderStoryScene();
       openModal('modal-story-reader');
     }
 
+    function goToStoryScene(idx) {
+      stopStoryAudio();
+      activeStorySceneIdx = idx;
+      renderStoryScene();
+    }
+
+    function prevStoryScene() {
+      if (activeStorySceneIdx > 0) goToStoryScene(activeStorySceneIdx - 1);
+    }
+
+    function nextStoryScene() {
+      if (!activeStoryObj) return;
+      const total = getStoryScenes(activeStoryObj).length;
+      if (activeStorySceneIdx < total - 1) {
+        goToStoryScene(activeStorySceneIdx + 1);
+      } else {
+        saveStoryProgress(activeStoryObj.id, activeStorySceneIdx, true);
+        closeStoryModal();
+      }
+    }
+
     function closeStoryModal() {
-      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      stopStoryAudio();
       closeModal('modal-story-reader');
     }
 
     function listenCurrentStory() {
       if (!activeStoryObj || !('speechSynthesis' in window)) return;
+      if (isStoryAudioSpeaking) {
+        stopStoryAudio();
+        return;
+      }
       stopChapterAudio();
-      const isEn = STATE.lang === 'en';
+      const isEn = storyLangMode === 'en';
+      const scenes = getStoryScenes(activeStoryObj);
+      const scene = scenes[activeStorySceneIdx];
       const title = isEn ? activeStoryObj.titleEn : activeStoryObj.titleTe;
-      const body = isEn ? activeStoryObj.bodyEn : activeStoryObj.bodyTe;
-      const utter = new SpeechSynthesisUtterance(normalizeTeluguForSpeech(`${title}. ${body}`));
-      const bestVoice = getBestSpeechVoice(STATE.lang);
+      const body = isEn ? scene.textEn : scene.textTe;
+      const spoken = activeStorySceneIdx === 0 ? `${title}. ${body}` : body;
+      const utter = new SpeechSynthesisUtterance(normalizeTeluguForSpeech(spoken));
+      const bestVoice = getBestSpeechVoice(isEn ? 'en' : 'te');
       if (bestVoice) {
         utter.voice = bestVoice;
         utter.lang = bestVoice.lang || (isEn ? 'en-US' : 'te-IN');
@@ -6069,7 +7454,22 @@
         utter.lang = isEn ? 'en-US' : 'te-IN';
       }
       utter.rate = STATE.audioSpeed || 1.0;
+      utter.onend = () => setStoryAudioButtonUI(false);
+      utter.onerror = () => setStoryAudioButtonUI(false);
+      setStoryAudioButtonUI(true);
       window.speechSynthesis.speak(utter);
+    }
+
+    function shareCurrentStory() {
+      if (!activeStoryObj) return;
+      const isEn = storyLangMode === 'en';
+      const title = isEn ? activeStoryObj.titleEn : `${activeStoryObj.titleTe} (${activeStoryObj.titleEn})`;
+      const ref = isEn ? activeStoryObj.refEn : activeStoryObj.refTe;
+      const scenes = getStoryScenes(activeStoryObj);
+      const body = scenes.map((s) => (isEn ? s.textEn : s.textTe)).join('\n\n');
+      const moral = isEn ? activeStoryObj.moralEn : activeStoryObj.moralTe;
+      const msg = `🧒 ${title}\n📖 ${ref}\n\n${body}\n\n${moral}\n\nhttps://holy-bible-umber.vercel.app/#home`;
+      shareTextSafely(msg);
     }
 
     function openStoryChapter() {
@@ -6079,7 +7479,7 @@
       chooseChapterFromPicker(bookId, ch);
     }
 
-    ['modal-picker', 'modal-bookmark', 'modal-status-card', 'modal-dev-login', 'modal-reading-progress', 'modal-visual-study', 'modal-story-reader'].forEach((id) => {
+    ['modal-picker', 'modal-bookmark', 'modal-status-card', 'modal-dev-login', 'modal-reading-progress', 'modal-visual-study', 'modal-story-reader', 'modal-telugu-ocr'].forEach((id) => {
       const modal = document.getElementById(id);
       if (modal) {
         modal.addEventListener('click', (e) => {
@@ -6096,7 +7496,7 @@
         if ('speechSynthesis' in window && !document.getElementById('modal-story-reader').classList.contains('hidden')) {
           window.speechSynthesis.cancel();
         }
-        ['modal-picker', 'modal-bookmark', 'modal-status-card', 'modal-dev-login', 'modal-reading-progress', 'modal-visual-study', 'modal-story-reader'].forEach(closeModal);
+        ['modal-picker', 'modal-bookmark', 'modal-status-card', 'modal-dev-login', 'modal-reading-progress', 'modal-visual-study', 'modal-story-reader', 'modal-telugu-ocr'].forEach(closeModal);
       } else if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.getAttribute('role') === 'button') {
         e.preventDefault();
         e.target.click();
@@ -6216,19 +7616,19 @@
         }
         if (data.highlights && typeof data.highlights === 'object') {
           STATE.highlights = data.highlights;
-          localStorage.setItem('tb_highlights', JSON.stringify(STATE.highlights));
+          safeStorageSet('tb_highlights', JSON.stringify(STATE.highlights));
         }
         if (Array.isArray(data.bookmarks)) {
           STATE.bookmarks = data.bookmarks;
-          localStorage.setItem('tb_bookmarks', JSON.stringify(STATE.bookmarks));
+          safeStorageSet('tb_bookmarks', JSON.stringify(STATE.bookmarks));
         }
         if (Array.isArray(data.plans)) {
           STATE.plans = data.plans;
-          localStorage.setItem('tb_plans', JSON.stringify(STATE.plans));
+          safeStorageSet('tb_plans', JSON.stringify(STATE.plans));
         }
         if (Array.isArray(data.history)) {
           STATE.history = data.history;
-          localStorage.setItem('tb_history', JSON.stringify(STATE.history));
+          safeStorageSet('tb_history', JSON.stringify(STATE.history));
         }
         renderBookmarksList(STATE.activeBookmarkFilter);
         renderReadingPlans();
