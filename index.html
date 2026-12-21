@@ -84,9 +84,17 @@
       appId: "1:1010169647294:web:cd17f12589a18403858eef"
     };
 
-    // Reusable gradient SVG fallback for any image that fails to load offline
+    // Reusable gradient SVG fallback for any image that fails to load offline (with 1 online retry)
     window.handleImgFallback = function (img, c1 = '#081220', c2 = '#1B3B6B') {
       if (!img) return;
+      if (!img.dataset.retried && navigator.onLine && img.getAttribute('src') && !img.getAttribute('src').startsWith('data:')) {
+        img.dataset.retried = '1';
+        const origSrc = img.getAttribute('src');
+        setTimeout(() => {
+          img.src = `${origSrc}${origSrc.includes('?') ? '&' : '?'}r=1`;
+        }, 1200);
+        return;
+      }
       img.onerror = null;
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs><rect width="800" height="400" fill="url(#g)"/><circle cx="640" cy="110" r="72" fill="#D4AF37" opacity="0.24"/></svg>`;
       img.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
@@ -354,6 +362,16 @@
 
     <!-- ==================== 1. HOME VIEW ==================== -->
     <section id="view-home" class="space-y-3 animate-fade">
+      <!-- Quick Search Bar (Voice & OCR) -->
+      <div class="flex items-center gap-2 rounded-2xl bg-white dark:bg-navy-900 px-3 py-2 border border-slate-300 dark:border-slate-700 shadow-sm">
+        <button type="button" onclick="switchTab('search'); setTimeout(() => { const inp = document.getElementById('search-input'); if (inp) inp.focus(); }, 120);" class="flex-1 min-w-0 text-left flex items-center gap-2 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+          <span>🔍</span>
+          <span class="truncate" data-te="వాక్యం లేదా పుస్తకం వెతకండి..." data-en="Search verses or books...">వాక్యం లేదా పుస్తకం వెతకండి...</span>
+        </button>
+        <button type="button" onclick="switchTab('search'); setTimeout(() => { if (typeof startVoiceSearch === 'function') startVoiceSearch(); }, 150);" aria-label="Voice Search" class="w-8 h-8 rounded-xl bg-navy-900 text-gold-400 flex items-center justify-center text-sm shrink-0">🎤</button>
+        <button type="button" onclick="openTeluguOCRModal()" aria-label="Telugu OCR Scan" class="w-8 h-8 rounded-xl bg-gold-500 text-navy-900 flex items-center justify-center text-sm shrink-0">📷</button>
+      </div>
+
       <!-- Daily Verse Hero Card with Atmospheric Imagery -->
       <div class="relative overflow-hidden rounded-2xl bg-navy-900 text-white shadow-lg border border-gold-500/40">
         <!-- Dedicated Cloudinary Asset (llaiexhs/bible/sunrise) + Crisp Biblical Sunrise SVG Fallback -->
@@ -642,16 +660,16 @@
       </div>
 
       <!-- Daily Bible Quiz Card -->
-      <div id="home-bible-quiz-card" role="button" tabindex="0" onclick="openBibleQuizModal()" class="cursor-pointer rounded-2xl bg-gradient-to-r from-navy-900 to-navy-800 text-white p-3.5 sm:p-4 border border-gold-500/40 shadow-sm hover:border-gold-400 transition flex items-center justify-between gap-3">
+      <div id="home-bible-quiz-card" role="button" tabindex="0" onclick="switchTab('quiz')" class="cursor-pointer rounded-2xl bg-gradient-to-r from-navy-900 to-navy-800 text-white p-3.5 sm:p-4 border border-gold-500/40 shadow-sm hover:border-gold-400 transition flex items-center justify-between gap-3">
         <div class="min-w-0 flex-1">
           <div class="flex flex-wrap items-center gap-2">
             <h3 class="font-bold text-sm sm:text-base text-gold-400 flex items-center gap-1.5">
               <span>🧠</span>
-              <span data-te="నేటి బైబిల్ క్విజ్" data-en="Daily Bible Quiz">నేటి బైబిల్ క్విజ్</span>
+              <span data-te="బైబిల్ క్విజ్ హబ్" data-en="Bible Quiz Hub">బైబిల్ క్విజ్ హబ్</span>
             </h3>
             <span id="home-quiz-best-pill" class="hidden text-[11px] font-bold px-2 py-0.5 rounded-full bg-gold-500/20 text-gold-300 border border-gold-500/30"></span>
           </div>
-          <p class="text-xs text-slate-200 mt-0.5" data-te="5 ప్రశ్నలు • కుటుంబం & పిల్లలతో బైబిల్ జ్ఞానాన్ని పరీక్షించుకోండి" data-en="5 Questions • Test your Bible knowledge offline with family & kids">5 ప్రశ్నలు • కుటుంబం & పిల్లలతో బైబిల్ జ్ఞానాన్ని పరీక్షించుకోండి</p>
+          <p class="text-xs text-slate-200 mt-0.5" data-te="5 / 10 / 15 / 20 ప్రశ్నలు • ట్రివియా, అధ్యాయాల & జంబుల్డ్ క్విజ్" data-en="5 / 10 / 15 / 20 Qs • Trivia, All 1,189 Chapters & Jumbled">5 / 10 / 15 / 20 ప్రశ్నలు • ట్రివియా, అధ్యాయాల & జంబుల్డ్ క్విజ్</p>
         </div>
         <span class="shrink-0 px-3 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-900 text-xs font-bold shadow">
           <span data-te="ఆడండి →" data-en="Play →">ఆడండి →</span>
@@ -683,6 +701,9 @@
             </button>
             <button onclick="toggleBilingualVerseMode()" id="btn-bilingual-mode" aria-label="తెలుగు + English ద్విభాషా పఠనం" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-navy-900 dark:text-slate-200 text-xs font-bold shadow-sm transition">
               🌐 తెలుగు + EN
+            </button>
+            <button onclick="openChapterQuizFromReader()" aria-label="Chapter Quiz" class="px-2.5 py-1.5 rounded-xl bg-gold-100 dark:bg-navy-800 border border-gold-500/40 text-navy-900 dark:text-gold-400 text-xs font-bold shadow-sm transition">
+              🧠 <span data-te="క్విజ్" data-en="Quiz">క్విజ్</span>
             </button>
           </div>
           <span id="offline-cache-badge" class="text-xs px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300 font-medium" data-te="● ఆఫ్‌లైన్ సిద్ధం" data-en="● Offline Ready">
@@ -1147,8 +1168,8 @@
     <section id="view-teachings" class="hidden space-y-4 animate-fade">
       <!-- Hub Screen -->
       <div id="teachings-hub-screen" class="space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
+        <div class="flex items-start justify-between gap-2" style="flex-wrap: nowrap;">
+          <div class="min-w-0">
             <h2 class="font-teluguSerif text-xl sm:text-2xl font-bold text-navy-900 dark:text-gold-400" data-te="📚 బైబిలు బోధలు" data-en="📚 Bible Teachings">
               📚 బైబిలు బోధలు
             </h2>
@@ -1156,7 +1177,7 @@
               జీవిత ప్రశ్నలకు స్పష్టమైన బైబిల్ జవాబులు • 28 అంశాలు
             </p>
           </div>
-          <button onclick="toggleSavedTeachingsFilter()" id="teachings-saved-pill" class="px-3 py-1.5 rounded-full bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-xs font-bold flex items-center gap-1 shrink-0">
+          <button onclick="toggleSavedTeachingsFilter()" id="teachings-saved-pill" class="px-2.5 sm:px-3 py-1.5 rounded-full bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-[11px] sm:text-xs font-bold flex items-center gap-1 shrink-0 whitespace-nowrap">
             🔖 <span data-te="సేవ్ చేసినవి" data-en="Saved">సేవ్ చేసినవి</span> (<span id="saved-teachings-count">0</span>)
           </button>
         </div>
@@ -1171,8 +1192,8 @@
           class="w-full px-4 py-3 rounded-2xl bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 focus:outline-none focus:border-gold-500 text-sm"
         />
 
-        <div id="teachings-categories-bar" class="flex flex-wrap gap-2 pb-1"></div>
-        <div id="teachings-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        <div id="teachings-categories-bar" class="flex flex-wrap gap-1.5 sm:gap-2 pb-1"></div>
+        <div id="teachings-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3"></div>
       </div>
 
       <!-- Detail Screen -->
@@ -1196,6 +1217,86 @@
         </div>
 
         <div id="teaching-detail-content" class="space-y-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 8. DEDICATED BIBLE QUIZ HUB ==================== -->
+    <section id="view-quiz" class="hidden space-y-4 animate-fade">
+      <!-- Hub Screen -->
+      <div id="quiz-hub-screen" class="space-y-4">
+        <div class="flex items-start justify-between gap-2" style="flex-wrap: nowrap;">
+          <div class="min-w-0">
+            <h2 class="font-teluguSerif text-xl sm:text-2xl font-bold text-navy-900 dark:text-gold-400" data-te="🧠 బైబిల్ క్విజ్ హబ్" data-en="🧠 Bible Quiz Hub">
+              🧠 బైబిల్ క్విజ్ హబ్
+            </h2>
+            <p class="text-xs text-slate-600 dark:text-slate-400" data-te="66 పుస్తకాలు • 1,189 అధ్యాయాలు • 31,102 వచనాల నుండి క్విజ్" data-en="Quiz across 66 Books • 1,189 Chapters • 31,102 Verses">
+              66 పుస్తకాలు • 1,189 అధ్యాయాలు • 31,102 వచనాల నుండి క్విజ్
+            </p>
+          </div>
+          <span id="quiz-hub-best-pill" class="hidden shrink-0 px-2.5 py-1 rounded-full bg-gold-100 dark:bg-navy-800 text-navy-900 dark:text-gold-400 border border-gold-500/40 text-[11px] font-bold whitespace-nowrap"></span>
+        </div>
+
+        <!-- Question Count Selector (5 / 10 / 15 / 20) -->
+        <div class="rounded-2xl bg-white dark:bg-navy-900 p-3.5 border border-slate-200 dark:border-slate-800 space-y-2">
+          <p class="text-xs font-bold text-navy-900 dark:text-gold-400" data-te="ప్రశ్నల సంఖ్యను ఎంచుకోండి:" data-en="Choose number of questions:">ప్రశ్నల సంఖ్యను ఎంచుకోండి:</p>
+          <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px;">
+            <button type="button" onclick="setQuizLength(5)" id="quiz-len-5" class="py-2 rounded-xl bg-slate-100 dark:bg-navy-800 text-navy-900 dark:text-slate-200 text-xs font-bold border border-slate-200 dark:border-slate-700">5</button>
+            <button type="button" onclick="setQuizLength(10)" id="quiz-len-10" class="py-2 rounded-xl bg-navy-900 text-gold-400 text-xs font-bold border border-navy-900">10</button>
+            <button type="button" onclick="setQuizLength(15)" id="quiz-len-15" class="py-2 rounded-xl bg-slate-100 dark:bg-navy-800 text-navy-900 dark:text-slate-200 text-xs font-bold border border-slate-200 dark:border-slate-700">15</button>
+            <button type="button" onclick="setQuizLength(20)" id="quiz-len-20" class="py-2 rounded-xl bg-slate-100 dark:bg-navy-800 text-navy-900 dark:text-slate-200 text-xs font-bold border border-slate-200 dark:border-slate-700">20</button>
+          </div>
+        </div>
+
+        <!-- Mode 1: Jumbled Curated Trivia -->
+        <div role="button" tabindex="0" onclick="startHubCuratedQuiz()" style="background: linear-gradient(135deg, #0F2544 0%, #1B3B6B 100%);" class="cursor-pointer rounded-2xl bg-navy-900 text-white p-4 border border-gold-500/40 shadow-sm hover:border-gold-400 transition flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <h3 class="font-bold text-sm sm:text-base text-gold-400" data-te="🔀 జంబుల్డ్ ట్రివియా క్విజ్" data-en="🔀 Jumbled Trivia Quiz">🔀 జంబుల్డ్ ట్రివియా క్విజ్</h3>
+            <p class="text-xs text-slate-200 mt-0.5" data-te="బైబిల్ కథలు, వ్యక్తులు & అద్భుతాలపై పునరావృతం లేని ప్రశ్నలు" data-en="Non-repeating bilingual questions on Bible stories & facts">బైబిల్ కథలు, వ్యక్తులు & అద్భుతాలపై పునరావృతం లేని ప్రశ్నలు</p>
+          </div>
+          <span class="shrink-0 px-3 py-1.5 rounded-xl bg-gold-500 text-navy-900 text-xs font-bold">Play →</span>
+        </div>
+
+        <!-- Mode 2: Chapter Quiz (All 1,189 Chapters) -->
+        <div class="rounded-2xl bg-white dark:bg-navy-900 p-4 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+          <div>
+            <h3 class="font-bold text-sm sm:text-base text-navy-900 dark:text-gold-400" data-te="📖 అధ్యాయం వారీ క్విజ్ (All 1,189 Chapters)" data-en="📖 Chapter-by-Chapter Quiz (All 1,189 Chapters)">📖 అధ్యాయం వారీ క్విజ్ (All 1,189 Chapters)</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5" data-te="ఏదైనా పుస్తకం & అధ్యాయాన్ని ఎంచుకోండి — ఆ వచనాల నుండే ఆటోమేటిక్ ప్రశ్నలు!" data-en="Pick any book & chapter — questions are auto-generated straight from Scripture!">ఏదైనా పుస్తకం & అధ్యాయాన్ని ఎంచుకోండి — ఆ వచనాల నుండే ఆటోమేటిక్ ప్రశ్నలు!</p>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 110px; gap: 8px;">
+            <select id="quiz-book-select" onchange="populateQuizChapterSelect()" aria-label="Book" class="w-full px-3 py-2.5 rounded-xl bg-ivory dark:bg-navy-950 border border-slate-300 dark:border-slate-700 text-xs sm:text-sm font-bold text-navy-900 dark:text-white"></select>
+            <select id="quiz-chapter-select" aria-label="Chapter" class="w-full px-3 py-2.5 rounded-xl bg-ivory dark:bg-navy-950 border border-slate-300 dark:border-slate-700 text-xs sm:text-sm font-bold text-navy-900 dark:text-white"></select>
+          </div>
+          <button type="button" onclick="startSelectedChapterQuiz()" class="w-full py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-900 text-xs sm:text-sm font-bold shadow">
+            🚀 <span data-te="ఈ అధ్యాయంపై క్విజ్ ప్రారంభించండి" data-en="Start Chapter Quiz">ఈ అధ్యాయంపై క్విజ్ ప్రారంభించండి</span>
+          </button>
+        </div>
+
+        <!-- Mode 3: Jumbled Scripture Quiz (Across Cached/Popular Books) -->
+        <div role="button" tabindex="0" onclick="startJumbledScriptureQuiz()" class="cursor-pointer rounded-2xl bg-white dark:bg-navy-900 p-4 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-gold-500 transition flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <h3 class="font-bold text-sm sm:text-base text-navy-900 dark:text-gold-400" data-te="🎲 జంబుల్డ్ వాక్య క్విజ్ (31,102 Verses)" data-en="🎲 Jumbled Scripture Quiz (31,102 Verses)">🎲 జంబుల్డ్ వాక్య క్విజ్ (31,102 Verses)</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5" data-te="మీ బైబిల్ పుస్తకాల నుండి యాదృచ్ఛిక ఖాళీలను పూరించండి & వచనాలను గుర్తించండి" data-en="Random fill-in-the-blank & verse reference challenges from your Bible">మీ బైబిల్ పుస్తకాల నుండి యాదృచ్ఛిక ఖాళీలను పూరించండి & వచనాలను గుర్తండి</p>
+          </div>
+          <span class="shrink-0 px-3 py-1.5 rounded-xl bg-navy-900 text-gold-400 text-xs font-bold">Play →</span>
+        </div>
+      </div>
+
+      <!-- Active Runner Screen -->
+      <div id="quiz-runner-screen" class="hidden space-y-3.5">
+        <div class="flex items-center justify-between gap-2">
+          <button type="button" onclick="backToQuizHub()" class="px-3 py-1.5 rounded-xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 font-bold text-xs">
+            ← <span data-te="క్విజ్ హబ్" data-en="Quiz Hub">క్విజ్ హబ్</span>
+          </button>
+          <div class="flex items-center gap-2">
+            <span id="quiz-runner-mode" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-navy-800 text-navy-900 dark:text-slate-200"></span>
+            <span id="quiz-runner-score" class="text-xs font-bold px-2.5 py-1 rounded-full bg-gold-100 dark:bg-navy-800 text-navy-900 dark:text-gold-400">0 / 10</span>
+          </div>
+        </div>
+        <div class="w-full h-2 bg-slate-200 dark:bg-navy-900 rounded-full overflow-hidden">
+          <div id="quiz-runner-bar" class="h-full bg-gold-500 transition-all" style="width: 0%"></div>
+        </div>
+        <p id="quiz-runner-progress" class="text-xs font-semibold text-slate-500 dark:text-slate-400"></p>
+        <div id="quiz-runner-body" class="space-y-3"></div>
       </div>
     </section>
 
@@ -1314,27 +1415,27 @@
   <!-- ==================== BOTTOM NAVIGATION BAR ==================== -->
   <nav class="fixed bottom-0 inset-x-0 z-30 bg-white dark:bg-navy-900 border-t border-slate-200 dark:border-slate-800 shadow-lg">
     <div class="max-w-5xl mx-auto" style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));">
-      <button onclick="switchTab('home')" id="nav-home" class="nav-btn py-2.5 flex flex-col items-center gap-1 text-navy-900 dark:text-gold-400 font-bold text-[11px] sm:text-xs">
+      <button onclick="switchTab('home')" id="nav-home" class="nav-btn py-2.5 flex flex-col items-center gap-0.5 text-navy-900 dark:text-gold-400 font-bold text-[11px] sm:text-xs whitespace-nowrap">
         <span class="text-lg">🏠</span>
         <span data-te="హోమ్" data-en="Home">హోమ్</span>
       </button>
-      <button onclick="switchTab('bible')" id="nav-bible" class="nav-btn py-2.5 flex flex-col items-center gap-1 text-slate-500 dark:text-slate-400 font-medium text-[11px] sm:text-xs">
+      <button onclick="switchTab('bible')" id="nav-bible" class="nav-btn py-2.5 flex flex-col items-center gap-0.5 text-slate-500 dark:text-slate-400 font-medium text-[11px] sm:text-xs whitespace-nowrap">
         <span class="text-lg">📖</span>
         <span data-te="బైబిల్" data-en="Bible">బైబిల్</span>
       </button>
-      <button onclick="switchTab('prayers')" id="nav-prayers" class="nav-btn py-2.5 flex flex-col items-center gap-1 text-slate-500 dark:text-slate-400 font-medium text-[11px] sm:text-xs">
+      <button onclick="switchTab('prayers')" id="nav-prayers" class="nav-btn py-2.5 flex flex-col items-center gap-0.5 text-slate-500 dark:text-slate-400 font-medium text-[11px] sm:text-xs whitespace-nowrap">
         <span class="text-lg">🙏</span>
         <span data-te="ప్రార్థనలు" data-en="Prayers">ప్రార్థనలు</span>
       </button>
-      <button onclick="switchTab('search')" id="nav-search" class="nav-btn py-2.5 flex flex-col items-center gap-1 text-slate-500 dark:text-slate-400 font-medium text-[11px] sm:text-xs">
-        <span class="text-lg">🔍</span>
-        <span data-te="అన్వేషణ" data-en="Search">అన్వేషణ</span>
+      <button onclick="switchTab('quiz')" id="nav-quiz" class="nav-btn py-2.5 flex flex-col items-center gap-0.5 text-slate-500 dark:text-slate-400 font-medium text-[11px] sm:text-xs whitespace-nowrap">
+        <span class="text-lg">🧠</span>
+        <span data-te="క్విజ్" data-en="Quiz">క్విజ్</span>
       </button>
-      <button onclick="switchTab('bookmarks')" id="nav-bookmarks" class="nav-btn py-2.5 flex flex-col items-center gap-1 text-slate-500 dark:text-slate-400 font-medium text-[11px] sm:text-xs">
+      <button onclick="switchTab('bookmarks')" id="nav-bookmarks" class="nav-btn py-2.5 flex flex-col items-center gap-0.5 text-slate-500 dark:text-slate-400 font-medium text-[11px] sm:text-xs whitespace-nowrap">
         <span class="text-lg">🔖</span>
         <span data-te="సేవ్" data-en="Saved">సేవ్</span>
       </button>
-      <button onclick="switchTab('settings')" id="nav-settings" class="nav-btn py-2.5 flex flex-col items-center gap-1 text-slate-500 dark:text-slate-400 font-medium text-[11px] sm:text-xs">
+      <button onclick="switchTab('settings')" id="nav-settings" class="nav-btn py-2.5 flex flex-col items-center gap-0.5 text-slate-500 dark:text-slate-400 font-medium text-[11px] sm:text-xs whitespace-nowrap">
         <span class="text-lg">⚙️</span>
         <span data-te="సెట్టింగ్‌లు" data-en="Settings">సెట్టింగ్‌లు</span>
       </button>
@@ -1458,13 +1559,13 @@
   </div>
 
   <!-- ==================== MODAL: KIDS VISUAL BIBLE STORY READER ==================== -->
-  <div id="modal-story-reader" class="fixed inset-0 z-50 bg-black/60 hidden items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white dark:bg-navy-900 w-full max-w-xl rounded-t-3xl sm:rounded-3xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+  <div id="modal-story-reader" class="fixed inset-0 z-50 bg-black/60 hidden items-center justify-center p-3 sm:p-4">
+    <div class="bg-white dark:bg-navy-900 w-full max-w-xl rounded-3xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="relative h-48 sm:h-56 bg-navy-900 shrink-0">
         <img id="story-reader-img" src="./images/creation.jpg" alt="" onerror="handleImgFallback(this)" style="object-position: center 20%;" class="w-full h-full object-cover transition-opacity duration-200" />
         <div class="absolute inset-0 bg-gradient-to-t from-navy-950 via-navy-950/40 to-transparent"></div>
-        <span id="story-scene-badge" class="absolute top-3 left-3 text-[11px] font-bold px-2.5 py-1 rounded-full bg-navy-950/80 text-gold-400 border border-gold-500/40">1 / 5</span>
-        <button onclick="closeStoryModal()" aria-label="Close" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/55 text-white font-bold">✕</button>
+        <span id="story-scene-badge" style="background-color: rgba(8, 18, 32, 0.85);" class="absolute top-3 left-3 text-[11px] font-bold px-2.5 py-1 rounded-full text-gold-400 border border-gold-500/40">1 / 5</span>
+        <button onclick="closeStoryModal()" aria-label="Close" style="background-color: rgba(8, 18, 32, 0.72);" class="absolute top-3 right-3 w-8 h-8 rounded-full text-white font-bold">✕</button>
         <div class="absolute bottom-3 left-4 right-4 space-y-1">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span id="story-reader-ref" class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-gold-500 text-navy-900"></span>
@@ -1497,11 +1598,11 @@
           Next ▶
         </button>
       </div>
-      <div class="px-3.5 pb-3.5 flex gap-2">
-        <button onclick="openStoryChapter()" id="btn-story-chapter" class="flex-1 py-2 rounded-xl bg-ivory dark:bg-navy-950 border border-gold-500/40 text-navy-900 dark:text-gold-400 text-xs font-bold hover:border-gold-500">
+      <div style="padding: 4px 16px 20px;" class="flex gap-2">
+        <button onclick="openStoryChapter()" id="btn-story-chapter" class="flex-1 py-2.5 rounded-2xl bg-ivory dark:bg-navy-950 border border-gold-500/40 text-navy-900 dark:text-gold-400 text-xs font-bold hover:border-gold-500">
           📖 అధ్యాయము చదవండి →
         </button>
-        <button onclick="shareCurrentStory()" id="btn-story-share" class="px-3.5 py-2 rounded-xl bg-navy-900 text-gold-400 text-xs font-bold shrink-0">
+        <button onclick="shareCurrentStory()" id="btn-story-share" class="px-4 py-2.5 rounded-2xl bg-navy-900 text-gold-400 text-xs font-bold shrink-0">
           📤 <span data-te="షేర్" data-en="Share">షేర్</span>
         </button>
       </div>
@@ -1509,8 +1610,8 @@
   </div>
 
   <!-- ==================== MODAL: DAILY BIBLE QUIZ ==================== -->
-  <div id="modal-bible-quiz" class="fixed inset-0 z-50 bg-black/60 hidden items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white dark:bg-navy-900 w-full max-w-xl rounded-t-3xl sm:rounded-3xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+  <div id="modal-bible-quiz" class="fixed inset-0 z-50 bg-black/60 hidden items-center justify-center p-3 sm:p-4">
+    <div class="bg-white dark:bg-navy-900 w-full max-w-xl rounded-3xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
         <div class="min-w-0">
           <h3 class="font-bold text-base sm:text-lg text-navy-900 dark:text-gold-400" data-te="🧠 బైబిల్ క్విజ్" data-en="🧠 Bible Quiz">🧠 బైబిల్ క్విజ్</h3>
@@ -2049,7 +2150,7 @@
       updateAudioAutoNextUI();
       applyDevModeVisibility();
       startLiveClock();
-      const validTabs = ['home', 'bible', 'prayers', 'teachings', 'search', 'bookmarks', 'settings'];
+      const validTabs = ['home', 'bible', 'prayers', 'teachings', 'quiz', 'search', 'bookmarks', 'settings'];
       const rawHash = location.hash ? location.hash.slice(1) : '';
       const bibleDeep = parseBibleHash(rawHash);
       const teachingDeep = rawHash.startsWith('teachings/') ? rawHash.slice('teachings/'.length) : null;
@@ -2322,7 +2423,7 @@
     }
 
     // ==================== NAVIGATION ====================
-    const VALID_TABS = ['home', 'bible', 'prayers', 'teachings', 'search', 'bookmarks', 'settings'];
+    const VALID_TABS = ['home', 'bible', 'prayers', 'teachings', 'quiz', 'search', 'bookmarks', 'settings'];
     let isPopstateNav = false;
     let currentActiveTab = 'home';
     const tabNavStack = [];
@@ -2363,6 +2464,9 @@
       }
       if (tabName === 'teachings' && typeof initTeachingsModule === 'function') {
         initTeachingsModule();
+      }
+      if (tabName === 'quiz' && typeof initQuizHub === 'function') {
+        initQuizHub();
       }
 
       safeStorageSet('tb_active_tab', tabName);
@@ -2423,6 +2527,13 @@
         isPopstateNav = true;
         switchTab('bible', false, true);
         loadChapter(bibleDeep.bookId, bibleDeep.ch, bibleDeep.verse);
+        isPopstateNav = false;
+        return;
+      }
+      if (rawHash === 'quiz') {
+        isPopstateNav = true;
+        switchTab('quiz', false, true);
+        if (typeof backToQuizHub === 'function') backToQuizHub(true);
         isPopstateNav = false;
         return;
       }
@@ -5054,7 +5165,7 @@
     }
 
     function continueFromProgress(bookId, ch) {
-      closeModal('modal-reading-progress');
+      closeModal('modal-reading-progress', true);
       chooseChapterFromPicker(bookId, ch);
     }
 
@@ -8224,7 +8335,7 @@
       const isEn = STATE.lang === 'en';
       bar.innerHTML = TEACHINGS_CATEGORIES.map((c) => {
         const active = !STATE.showSavedTeachingsOnly && STATE.activeTeachingCategory === c.id;
-        return `<button onclick="selectTeachingCategory('${c.id}')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition ${active ? 'bg-navy-900 text-gold-400 border-navy-900' : 'bg-white dark:bg-navy-900 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700 hover:border-gold-500'}">${c.icon} ${escapeHtml(isEn ? c.en : c.te)}</button>`;
+        return `<button onclick="selectTeachingCategory('${c.id}')" class="shrink-0 px-2 py-1 sm:px-3 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-bold border transition ${active ? 'bg-navy-900 text-gold-400 border-navy-900' : 'bg-white dark:bg-navy-900 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700 hover:border-gold-500'}">${c.icon} ${escapeHtml(isEn ? c.en : c.te)}</button>`;
       }).join('');
     }
 
@@ -8280,15 +8391,15 @@
         const verseCount = t.points.reduce((sum, pt) => sum + (pt.verses ? pt.verses.length : 0), 0);
         const isSaved = savedSet.has(t.id);
         return `
-          <div role="button" tabindex="0" onclick="openTeachingDetail('${t.id}')" class="cursor-pointer rounded-2xl bg-white dark:bg-navy-900 p-4 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-gold-500 transition space-y-2">
+          <div role="button" tabindex="0" onclick="openTeachingDetail('${t.id}')" class="cursor-pointer rounded-2xl bg-white dark:bg-navy-900 p-3 sm:p-3.5 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-gold-500 transition space-y-1">
             <div class="flex items-start justify-between gap-2">
-              <span class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-gold-100 dark:bg-navy-800 text-navy-900 dark:text-gold-400">
+              <span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-gold-100 dark:bg-navy-800 text-navy-900 dark:text-gold-400">
                 ${t.icon} ${escapeHtml(cat ? (isEn ? cat.en : cat.te) : '')}
               </span>
-              <button type="button" onclick="event.stopPropagation(); toggleSaveTeaching('${t.id}')" aria-label="Save teaching" class="text-sm">${isSaved ? '🔖' : '🤍'}</button>
+              <button type="button" onclick="event.stopPropagation(); toggleSaveTeaching('${t.id}')" aria-label="Save teaching" class="text-sm leading-none">${isSaved ? '🔖' : '🤍'}</button>
             </div>
-            <h4 class="font-bold text-sm sm:text-base text-navy-900 dark:text-white leading-relaxed">${escapeHtml(isEn ? t.questionEn : t.questionTe)}</h4>
-            <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed">${escapeHtml(isEn ? t.summaryEn : t.summaryTe)}</p>
+            <h4 class="font-bold text-sm text-navy-900 dark:text-white leading-snug">${escapeHtml(isEn ? t.questionEn : t.questionTe)}</h4>
+            <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 line-clamp-1 leading-snug">${escapeHtml(isEn ? t.summaryEn : t.summaryTe)}</p>
             <p class="text-[11px] font-bold text-gold-600 dark:text-gold-400">📖 ${verseCount} ${isEn ? 'Bible verses' : 'బైబిల్ వాక్యములు'} →</p>
           </div>`;
       }).join('');
@@ -8586,7 +8697,7 @@
             ? `<span class="absolute top-2 right-2 text-[11px] font-bold px-2 py-0.5 rounded-full bg-gold-500 text-navy-900">${isEn ? `Resume ${progress.lastSceneIdx + 1}/${sceneCount}` : `${progress.lastSceneIdx + 1}/${sceneCount} కొనసాగించండి`}</span>`
             : `<span class="absolute top-2 right-2 text-[11px] font-bold px-2 py-0.5 rounded-full bg-navy-950/80 text-white">${sceneCount} ${isEn ? 'scenes' : 'దృశ్యాలు'}</span>`);
         return `
-        <div role="button" tabindex="0" onclick="closeModal('modal-visual-study'); openStoryReader('${s.id}')" class="cursor-pointer group rounded-2xl overflow-hidden bg-ivory dark:bg-navy-950 border border-slate-200 dark:border-slate-800 hover:border-gold-500 transition flex flex-col">
+        <div role="button" tabindex="0" onclick="closeModal('modal-visual-study', true); openStoryReader('${s.id}')" class="cursor-pointer group rounded-2xl overflow-hidden bg-ivory dark:bg-navy-950 border border-slate-200 dark:border-slate-800 hover:border-gold-500 transition flex flex-col">
           <div class="relative h-28 shrink-0 overflow-hidden bg-navy-900">
             <img src="${s.img}" onerror="handleImgFallback(this)" alt="${escapeHtml(isEn ? s.titleEn : s.titleTe)}" style="object-position: center 18%;" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
             ${statusBadge}
@@ -9439,9 +9550,11 @@
 
       const dotsEl = document.getElementById('story-scene-dots');
       if (dotsEl) {
-        dotsEl.innerHTML = scenes.map((_, i) => `
-          <button onclick="goToStoryScene(${i})" aria-label="Scene ${i + 1}" class="h-2 rounded-full transition-all ${i === activeStorySceneIdx ? 'w-6 bg-gold-500' : 'w-2 bg-slate-300 dark:bg-slate-600'}"></button>
-        `).join('');
+        const inactiveBg = STATE.darkMode ? '#475569' : '#CBD5E1';
+        dotsEl.innerHTML = scenes.map((_, i) => {
+          const isAct = i === activeStorySceneIdx;
+          return `<button onclick="goToStoryScene(${i})" aria-label="Scene ${i + 1}" style="width: ${isAct ? '24px' : '8px'}; height: 8px; border-radius: 9999px; background-color: ${isAct ? '#D4AF37' : inactiveBg}; border: none; padding: 0; cursor: pointer;" class="transition-all"></button>`;
+        }).join('');
       }
 
       const prevBtn = document.getElementById('btn-story-prev');
@@ -9760,35 +9873,467 @@
       const best = parseInt(localStorage.getItem('tb_quiz_best') || '0', 10);
       if (best > 0) {
         pill.classList.remove('hidden');
-        pill.textContent = STATE.lang === 'en' ? `🏆 Best: ${best}/5` : `🏆 అత్యుత్తమం: ${best}/5`;
+        const label = best <= 5 ? `${best}/5` : `${best}%`;
+        pill.textContent = STATE.lang === 'en' ? `🏆 Best: ${label}` : `🏆 అత్యుత్తమం: ${label}`;
       } else {
         pill.classList.add('hidden');
       }
     }
 
-    function openBibleQuizModal() {
-      startBibleQuizSet(false);
-      openModal('modal-bible-quiz');
+    // ==================== DEDICATED QUIZ HUB & DYNAMIC 1,189-CHAPTER ENGINE ====================
+    const QUIZ_HUB_STATE = {
+      length: 10,
+      mode: 'curated',
+      modeLabel: '',
+      questions: [],
+      index: 0,
+      score: 0,
+      answered: false,
+      lastBookId: 43,
+      lastCh: 3
+    };
+
+    function initQuizHub() {
+      const hub = document.getElementById('quiz-hub-screen');
+      const runner = document.getElementById('quiz-runner-screen');
+      if (hub && runner && runner.classList.contains('hidden')) {
+        hub.classList.remove('hidden');
+      }
+      setQuizLength(QUIZ_HUB_STATE.length || 10);
+      populateQuizBookSelect();
+      renderQuizHubBestBadge();
     }
 
-    function startBibleQuizSet(shuffleRandom = true) {
-      const total = BIBLE_QUIZ_QUESTIONS.length;
-      if (!shuffleRandom) {
-        const now = new Date();
-        const daySeed = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 86400000);
-        const picked = [];
-        for (let i = 0; i < 5; i++) {
-          picked.push(BIBLE_QUIZ_QUESTIONS[(daySeed * 3 + i * 4) % total]);
+    function renderQuizHubBestBadge() {
+      const best = parseInt(localStorage.getItem('tb_quiz_best') || '0', 10);
+      const pill = document.getElementById('quiz-hub-best-pill');
+      const homePill = document.getElementById('home-quiz-best-pill');
+      const isEn = STATE.lang === 'en';
+      if (pill) {
+        if (best > 0) {
+          pill.classList.remove('hidden');
+          pill.textContent = isEn ? `🏆 Best: ${best}%` : `🏆 అత్యుత్తమం: ${best}%`;
+        } else {
+          pill.classList.add('hidden');
         }
-        QUIZ_STATE.questions = picked;
-      } else {
-        const pool = BIBLE_QUIZ_QUESTIONS.slice();
-        for (let i = pool.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [pool[i], pool[j]] = [pool[j], pool[i]];
-        }
-        QUIZ_STATE.questions = pool.slice(0, 5);
       }
+      if (homePill && best > 0) {
+        homePill.classList.remove('hidden');
+        homePill.textContent = isEn ? `🏆 ${best}%` : `🏆 ${best}%`;
+      }
+    }
+
+    function setQuizLength(len) {
+      QUIZ_HUB_STATE.length = len;
+      [5, 10, 15, 20].forEach((n) => {
+        const btn = document.getElementById(`quiz-len-${n}`);
+        if (!btn) return;
+        btn.className = n === len
+          ? 'py-2 rounded-xl bg-navy-900 text-gold-400 text-xs font-bold border border-navy-900'
+          : 'py-2 rounded-xl bg-slate-100 dark:bg-navy-800 text-navy-900 dark:text-slate-200 text-xs font-bold border border-slate-200 dark:border-slate-700';
+      });
+    }
+
+    function populateQuizBookSelect() {
+      const sel = document.getElementById('quiz-book-select');
+      if (!sel) return;
+      const isEn = STATE.lang === 'en';
+      const prev = parseInt(sel.value, 10) || STATE.bookId || 43;
+      sel.innerHTML = BOOKS_66.map((b) => `<option value="${b.id}">${escapeHtml(isEn ? b.en : `${b.te} (${b.en})`)}</option>`).join('');
+      sel.value = String(BOOKS_66.some((b) => b.id === prev) ? prev : 43);
+      populateQuizChapterSelect();
+    }
+
+    function populateQuizChapterSelect() {
+      const bSel = document.getElementById('quiz-book-select');
+      const cSel = document.getElementById('quiz-chapter-select');
+      if (!bSel || !cSel) return;
+      const bookId = parseInt(bSel.value, 10) || 43;
+      const book = BOOKS_66.find((b) => b.id === bookId) || BOOKS_66[42];
+      const prevCh = parseInt(cSel.value, 10) || (bookId === STATE.bookId ? STATE.chapter : 1);
+      const isEn = STATE.lang === 'en';
+      let opts = '';
+      for (let i = 1; i <= book.ch; i++) {
+        opts += `<option value="${i}">${isEn ? `Ch ${i}` : `అధ్యా. ${i}`}</option>`;
+      }
+      cSel.innerHTML = opts;
+      cSel.value = String(Math.min(Math.max(1, prevCh), book.ch));
+    }
+
+    function shuffleArray(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function startHubCuratedQuiz() {
+      const targetLen = QUIZ_HUB_STATE.length || 10;
+      const isEn = STATE.lang === 'en';
+      const total = BIBLE_QUIZ_QUESTIONS.length;
+      let seen = safeJsonParse(localStorage.getItem('tb_quiz_seen'), []);
+      if (!Array.isArray(seen)) seen = [];
+      let remaining = Array.from({ length: total }, (_, i) => i).filter((i) => !seen.includes(i));
+      if (remaining.length < Math.min(targetLen, total)) {
+        seen = [];
+        remaining = Array.from({ length: total }, (_, i) => i);
+      }
+      const chosen = shuffleArray(remaining).slice(0, Math.min(targetLen, remaining.length));
+      seen.push(...chosen);
+      safeStorageSet('tb_quiz_seen', JSON.stringify(seen));
+      const questions = chosen.map((idx) => {
+        const q = BIBLE_QUIZ_QUESTIONS[idx];
+        return {
+          prompt: isEn ? q.qEn : q.qTe,
+          opts: isEn ? q.optsEn : q.optsTe,
+          ans: q.ans,
+          ref: isEn ? q.refEn : q.refTe,
+          bookId: q.bookId,
+          ch: q.ch,
+          v: 1
+        };
+      });
+      launchHubQuiz('curated', isEn ? '🔀 Trivia Mix' : '🔀 ట్రివియా మిక్స్', questions);
+    }
+
+    function openChapterQuizFromReader() {
+      switchTab('quiz');
+      const bSel = document.getElementById('quiz-book-select');
+      const cSel = document.getElementById('quiz-chapter-select');
+      if (bSel) bSel.value = String(STATE.bookId);
+      populateQuizChapterSelect();
+      if (cSel) cSel.value = String(STATE.chapter);
+      startSelectedChapterQuiz();
+    }
+
+    function generateQuestionsFromVerses(versesPool, count, mode) {
+      const isEn = STATE.lang === 'en';
+      if (!versesPool || versesPool.length < 4) return [];
+      const shuffled = shuffleArray(versesPool);
+      const questions = [];
+
+      const allWords = [];
+      versesPool.forEach((v) => {
+        String(v.text || '').split(/\s+/).forEach((w) => {
+          const clean = w.replace(/["'.,;:!?()\[\]]/g, '').trim();
+          if (clean.length >= (isEn ? 4 : 3) && !allWords.includes(clean)) allWords.push(clean);
+        });
+      });
+
+      const allRefs = [];
+      versesPool.forEach((v) => {
+        const label = mode === 'chapter'
+          ? (isEn ? `Verse ${v.verse}` : `వచనము ${v.verse}`)
+          : (isEn ? `${v.bookEn} ${v.chapter}:${v.verse}` : `${v.bookTe} ${v.chapter}:${v.verse}`);
+        if (!allRefs.includes(label)) allRefs.push(label);
+      });
+
+      for (let i = 0; i < shuffled.length && questions.length < count; i++) {
+        const v = shuffled[i];
+        const refLabel = mode === 'chapter'
+          ? (isEn ? `Verse ${v.verse}` : `వచనము ${v.verse}`)
+          : (isEn ? `${v.bookEn} ${v.chapter}:${v.verse}` : `${v.bookTe} ${v.chapter}:${v.verse}`);
+        const fullRef = isEn ? `${v.bookEn} ${v.chapter}:${v.verse}` : `${v.bookTe} ${v.chapter}:${v.verse}`;
+        const rawWords = String(v.text || '').split(/\s+/).filter(Boolean);
+        const candidates = rawWords.map((w) => w.replace(/["'.,;:!?()\[\]]/g, '').trim()).filter((w) => w.length >= (isEn ? 5 : 4));
+
+        // Alternate between Fill-in-the-Blank and Verse Reference Match
+        const useBlank = (i % 2 === 0) && candidates.length >= 2 && allWords.length >= 6;
+        if (useBlank) {
+          const answerWord = candidates[Math.floor(Math.random() * candidates.length)];
+          const distractors = shuffleArray(allWords.filter((w) => w !== answerWord)).slice(0, 3);
+          if (distractors.length === 3) {
+            const maskedText = String(v.text || '').replace(answerWord, '_____');
+            const opts = shuffleArray([answerWord, ...distractors]);
+            questions.push({
+              prompt: isEn
+                ? `Fill in the blank (${fullRef}): "${maskedText}"`
+                : `ఖాళీని పూరించండి (${fullRef}): "${maskedText}"`,
+              opts,
+              ans: opts.indexOf(answerWord),
+              ref: fullRef,
+              bookId: v.bookId,
+              ch: v.chapter,
+              v: v.verse
+            });
+            continue;
+          }
+        }
+        if (allRefs.length >= 4) {
+          const distractors = shuffleArray(allRefs.filter((r) => r !== refLabel)).slice(0, 3);
+          if (distractors.length === 3) {
+            const snippet = String(v.text || '').length > 140 ? `${String(v.text).slice(0, 140)}...` : String(v.text || '');
+            const opts = shuffleArray([refLabel, ...distractors]);
+            questions.push({
+              prompt: isEn
+                ? `Which ${mode === 'chapter' ? 'verse in this chapter' : 'reference'} says: "${snippet}"?`
+                : `ఈ వాక్యము ఏ ${mode === 'chapter' ? 'వచనములో' : 'పుస్తకము/వచనములో'} ఉంది: "${snippet}"?`,
+              opts,
+              ans: opts.indexOf(refLabel),
+              ref: fullRef,
+              bookId: v.bookId,
+              ch: v.chapter,
+              v: v.verse
+            });
+          }
+        }
+      }
+      return questions;
+    }
+
+    async function startSelectedChapterQuiz() {
+      const bSel = document.getElementById('quiz-book-select');
+      const cSel = document.getElementById('quiz-chapter-select');
+      const bookId = parseInt(bSel ? bSel.value : STATE.bookId, 10) || 43;
+      const ch = parseInt(cSel ? cSel.value : STATE.chapter, 10) || 1;
+      const book = BOOKS_66.find((b) => b.id === bookId) || BOOKS_66[42];
+      const isEn = STATE.lang === 'en';
+      QUIZ_HUB_STATE.lastBookId = bookId;
+      QUIZ_HUB_STATE.lastCh = ch;
+
+      showToast(isEn ? `Generating quiz for ${book.en} ${ch}...` : `${book.te} ${ch} క్విజ్ సిద్ధమవుతోంది...`);
+      try {
+        const data = await fetchBookData(bookId, STATE.lang);
+        const chObj = data && data.chapters && data.chapters.find((c) => parseInt(c.chapter, 10) === ch);
+        const verses = (chObj && Array.isArray(chObj.verses)) ? chObj.verses.map((v) => ({
+          bookId: book.id, bookTe: book.te, bookEn: book.en, chapter: ch, verse: parseInt(v.verse, 10), text: v.text
+        })) : [];
+        const qs = generateQuestionsFromVerses(verses, QUIZ_HUB_STATE.length || 10, 'chapter');
+        if (!qs.length) {
+          showToast(isEn ? 'Not enough verses in this chapter for a quiz.' : 'ఈ అధ్యాయంలో క్విజ్‌కు సరిపడా వచనాలు లేవు.');
+          return;
+        }
+        launchHubQuiz('chapter', isEn ? `📖 ${book.en} ${ch}` : `📖 ${book.te} ${ch}`, qs);
+      } catch (e) {
+        showToast(isEn ? 'Connect to internet to load this chapter.' : 'ఈ అధ్యాయం లోడ్ చేయడానికి ఇంటర్నెట్ అవసరం.');
+      }
+    }
+
+    async function startJumbledScriptureQuiz() {
+      const isEn = STATE.lang === 'en';
+      const targetLen = QUIZ_HUB_STATE.length || 10;
+      showToast(isEn ? 'Building jumbled Scripture quiz...' : 'జంబుల్డ్ వాక్య క్విజ్ సిద్ధమవుతోంది...');
+      const sampleIds = shuffleArray([1, 19, 20, 23, 40, 42, 43, 44, 45, 49, 50, 59]).slice(0, 4);
+      const pool = [];
+      for (const bid of sampleIds) {
+        try {
+          const data = await fetchBookData(bid, STATE.lang);
+          const book = BOOKS_66.find((b) => b.id === bid);
+          if (data && Array.isArray(data.chapters) && data.chapters.length && book) {
+            const randCh = data.chapters[Math.floor(Math.random() * data.chapters.length)];
+            const verses = shuffleArray(randCh.verses || []).slice(0, 6);
+            verses.forEach((v) => pool.push({
+              bookId: book.id, bookTe: book.te, bookEn: book.en, chapter: parseInt(randCh.chapter, 10), verse: parseInt(v.verse, 10), text: v.text
+            }));
+          }
+        } catch (e) {}
+      }
+      const qs = generateQuestionsFromVerses(pool, targetLen, 'jumbled');
+      if (!qs.length) {
+        showToast(isEn ? 'Offline — try Trivia Mix or a cached chapter.' : 'ఆఫ్‌లైన్ — ట్రివియా మిక్స్ లేదా సేవ్ అయిన అధ్యాయం ప్రయత్నించండి.');
+        return;
+      }
+      launchHubQuiz('jumbled', isEn ? '🎲 Jumbled Scripture' : '🎲 జంబుల్డ్ వాక్య క్విజ్', qs);
+    }
+
+    function launchHubQuiz(mode, label, questions) {
+      QUIZ_HUB_STATE.mode = mode;
+      QUIZ_HUB_STATE.modeLabel = label;
+      QUIZ_HUB_STATE.questions = questions;
+      QUIZ_HUB_STATE.index = 0;
+      QUIZ_HUB_STATE.score = 0;
+      QUIZ_HUB_STATE.answered = false;
+      document.getElementById('quiz-hub-screen').classList.add('hidden');
+      document.getElementById('quiz-runner-screen').classList.remove('hidden');
+      if (history && history.pushState && location.hash !== '#quiz/play') {
+        history.pushState({ tab: 'quiz', quizActive: true }, '', '#quiz/play');
+      }
+      const modeEl = document.getElementById('quiz-runner-mode');
+      if (modeEl) modeEl.textContent = label;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderHubQuizQuestion();
+    }
+
+    function backToQuizHub(fromPopstate = false) {
+      const runner = document.getElementById('quiz-runner-screen');
+      const hub = document.getElementById('quiz-hub-screen');
+      if (runner) runner.classList.add('hidden');
+      if (hub) hub.classList.remove('hidden');
+      renderQuizHubBestBadge();
+      if (!fromPopstate && location.hash === '#quiz/play' && history && history.back) {
+        history.back();
+      }
+    }
+
+    function renderHubQuizQuestion() {
+      const body = document.getElementById('quiz-runner-body');
+      const prog = document.getElementById('quiz-runner-progress');
+      const scoreEl = document.getElementById('quiz-runner-score');
+      const bar = document.getElementById('quiz-runner-bar');
+      if (!body) return;
+      const total = QUIZ_HUB_STATE.questions.length;
+      const q = QUIZ_HUB_STATE.questions[QUIZ_HUB_STATE.index];
+      const isEn = STATE.lang === 'en';
+      if (!q) {
+        renderHubQuizResult();
+        return;
+      }
+      if (prog) prog.textContent = isEn ? `Question ${QUIZ_HUB_STATE.index + 1} of ${total}` : `ప్రశ్న ${QUIZ_HUB_STATE.index + 1} / ${total}`;
+      if (scoreEl) scoreEl.textContent = `${QUIZ_HUB_STATE.score} / ${total}`;
+      if (bar) bar.style.width = `${Math.round(((QUIZ_HUB_STATE.index) / total) * 100)}%`;
+
+      const letters = ['A', 'B', 'C', 'D'];
+      body.innerHTML = `
+        <div class="rounded-2xl bg-white dark:bg-navy-900 p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <p class="telugu-scripture font-teluguSerif text-base sm:text-lg font-bold text-navy-900 dark:text-white leading-relaxed">${escapeHtml(q.prompt)}</p>
+        </div>
+        <div class="space-y-2">
+          ${q.opts.map((opt, idx) => `
+            <button type="button" onclick="selectHubQuizOption(${idx})" id="hub-quiz-opt-${idx}" class="w-full text-left px-4 py-3 rounded-xl bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 hover:border-gold-500 text-sm font-semibold text-navy-900 dark:text-slate-100 transition flex items-center gap-3">
+              <span class="w-6 h-6 rounded-full bg-slate-100 dark:bg-navy-800 text-navy-900 dark:text-gold-400 text-xs font-bold flex items-center justify-center shrink-0">${letters[idx]}</span>
+              <span class="leading-snug">${escapeHtml(opt)}</span>
+            </button>
+          `).join('')}
+        </div>
+        <div id="hub-quiz-feedback" class="hidden rounded-xl p-3.5 border space-y-2.5"></div>
+      `;
+    }
+
+    function selectHubQuizOption(selectedIdx) {
+      if (QUIZ_HUB_STATE.answered) return;
+      QUIZ_HUB_STATE.answered = true;
+      const total = QUIZ_HUB_STATE.questions.length;
+      const q = QUIZ_HUB_STATE.questions[QUIZ_HUB_STATE.index];
+      const isEn = STATE.lang === 'en';
+      const isCorrect = selectedIdx === q.ans;
+      if (isCorrect) QUIZ_HUB_STATE.score += 1;
+
+      const scoreEl = document.getElementById('quiz-runner-score');
+      if (scoreEl) scoreEl.textContent = `${QUIZ_HUB_STATE.score} / ${total}`;
+
+      for (let i = 0; i < q.opts.length; i++) {
+        const btn = document.getElementById(`hub-quiz-opt-${i}`);
+        if (!btn) continue;
+        btn.disabled = true;
+        if (i === q.ans) {
+          btn.style.backgroundColor = '#DCFCE7';
+          btn.style.borderColor = '#16A34A';
+          btn.style.color = '#14532D';
+        } else if (i === selectedIdx && !isCorrect) {
+          btn.style.backgroundColor = '#FEE2E2';
+          btn.style.borderColor = '#DC2626';
+          btn.style.color = '#7F1D1D';
+        } else {
+          btn.style.opacity = '0.55';
+        }
+      }
+
+      const fb = document.getElementById('hub-quiz-feedback');
+      if (fb) {
+        fb.classList.remove('hidden');
+        fb.className = isCorrect
+          ? 'rounded-xl p-3.5 border border-emerald-400/60 bg-emerald-100/60 dark:bg-emerald-900/20 space-y-2.5'
+          : 'rounded-xl p-3.5 border border-amber-400/60 bg-amber-100/60 dark:bg-amber-900/20 space-y-2.5';
+        const statusText = isCorrect
+          ? (isEn ? '✅ Correct!' : '✅ సరైన సమాధానం!')
+          : (isEn ? '💡 Good try! Answer shown above.' : '💡 పర్వాలేదు! సరైన సమాధానం పైన చూపబడింది.');
+        const nextLabel = QUIZ_HUB_STATE.index < total - 1
+          ? (isEn ? 'Next Question →' : 'తదుపరి ప్రశ్న →')
+          : (isEn ? 'See Results →' : 'ఫలితం చూడండి →');
+        fb.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-bold text-xs sm:text-sm text-navy-900 dark:text-white">${statusText}</span>
+            <button type="button" onclick="chooseChapterFromPicker(${q.bookId}, ${q.ch}, ${q.v || 1})" class="text-xs font-bold text-gold-600 dark:text-gold-400 hover:underline">📖 ${escapeHtml(q.ref)} →</button>
+          </div>
+          <button type="button" onclick="nextHubQuizQuestion()" class="w-full py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 font-bold text-xs shadow">
+            ${nextLabel}
+          </button>
+        `;
+      }
+    }
+
+    function nextHubQuizQuestion() {
+      QUIZ_HUB_STATE.index += 1;
+      QUIZ_HUB_STATE.answered = false;
+      if (QUIZ_HUB_STATE.index >= QUIZ_HUB_STATE.questions.length) {
+        renderHubQuizResult();
+      } else {
+        renderHubQuizQuestion();
+      }
+    }
+
+    function renderHubQuizResult() {
+      const body = document.getElementById('quiz-runner-body');
+      const prog = document.getElementById('quiz-runner-progress');
+      const bar = document.getElementById('quiz-runner-bar');
+      if (!body) return;
+      const isEn = STATE.lang === 'en';
+      const total = QUIZ_HUB_STATE.questions.length || 1;
+      const score = QUIZ_HUB_STATE.score;
+      const pct = Math.round((score / total) * 100);
+      const prevBest = parseInt(localStorage.getItem('tb_quiz_best') || '0', 10);
+      const best = Math.max(prevBest, pct);
+      safeStorageSet('tb_quiz_best', best);
+      renderQuizHubBestBadge();
+
+      if (bar) bar.style.width = '100%';
+      if (prog) prog.textContent = isEn ? 'Quiz Completed!' : 'క్విజ్ పూర్తయింది!';
+      const msg = pct === 100
+        ? (isEn ? '🌟 Perfect score! Outstanding!' : '🌟 అద్భుతం! పూర్తి మార్కులు సాధించారు!')
+        : pct >= 60
+          ? (isEn ? '👏 Well done! Keep growing in God’s Word.' : '👏 చాలా బాగుంది! దేవుని వాక్యంలో మరింతగా ఎదగండి.')
+          : (isEn ? '📖 Great effort! Try another round to learn more.' : '📖 మంచి ప్రయత్నం! మరోసారి ఆడి మరిన్ని నేర్చుకోండి.');
+
+      const replayFn = QUIZ_HUB_STATE.mode === 'chapter'
+        ? 'startSelectedChapterQuiz()'
+        : QUIZ_HUB_STATE.mode === 'jumbled'
+          ? 'startJumbledScriptureQuiz()'
+          : 'startHubCuratedQuiz()';
+
+      body.innerHTML = `
+        <div class="rounded-2xl bg-white dark:bg-navy-900 p-6 border border-slate-200 dark:border-slate-800 text-center space-y-3 shadow-sm">
+          <div class="text-4xl">${pct >= 80 ? '🏆' : pct >= 60 ? '🌟' : '📖'}</div>
+          <h4 class="font-teluguSerif text-2xl font-bold text-navy-900 dark:text-gold-400">${score} / ${total} (${pct}%)</h4>
+          <p class="text-sm font-semibold text-slate-700 dark:text-slate-200 leading-relaxed">${msg}</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400">${isEn ? `Best Score: ${best}%` : `అత్యుత్తమ స్కోర్: ${best}%`}</p>
+          <div class="flex flex-col sm:flex-row gap-2 pt-2">
+            <button type="button" onclick="${replayFn}" class="flex-1 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-900 font-bold text-xs shadow">
+              🔄 ${isEn ? 'Play Again' : 'మరో సెట్ ఆడండి'}
+            </button>
+            <button type="button" onclick="backToQuizHub()" class="flex-1 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-xs">
+              ← ${isEn ? 'Back to Quiz Hub' : 'క్విజ్ హబ్'}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function openBibleQuizModal() {
+      switchTab('quiz');
+    }
+
+    function startBibleQuizSet() {
+      const total = BIBLE_QUIZ_QUESTIONS.length;
+      let seen = safeJsonParse(localStorage.getItem('tb_quiz_seen'), []);
+      if (!Array.isArray(seen)) seen = [];
+      let remaining = [];
+      for (let i = 0; i < total; i++) {
+        if (!seen.includes(i)) remaining.push(i);
+      }
+      if (remaining.length < 5) {
+        seen = [];
+        remaining = Array.from({ length: total }, (_, i) => i);
+      }
+      for (let i = remaining.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [remaining[i], remaining[j]] = [remaining[j], remaining[i]];
+      }
+      const chosenIndices = remaining.slice(0, 5);
+      seen.push(...chosenIndices);
+      safeStorageSet('tb_quiz_seen', JSON.stringify(seen));
+      QUIZ_STATE.questions = chosenIndices.map((idx) => BIBLE_QUIZ_QUESTIONS[idx]);
       QUIZ_STATE.index = 0;
       QUIZ_STATE.score = 0;
       QUIZ_STATE.answered = false;
@@ -9869,7 +10414,7 @@
         fb.innerHTML = `
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="font-bold text-xs sm:text-sm text-navy-900 dark:text-white">${statusText}</span>
-            <button type="button" onclick="closeModal('modal-bible-quiz'); chooseChapterFromPicker(${q.bookId}, ${q.ch})" class="text-xs font-bold text-gold-600 dark:text-gold-400 hover:underline">📖 ${escapeHtml(refText)} →</button>
+            <button type="button" onclick="closeModal('modal-bible-quiz', true); chooseChapterFromPicker(${q.bookId}, ${q.ch})" class="text-xs font-bold text-gold-600 dark:text-gold-400 hover:underline">📖 ${escapeHtml(refText)} →</button>
           </div>
           <button type="button" onclick="nextBibleQuizQuestion()" class="w-full py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 font-bold text-xs shadow">
             ${nextLabel}
