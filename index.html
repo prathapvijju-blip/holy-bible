@@ -693,22 +693,22 @@
           </button>
         </div>
 
-        <div class="flex items-center justify-between gap-2 flex-wrap">
-          <div class="flex items-center gap-1.5">
-            <button onclick="toggleChapterAudio()" id="btn-audio-read" aria-label="అధ్యాయము వినండి" class="px-3 py-1.5 rounded-xl bg-navy-900 text-gold-400 hover:bg-navy-800 text-xs font-bold flex items-center gap-1.5 shadow-sm">
-              <span>🔊</span>
-              <span id="audio-btn-label" data-te="వినండి" data-en="Listen">వినండి</span>
-            </button>
-            <button onclick="toggleBilingualVerseMode()" id="btn-bilingual-mode" aria-label="తెలుగు + English ద్విభాషా పఠనం" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-navy-900 dark:text-slate-200 text-xs font-bold shadow-sm transition">
-              🌐 తెలుగు + EN
-            </button>
-            <button onclick="openChapterQuizFromReader()" aria-label="Chapter Quiz" class="px-2.5 py-1.5 rounded-xl bg-gold-100 dark:bg-navy-800 border border-gold-500/40 text-navy-900 dark:text-gold-400 text-xs font-bold shadow-sm transition">
-              🧠 <span data-te="క్విజ్" data-en="Quiz">క్విజ్</span>
-            </button>
+        <div class="flex items-center justify-between gap-1 flex-nowrap" style="flex-wrap: nowrap;">
+          <button onclick="toggleChapterAudio()" id="btn-audio-read" aria-label="అధ్యాయము వినండి" class="px-2 py-1.5 rounded-xl bg-navy-900 text-gold-400 hover:bg-navy-800 text-[11px] sm:text-xs font-bold flex items-center gap-1 shadow-sm whitespace-nowrap shrink-0">
+            <span>🔊</span>
+            <span id="audio-btn-label" data-te="వినండి" data-en="Listen">వినండి</span>
+          </button>
+          <button onclick="toggleBilingualVerseMode()" id="btn-bilingual-mode" aria-label="తెలుగు + English ద్విభాషా పఠనం" class="px-2 py-1.5 rounded-xl bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-navy-900 dark:text-slate-200 text-[11px] sm:text-xs font-bold shadow-sm transition whitespace-nowrap shrink-0">
+            🌐 TE+EN
+          </button>
+          <div class="inline-flex rounded-xl bg-slate-200/80 dark:bg-navy-800 p-0.5 text-[11px] sm:text-xs font-bold border border-slate-300/70 dark:border-slate-700 shrink-0" role="group" aria-label="Bible Version">
+            <button type="button" onclick="setReaderVersion('bsi')" id="btn-ver-bsi" class="px-2 sm:px-3 py-1 rounded-lg bg-navy-900 text-gold-400 transition">BSI</button>
+            <button type="button" onclick="setReaderVersion('irv')" id="btn-ver-irv" class="px-2 sm:px-3 py-1 rounded-lg text-navy-900 dark:text-slate-200 transition">IRV</button>
+            <button type="button" onclick="setReaderVersion('kjv')" id="btn-ver-kjv" class="px-2 sm:px-3 py-1 rounded-lg text-navy-900 dark:text-slate-200 transition">KJV</button>
           </div>
-          <span id="offline-cache-badge" class="text-xs px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300 font-medium" data-te="● ఆఫ్‌లైన్ సిద్ధం" data-en="● Offline Ready">
-            ● ఆఫ్‌లైన్ సిద్ధం
-          </span>
+          <button onclick="openChapterQuizFromReader()" aria-label="Chapter Quiz" class="px-2 py-1.5 rounded-xl bg-gold-100 dark:bg-navy-800 border border-gold-500/40 text-navy-900 dark:text-gold-400 text-[11px] sm:text-xs font-bold shadow-sm transition whitespace-nowrap shrink-0">
+            🧠 <span data-te="క్విజ్" data-en="Quiz">క్విజ్</span>
+          </button>
         </div>
       </div>
 
@@ -731,9 +731,14 @@
           />
           <div class="absolute inset-0 bg-gradient-to-t from-navy-950/90 via-navy-950/55 to-navy-950/35"></div>
           <div class="relative p-4 sm:p-5 w-full">
-            <span id="chapter-theme-pill" class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-gold-500 text-navy-900 mb-1.5">
-              సువార్త సందేశము
-            </span>
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span id="chapter-theme-pill" class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-gold-500 text-navy-900">
+                సువార్త సందేశము
+              </span>
+              <span id="offline-cache-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/70 dark:text-emerald-200 font-semibold whitespace-nowrap shrink-0" data-te="● ఆఫ్‌లైన్ సిద్ధం" data-en="● Offline Ready">
+                ● ఆఫ్‌లైన్ సిద్ధం
+              </span>
+            </div>
             <h2 id="chapter-heading" class="font-teluguSerif text-base sm:text-2xl font-bold text-white drop-shadow leading-snug">
               యోహాను సువార్త - 3
             </h2>
@@ -1017,7 +1022,7 @@
             5 ప్రధాన విభాగములు • 26 జీవిత అవసరతల ప్రార్థనలు
           </p>
         </div>
-        <div class="flex flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar w-full sm:w-auto">
+        <div class="flex flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar w-full sm:w-auto" style="flex-wrap: nowrap;">
           <button onclick="setPrayerSubView('categories')" id="prayer-pill-all" data-te="అన్నీ" data-en="All" class="px-2.5 sm:px-3 py-1.5 rounded-full bg-navy-900 text-white text-[11px] sm:text-xs font-bold whitespace-nowrap shrink-0">
             అన్నీ
           </button>
@@ -1318,8 +1323,8 @@
       </div>
 
       <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;" class="text-[11px] sm:text-xs font-bold">
-        <button onclick="listenSelectedVerses()" class="py-2 px-1 rounded-xl bg-white/10 hover:bg-white/20 flex flex-col items-center gap-0.5">
-          <span>🔊</span><span data-te="వినండి" data-en="Listen">వినండి</span>
+        <button id="btn-selected-listen" onclick="listenSelectedVerses()" class="py-2 px-1 rounded-xl bg-white/10 hover:bg-white/20 flex flex-col items-center gap-0.5 transition">
+          <span id="btn-selected-listen-icon">🔊</span><span data-te="వినండి" data-en="Listen">వినండి</span>
         </button>
         <button onclick="copySelectedVerses()" class="py-2 px-1 rounded-xl bg-white/10 hover:bg-white/20 flex flex-col items-center gap-0.5">
           <span>📋</span><span data-te="కాపీ" data-en="Copy">కాపీ</span>
@@ -1384,29 +1389,32 @@
         />
         <span id="audio-seek-total" class="text-[11px] font-semibold text-slate-300 shrink-0">1</span>
       </div>
-      <!-- Row 4: Speed, Sleep Timer & Auto-Next -->
-      <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1 border-t border-white/10 text-[11px]">
-        <div class="flex items-center gap-1.5">
-          <select id="audio-speed-select" onchange="setAudioSpeed(this.value)" aria-label="ఆడియో వేగం" class="px-2 py-1 rounded-lg bg-white/10 text-white font-bold border border-white/15 focus:outline-none">
-            <option value="0.25" class="text-slate-900">0.25x</option>
-            <option value="0.5" class="text-slate-900">0.5x</option>
-            <option value="0.75" class="text-slate-900">0.75x</option>
-            <option value="1" selected class="text-slate-900">1.0x</option>
-            <option value="1.25" class="text-slate-900">1.25x</option>
-            <option value="1.5" class="text-slate-900">1.5x</option>
-            <option value="1.75" class="text-slate-900">1.75x</option>
-            <option value="2" class="text-slate-900">2.0x</option>
-          </select>
-          <select id="audio-sleep-select" onchange="setAudioSleepTimer(this.value)" aria-label="Sleep Timer" class="px-2 py-1 rounded-lg bg-white/10 text-white font-semibold border border-white/15 focus:outline-none">
-            <option value="off" class="text-slate-900">⏲️ Off</option>
-            <option value="chapter" class="text-slate-900">⏲️ End Ch</option>
-            <option value="15" class="text-slate-900">⏲️ 15m</option>
-            <option value="30" class="text-slate-900">⏲️ 30m</option>
-            <option value="45" class="text-slate-900">⏲️ 45m</option>
-          </select>
-        </div>
-        <button onclick="toggleAudioAutoNext()" id="btn-audio-autonext" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 font-bold text-slate-200 whitespace-nowrap">
-          🔁 Auto-Next: OFF
+      <!-- Row 4: Speed, Sleep Timer, Voice Source, Save & Auto-Next (Single Line) -->
+      <div class="flex items-center justify-between pt-1 border-t border-white/10 text-[10px] sm:text-[11px]" style="flex-wrap: nowrap; gap: 4px; overflow-x: auto;">
+        <select id="audio-speed-select" onchange="setAudioSpeed(this.value)" aria-label="ఆడియో వేగం" style="padding: 4px 2px;" class="shrink-0 rounded-lg bg-white/10 text-white font-bold border border-white/15 focus:outline-none">
+          <option value="0.25" class="text-slate-900">0.25x</option>
+          <option value="0.5" class="text-slate-900">0.5x</option>
+          <option value="0.75" class="text-slate-900">0.75x</option>
+          <option value="1" selected class="text-slate-900">1.0x</option>
+          <option value="1.25" class="text-slate-900">1.25x</option>
+          <option value="1.5" class="text-slate-900">1.5x</option>
+          <option value="1.75" class="text-slate-900">1.75x</option>
+          <option value="2" class="text-slate-900">2.0x</option>
+        </select>
+        <select id="audio-sleep-select" onchange="setAudioSleepTimer(this.value)" aria-label="Sleep Timer" style="padding: 4px 2px;" class="shrink-0 rounded-lg bg-white/10 text-white font-semibold border border-white/15 focus:outline-none">
+          <option value="off" class="text-slate-900">⏲️ Off</option>
+          <option value="chapter" class="text-slate-900">⏲️ End</option>
+          <option value="15" class="text-slate-900">⏲️ 15m</option>
+          <option value="30" class="text-slate-900">⏲️ 30m</option>
+          <option value="45" class="text-slate-900">⏲️ 45m</option>
+        </select>
+        <select id="audio-source-select" onchange="setAudioSource(this.value)" aria-label="Audio Voice Source" style="padding: 4px 2px;" class="shrink-0 rounded-lg bg-white/10 text-gold-400 font-bold border border-white/15 focus:outline-none">
+          <option value="auto" class="text-slate-900">🎧 Auto</option>
+          <option value="wordproject" class="text-slate-900">🎧 MP3</option>
+          <option value="tts" class="text-slate-900">🗣️ TTS</option>
+        </select>
+        <button onclick="toggleAudioAutoNext()" id="btn-audio-autonext" style="padding: 4px 6px;" class="shrink-0 rounded-lg bg-white/10 hover:bg-white/20 font-bold text-slate-200 whitespace-nowrap">
+          🔁 Next
         </button>
       </div>
     </div>
@@ -2080,9 +2088,12 @@
       lang: localStorage.getItem('tb_lang') || (localStorage.getItem('tb_english') === 'true' ? 'en' : 'te'),
       englishLabels: (localStorage.getItem('tb_lang') || (localStorage.getItem('tb_english') === 'true' ? 'en' : 'te')) === 'en',
       bilingualMode: localStorage.getItem('tb_bilingual') === 'true',
+      irvMode: localStorage.getItem('tb_irv_mode') === 'true',
+      readerVersion: localStorage.getItem('tb_reader_version') || ((localStorage.getItem('tb_lang') || '') === 'en' ? 'kjv' : (localStorage.getItem('tb_irv_mode') === 'true' ? 'irv' : 'bsi')),
       searchTestamentFilter: 'ALL',
       redLetterMode: true,
       audioSpeed: parseFloat(localStorage.getItem('tb_audio_speed') || '1') || 1,
+      audioSource: localStorage.getItem('tb_audio_source') || 'auto',
       audioAutoNext: localStorage.getItem('tb_audio_autonext') === 'true',
       currentVerses: [],
       selectedVerses: new Set(),
@@ -2123,6 +2134,12 @@
       STATE.prayerLang = STATE.lang === 'en' ? 'en' : 'te';
       initDailyPrayersModule();
       if (typeof initTeachingsModule === 'function') initTeachingsModule();
+      if (typeof updateIrvButtonUI === 'function') updateIrvButtonUI();
+      if (typeof populateQuizBookSelect === 'function') populateQuizBookSelect();
+      if (typeof populateSettingsAudioSelects === 'function') populateSettingsAudioSelects();
+      if (typeof updateOfflineAudioStatus === 'function') updateOfflineAudioStatus();
+      if (typeof renderQuizHubBestBadge === 'function') renderQuizHubBestBadge();
+      if (typeof renderPersonalPrayers === 'function') renderPersonalPrayers();
       const prayerDetailEl = document.getElementById('prayer-screen-detail');
       const prayerTopicsEl = document.getElementById('prayer-screen-topics');
       if (prayerDetailEl && !prayerDetailEl.classList.contains('hidden') && STATE.activePrayerId) {
@@ -2130,8 +2147,6 @@
       } else if (prayerTopicsEl && !prayerTopicsEl.classList.contains('hidden')) {
         if (STATE.previousPrayerScreen === 'favorites') {
           setPrayerSubView('favorites');
-        } else if (STATE.previousPrayerScreen === 'search') {
-          handlePrayerSearch(document.getElementById('prayer-search-input')?.value || '');
         } else if (STATE.activePrayerCategory) {
           openPrayerCategory(STATE.activePrayerCategory);
         }
@@ -2771,13 +2786,52 @@
         .normalize('NFC');
     }
 
-    function normalizeBookTelugu(data) {
+    const BSI_TRUNCATION_FIXES = {
+      '45:2:29': 'అయితే అంతరంగమందు యూదుడైన వాడే యూదుడు. మరియు సున్నతి హృదయ సంబంధమైనదై ఆత్మయందు జరుగునదే గాని అక్షరమువలన కలుగునది కాదు. అట్టివానికి మెప్పు మనుష్యులవలన గాక దేవునివలననే కలుగును.',
+      '42:6:49': (t) => t.replace(/చెప్పెన$/, 'చెప్పెను.'),
+      '13:20:8': (t) => t.replace(/>$/, ''),
+      "1:20:9": "అబీమెలెకు అబ్రాహాముకు కబురు పెట్టి రప్పించాడు. అతనితో ఇలా అన్నాడు “నువ్వు మాకు చేసినదేమిటి? నాపైనా నా రాజ్యం పైనా ఇంత పెద్ద దోషం వచ్చేలా చేశావు. నేను నీకు చేసిన అపకారం ఏమిటి? నా పట్ల చేయకూడని పని చేశావు” అన్నాడు.",
+      "1:36:39": "అక్బోరు కొడుకు బయల్‌ హానాను చనిపోయిన తరువాత హదరు రాజయ్యాడు. అతని ఊరు పాయు. అతని భార్య పేరు మహేతబేలు. ఆమె మేజాహాబు మనుమరాలు అయిన మత్రేదు కూతురు.",
+      "1:37:10": "అతడు తన తండ్రితో, తన అన్నలతో అది చెప్పాడు. అతని తండ్రి అతనితో “నువ్వు కన్న ఈ కల ఏమిటి? నేనూ నీ తల్లీ నీ అన్నలూ నిజంగా నీకు సాష్టాంగపడాలా?” అని అతణ్ణి గద్దించాడు.",
+      "1:37:14": "అప్పుడు యాకోబు “నువ్వు వెళ్ళి నీ సోదరుల క్షేమాన్ని, మంద క్షేమాన్ని తెలుసుకుని నాకు కబురు తీసుకురా” అని అతనితో చెప్పి హెబ్రోను లోయ నుండి అతణ్ణి పంపించాడు. అతడు షెకెముకు వచ్చాడు.",
+      "1:42:38": "అయితే అతడు “నా కొడుకును మీతో వెళ్ళనివ్వను. అతని అన్న చనిపోయాడు, ఇతడు మాత్రమే మిగిలాడు. మీరు వెళ్ళే దారిలో ఇతనికి హాని కలిగితే తల నెరిసిన నన్ను దుఃఖంతో మృత్యులోకంలోకి దిగిపోయేలా చేస్తారు” అన్నాడు.",
+      "1:47:31": "అందుకు యోసేపు “నేను నీ మాట చొప్పున చేస్తాను” అన్నాడు. ఇశ్రాయేలు “నాతో ప్రమాణం చెయ్యి” అంటే, యోసేపు అతనితో ప్రమాణం చేశాడు. అప్పుడు ఇశ్రాయేలు తన పడక తలగడ దగ్గర వంగి నమస్కరించాడు.",
+      "2:4:21": "అప్పుడు యెహోవా మోషేతో ఇలా చెప్పాడు “నీవు ఐగుప్తుకు చేరిన తరువాత చేయడానికి నేను నీకిచ్చిన అద్భుత కార్యాలు ఫరో సమక్షంలో చెయ్యాలి, అయితే నేను అతని హృదయం కఠినం చేస్తాను. అతడు ఇశ్రాయేలు ప్రజలను వెళ్ళనివ్వడు.",
+      "2:6:25": "అహరోను కొడుకు ఎలియాజరు పూతీయేలు కూతుళ్ళలో ఒకామెను పెళ్లి చేసుకున్నాడు. వారికి ఫీనెహాసు పుట్టాడు. వీళ్ళు తమ తమ కుటుంబాల ప్రకారం లేవీ వంశ నాయకులు.",
+      "2:7:25": "యెహోవా నదిని కొట్టిన తరువాత ఏడు రోజులు గడిచాయి.",
+      "2:11:5": "ఐగుప్తు దేశంలో మొదట పుట్టిన సంతానమంతా చనిపోతారు. సింహాసనంపై ఉన్న ఫరో మొదటి సంతానం మొదలుకుని తిరగలి విసిరే పనిమనిషి మొదట పుట్టిన సంతానం దాకా, పశువుల్లో కూడా మొదట పుట్టినవన్నీ చనిపోతాయి.",
+      "2:28:12": "అప్పుడు ఇశ్రాయేలీయులకు స్మారక సూచకమైన ఆ రెండు రత్నాలను ఏఫోదు భుజాలపై నిలపాలి. ఆ విధంగా అహరోను తన రెండు భుజాలపై యెహోవా సన్నిధిలో జ్ఞాపక సూచనగా ఆ పేర్లను ధరిస్తాడు.",
+      "5:33:29": "ఇశ్రాయేలూ! మీరెంత ధన్యులు! యెహోవా రక్షించిన ప్రజలారా, మీలాంటి వారెవరు? ఆయనే మిమ్మల్ని కాపాడే డాలు వంటివాడు, ఆయన మీకు ఘనమైన కత్తి వంటివాడు. నీ శత్రువులు వణుకుతూ నీకు లోబడతారు నువ్వు వారి ఎత్తయిన స్థలాలను తొక్కుతావు.",
+      "13:17:27": "ఇప్పుడు నీ దాసుని సంతతి నిత్యం నీ సన్నిధిలో ఉండేలా దాన్ని ఆశీర్వదించడానికి నీకు ఇష్టం అయింది. యెహోవా, నువ్వు ఆశీర్వదిస్తే అది ఎప్పటికీ ఆశీర్వాదంగానే ఉంటుంది.”",
+      "14:35:27": "అతడు చేసిన పనులన్నీ ఇశ్రాయేలు యూదా రాజుల గ్రంథంలో రాసి ఉన్నాయి.",
+      "40:17:27": "అయినా ఈ పన్ను వసూలు చేసేవారిని ఇబ్బంది పెట్టకుండా నీవు సముద్రానికి వెళ్ళి, గాలం వేసి, మొదట పడిన చేపను తీసుకుని దాని నోరు తెరువు. దానిలో ఒక షెకెలు నాణెం నీకు దొరుకుతుంది. దాన్ని నాకోసం, నీకోసం వారికి ఇవ్వు” అన్నాడు.",
+      "41:1:45": "కానీ అతడు వెళ్ళి అందరికీ ఈ విషయం చాటించసాగాడు. ఆ కారణంగా యేసు ఆ పట్టణాల్లో బహిరంగంగా వెళ్ళలేక బయట నిర్జన ప్రదేశాల్లో ఉండిపోవలసి వచ్చింది. అందువలన వివిధ ప్రాంతాల నుండి ప్రజలే ఆయన దగ్గరికి వస్తూ ఉన్నారు.",
+      "42:14:21": "అప్పుడా పనివాడు తిరిగి వచ్చి ఈ మాటలు తన యజమానికి చెప్పాడు. దాంతో ఆ యజమాని కోపగించుకుని ఆ సేవకుడితో ‘నువ్వు త్వరగా ఊరి వీధుల్లోకీ, సందుల్లోకీ వెళ్ళి అక్కడ ఉన్న పేదలనూ వికలాంగులనూ గుడ్డివారినీ కుంటివారినీ తీసుకుని రా’ అన్నాడు.",
+      "43:19:38": "ఆ తరువాత, యూదులకు భయపడి రహస్యంగా యేసుకు శిష్యుడిగా ఉన్న అరిమతయి యోసేపు, యేసు దేహాన్ని తాను తీసుకుని వెళ్తానని పిలాతును అడిగాడు. పిలాతు అందుకు ఒప్పుకున్నాడు. కాబట్టి యోసేపు వచ్చి యేసు దేహాన్ని తీసుకుని వెళ్ళాడు.",
+      "44:21:40": "అతడు దానికి అనుమతించాడు. అప్పుడు పౌలు మెట్ల మీద నిలబడి ప్రజలకి చేతితో సైగ చేశాడు. వారు సద్దుమణిగాక అతడు హెబ్రీ భాషలో ఇలా అన్నాడు.",
+      "51:2:23": "వీటిలో మానవ నిర్మితమైన మత విధానాల జ్ఞానమూ కపట వినయమూ శరీరాన్ని కఠినంగా అదుపులో పెట్టుకోవడం వంటివి ఉన్నాయి. కానీ శరీర కోరికలను నియంత్రించుకునే విషయంలో అవి ఎందుకూ కొరగానివి.",
+      "66:1:20": "నా కుడి చేతిలో నువ్వు చూసిన ఏడు నక్షత్రాలు, ఆ ఏడు బంగారు దీపస్తంభాల రహస్యం ఇది, ఆ ఏడు నక్షత్రాలు ఏడు సంఘాల దూతలు. ఏడు దీపస్తంభాలు ఏడు సంఘాలు.",
+      "66:2:24": "అయితే తుయతైరలో మిగిలినవారు, అంటే ఈ బోధను అంగీకరించకుండా, సాతాను లోతైన విషయాలు అభ్యసించని వారితో ‘ఇక మరే భారమూ మీ మీద పెట్టను’ అని చెబుతున్నాను.",
+      "66:4:11": "“మా ప్రభూ, మా దేవా, నువ్వు ఘనత, కీర్తి, ప్రభావాలు పొందడానికి అర్హుడివి. ఎందుకంటే నువ్వు సమస్తాన్నీ సృష్టించావు. నీ ఇష్టప్రకారమే అవి ఉనికిలో ఉన్నాయి” అని చెబుతూ తమ కిరీటాలను ఆ సింహాసనం ముందు వేశారు.",
+      "66:6:8": "అప్పుడు బూడిద రంగులో పాలిపోయినట్టు ఉన్న ఒక గుర్రం కనిపించింది. దాని మీద కూర్చున్న వాడి పేరు మరణం. పాతాళం వాడి వెనకే వస్తూ ఉంది. కత్తితో, కరువుతో, వ్యాధులతో, క్రూరమృగాలతో చంపడానికి భూమి మీద నాలుగవ భాగంపై అతనికి అధికారం ఇవ్వడం జరిగింది.",
+      "66:12:17": "అందుచేత తీవ్రమైన ఆగ్రహం తెచ్చుకున్న ఆ మహా సర్పం, దేవుని ఆదేశాలు పాటిస్తూ యేసును గురించి ప్రకటిస్తూ ఉన్న ఆమె సంతానంలో మిగిలిన వారితో యుద్ధం చేయడానికి బయల్దేరాడు.",
+      "66:15:8": "దేవుని యశస్సు నుండీ, బలం నుండీ లేచిన పొగతో అతి పరిశుద్ధ స్థలం నిండిపోయింది. కాబట్టి ఆ ఏడుగురు దూతలకిచ్చిన కీడులన్నీ జరిగే వరకూ అతి పరిశుద్ధ స్థలంలోకి ఎవరూ ప్రవేశించలేకపోయారు."
+    };
+
+    function normalizeBookTelugu(data, bookId = null) {
       if (!data || !Array.isArray(data.chapters)) return data;
       for (const ch of data.chapters) {
         if (!Array.isArray(ch.verses)) continue;
+        const chNum = parseInt(ch.chapter, 10);
         for (const v of ch.verses) {
           if (typeof v.text === 'string') {
-            v.text = fixTeluguUnicodeOrder(v.text);
+            let txt = fixTeluguUnicodeOrder(v.text);
+            if (bookId != null) {
+              const fix = BSI_TRUNCATION_FIXES[`${bookId}:${chNum}:${parseInt(v.verse, 10)}`];
+              if (typeof fix === 'string') txt = fix;
+              else if (typeof fix === 'function') txt = fix(txt);
+            }
+            v.text = txt;
           }
         }
       }
@@ -2786,12 +2840,12 @@
 
     async function fetchBookData(bookId, lang = STATE.lang) {
       if (BOOK_CACHE[lang] && BOOK_CACHE[lang][bookId]) {
-        return lang === 'te' ? normalizeBookTelugu(BOOK_CACHE[lang][bookId]) : BOOK_CACHE[lang][bookId];
+        return lang === 'te' ? normalizeBookTelugu(BOOK_CACHE[lang][bookId], bookId) : BOOK_CACHE[lang][bookId];
       }
 
       const idbCached = await BookDB.get(bookId, lang);
       if (idbCached) {
-        const cleaned = lang === 'te' ? normalizeBookTelugu(idbCached) : idbCached;
+        const cleaned = lang === 'te' ? normalizeBookTelugu(idbCached, bookId) : idbCached;
         BOOK_CACHE[lang][bookId] = cleaned;
         return cleaned;
       }
@@ -2802,7 +2856,7 @@
         if (cached) {
           const parsed = safeJsonParse(cached, null);
           if (parsed) {
-            const cleaned = normalizeBookTelugu(parsed);
+            const cleaned = normalizeBookTelugu(parsed, bookId);
             BOOK_CACHE.te[bookId] = cleaned;
             BookDB.set(bookId, cleaned, 'te');
             return cleaned;
@@ -2819,7 +2873,7 @@
       const response = await fetch(url);
       if (!response.ok) throw new Error(`Network error fetching ${lang} scripture`);
       const rawData = await response.json();
-      const data = lang === 'te' ? normalizeBookTelugu(rawData) : rawData;
+      const data = lang === 'te' ? normalizeBookTelugu(rawData, bookId) : rawData;
 
       BOOK_CACHE[lang][bookId] = data;
       await BookDB.set(bookId, data, lang);
@@ -2864,10 +2918,14 @@
       container.classList.add('hidden');
 
       try {
-        const otherLang = STATE.lang === 'en' ? 'te' : 'en';
-        const [bookJson, altBookJson] = await Promise.all([
-          fetchBookData(bookMeta.id, STATE.lang),
-          STATE.bilingualMode ? fetchBookData(bookMeta.id, otherLang).catch(() => null) : Promise.resolve(null)
+        const activeVer = STATE.readerVersion || (STATE.lang === 'en' ? 'kjv' : (STATE.irvMode ? 'irv' : 'bsi'));
+        const scriptLang = activeVer === 'kjv' ? 'en' : 'te';
+        const otherLang = scriptLang === 'en' ? 'te' : 'en';
+        const useIrv = activeVer === 'irv';
+        const [bookJson, altBookJson, irvMap] = await Promise.all([
+          fetchBookData(bookMeta.id, scriptLang),
+          STATE.bilingualMode ? fetchBookData(bookMeta.id, otherLang).catch(() => null) : Promise.resolve(null),
+          useIrv ? fetchTeluguIrvChapter(bookMeta.id, validCh).catch(() => null) : Promise.resolve(null)
         ]);
         if (reqId !== chapterLoadReqId) return;
         document.getElementById('reader-book-btn-label').textContent = bookLabel;
@@ -2885,18 +2943,40 @@
         }
         const verses = chapterObj ? chapterObj.verses : [];
 
-        STATE.currentVerses = verses.map((v) => {
+        // If BSI is active, detect any upstream truncated/empty verses (e.g. Exodus 4:21, Gen 42:38, 2 Chr 35:27)
+        // and silently fill ONLY those incomplete verses from complete IRV 2019 Telugu.
+        const isLikelyTruncatedBsi = (txt, isLast) => {
+          const t = String(txt || '').trim();
+          if (!t) return true;
+          if (t.length >= 120 && /\s[\u0C15-\u0C39]$/.test(t)) return true;
+          if (isLast && t.length >= 120 && !/[.?!:;”"'’)\]]$/.test(t) && !/(ఆమేన్‌|ఆమేన్|సెలా)$/.test(t)) return true;
+          return false;
+        };
+
+        let patchIrvMap = irvMap;
+        if (!useIrv && activeVer === 'bsi' && navigator.onLine && verses.length) {
+          const needsPatch = verses.some((v, idx) => isLikelyTruncatedBsi(v.text, idx === verses.length - 1));
+          if (needsPatch) {
+            patchIrvMap = await fetchTeluguIrvChapter(bookMeta.id, validCh).catch(() => null);
+            if (reqId !== chapterLoadReqId) return;
+          }
+        }
+
+        STATE.currentVerses = verses.map((v, idx) => {
           const vNum = parseInt(v.verse, 10);
+          const autoPatched = !useIrv && activeVer === 'bsi' && patchIrvMap && patchIrvMap[vNum] && isLikelyTruncatedBsi(v.text, idx === verses.length - 1);
           return {
             bookId: bookMeta.id,
             bookTe: bookMeta.te,
             bookEn: bookMeta.en,
             chapter: validCh,
             verse: vNum,
-            text: v.text,
+            text: (useIrv && irvMap && irvMap[vNum]) ? irvMap[vNum] : (autoPatched ? patchIrvMap[vNum] : v.text),
+            irvFallback: Boolean(autoPatched),
             altText: altVerseMap.get(vNum) || ''
           };
         });
+        updateIrvButtonUI();
 
         updateBilingualButtonUI();
         updateMarkChapterReadBtn();
@@ -2954,6 +3034,7 @@
         div.innerHTML = `
           <span class="font-bold text-navy-900 dark:text-gold-400 mr-2 text-sm align-top ${hlColor && !isSelected ? '!text-navy-900' : ''}">${v.verse}</span>
           <span>${formatGodsWords(v.text, v.bookId, v.chapter, v.verse)}</span>
+          ${v.irvFallback ? `<span class="inline-block ml-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded bg-gold-100 dark:bg-navy-800 text-navy-900 dark:text-gold-400 align-middle" title="BSI verse was incomplete upstream; showing complete IRV text">IRV</span>` : ''}
           ${noteBm ? `<span class="inline-block ml-1.5 text-xs align-middle" title="${escapeHtml(noteBm.note)}">📝</span>` : ''}
           ${STATE.bilingualMode && v.altText ? `<p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1 pl-5 leading-relaxed">${escapeHtml(v.altText)}</p>` : ''}
           ${noteBm ? `<p class="text-xs text-amber-800 dark:text-amber-300 mt-1 pl-5 italic">📝 ${escapeHtml(noteBm.note)}</p>` : ''}
@@ -2981,6 +3062,14 @@
           }, 6000);
         };
         requestAnimationFrame(() => setTimeout(scrollAndHighlight, 100));
+      }
+
+      if (typeof isAudioPlaying !== 'undefined' && isAudioPlaying && Array.isArray(audioQueue) && audioQueue[audioVerseIdx]) {
+        const activeVerse = audioQueue[audioVerseIdx];
+        if (activeVerse.bookId === STATE.bookId && activeVerse.chapter === STATE.chapter) {
+          const activeEl = document.getElementById(`verse-${activeVerse.verse}`);
+          if (activeEl) activeEl.classList.add('audio-speaking-verse', 'ring-2', 'ring-gold-400');
+        }
       }
     }
 
@@ -3098,7 +3187,10 @@
         updateMediaSession(bName, v.chapter, v.verse);
       }
       document.getElementById('audio-bar-icon').textContent = isAudioPaused ? '⏸️' : '🔊';
-      document.getElementById('audio-bar-status').textContent = isAudioPaused ? 'పాజ్ చేయబడింది (Paused)' : 'వినబడుతోంది...';
+      const srcNote = (isMp3AudioMode && currentAudioSourceLabel) ? ` • ${currentAudioSourceLabel}` : '';
+      document.getElementById('audio-bar-status').textContent = isAudioPaused
+        ? `పాజ్${srcNote}`
+        : `${STATE.lang === 'en' ? 'Playing' : 'వినబడుతోంది'}${srcNote}`;
       document.getElementById('audio-pause-icon').textContent = isAudioPaused ? '▶️' : '⏸️';
       document.getElementById('audio-pause-label').textContent = isAudioPaused ? 'కొనసాగించు' : 'పాజ్';
 
@@ -3236,7 +3328,24 @@
         const v = audioQueue[idx];
         if (audioEl && audioEl.duration) {
           const timing = v && mp3VerseTimings.find((t) => parseInt(t.verse_start, 10) === v.verse);
-          audioEl.currentTime = timing ? parseFloat(timing.timestamp) || 0 : (idx / Math.max(1, audioQueue.length)) * audioEl.duration;
+          if (timing) {
+            audioEl.currentTime = parseFloat(timing.timestamp) || 0;
+          } else if (mp3VerseWeights.length === audioQueue.length) {
+            const intro = Math.min(4.0, audioEl.duration * 0.05);
+            const outro = Math.min(1.5, audioEl.duration * 0.02);
+            const bodyDur = Math.max(1, audioEl.duration - intro - outro);
+            audioEl.currentTime = intro + (mp3VerseWeights[idx] || 0) * bodyDur;
+          } else {
+            audioEl.currentTime = (idx / Math.max(1, audioQueue.length)) * audioEl.duration;
+          }
+        }
+        document.querySelectorAll('.audio-speaking-verse').forEach((el) => {
+          el.classList.remove('audio-speaking-verse', 'ring-2', 'ring-gold-400');
+        });
+        const vEl = v && document.getElementById(`verse-${v.verse}`);
+        if (vEl) {
+          vEl.classList.add('audio-speaking-verse', 'ring-2', 'ring-gold-400');
+          vEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
         updateAudioPlayerBar(audioQueue[audioVerseIdx]);
         return;
@@ -3298,7 +3407,7 @@
     }
 
     function togglePauseAudio() {
-      if (!isAudioPlaying || !hasSpeechEngine()) return;
+      if (!isAudioPlaying || (!isMp3AudioMode && !hasSpeechEngine())) return;
       if (isMp3AudioMode) {
         const audioEl = document.getElementById('bible-mp3-audio');
         if (!audioEl) return;
@@ -3308,11 +3417,13 @@
           audioEl.play().catch(() => {});
         } else {
           isAudioPaused = true;
+          activeSpeechToken += 1;
+          if ('speechSynthesis' in window) window.speechSynthesis.cancel();
           releaseWakeLock();
           audioEl.pause();
         }
         updateAudioPlayerBar();
-      if (typeof updateActionBar === 'function') updateActionBar();
+        if (typeof updateActionBar === 'function') updateActionBar();
         return;
       }
       if (isAudioPaused) {
@@ -3363,10 +3474,12 @@
     function updateAudioAutoNextUI() {
       const btn = document.getElementById('btn-audio-autonext');
       if (!btn) return;
-      btn.textContent = STATE.audioAutoNext ? '🔁 Auto-Next: ON' : '🔁 Auto-Next: OFF';
+      btn.textContent = STATE.audioAutoNext ? '🔁 Next ✓' : '🔁 Next';
+      btn.title = STATE.audioAutoNext ? 'Auto-Next: ON' : 'Auto-Next: OFF';
+      btn.style.padding = '4px 6px';
       btn.className = STATE.audioAutoNext
-        ? 'px-2.5 py-1 rounded-lg bg-gold-500 text-navy-900 font-bold'
-        : 'px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 font-bold text-slate-200';
+        ? 'shrink-0 rounded-lg bg-gold-500 text-navy-900 font-bold whitespace-nowrap'
+        : 'shrink-0 rounded-lg bg-white/10 hover:bg-white/20 font-bold text-slate-200 whitespace-nowrap';
     }
 
     function toggleAudioAutoNext() {
@@ -3441,13 +3554,15 @@
       const token = ++activeSpeechToken;
       const speechText = normalizeTeluguForSpeech(v.text);
       const chunks = splitSpeechIntoPhrases(speechText);
-      const speechLang = STATE.lang === 'en' ? 'en-US' : 'te-IN';
+      const activeAudioLang = getActiveReaderAudioLang();
+      const speechLang = activeAudioLang === 'en' ? 'en-US' : 'te-IN';
       const speechRate = STATE.audioSpeed || 1.0;
       const isGodsVerse = formatGodsWords(v.text, v.bookId, v.chapter, v.verse).includes('words-of-jesus');
-      const narratorVoice = getBestSpeechVoice(STATE.lang, false);
-      const bestVoice = isGodsVerse ? getBestSpeechVoice(STATE.lang, true) : narratorVoice;
+      const narratorVoice = getBestSpeechVoice(activeAudioLang, false);
+      // Use the single clearest primary Telugu voice at natural pitch (secondary male/0.80 pitch distorts Telugu)
+      const bestVoice = activeAudioLang === 'te' ? narratorVoice : (isGodsVerse ? getBestSpeechVoice(activeAudioLang, true) : narratorVoice);
       const hasDistinctMaleVoice = Boolean(
-        isGodsVerse && bestVoice && narratorVoice && bestVoice.name !== narratorVoice.name
+        activeAudioLang !== 'te' && isGodsVerse && bestVoice && narratorVoice && bestVoice.name !== narratorVoice.name
       );
       let chunkIdx = 0;
 
@@ -3455,7 +3570,7 @@
         if (token !== activeSpeechToken || !isAudioPlaying || isAudioPaused) return;
         if (chunkIdx >= chunks.length) {
           audioVerseIdx += 1;
-          audioNextTimer = setTimeout(speakNextVerse, 280);
+          audioNextTimer = setTimeout(speakNextVerse, 200);
           return;
         }
 
@@ -3466,13 +3581,10 @@
         } else {
           utter.lang = speechLang;
         }
-        if (isGodsVerse) {
-          utter.rate = Math.max(0.5, speechRate * (hasDistinctMaleVoice ? 0.95 : 0.92));
-          utter.pitch = hasDistinctMaleVoice ? 0.96 : 0.80;
-        } else {
-          utter.rate = speechRate;
-          utter.pitch = 1.0;
-        }
+        utter.rate = isGodsVerse
+          ? Math.max(0.5, speechRate * (activeAudioLang === 'te' ? 0.92 : (hasDistinctMaleVoice ? 0.96 : 0.94)))
+          : speechRate;
+        utter.pitch = (isGodsVerse && activeAudioLang !== 'te' && !hasDistinctMaleVoice) ? 0.92 : 1.0;
 
         utter.onend = () => {
           if (token !== activeSpeechToken || !isAudioPlaying || isAudioPaused) return;
@@ -3512,9 +3624,120 @@
       }
     }
 
+    function getActiveReaderAudioLang() {
+      return (STATE.readerVersion === 'kjv' || (STATE.lang === 'en' && !STATE.readerVersion)) ? 'en' : 'te';
+    }
+
+    function formatEnglishBookForSpeech(name) {
+      return String(name || '')
+        .replace(/^1\s+/, 'First ')
+        .replace(/^2\s+/, 'Second ')
+        .replace(/^3\s+/, 'Third ');
+    }
+
+    function getWordprojectAudioUrl(bookId, chapter, lang) {
+      const code = lang === 'en' ? 1 : 29;
+      return `https://audio.wordproject.org/bibles/app/audio/${code}/${bookId}/${chapter}.mp3`;
+    }
+
+    function setAudioSource(val) {
+      STATE.audioSource = (val === 'wordproject' || val === 'tts') ? val : 'auto';
+      safeStorageSet('tb_audio_source', STATE.audioSource);
+      const srcSel = document.getElementById('audio-source-select');
+      if (srcSel && srcSel.value !== STATE.audioSource) srcSel.value = STATE.audioSource;
+      if (isAudioPlaying) {
+        stopChapterAudio();
+        toggleChapterAudio();
+      }
+    }
+
+    function populateSettingsAudioSelects() {
+      const bSel = document.getElementById('settings-audio-book');
+      const srcSel = document.getElementById('audio-source-select');
+      if (srcSel) srcSel.value = STATE.audioSource || 'auto';
+      if (!bSel) return;
+      const isEn = STATE.lang === 'en';
+      const prev = parseInt(bSel.value, 10) || STATE.bookId || 43;
+      bSel.innerHTML = BOOKS_66.map((b) => `<option value="${b.id}">${escapeHtml(isEn ? b.en : `${b.te} (${b.en})`)}</option>`).join('');
+      bSel.value = String(BOOKS_66.some((b) => b.id === prev) ? prev : 43);
+      populateSettingsAudioChapters();
+    }
+
+    function populateSettingsAudioChapters() {
+      const bSel = document.getElementById('settings-audio-book');
+      const cSel = document.getElementById('settings-audio-ch');
+      if (!bSel || !cSel) return;
+      const bookId = parseInt(bSel.value, 10) || 43;
+      const book = BOOKS_66.find((b) => b.id === bookId) || BOOKS_66[42];
+      const prevCh = parseInt(cSel.value, 10) || (bookId === STATE.bookId ? STATE.chapter : 1);
+      const isEn = STATE.lang === 'en';
+      let opts = '';
+      for (let i = 1; i <= book.ch; i++) {
+        opts += `<option value="${i}">${isEn ? `Ch ${i}` : `అధ్యా. ${i}`}</option>`;
+      }
+      cSel.innerHTML = opts;
+      cSel.value = String(Math.min(Math.max(1, prevCh), book.ch));
+    }
+
+    const OFFLINE_AUDIO_CACHE = 'telugu-bible-audio-v1';
+
+    async function updateOfflineAudioStatus() {
+      const el = document.getElementById('offline-audio-status');
+      if (!el || !('caches' in window)) return;
+      try {
+        const cache = await caches.open(OFFLINE_AUDIO_CACHE);
+        const keys = await cache.keys();
+        const isEn = STATE.lang === 'en';
+        el.textContent = keys.length > 0
+          ? (isEn ? `✅ ${keys.length} chapter MP3(s) saved inside app for offline listening.` : `✅ ${keys.length} అధ్యాయాల MP3 ఆడియోలు ఆఫ్‌లైన్ కోసం యాప్‌లో సేవ్ అయ్యాయి.`)
+          : (isEn ? 'Saved MP3s stay inside the app and play offline.' : 'సేవ్ చేసిన MP3 ఆడియోలు యాప్‌లోనే ఉంటాయి — ఆఫ్‌లైన్‌లో వినవచ్చు.');
+      } catch (e) {}
+    }
+
+    async function saveChapterMp3ToAppCache(bookId, ch, lang = 'te') {
+      const isEnUI = STATE.lang === 'en';
+      if (!('caches' in window)) {
+        showToast(isEnUI ? 'Offline audio cache not supported in this browser.' : 'ఈ బ్రౌజర్‌లో ఆఫ్‌లైన్ ఆడియో సేవ్ అందుబాటులో లేదు.');
+        return false;
+      }
+      if (!navigator.onLine) {
+        showToast(isEnUI ? 'Connect to internet to save MP3 offline.' : 'MP3 సేవ్ చేయడానికి ఇంటర్నెట్ అవసరం.');
+        return false;
+      }
+      const url = getWordprojectAudioUrl(bookId, ch, lang);
+      const book = BOOKS_66.find((b) => b.id === bookId);
+      const bName = book ? (isEnUI ? book.en : book.te) : `Book ${bookId}`;
+      const langLabel = lang === 'en' ? 'English' : 'తెలుగు';
+      showToast(isEnUI ? `Saving ${bName} ${ch} (${langLabel}) offline...` : `${bName} ${ch} (${langLabel}) సేవ్ అవుతోంది...`);
+      try {
+        const cache = await caches.open(OFFLINE_AUDIO_CACHE);
+        const resp = await fetch(url, { mode: 'no-cors' });
+        await cache.put(url, resp);
+        await updateOfflineAudioStatus();
+        showToast(isEnUI ? `✅ Saved ${bName} ${ch} (${langLabel}) inside app!` : `✅ ${bName} ${ch} (${langLabel}) యాప్‌లో ఆఫ్‌లైన్‌లో సేవ్ అయింది!`);
+        return true;
+      } catch (e) {
+        showToast(isEnUI ? 'Could not save MP3. Please try again.' : 'MP3 సేవ్ కాలేదు. మళ్ళీ ప్రయత్నించండి.');
+        return false;
+      }
+    }
+
+    function saveCurrentChapterAudioOffline() {
+      const audioLang = (STATE.readerVersion === 'kjv' || (STATE.lang === 'en' && !STATE.readerVersion)) ? 'en' : 'te';
+      saveChapterMp3ToAppCache(STATE.bookId, STATE.chapter, audioLang);
+    }
+
+    function downloadSettingsChapterMp3(lang = 'te') {
+      const bSel = document.getElementById('settings-audio-book');
+      const cSel = document.getElementById('settings-audio-ch');
+      const bookId = parseInt(bSel ? bSel.value : STATE.bookId, 10) || 43;
+      const ch = parseInt(cSel ? cSel.value : STATE.chapter, 10) || 1;
+      saveChapterMp3ToAppCache(bookId, ch, lang);
+    }
+
     async function toggleChapterAudio() {
-      if (!hasSpeechEngine()) {
-        showToast('ఈ బ్రౌజర్‌లో ఆడియో సదుపాయం లేదు');
+      if (STATE.readerVersion === 'irv') {
+        showToast(STATE.lang === 'en' ? 'Audio is not available for IRV. Switch to BSI or KJV.' : 'IRV వెర్షన్‌కు ఆడియో అందుబాటులో లేదు. BSI లేదా KJV ఎంచుకోండి.');
         return;
       }
       if (isAudioPlaying) {
@@ -3524,16 +3747,64 @@
       if (!STATE.currentVerses.length) return;
       if (STATE.selectedVerses && STATE.selectedVerses.size > 0) clearVerseSelection();
 
-      if (getBibleBrainApiKey() && navigator.onLine) {
-        const label = document.getElementById('audio-btn-label');
-        if (label) label.textContent = '...';
-        const mp3Data = await fetchBibleBrainChapterAudio(STATE.bookId, STATE.chapter, STATE.lang);
-        if (mp3Data && mp3Data.mp3Url) {
-          startMp3ChapterAudio(STATE.currentVerses, mp3Data);
-          return;
+      const audioLang = (STATE.readerVersion === 'kjv' || (STATE.lang === 'en' && !STATE.readerVersion)) ? 'en' : 'te';
+      const srcMode = STATE.audioSource || 'auto';
+      const wpUrl = getWordprojectAudioUrl(STATE.bookId, STATE.chapter, audioLang);
+      const srcLabel = (audioLang === 'te' && STATE.readerVersion === 'irv') ? 'BSI ఆడియో' : (audioLang === 'en' ? 'KJV' : 'BSI');
+
+      // Always play saved offline MP3 immediately when cached inside app (even offline!)
+      if (srcMode !== 'tts' && 'caches' in window) {
+        try {
+          const cache = await caches.open(OFFLINE_AUDIO_CACHE);
+          const cached = await cache.match(wpUrl);
+          if (cached) {
+            startMp3ChapterAudio(STATE.currentVerses, { mp3Url: wpUrl, timings: [], sourceLabel: `${srcLabel} • ఆఫ్‌లైన్` });
+            return;
+          }
+        } catch (e) {}
+      }
+
+      if (srcMode !== 'tts' && navigator.onLine) {
+        if (srcMode === 'auto' && getBibleBrainApiKey()) {
+          const label = document.getElementById('audio-btn-label');
+          if (label) label.textContent = '...';
+          const mp3Data = await fetchBibleBrainChapterAudio(STATE.bookId, STATE.chapter, audioLang);
+          if (mp3Data && mp3Data.mp3Url) {
+            startMp3ChapterAudio(STATE.currentVerses, mp3Data);
+            return;
+          }
         }
+        // Real human-recorded Telugu & English MP3 via Wordproject (falls back to offline TTS on error)
+        startMp3ChapterAudio(STATE.currentVerses, { mp3Url: wpUrl, timings: [], sourceLabel: srcLabel });
+        return;
+      }
+
+      if (!hasSpeechEngine()) {
+        showToast('ఈ బ్రౌజర్‌లో ఆఫ్‌లైన్ ఆడియో సదుపాయం లేదు');
+        return;
       }
       startAudioQueue(STATE.currentVerses, true);
+    }
+
+    let mp3VerseWeights = [];
+    let currentMp3Url = '';
+    let currentAudioSourceLabel = '';
+
+    function buildMp3VerseWeights(verses) {
+      if (!verses || !verses.length) return [];
+      // Count spoken syllables/characters (excluding spaces/punctuation) + small pause weight
+      const weights = verses.map((v) => {
+        const cleaned = String(v.text || '').replace(/[\s.,;:!?"'“”‘’—–()[\]]+/g, '');
+        return Math.max(12, cleaned.length) + 8;
+      });
+      const total = weights.reduce((a, b) => a + b, 0) || 1;
+      const starts = [];
+      let acc = 0;
+      for (let i = 0; i < weights.length; i++) {
+        starts.push(acc / total);
+        acc += weights[i];
+      }
+      return starts;
     }
 
     function startMp3ChapterAudio(verses, mp3Data) {
@@ -3547,6 +3818,9 @@
       audioIsChapterMode = true;
       audioQueue = verses;
       mp3VerseTimings = Array.isArray(mp3Data.timings) ? mp3Data.timings : [];
+      mp3VerseWeights = buildMp3VerseWeights(verses);
+      currentMp3Url = mp3Data.mp3Url || '';
+      currentAudioSourceLabel = mp3Data.sourceLabel || '';
       isAudioPlaying = true;
       isAudioPaused = false;
       audioVerseIdx = 0;
@@ -3569,6 +3843,15 @@
               const qIdx = audioQueue.findIndex((vq) => vq.verse === vNum);
               if (qIdx >= 0) activeIdx = qIdx;
             }
+          }
+        } else if (audioEl.duration && mp3VerseWeights.length === audioQueue.length) {
+          const intro = Math.min(4.0, audioEl.duration * 0.05);
+          const outro = Math.min(1.5, audioEl.duration * 0.02);
+          const bodyDur = Math.max(1, audioEl.duration - intro - outro);
+          const frac = Math.min(0.9999, Math.max(0, (t - intro) / bodyDur));
+          for (let i = 0; i < mp3VerseWeights.length; i++) {
+            if (frac >= mp3VerseWeights[i]) activeIdx = i;
+            else break;
           }
         } else if (audioEl.duration) {
           activeIdx = Math.min(audioQueue.length - 1, Math.floor((t / audioEl.duration) * audioQueue.length));
@@ -3600,9 +3883,62 @@
       };
 
       updateAudioPlayerBar(audioQueue[0]);
-      audioEl.play().catch(() => {
-        startAudioQueue(verses, true);
-      });
+      // Automatically cache played Wordproject MP3 silently in the background for offline listening
+      if (navigator.onLine && currentMp3Url && currentMp3Url.includes('audio.wordproject.org') && 'caches' in window && !String(currentAudioSourceLabel).includes('ఆఫ్‌లైన్')) {
+        (async () => {
+          try {
+            const cache = await caches.open(OFFLINE_AUDIO_CACHE);
+            const existing = await cache.match(currentMp3Url);
+            if (!existing) {
+              const targetUrl = currentMp3Url;
+              const resp = await fetch(targetUrl, { mode: 'no-cors' });
+              if (currentMp3Url !== targetUrl || audioEl.error) return;
+              await cache.put(targetUrl, resp);
+              if (currentMp3Url === targetUrl && isAudioPlaying && isMp3AudioMode && !String(currentAudioSourceLabel).includes('ఆఫ్‌లైన్')) {
+                currentAudioSourceLabel = currentAudioSourceLabel ? `${currentAudioSourceLabel} • ఆఫ్‌లైన్` : 'ఆఫ్‌లైన్';
+                updateAudioPlayerBar();
+              }
+            }
+          } catch (e) {}
+        })();
+      }
+      const startPlay = () => {
+        if (!isAudioPlaying || !isMp3AudioMode || isAudioPaused) return;
+        audioEl.play().catch(() => {
+          startAudioQueue(verses, true);
+        });
+      };
+
+      // Wordproject English KJV MP3s only announce "Chapter N" without the book name.
+      // Speak the book name briefly first so it flows naturally into "Chapter N".
+      const isWordprojectEn = getActiveReaderAudioLang() === 'en' && currentMp3Url.includes('audio.wordproject.org');
+      if (isWordprojectEn && hasSpeechEngine() && audioQueue[0] && audioQueue[0].bookEn) {
+        try {
+          const token = ++activeSpeechToken;
+          const bookVoice = getBestSpeechVoice('en', false);
+          const utter = new SpeechSynthesisUtterance(formatEnglishBookForSpeech(audioQueue[0].bookEn));
+          if (bookVoice) {
+            utter.voice = bookVoice;
+            utter.lang = bookVoice.lang || 'en-US';
+          } else {
+            utter.lang = 'en-US';
+          }
+          utter.rate = Math.max(0.85, Math.min(1.15, STATE.audioSpeed || 1.0));
+          utter.pitch = 1.0;
+          let started = false;
+          const proceed = () => {
+            if (started || token !== activeSpeechToken) return;
+            started = true;
+            startPlay();
+          };
+          utter.onend = () => setTimeout(proceed, 120);
+          utter.onerror = proceed;
+          window.speechSynthesis.speak(utter);
+          setTimeout(proceed, 2500);
+          return;
+        } catch (e) {}
+      }
+      startPlay();
     }
 
     function startAudioQueue(verses, announceChapter = false) {
@@ -3614,8 +3950,9 @@
       stopChapterAudio();
 
       refreshSpeechVoices();
-      const bestVoice = getBestSpeechVoice(STATE.lang);
-      if (STATE.lang === 'te' && !bestVoice && cachedVoices.length > 0) {
+      const activeAudioLang = getActiveReaderAudioLang();
+      const bestVoice = getBestSpeechVoice(activeAudioLang);
+      if (activeAudioLang === 'te' && !bestVoice && cachedVoices.length > 0) {
         showToast('తెలుగు వాయిస్ దొరకలేదు — ఉత్తమ తెలుగు ఉచ్చారణ కోసం Google Chrome లేదా Windows Telugu Speech ప్యాక్ ఉపయోగించండి');
       }
 
@@ -3629,8 +3966,9 @@
 
       if (announceChapter) {
         const first = verses[0];
-        const isEn = STATE.lang === 'en';
+        const isEn = activeAudioLang === 'en';
         const bookName = isEn ? first.bookEn : first.bookTe;
+        const spokenBookName = isEn ? formatEnglishBookForSpeech(bookName) : bookName;
         updateAudioPlayerBar({
           bookTe: first.bookTe,
           bookEn: first.bookEn,
@@ -3641,9 +3979,8 @@
         if (introRef) introRef.textContent = isEn ? `${bookName} - Chapter ${first.chapter}` : `${bookName} - అధ్యాయము ${first.chapter}`;
 
         const token = ++activeSpeechToken;
-        const intro = new SpeechSynthesisUtterance(
-          normalizeTeluguForSpeech(isEn ? `${bookName}, Chapter ${first.chapter}` : `${bookName}, అధ్యాయము ${first.chapter}`)
-        );
+        const introText = isEn ? `${spokenBookName}, Chapter ${first.chapter}` : normalizeTeluguForSpeech(`${bookName}, అధ్యాయము ${first.chapter}`);
+        const intro = new SpeechSynthesisUtterance(introText);
         if (bestVoice) {
           intro.voice = bestVoice;
           intro.lang = bestVoice.lang || (isEn ? 'en-US' : 'te-IN');
@@ -3673,6 +4010,10 @@
     }
 
     function listenSelectedVerses() {
+      if (STATE.readerVersion === 'irv') {
+        showToast(STATE.lang === 'en' ? 'Audio is not available for IRV. Switch to BSI or KJV.' : 'IRV వెర్షన్‌కు ఆడియో అందుబాటులో లేదు. BSI లేదా KJV ఎంచుకోండి.');
+        return;
+      }
       const selected = getSelectedVerseObjects();
       if (!selected.length) return;
       clearVerseSelection();
@@ -4825,19 +5166,50 @@
       }
 
       const catEnMap = { 'ప్రార్థన': 'Prayer', 'వాగ్దానములు': 'Promises', 'విశ్వాసము': 'Faith', 'స్తుతి': 'Praise' };
-      container.innerHTML = items.map((bm) => `
+      container.innerHTML = items.map((bm) => {
+        const bMeta = BOOKS_66.find((b) => b.id === Number(bm.bookId));
+        const bmBookLabel = isEn && bMeta ? bMeta.en : (bMeta ? bMeta.te : bm.bookTe);
+        return `
         <div class="p-4 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 space-y-2">
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-gold-100 dark:bg-navy-800 text-navy-900 dark:text-gold-400">${escapeHtml(isEn ? (catEnMap[bm.category] || bm.category) : bm.category)}</span>
             <button onclick="deleteBookmark(${Number(bm.id)})" class="text-xs text-red-500 font-bold">${isEn ? 'Delete' : 'తొలగించు'}</button>
           </div>
           <p onclick="chooseChapterFromPicker(${Number(bm.bookId)}, ${Number(bm.chapter)}, ${parseInt(String(bm.verseRange).split(/[-,]/)[0], 10) || 'null'})" class="cursor-pointer font-bold text-navy-900 dark:text-gold-400">
-            ${escapeHtml(bm.bookTe)} ${Number(bm.chapter)}:${escapeHtml(bm.verseRange)}
+            ${escapeHtml(bmBookLabel)} ${Number(bm.chapter)}:${escapeHtml(bm.verseRange)}
           </p>
-          <p class="telugu-scripture text-base">${escapeHtml(bm.text)}</p>
+          <p id="bm-text-${Number(bm.id)}" class="telugu-scripture text-base">${escapeHtml(bm.text)}</p>
           ${bm.note ? `<p class="text-xs bg-ivory dark:bg-navy-950 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">🙏 ${isEn ? 'Note' : 'గమనిక'}: ${escapeHtml(bm.note)}</p>` : ''}
         </div>
-      `).join('');
+      `;
+      }).join('');
+
+      // Dynamically hydrate saved bookmark verse text in the active language (TE/EN)
+      const targetLang = STATE.lang;
+      items.forEach((bm) => {
+        const bId = Number(bm.bookId);
+        const chNum = Number(bm.chapter);
+        if (!bId || !chNum) return;
+        const verseNums = new Set();
+        String(bm.verseRange || '').split(',').forEach((part) => {
+          const r = part.trim().split('-').map((n) => parseInt(n, 10));
+          if (r.length === 2 && !isNaN(r[0]) && !isNaN(r[1])) {
+            for (let i = Math.min(r[0], r[1]); i <= Math.max(r[0], r[1]); i++) verseNums.add(i);
+          } else if (!isNaN(r[0])) {
+            verseNums.add(r[0]);
+          }
+        });
+        if (!verseNums.size) return;
+        fetchBookData(bId, targetLang).then((bookData) => {
+          if (STATE.lang !== targetLang || !bookData || !Array.isArray(bookData.chapters)) return;
+          const chObj = bookData.chapters.find((c) => parseInt(c.chapter, 10) === chNum);
+          if (!chObj || !Array.isArray(chObj.verses)) return;
+          const matched = chObj.verses.filter((vo) => verseNums.has(parseInt(vo.verse, 10)));
+          if (!matched.length) return;
+          const el = document.getElementById(`bm-text-${Number(bm.id)}`);
+          if (el) el.textContent = matched.map((vo) => `${vo.verse}. ${vo.text}`).join(' ');
+        }).catch(() => {});
+      });
     }
 
     function filterBookmarks(cat) {
@@ -5042,18 +5414,92 @@
       const btn = document.getElementById('btn-bilingual-mode');
       if (!btn) return;
       btn.className = STATE.bilingualMode
-        ? 'px-2.5 py-1.5 rounded-xl bg-gold-500 text-navy-900 text-xs font-bold shadow-sm transition'
-        : 'px-2.5 py-1.5 rounded-xl bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-navy-900 dark:text-slate-200 text-xs font-bold shadow-sm transition';
+        ? 'px-2 py-1.5 rounded-xl bg-gold-500 text-navy-900 text-[11px] sm:text-xs font-bold shadow-sm transition whitespace-nowrap shrink-0'
+        : 'px-2 py-1.5 rounded-xl bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-navy-900 dark:text-slate-200 text-[11px] sm:text-xs font-bold shadow-sm transition whitespace-nowrap shrink-0';
     }
 
-    function toggleBilingualVerseMode() {
+    async function toggleBilingualVerseMode() {
       STATE.bilingualMode = !STATE.bilingualMode;
       safeStorageSet('tb_bilingual', String(STATE.bilingualMode));
       updateBilingualButtonUI();
+
+      // If current chapter is already loaded, toggle bilingual lines in-place so audio playback never stops or resets
+      if (STATE.currentVerses && STATE.currentVerses.length) {
+        const curBookId = STATE.bookId;
+        const curChapter = STATE.chapter;
+        if (STATE.bilingualMode && !STATE.currentVerses.some((v) => v.altText)) {
+          const activeVer = STATE.readerVersion || (STATE.lang === 'en' ? 'kjv' : (STATE.irvMode ? 'irv' : 'bsi'));
+          const otherLang = activeVer === 'kjv' ? 'te' : 'en';
+          try {
+            const altBookJson = await fetchBookData(curBookId, otherLang);
+            if (STATE.bookId !== curBookId || STATE.chapter !== curChapter) return;
+            const altChapterObj = altBookJson && Array.isArray(altBookJson.chapters)
+              ? altBookJson.chapters.find((c) => parseInt(c.chapter, 10) === curChapter)
+              : null;
+            const altVerseMap = new Map();
+            if (altChapterObj && Array.isArray(altChapterObj.verses)) {
+              altChapterObj.verses.forEach((av) => altVerseMap.set(parseInt(av.verse, 10), av.text));
+            }
+            STATE.currentVerses.forEach((v) => {
+              v.altText = altVerseMap.get(v.verse) || '';
+            });
+          } catch (e) {}
+        }
+        renderVersesList();
+        return;
+      }
       loadChapter(STATE.bookId, STATE.chapter);
-      showToast(STATE.bilingualMode
-        ? (STATE.lang === 'en' ? 'Bilingual verse mode ON (TE + EN)' : 'ద్విభాషా పఠనం ఆన్ (తెలుగు + EN)')
-        : (STATE.lang === 'en' ? 'Single language mode' : 'ఒకే భాష మోడ్'));
+    }
+
+    function updateIrvButtonUI() {
+      const ver = STATE.readerVersion || (STATE.lang === 'en' ? 'kjv' : (STATE.irvMode ? 'irv' : 'bsi'));
+      ['bsi', 'irv', 'kjv'].forEach((k) => {
+        const btn = document.getElementById(`btn-ver-${k}`);
+        if (!btn) return;
+        btn.className = k === ver
+          ? 'px-2 sm:px-3 py-1 rounded-lg bg-navy-900 text-gold-400 transition'
+          : 'px-2 sm:px-3 py-1 rounded-lg text-navy-900 dark:text-slate-200 transition';
+      });
+      const isIrv = ver === 'irv';
+      const noAudioMsg = STATE.lang === 'en'
+        ? 'Audio not available for IRV (switch to BSI or KJV)'
+        : 'IRV వెర్షన్‌కు ఆడియో లేదు (BSI లేదా KJV ఎంచుకోండి)';
+      const audioBtn = document.getElementById('btn-audio-read');
+      if (audioBtn) {
+        audioBtn.disabled = isIrv;
+        audioBtn.setAttribute('aria-disabled', String(isIrv));
+        audioBtn.title = isIrv ? noAudioMsg : (STATE.lang === 'en' ? 'Listen to chapter' : 'అధ్యాయము వినండి');
+        audioBtn.style.opacity = isIrv ? '0.4' : '';
+        audioBtn.style.cursor = isIrv ? 'not-allowed' : '';
+        const iconSpan = audioBtn.querySelector('span:first-child');
+        if (iconSpan) iconSpan.textContent = isIrv ? '🔇' : '🔊';
+      }
+      const selListenBtn = document.getElementById('btn-selected-listen');
+      if (selListenBtn) {
+        selListenBtn.disabled = isIrv;
+        selListenBtn.setAttribute('aria-disabled', String(isIrv));
+        selListenBtn.title = isIrv ? noAudioMsg : (STATE.lang === 'en' ? 'Listen' : 'వినండి');
+        selListenBtn.style.opacity = isIrv ? '0.4' : '';
+        selListenBtn.style.cursor = isIrv ? 'not-allowed' : '';
+        const selIcon = document.getElementById('btn-selected-listen-icon');
+        if (selIcon) selIcon.textContent = isIrv ? '🔇' : '🔊';
+      }
+    }
+
+    function setReaderVersion(ver) {
+      if (ver === 'irv' && isAudioPlaying) {
+        stopChapterAudio();
+      }
+      STATE.readerVersion = ver;
+      STATE.irvMode = ver === 'irv';
+      safeStorageSet('tb_reader_version', ver);
+      safeStorageSet('tb_irv_mode', String(STATE.irvMode));
+      updateIrvButtonUI();
+      loadChapter(STATE.bookId, STATE.chapter);
+    }
+
+    function toggleIrvChapterMode() {
+      setReaderVersion(STATE.readerVersion === 'irv' ? 'bsi' : 'irv');
     }
 
     function isCurrentChapterMarkedRead() {
@@ -5745,6 +6191,8 @@
     function toggleEnglishLabels(enabled) {
       STATE.lang = enabled ? 'en' : 'te';
       STATE.englishLabels = enabled;
+      STATE.readerVersion = enabled ? 'kjv' : (STATE.irvMode ? 'irv' : 'bsi');
+      safeStorageSet('tb_reader_version', STATE.readerVersion);
       safeStorageSet('tb_lang', STATE.lang);
       safeStorageSet('tb_english', enabled);
       applyEnglishLabelVisibility();
@@ -5755,6 +6203,12 @@
       STATE.prayerLang = STATE.lang === 'en' ? 'en' : 'te';
       initDailyPrayersModule();
       if (typeof initTeachingsModule === 'function') initTeachingsModule();
+      if (typeof updateIrvButtonUI === 'function') updateIrvButtonUI();
+      if (typeof populateQuizBookSelect === 'function') populateQuizBookSelect();
+      if (typeof populateSettingsAudioSelects === 'function') populateSettingsAudioSelects();
+      if (typeof updateOfflineAudioStatus === 'function') updateOfflineAudioStatus();
+      if (typeof renderQuizHubBestBadge === 'function') renderQuizHubBestBadge();
+      if (typeof renderPersonalPrayers === 'function') renderPersonalPrayers();
       const prayerDetailEl = document.getElementById('prayer-screen-detail');
       const prayerTopicsEl = document.getElementById('prayer-screen-topics');
       if (prayerDetailEl && !prayerDetailEl.classList.contains('hidden') && STATE.activePrayerId) {
@@ -5762,8 +6216,6 @@
       } else if (prayerTopicsEl && !prayerTopicsEl.classList.contains('hidden')) {
         if (STATE.previousPrayerScreen === 'favorites') {
           setPrayerSubView('favorites');
-        } else if (STATE.previousPrayerScreen === 'search') {
-          handlePrayerSearch(document.getElementById('prayer-search-input')?.value || '');
         } else if (STATE.activePrayerCategory) {
           openPrayerCategory(STATE.activePrayerCategory);
         }
@@ -6372,9 +6824,7 @@
       const isEn = STATE.lang === 'en';
 
       const homeTitle = document.getElementById('home-daily-prayer-title');
-      const homeDesc = document.getElementById('home-daily-prayer-desc');
       if (homeTitle) homeTitle.textContent = isEn ? potd.titleEn : potd.titleTe;
-      if (homeDesc) homeDesc.textContent = isEn ? potd.descEn : potd.descTe;
 
       const potdIcon = document.getElementById('potd-icon');
       const potdTitle = document.getElementById('potd-title');
@@ -6383,7 +6833,16 @@
       if (potdIcon) potdIcon.textContent = potd.icon;
       if (potdTitle) potdTitle.textContent = isEn ? potd.titleEn : potd.titleTe;
       if (potdDesc) potdDesc.textContent = isEn ? potd.descEn : potd.descTe;
-      if (potdVerse) potdVerse.textContent = potd.verses[0].ref;
+      if (potdVerse) {
+        const v0 = potd.verses[0];
+        if (isEn && v0) {
+          const bMeta = BOOKS_66.find((b) => b.id === Number(v0.bookId));
+          const chVerse = String(v0.ref || '').match(/(\d+(?::[\d-]+)?)\s*$/);
+          potdVerse.textContent = bMeta ? `${bMeta.en} ${chVerse ? chVerse[1] : v0.ch}` : v0.ref;
+        } else {
+          potdVerse.textContent = v0.ref;
+        }
+      }
 
       updatePrayerFavBadge();
       if (typeof renderPersonalPrayers === 'function') renderPersonalPrayers();
@@ -6555,10 +7014,9 @@
             <div class="w-9 h-9 rounded-xl bg-gold-100 dark:bg-navy-800 flex items-center justify-center text-xl shrink-0">${cat.icon}</div>
             <div class="flex-1 min-w-0">
               <div class="flex items-center justify-between gap-2">
-                <h4 class="font-bold text-sm text-navy-900 dark:text-white truncate">${escapeHtml(isEn ? cat.titleEn : cat.titleTe)}</h4>
+                <h4 class="font-bold text-[13px] sm:text-sm text-navy-900 dark:text-white leading-snug">${escapeHtml(isEn ? cat.titleEn : cat.titleTe)}${isEn ? '' : ` <span style="font-size: 10px;" class="font-normal text-slate-500 dark:text-slate-400">(${escapeHtml(cat.titleEn)})</span>`}</h4>
                 <span class="shrink-0 text-[11px] font-bold px-2 py-0.5 rounded-full bg-navy-900 text-gold-400">${count}</span>
               </div>
-              <p class="text-[11px] font-semibold text-gold-600 dark:text-gold-400 truncate">${escapeHtml(isEn ? cat.titleTe : cat.titleEn)}</p>
               <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug line-clamp-1">${escapeHtml(isEn ? cat.descEn : cat.descTe)}</p>
             </div>
           </div>
@@ -6568,8 +7026,6 @@
 
     function setPrayerSubView(mode, fromPopstate = false) {
       stopPrayerAudio();
-      const searchInp = document.getElementById('prayer-search-input');
-      if (searchInp && mode !== 'search') searchInp.value = '';
       const catScreen = document.getElementById('prayer-screen-categories');
       const topicsScreen = document.getElementById('prayer-screen-topics');
       const detailScreen = document.getElementById('prayer-screen-detail');
@@ -6739,8 +7195,7 @@
               <div class="flex items-center gap-2 min-w-0">
                 <span class="text-xl shrink-0">${p.icon}</span>
                 <div class="min-w-0">
-                  <h4 class="font-bold text-sm text-navy-900 dark:text-white truncate">${escapeHtml(isEn ? p.titleEn : p.titleTe)}</h4>
-                  <p class="text-[11px] text-gold-600 dark:text-gold-400 font-semibold truncate">${escapeHtml(isEn ? p.titleTe : p.titleEn)}</p>
+                  <h4 class="font-bold text-sm text-navy-900 dark:text-white truncate">${escapeHtml(isEn ? p.titleEn : p.titleTe)}${isEn ? '' : ` <span class="font-normal text-[11px] text-slate-500 dark:text-slate-400">(${escapeHtml(p.titleEn)})</span>`}</h4>
                 </div>
               </div>
               <span class="text-sm shrink-0">${isFav ? '❤️' : '🤍'}</span>
@@ -6774,7 +7229,7 @@
       document.getElementById('detail-prayer-icon').textContent = p.icon;
       document.getElementById('detail-prayer-cat').textContent = cat ? (isEn ? cat.titleEn : cat.titleTe) : '';
       document.getElementById('detail-prayer-title').textContent = isEn ? p.titleEn : p.titleTe;
-      document.getElementById('detail-prayer-subtitle').textContent = isEn ? p.titleTe : p.titleEn;
+      document.getElementById('detail-prayer-subtitle').textContent = isEn ? '' : p.titleEn;
       document.getElementById('detail-prayer-desc').textContent = isEn ? p.descEn : p.descTe;
       document.getElementById('detail-prayer-reflection').textContent = isEn ? p.reflectionEn : p.reflectionTe;
 
@@ -6861,7 +7316,7 @@
 
     function quickPlayPOTD() {
       openPrayerOfTheDay();
-      setTimeout(playOrResumePrayerAudio, 150);
+      playOrResumePrayerAudio();
     }
 
     function playOrResumePrayerAudio() {
@@ -6903,9 +7358,11 @@
       if (curEl) curEl.classList.add('bg-gold-100', 'dark:bg-navy-800');
 
       const token = ++prayerAudioToken;
-      const utter = new SpeechSynthesisUtterance(prayerAudioSentences[prayerAudioSentIdx]);
+      const rawSent = prayerAudioSentences[prayerAudioSentIdx];
       const lang = STATE.prayerLang === 'en' ? 'en' : 'te';
-      const voice = getBestSpeechVoice(lang);
+      const spokenText = lang === 'te' ? normalizeTeluguForSpeech(rawSent) : rawSent.trim();
+      const utter = new SpeechSynthesisUtterance(spokenText);
+      const voice = getBestSpeechVoice(lang, false);
       if (voice) {
         utter.voice = voice;
         utter.lang = voice.lang || (lang === 'en' ? 'en-US' : 'te-IN');
@@ -6913,10 +7370,11 @@
         utter.lang = lang === 'en' ? 'en-US' : 'te-IN';
       }
       utter.rate = STATE.audioRate || 1.0;
+      utter.pitch = 1.0;
       utter.onend = () => {
         if (token !== prayerAudioToken || !isPrayerAudioPlaying || isPrayerAudioPaused) return;
         prayerAudioSentIdx += 1;
-        setTimeout(speakNextPrayerSentence, 120);
+        speakNextPrayerSentence();
       };
       utter.onerror = () => {
         if (token !== prayerAudioToken) return;
@@ -9986,6 +10444,7 @@
       const questions = chosen.map((idx) => {
         const q = BIBLE_QUIZ_QUESTIONS[idx];
         return {
+          rawIdx: idx,
           prompt: isEn ? q.qEn : q.qTe,
           opts: isEn ? q.optsEn : q.optsTe,
           ans: q.ans,
@@ -9999,17 +10458,18 @@
     }
 
     function openChapterQuizFromReader() {
+      const fromKjv = STATE.readerVersion === 'kjv';
       switchTab('quiz');
       const bSel = document.getElementById('quiz-book-select');
       const cSel = document.getElementById('quiz-chapter-select');
       if (bSel) bSel.value = String(STATE.bookId);
       populateQuizChapterSelect();
       if (cSel) cSel.value = String(STATE.chapter);
-      startSelectedChapterQuiz();
+      startSelectedChapterQuiz(fromKjv ? 'en' : null);
     }
 
-    function generateQuestionsFromVerses(versesPool, count, mode) {
-      const isEn = STATE.lang === 'en';
+    function generateQuestionsFromVerses(versesPool, count, mode, langOverride = null) {
+      const isEn = (langOverride || STATE.lang) === 'en';
       if (!versesPool || versesPool.length < 4) return [];
       const shuffled = shuffleArray(versesPool);
       const questions = [];
@@ -10083,24 +10543,25 @@
       return questions;
     }
 
-    async function startSelectedChapterQuiz() {
+    async function startSelectedChapterQuiz(langOverride = null) {
       const bSel = document.getElementById('quiz-book-select');
       const cSel = document.getElementById('quiz-chapter-select');
       const bookId = parseInt(bSel ? bSel.value : STATE.bookId, 10) || 43;
       const ch = parseInt(cSel ? cSel.value : STATE.chapter, 10) || 1;
       const book = BOOKS_66.find((b) => b.id === bookId) || BOOKS_66[42];
-      const isEn = STATE.lang === 'en';
+      const quizLang = langOverride || STATE.lang;
+      const isEn = quizLang === 'en';
       QUIZ_HUB_STATE.lastBookId = bookId;
       QUIZ_HUB_STATE.lastCh = ch;
 
       showToast(isEn ? `Generating quiz for ${book.en} ${ch}...` : `${book.te} ${ch} క్విజ్ సిద్ధమవుతోంది...`);
       try {
-        const data = await fetchBookData(bookId, STATE.lang);
+        const data = await fetchBookData(bookId, quizLang);
         const chObj = data && data.chapters && data.chapters.find((c) => parseInt(c.chapter, 10) === ch);
         const verses = (chObj && Array.isArray(chObj.verses)) ? chObj.verses.map((v) => ({
           bookId: book.id, bookTe: book.te, bookEn: book.en, chapter: ch, verse: parseInt(v.verse, 10), text: v.text
         })) : [];
-        const qs = generateQuestionsFromVerses(verses, QUIZ_HUB_STATE.length || 10, 'chapter');
+        const qs = generateQuestionsFromVerses(verses, QUIZ_HUB_STATE.length || 10, 'chapter', quizLang);
         if (!qs.length) {
           showToast(isEn ? 'Not enough verses in this chapter for a quiz.' : 'ఈ అధ్యాయంలో క్విజ్‌కు సరిపడా వచనాలు లేవు.');
           return;

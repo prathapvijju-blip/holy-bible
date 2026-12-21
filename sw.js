@@ -1,4 +1,5 @@
-const CACHE_NAME = 'telugu-bible-v58';
+const CACHE_NAME = 'telugu-bible-v72';
+const AUDIO_CACHE_NAME = 'telugu-bible-audio-v1';
 const APP_SHELL = [
   './',
   './index.html',
@@ -19,7 +20,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+      Promise.all(keys.filter((k) => k !== CACHE_NAME && k !== AUDIO_CACHE_NAME).map((k) => caches.delete(k)))
     ).then(() => self.clients.claim())
   );
 });
@@ -32,6 +33,16 @@ self.addEventListener('fetch', (event) => {
 
   // Skip Firebase/Firestore real-time API and Tesseract OCR model CDN requests
   if (url.hostname.includes('firestore.googleapis.com') || url.hostname.includes('identitytoolkit.googleapis.com') || url.hostname.includes('securetoken.googleapis.com') || url.hostname.includes('cdn.jsdelivr.net')) {
+    return;
+  }
+
+  // Offline-saved chapter audio MP3s (Wordproject): cache-first from dedicated persistent audio cache
+  if (url.hostname === 'audio.wordproject.org') {
+    event.respondWith(
+      caches.open(AUDIO_CACHE_NAME).then((audioCache) =>
+        audioCache.match(request.url).then((cached) => cached || fetch(request))
+      )
+    );
     return;
   }
 
