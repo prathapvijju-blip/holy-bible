@@ -303,7 +303,9 @@
       englishLabels: (localStorage.getItem('tb_lang') || (localStorage.getItem('tb_english') === 'true' ? 'en' : 'te')) === 'en',
       bilingualMode: localStorage.getItem('tb_bilingual') === 'true',
       irvMode: localStorage.getItem('tb_irv_mode') === 'true',
-      readerVersion: localStorage.getItem('tb_reader_version') || ((localStorage.getItem('tb_lang') || '') === 'en' ? 'kjv' : (localStorage.getItem('tb_irv_mode') === 'true' ? 'irv' : 'bsi')),
+      readerVersion: (localStorage.getItem('tb_lang') || (localStorage.getItem('tb_english') === 'true' ? 'en' : 'te')) === 'en'
+        ? 'kjv'
+        : (localStorage.getItem('tb_irv_mode') === 'true' ? 'irv' : 'bsi'),
       searchTestamentFilter: 'ALL',
       redLetterMode: true,
       audioSpeed: parseFloat(localStorage.getItem('tb_audio_speed') || '1') || 1,
@@ -469,8 +471,9 @@
         }
       }
 
-      // 2. English KJV speech introductions for God & Jesus
-      if (STATE.lang === 'en') {
+      // 2. English KJV speech introductions for God & Jesus (respect active KJV reader version even when UI is Telugu)
+      const isEnglishScript = STATE.readerVersion === 'kjv' || STATE.lang === 'en';
+      if (isEnglishScript) {
         const enGodIntro = /^((?:And\s+)?(?:God|the\s+LORD|LORD\s+God|the\s+Lord|Jesus)\s+(?:said|spake|saith|answered(?:\s+and\s+said)?|cried(?:\s+and\s+said)?)(?:\s+unto\s+[^,:;]+)?[,:]\s*)(.+)$/i;
         if (enGodIntro.test(safeText)) {
           return safeText.replace(enGodIntro, '$1<span class="words-of-jesus">$2</span>');
@@ -1139,7 +1142,8 @@
       container.classList.add('hidden');
 
       try {
-        const activeVer = STATE.readerVersion || (STATE.lang === 'en' ? 'kjv' : (STATE.irvMode ? 'irv' : 'bsi'));
+        const activeVer = STATE.lang === 'en' ? 'kjv' : (STATE.irvMode ? 'irv' : 'bsi');
+        STATE.readerVersion = activeVer;
         const scriptLang = activeVer === 'kjv' ? 'en' : 'te';
         const otherLang = scriptLang === 'en' ? 'te' : 'en';
         const useIrv = activeVer === 'irv';
@@ -1252,9 +1256,11 @@
         }
 
         const noteBm = STATE.bookmarks.find((bm) => bm.bookId === v.bookId && bm.chapter === v.chapter && bm.note && String(bm.verseRange).split(/[-,]/).map((n) => parseInt(n, 10)).includes(v.verse));
+        const hasRefs = typeof VERSE_CROSS_REFS !== 'undefined' && Array.isArray(VERSE_CROSS_REFS[key]) && VERSE_CROSS_REFS[key].length > 0;
         div.innerHTML = `
           <span class="font-bold text-navy-900 dark:text-gold-400 mr-2 text-sm align-top ${hlColor && !isSelected ? '!text-navy-900' : ''}">${v.verse}</span>
           <span>${formatGodsWords(v.text, v.bookId, v.chapter, v.verse)}</span>
+          ${hasRefs ? `<button type="button" onclick="event.stopPropagation(); openCrossRefListModal(${v.bookId}, ${v.chapter}, ${v.verse})" aria-label="${STATE.lang === 'en' ? 'Cross references' : 'సంబంధిత వాక్యాలు'}" title="${STATE.lang === 'en' ? 'Cross-references' : 'సంబంధిత వాక్యాలు'}" class="inline-block ml-1.5 text-[11px] px-1.5 py-0.5 rounded-full bg-gold-100 dark:bg-navy-800 text-navy-900 dark:text-gold-400 border border-gold-500/40 align-middle hover:bg-gold-200 transition">🔗</button>` : ''}
           ${v.irvFallback ? `<span class="inline-block ml-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded bg-gold-100 dark:bg-navy-800 text-navy-900 dark:text-gold-400 align-middle" title="BSI verse was incomplete upstream; showing complete IRV text">IRV</span>` : ''}
           ${noteBm ? `<span class="inline-block ml-1.5 text-xs align-middle" title="${escapeHtml(noteBm.note)}">📝</span>` : ''}
           ${STATE.bilingualMode && v.altText ? `<p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1 pl-5 leading-relaxed">${escapeHtml(v.altText)}</p>` : ''}
@@ -2632,8 +2638,199 @@
         { b: 23, c: 25, v: 8, en: 'Isa 25:8', te: 'యెష 25:8' },
         { b: 43, c: 14, v: 2, en: 'Jn 14:2', te: 'యోహా 14:2' },
         { b: 66, c: 7, v: 17, en: 'Rev 7:17', te: 'ప్రక 7:17' }
+      ],
+      '1:1:1': [
+        { b: 43, c: 1, v: 1, en: 'Jn 1:1', te: 'యోహా 1:1' },
+        { b: 58, c: 11, v: 3, en: 'Heb 11:3', te: 'హెబ్రీ 11:3' },
+        { b: 19, c: 33, v: 6, en: 'Ps 33:6', te: 'కీర్త 33:6' }
+      ],
+      '19:46:1': [
+        { b: 19, c: 91, v: 1, en: 'Ps 91:1', te: 'కీర్త 91:1' },
+        { b: 23, c: 41, v: 10, en: 'Isa 41:10', te: 'యెష 41:10' },
+        { b: 45, c: 8, v: 31, en: 'Rom 8:31', te: 'రోమీ 8:31' }
+      ],
+      '19:121:1': [
+        { b: 19, c: 46, v: 1, en: 'Ps 46:1', te: 'కీర్త 46:1' },
+        { b: 19, c: 121, v: 7, en: 'Ps 121:7', te: 'కీర్త 121:7' },
+        { b: 20, c: 3, v: 5, en: 'Prov 3:5', te: 'సామె 3:5' }
+      ],
+      '20:18:10': [
+        { b: 19, c: 91, v: 2, en: 'Ps 91:2', te: 'కీర్త 91:2' },
+        { b: 19, c: 46, v: 1, en: 'Ps 46:1', te: 'కీర్త 46:1' }
+      ],
+      '23:40:31': [
+        { b: 50, c: 4, v: 13, en: 'Phil 4:13', te: 'ఫిలి 4:13' },
+        { b: 19, c: 27, v: 14, en: 'Ps 27:14', te: 'కీర్త 27:14' },
+        { b: 47, c: 12, v: 9, en: '2 Cor 12:9', te: '2 కొరిం 12:9' }
+      ],
+      '23:53:5': [
+        { b: 60, c: 2, v: 24, en: '1 Pet 2:24', te: '1 పేతు 2:24' },
+        { b: 45, c: 4, v: 25, en: 'Rom 4:25', te: 'రోమీ 4:25' },
+        { b: 40, c: 8, v: 17, en: 'Mt 8:17', te: 'మత్త 8:17' }
+      ],
+      '40:5:3': [
+        { b: 42, c: 6, v: 20, en: 'Lk 6:20', te: 'లూకా 6:20' },
+        { b: 23, c: 66, v: 2, en: 'Isa 66:2', te: 'యెష 66:2' }
+      ],
+      '40:6:33': [
+        { b: 42, c: 12, v: 31, en: 'Lk 12:31', te: 'లూకా 12:31' },
+        { b: 19, c: 37, v: 4, en: 'Ps 37:4', te: 'కీర్త 37:4' },
+        { b: 50, c: 4, v: 19, en: 'Phil 4:19', te: 'ఫిలి 4:19' }
+      ],
+      '40:28:19': [
+        { b: 41, c: 16, v: 15, en: 'Mk 16:15', te: 'మార్కు 16:15' },
+        { b: 44, c: 1, v: 8, en: 'Acts 1:8', te: 'అపొ 1:8' }
+      ],
+      '43:1:1': [
+        { b: 1, c: 1, v: 1, en: 'Gen 1:1', te: 'ఆది 1:1' },
+        { b: 62, c: 1, v: 1, en: '1 Jn 1:1', te: '1 యోహా 1:1' },
+        { b: 51, c: 1, v: 16, en: 'Col 1:16', te: 'కొల 1:16' }
+      ],
+      '43:8:12': [
+        { b: 43, c: 1, v: 4, en: 'Jn 1:4', te: 'యోహా 1:4' },
+        { b: 19, c: 119, v: 105, en: 'Ps 119:105', te: 'కీర్త 119:105' },
+        { b: 40, c: 5, v: 14, en: 'Mt 5:14', te: 'మత్త 5:14' }
+      ],
+      '43:10:11': [
+        { b: 19, c: 23, v: 1, en: 'Ps 23:1', te: 'కీర్త 23:1' },
+        { b: 58, c: 13, v: 20, en: 'Heb 13:20', te: 'హెబ్రీ 13:20' },
+        { b: 23, c: 40, v: 11, en: 'Isa 40:11', te: 'యెష 40:11' }
+      ],
+      '44:16:31': [
+        { b: 43, c: 3, v: 16, en: 'Jn 3:16', te: 'యోహా 3:16' },
+        { b: 45, c: 10, v: 9, en: 'Rom 10:9', te: 'రోమీ 10:9' }
+      ],
+      '45:8:31': [
+        { b: 19, c: 46, v: 1, en: 'Ps 46:1', te: 'కీర్త 46:1' },
+        { b: 45, c: 8, v: 28, en: 'Rom 8:28', te: 'రోమీ 8:28' },
+        { b: 19, c: 118, v: 6, en: 'Ps 118:6', te: 'కీర్త 118:6' }
+      ],
+      '45:10:9': [
+        { b: 44, c: 16, v: 31, en: 'Acts 16:31', te: 'అపొ 16:31' },
+        { b: 43, c: 3, v: 16, en: 'Jn 3:16', te: 'యోహా 3:16' }
+      ],
+      '47:12:9': [
+        { b: 50, c: 4, v: 13, en: 'Phil 4:13', te: 'ఫిలి 4:13' },
+        { b: 23, c: 40, v: 29, en: 'Isa 40:29', te: 'యెష 40:29' }
+      ],
+      '49:6:10': [
+        { b: 50, c: 4, v: 13, en: 'Phil 4:13', te: 'ఫిలి 4:13' },
+        { b: 6, c: 1, v: 9, en: 'Josh 1:9', te: 'యెహో 1:9' }
+      ],
+      '50:4:6': [
+        { b: 60, c: 5, v: 7, en: '1 Pet 5:7', te: '1 పేతు 5:7' },
+        { b: 40, c: 6, v: 25, en: 'Mt 6:25', te: 'మత్త 6:25' },
+        { b: 43, c: 14, v: 27, en: 'Jn 14:27', te: 'యోహా 14:27' }
+      ],
+      '55:1:7': [
+        { b: 23, c: 41, v: 10, en: 'Isa 41:10', te: 'యెష 41:10' },
+        { b: 45, c: 8, v: 15, en: 'Rom 8:15', te: 'రోమీ 8:15' }
+      ],
+      '62:1:9': [
+        { b: 20, c: 28, v: 13, en: 'Prov 28:13', te: 'సామె 28:13' },
+        { b: 19, c: 32, v: 5, en: 'Ps 32:5', te: 'కీర్త 32:5' }
+      ],
+      '62:4:8': [
+        { b: 43, c: 3, v: 16, en: 'Jn 3:16', te: 'యోహా 3:16' },
+        { b: 46, c: 13, v: 4, en: '1 Cor 13:4', te: '1 కొరిం 13:4' }
       ]
     };
+
+    async function openCrossRefPreview(bookId, ch, v) {
+      const isEn = STATE.lang === 'en';
+      const scriptLang = (STATE.readerVersion === 'kjv' || isEn) ? 'en' : 'te';
+      const isEnRef = scriptLang === 'en';
+      const meta = BOOKS_66.find((b) => b.id === bookId);
+      const eyebrowEl = document.getElementById('cross-ref-modal-eyebrow');
+      const titleEl = document.getElementById('cross-ref-modal-title');
+      const bodyEl = document.getElementById('cross-ref-modal-body');
+      const openBtn = document.getElementById('btn-cross-ref-open-chapter');
+      const closeBtn = document.getElementById('btn-cross-ref-close');
+      if (!titleEl || !bodyEl) return;
+
+      if (eyebrowEl) eyebrowEl.textContent = isEnRef ? '🔗 Cross-Reference' : '🔗 సంబంధిత వాక్యము';
+      if (closeBtn) closeBtn.textContent = isEnRef ? 'Close' : 'మూసివేయండి';
+      const refTitle = meta
+        ? (isEnRef ? `${meta.en} ${ch}:${v}` : `${meta.te} ${ch}:${v}`)
+        : `${bookId} ${ch}:${v}`;
+      titleEl.textContent = refTitle;
+      bodyEl.innerHTML = `<p class="text-xs text-slate-500">${isEnRef ? 'Loading verse...' : 'వాక్యము లోడ్ అవుతోంది...'}</p>`;
+      if (openBtn) {
+        openBtn.textContent = isEnRef ? '📖 Open Chapter →' : '📖 ఆ అధ్యాయం తెరవండి →';
+        openBtn.onclick = () => {
+          closeModal('modal-cross-ref', true);
+          clearVerseSelection();
+          chooseChapterFromPicker(bookId, ch, v);
+        };
+      }
+      openModal('modal-cross-ref');
+
+      try {
+        const data = await fetchBookData(bookId, scriptLang);
+        const chObj = data && data.chapters && data.chapters.find((c) => parseInt(c.chapter, 10) === ch);
+        const vObj = chObj && chObj.verses && chObj.verses.find((x) => parseInt(x.verse, 10) === v);
+        if (vObj && vObj.text) {
+          bodyEl.innerHTML = `<p class="telugu-scripture text-base text-navy-950 dark:text-white leading-relaxed">${escapeHtml(vObj.text)}</p>`;
+        } else {
+          bodyEl.innerHTML = `<p class="text-xs text-slate-500">${isEnRef ? 'Verse text not available offline.' : 'ఈ వాక్యము ఆఫ్‌లైన్‌లో అందుబాటులో లేదు.'}</p>`;
+        }
+      } catch (e) {
+        bodyEl.innerHTML = `<p class="text-xs text-slate-500">${isEnRef ? 'Connect to internet to preview this verse.' : 'ఈ వాక్యము చూడటానికి ఇంటర్నెట్ అవసరం.'}</p>`;
+      }
+    }
+
+    async function openCrossRefListModal(bookId, ch, v) {
+      const refs = VERSE_CROSS_REFS[`${bookId}:${ch}:${v}`];
+      if (!refs || !refs.length) return;
+      const isEn = STATE.lang === 'en';
+      const scriptLang = (STATE.readerVersion === 'kjv' || isEn) ? 'en' : 'te';
+      const isEnRef = scriptLang === 'en';
+      const meta = BOOKS_66.find((b) => b.id === bookId);
+      const eyebrowEl = document.getElementById('cross-ref-modal-eyebrow');
+      const titleEl = document.getElementById('cross-ref-modal-title');
+      const bodyEl = document.getElementById('cross-ref-modal-body');
+      const openBtn = document.getElementById('btn-cross-ref-open-chapter');
+      const closeBtn = document.getElementById('btn-cross-ref-close');
+      if (!titleEl || !bodyEl) return;
+
+      if (eyebrowEl) eyebrowEl.textContent = isEnRef ? '🔗 Cross-References' : '🔗 సంబంధిత వాక్యాలు';
+      if (closeBtn) closeBtn.textContent = isEnRef ? 'Close' : 'మూసివేయండి';
+      titleEl.textContent = meta
+        ? (isEnRef ? `${meta.en} ${ch}:${v}` : `${meta.te} ${ch}:${v}`)
+        : `${ch}:${v}`;
+      if (openBtn) {
+        openBtn.textContent = isEnRef ? '📖 Open First →' : '📖 మొదటిది తెరవండి →';
+        openBtn.onclick = () => {
+          closeModal('modal-cross-ref', true);
+          chooseChapterFromPicker(refs[0].b, refs[0].c, refs[0].v);
+        };
+      }
+      bodyEl.innerHTML = `<p class="text-xs text-slate-500">${isEnRef ? 'Loading related verses...' : 'సంబంధిత వాక్యాలు లోడ్ అవుతున్నాయి...'}</p>`;
+      openModal('modal-cross-ref');
+
+      const cards = await Promise.all(refs.map(async (r) => {
+        let text = isEnRef ? 'Tap Open to read this verse.' : 'చదవడానికి తెరవండి నొక్కండి.';
+        try {
+          const data = await fetchBookData(r.b, scriptLang);
+          const chObj = data && data.chapters && data.chapters.find((c) => parseInt(c.chapter, 10) === r.c);
+          const vObj = chObj && chObj.verses && chObj.verses.find((x) => parseInt(x.verse, 10) === r.v);
+          if (vObj && vObj.text) text = vObj.text;
+        } catch (e) {}
+        const rMeta = BOOKS_66.find((b) => b.id === r.b);
+        const fullRefLabel = rMeta
+          ? (isEnRef ? `${rMeta.en} ${r.c}:${r.v}` : `${rMeta.te} ${r.c}:${r.v}`)
+          : (isEnRef ? r.en : r.te);
+        return `
+          <div class="p-3 rounded-2xl bg-ivory dark:bg-navy-950 border border-slate-200 dark:border-slate-800 space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-xs text-gold-600 dark:text-gold-400">🔗 ${escapeHtml(fullRefLabel)}</span>
+              <button type="button" onclick="closeModal('modal-cross-ref', true); chooseChapterFromPicker(${r.b}, ${r.c}, ${r.v})" class="text-[11px] font-bold text-navy-900 dark:text-gold-300 hover:underline">${isEnRef ? 'Open →' : 'తెరవండి →'}</button>
+            </div>
+            <p class="telugu-scripture text-sm text-navy-950 dark:text-slate-100 leading-relaxed">${escapeHtml(text)}</p>
+          </div>`;
+      }));
+      bodyEl.innerHTML = cards.join('');
+    }
 
     function updateActionBar() {
       const bar = document.getElementById('verse-action-bar');
@@ -2650,10 +2847,11 @@
         } else {
           bar.style.bottom = '74px';
         }
+        const count = STATE.selectedVerses.size;
         document.getElementById('selected-count-label').textContent =
           STATE.lang === 'en'
-            ? `${STATE.selectedVerses.size} verse(s) selected`
-            : `${STATE.selectedVerses.size} వాక్యము(లు) ఎంచుకోబడ్డాయి`;
+            ? (count === 1 ? '1 verse' : `${count} verses`)
+            : (count === 1 ? '1 వాక్యం' : `${count} వాక్యాలు`);
         const crossEl = document.getElementById('verse-cross-refs');
         if (crossEl) {
           const firstV = Array.from(STATE.selectedVerses).sort((a, b) => a - b)[0];
@@ -2661,7 +2859,7 @@
           if (refs && refs.length) {
             const isEn = STATE.lang === 'en';
             crossEl.innerHTML = `<span class="text-slate-300 font-semibold">${isEn ? '🔗 Related:' : '🔗 సంబంధిత:'}</span>` +
-              refs.map((r) => `<button type="button" onclick="clearVerseSelection(); chooseChapterFromPicker(${r.b}, ${r.c}, ${r.v})" class="px-2 py-0.5 rounded-full bg-white/15 hover:bg-gold-500 hover:text-navy-900 text-gold-300 font-bold transition">${escapeHtml(isEn ? r.en : r.te)}</button>`).join('');
+              refs.map((r) => `<button type="button" onclick="openCrossRefPreview(${r.b}, ${r.c}, ${r.v})" class="px-2 py-0.5 rounded-full bg-white/15 hover:bg-gold-500 hover:text-navy-900 text-gold-300 font-bold transition">${escapeHtml(isEn ? r.en : r.te)}</button>`).join('');
             crossEl.classList.remove('hidden');
           } else {
             crossEl.innerHTML = '';
@@ -3858,7 +4056,8 @@
         const curBookId = STATE.bookId;
         const curChapter = STATE.chapter;
         if (STATE.bilingualMode && !STATE.currentVerses.some((v) => v.altText)) {
-          const activeVer = STATE.readerVersion || (STATE.lang === 'en' ? 'kjv' : (STATE.irvMode ? 'irv' : 'bsi'));
+          const activeVer = STATE.lang === 'en' ? 'kjv' : (STATE.irvMode ? 'irv' : 'bsi');
+        STATE.readerVersion = activeVer;
           const otherLang = activeVer === 'kjv' ? 'te' : 'en';
           try {
             const altBookJson = await fetchBookData(curBookId, otherLang);
@@ -3883,6 +4082,16 @@
 
     function updateIrvButtonUI() {
       const ver = STATE.readerVersion || (STATE.lang === 'en' ? 'kjv' : (STATE.irvMode ? 'irv' : 'bsi'));
+      const teRow = document.getElementById('telugu-version-row');
+      if (teRow) teRow.classList.toggle('hidden', STATE.lang === 'en');
+      ['bsi', 'irv'].forEach((k) => {
+        const sBtn = document.getElementById(`btn-reader-ver-${k}`);
+        if (!sBtn) return;
+        const active = (STATE.lang !== 'en' && ver === k) || (STATE.lang === 'en' && STATE.irvMode === (k === 'irv'));
+        sBtn.className = active
+          ? 'px-2.5 py-0.5 rounded-lg bg-navy-900 text-gold-400 transition'
+          : 'px-2.5 py-0.5 rounded-lg text-navy-900 dark:text-slate-200 transition';
+      });
       ['bsi', 'irv', 'kjv'].forEach((k) => {
         const btn = document.getElementById(`btn-ver-${k}`);
         if (!btn) return;

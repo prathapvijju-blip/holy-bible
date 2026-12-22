@@ -815,20 +815,23 @@
           </button>
         </div>
 
-        <div class="flex items-center justify-between gap-1 flex-nowrap" style="flex-wrap: nowrap;">
-          <button onclick="toggleChapterAudio()" id="btn-audio-read" aria-label="అధ్యాయము వినండి" class="px-2 py-1.5 rounded-xl bg-navy-900 text-gold-400 hover:bg-navy-800 text-[11px] sm:text-xs font-bold flex items-center gap-1 shadow-sm whitespace-nowrap shrink-0">
+        <div id="telugu-version-row" class="flex items-center justify-between gap-2 px-1">
+          <span class="text-[11px] font-bold text-slate-600 dark:text-slate-300" data-te="తెలుగు అనువాదం:" data-en="Telugu Edition:">తెలుగు అనువాదం:</span>
+          <div class="inline-flex rounded-xl bg-slate-200/80 dark:bg-navy-800 p-0.5 text-[11px] font-bold border border-slate-300/70 dark:border-slate-700 shrink-0" role="group" aria-label="Telugu Bible Translation">
+            <button type="button" onclick="setReaderVersion('bsi')" id="btn-reader-ver-bsi" class="px-2.5 py-0.5 rounded-lg bg-navy-900 text-gold-400 transition">BSI</button>
+            <button type="button" onclick="setReaderVersion('irv')" id="btn-reader-ver-irv" class="px-2.5 py-0.5 rounded-lg text-navy-900 dark:text-slate-200 transition">IRV (సరళ తెలుగు)</button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 flex-nowrap" style="flex-wrap: nowrap;">
+          <button onclick="toggleChapterAudio()" id="btn-audio-read" aria-label="అధ్యాయము వినండి" data-aria-te="అధ్యాయము వినండి" data-aria-en="Listen to chapter" class="flex-1 px-3 py-1.5 rounded-xl bg-navy-900 text-gold-400 hover:bg-navy-800 text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm whitespace-nowrap">
             <span>🔊</span>
             <span id="audio-btn-label" data-te="వినండి" data-en="Listen">వినండి</span>
           </button>
-          <button onclick="toggleBilingualVerseMode()" id="btn-bilingual-mode" aria-label="తెలుగు + English ద్విభాషా పఠనం" class="px-2 py-1.5 rounded-xl bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-navy-900 dark:text-slate-200 text-[11px] sm:text-xs font-bold shadow-sm transition whitespace-nowrap shrink-0">
+          <button onclick="toggleBilingualVerseMode()" id="btn-bilingual-mode" aria-label="తెలుగు + English ద్విభాషా పఠనం" data-aria-te="తెలుగు + English ద్విభాషా పఠనం" data-aria-en="Bilingual Telugu + English" class="flex-1 px-3 py-1.5 rounded-xl bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-navy-900 dark:text-slate-200 text-xs font-bold shadow-sm transition whitespace-nowrap">
             🌐 TE+EN
           </button>
-          <div class="inline-flex rounded-xl bg-slate-200/80 dark:bg-navy-800 p-0.5 text-[11px] sm:text-xs font-bold border border-slate-300/70 dark:border-slate-700 shrink-0" role="group" aria-label="Bible Version">
-            <button type="button" onclick="setReaderVersion('bsi')" id="btn-ver-bsi" class="px-2 sm:px-3 py-1 rounded-lg bg-navy-900 text-gold-400 transition">BSI</button>
-            <button type="button" onclick="setReaderVersion('irv')" id="btn-ver-irv" class="px-2 sm:px-3 py-1 rounded-lg text-navy-900 dark:text-slate-200 transition">IRV</button>
-            <button type="button" onclick="setReaderVersion('kjv')" id="btn-ver-kjv" class="px-2 sm:px-3 py-1 rounded-lg text-navy-900 dark:text-slate-200 transition">KJV</button>
-          </div>
-          <button onclick="openChapterQuizFromReader()" aria-label="Chapter Quiz" class="px-2 py-1.5 rounded-xl bg-gold-100 dark:bg-navy-800 border border-gold-500/40 text-navy-900 dark:text-gold-400 text-[11px] sm:text-xs font-bold shadow-sm transition whitespace-nowrap shrink-0">
+          <button onclick="openChapterQuizFromReader()" aria-label="అధ్యాయ క్విజ్" data-aria-te="అధ్యాయ క్విజ్" data-aria-en="Chapter Quiz" class="flex-1 px-3 py-1.5 rounded-xl bg-gold-100 dark:bg-navy-800 border border-gold-500/40 text-navy-900 dark:text-gold-400 text-xs font-bold shadow-sm transition whitespace-nowrap">
             🧠 <span data-te="క్విజ్" data-en="Quiz">క్విజ్</span>
           </button>
         </div>
@@ -1448,40 +1451,40 @@
 
   <!-- ==================== MULTI-VERSE FLOATING ACTION BAR ==================== -->
   <div id="verse-action-bar" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-2xl hidden">
-    <div class="bg-navy-900 text-white rounded-2xl p-3.5 shadow-2xl border border-gold-500 space-y-2.5">
-      <div class="flex items-center justify-between">
-        <span id="selected-count-label" class="text-xs font-bold text-gold-400">1 వాక్యము ఎంచుకోబడింది</span>
-        <div class="flex items-center gap-2">
-          <button onclick="highlightSelected('#FEF08A')" class="w-6 h-6 rounded-full bg-yellow-200 border border-white" title="Yellow Highlight"></button>
-          <button onclick="highlightSelected('#BBF7D0')" class="w-6 h-6 rounded-full bg-green-200 border border-white" title="Green Highlight"></button>
-          <button onclick="highlightSelected('#BAE6FD')" class="w-6 h-6 rounded-full bg-sky-200 border border-white" title="Blue Highlight"></button>
-          <button onclick="highlightSelected('#FBCFE8')" class="w-6 h-6 rounded-full bg-pink-200 border border-white" title="Pink Highlight"></button>
-          <button onclick="highlightSelected(null)" class="text-xs px-2 py-0.5 rounded bg-white/10 hover:bg-white/20">Clear</button>
+    <div style="padding: 8px 10px;" class="bg-navy-900 text-white rounded-2xl shadow-2xl border border-gold-500">
+      <div style="margin-bottom: 6px;" class="flex items-center justify-between gap-2">
+        <span id="selected-count-label" class="text-[11px] font-bold text-gold-400 truncate">1 వాక్యం</span>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button onclick="highlightSelected('#FEF08A')" aria-label="Yellow Highlight" style="width: 20px; height: 20px;" class="rounded-full bg-yellow-200 border border-white" title="Yellow Highlight"></button>
+          <button onclick="highlightSelected('#BBF7D0')" aria-label="Green Highlight" style="width: 20px; height: 20px;" class="rounded-full bg-green-200 border border-white" title="Green Highlight"></button>
+          <button onclick="highlightSelected('#BAE6FD')" aria-label="Blue Highlight" style="width: 20px; height: 20px;" class="rounded-full bg-sky-200 border border-white" title="Blue Highlight"></button>
+          <button onclick="highlightSelected('#FBCFE8')" aria-label="Pink Highlight" style="width: 20px; height: 20px;" class="rounded-full bg-pink-200 border border-white" title="Pink Highlight"></button>
+          <button onclick="highlightSelected(null)" data-te="క్లియర్" data-en="Clear" style="padding: 2px 6px;" class="text-[10px] font-bold rounded bg-white/10 hover:bg-white/20 whitespace-nowrap">క్లియర్</button>
         </div>
-        <button onclick="clearVerseSelection()" aria-label="మూసివేయండి" data-aria-te="మూసివేయండి" data-aria-en="Close" class="text-slate-300 hover:text-white font-bold px-1">✕</button>
+        <button onclick="clearVerseSelection()" aria-label="మూసివేయండి" data-aria-te="మూసివేయండి" data-aria-en="Close" class="text-slate-300 hover:text-white font-bold px-1 shrink-0 text-xs">✕</button>
       </div>
 
-      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;" class="text-[11px] sm:text-xs font-bold">
-        <button id="btn-selected-listen" onclick="listenSelectedVerses()" class="py-2 px-1 rounded-xl bg-white/10 hover:bg-white/20 flex flex-col items-center gap-0.5 transition">
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px;" class="text-[11px] font-bold">
+        <button id="btn-selected-listen" onclick="listenSelectedVerses()" style="padding: 6px 4px; gap: 4px;" class="rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center whitespace-nowrap transition">
           <span id="btn-selected-listen-icon">🔊</span><span data-te="వినండి" data-en="Listen">వినండి</span>
         </button>
-        <button onclick="copySelectedVerses()" class="py-2 px-1 rounded-xl bg-white/10 hover:bg-white/20 flex flex-col items-center gap-0.5">
+        <button onclick="copySelectedVerses()" style="padding: 6px 4px; gap: 4px;" class="rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center whitespace-nowrap">
           <span>📋</span><span data-te="కాపీ" data-en="Copy">కాపీ</span>
         </button>
-        <button onclick="shareSelectedVerses()" class="py-2 px-1 rounded-xl bg-white/10 hover:bg-white/20 flex flex-col items-center gap-0.5">
+        <button onclick="shareSelectedVerses()" style="padding: 6px 4px; gap: 4px;" class="rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center whitespace-nowrap">
           <span>📤</span><span data-te="షేర్" data-en="Share">షేర్</span>
         </button>
-        <button onclick="openBookmarkModal()" class="py-2 px-1 rounded-xl bg-white/10 hover:bg-white/20 flex flex-col items-center gap-0.5">
+        <button onclick="openBookmarkModal()" style="padding: 6px 4px; gap: 4px;" class="rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center whitespace-nowrap">
           <span>🔖</span><span data-te="సేవ్ / నోట్" data-en="Save / Note">సేవ్ / నోట్</span>
         </button>
-        <button onclick="openVerseCompareModal()" class="py-2 px-1 rounded-xl bg-white/10 hover:bg-white/20 flex flex-col items-center gap-0.5">
+        <button onclick="openVerseCompareModal()" style="padding: 6px 4px; gap: 4px;" class="rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center whitespace-nowrap">
           <span>🔄</span><span data-te="సరళ తెలుగు" data-en="Compare">సరళ తెలుగు</span>
         </button>
-        <button onclick="openSelectedStatusCard()" class="py-2 px-1 rounded-xl bg-gold-500 text-navy-900 hover:bg-gold-400 flex flex-col items-center gap-0.5">
+        <button onclick="openSelectedStatusCard()" style="padding: 6px 4px; gap: 4px;" class="rounded-lg bg-gold-500 text-navy-900 hover:bg-gold-400 flex items-center justify-center whitespace-nowrap">
           <span>🖼️</span><span data-te="స్టేటస్ కార్డ్" data-en="Status Card">స్టేటస్ కార్డ్</span>
         </button>
       </div>
-      <div id="verse-cross-refs" class="hidden flex flex-wrap items-center gap-1.5 pt-1.5 border-t border-white/10 text-[11px]"></div>
+      <div id="verse-cross-refs" style="margin-top: 6px; padding-top: 5px;" class="hidden flex flex-wrap items-center gap-1.5 border-t border-white/10 text-[10px]"></div>
     </div>
   </div>
 
@@ -1959,6 +1962,28 @@
         </button>
         <button type="button" onclick="confirmCompleteAndNext(false)" class="w-full py-2 rounded-xl bg-slate-100 dark:bg-navy-800 hover:bg-slate-200 dark:hover:bg-navy-700 text-slate-700 dark:text-slate-200 font-bold text-xs transition" data-te="ఇంకా లేదు, ముందుకు వెళ్ళండి →" data-en="Skip & Next →">
           ఇంకా లేదు, ముందుకు వెళ్ళండి →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CROSS-REFERENCE VERSE PREVIEW ==================== -->
+  <div id="modal-cross-ref" class="fixed inset-0 z-50 bg-black/60 hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="cross-ref-modal-title">
+    <div class="bg-white dark:bg-navy-900 w-full max-w-md rounded-3xl p-5 space-y-3.5 shadow-2xl border border-gold-500/40">
+      <div class="flex items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-2.5">
+        <div class="min-w-0">
+          <p id="cross-ref-modal-eyebrow" class="text-[10px] font-bold uppercase tracking-wider text-gold-600 dark:text-gold-400" data-te="🔗 సంబంధిత వాక్యము" data-en="🔗 Cross-Reference">🔗 సంబంధిత వాక్యము</p>
+          <h3 id="cross-ref-modal-title" class="font-bold text-base text-navy-900 dark:text-white truncate"></h3>
+        </div>
+        <button type="button" onclick="closeModal('modal-cross-ref')" aria-label="మూసివేయండి" data-aria-te="మూసివేయండి" data-aria-en="Close" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-navy-800 font-bold text-xs shrink-0">✕</button>
+      </div>
+      <div id="cross-ref-modal-body" class="space-y-2.5 max-h-[55vh] overflow-y-auto text-sm leading-relaxed"></div>
+      <div class="flex gap-2 pt-1">
+        <button type="button" id="btn-cross-ref-open-chapter" class="flex-1 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 font-bold text-xs shadow transition" data-te="📖 ఆ అధ్యాయం తెరవండి →" data-en="📖 Open Chapter →">
+          📖 ఆ అధ్యాయం తెరవండి →
+        </button>
+        <button type="button" id="btn-cross-ref-close" onclick="closeModal('modal-cross-ref')" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-800 hover:bg-slate-200 dark:hover:bg-navy-700 text-slate-700 dark:text-slate-200 font-bold text-xs transition" data-te="మూసివేయండి" data-en="Close">
+          మూసివేయండి
         </button>
       </div>
     </div>
