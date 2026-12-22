@@ -1,4 +1,4 @@
-const CACHE_NAME = 'telugu-bible-v74';
+const CACHE_NAME = 'telugu-bible-v78';
 const AUDIO_CACHE_NAME = 'telugu-bible-audio-v1';
 const APP_SHELL = [
   './',
@@ -11,6 +11,12 @@ const APP_SHELL = [
   './styles.css',
   './daily-verses.json'
 ];
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+});
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

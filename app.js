@@ -379,6 +379,13 @@
       updateAudioAutoNextUI();
       applyDevModeVisibility();
       startLiveClock();
+      if (!localStorage.getItem('tb_lang') && localStorage.getItem('tb_english') === null) {
+        const langModal = document.getElementById('modal-first-lang');
+        if (langModal) {
+          langModal.classList.remove('hidden');
+          langModal.classList.add('flex');
+        }
+      }
       const validTabs = ['home', 'bible', 'prayers', 'teachings', 'quiz', 'search', 'bookmarks', 'settings'];
       const rawHash = location.hash ? location.hash.slice(1) : '';
       const bibleDeep = parseBibleHash(rawHash);
@@ -1401,12 +1408,20 @@
         updateMediaSession(bName, v.chapter, v.verse);
       }
       document.getElementById('audio-bar-icon').textContent = isAudioPaused ? '⏸️' : '🔊';
-      const srcNote = (isMp3AudioMode && currentAudioSourceLabel) ? ` • ${currentAudioSourceLabel}` : '';
+      const isEnUI = STATE.lang === 'en';
+      const localizedSource = String(currentAudioSourceLabel || '')
+        .replace(/ఆఫ్‌లైన్/g, isEnUI ? 'Offline' : 'ఆఫ్‌లైన్')
+        .replace(/BSI ఆడియో/g, isEnUI ? 'BSI Audio' : 'BSI ఆడియో');
+      const srcNote = (isMp3AudioMode && localizedSource) ? ` • ${localizedSource}` : '';
       document.getElementById('audio-bar-status').textContent = isAudioPaused
-        ? `పాజ్${srcNote}`
-        : `${STATE.lang === 'en' ? 'Playing' : 'వినబడుతోంది'}${srcNote}`;
+        ? `${isEnUI ? 'Paused' : 'పాజ్'}${srcNote}`
+        : `${isEnUI ? 'Playing' : 'వినబడుతోంది'}${srcNote}`;
       document.getElementById('audio-pause-icon').textContent = isAudioPaused ? '▶️' : '⏸️';
-      document.getElementById('audio-pause-label').textContent = isAudioPaused ? 'కొనసాగించు' : 'పాజ్';
+      document.getElementById('audio-pause-label').textContent = isAudioPaused
+        ? (isEnUI ? 'Resume' : 'కొనసాగించు')
+        : (isEnUI ? 'Pause' : 'పాజ్');
+      const stopLbl = document.getElementById('audio-stop-label');
+      if (stopLbl) stopLbl.textContent = isEnUI ? 'Stop' : 'ఆపు';
 
       const seekBar = document.getElementById('audio-seek-bar');
       const seekCurr = document.getElementById('audio-seek-current');
@@ -1688,8 +1703,13 @@
     function updateAudioAutoNextUI() {
       const btn = document.getElementById('btn-audio-autonext');
       if (!btn) return;
-      btn.textContent = STATE.audioAutoNext ? '🔁 Next ✓' : '🔁 Next';
-      btn.title = STATE.audioAutoNext ? 'Auto-Next: ON' : 'Auto-Next: OFF';
+      const isEn = STATE.lang === 'en';
+      btn.textContent = STATE.audioAutoNext
+        ? (isEn ? '🔁 Next ✓' : '🔁 తదుపరి ✓')
+        : (isEn ? '🔁 Next' : '🔁 తదుపరి');
+      btn.title = STATE.audioAutoNext
+        ? (isEn ? 'Auto-Next: ON' : 'తదుపరి అధ్యాయం ఆటోమేటిక్: ఆన్')
+        : (isEn ? 'Auto-Next: OFF' : 'తదుపరి అధ్యాయం ఆటోమేటిక్: ఆఫ్');
       btn.style.padding = '4px 6px';
       btn.className = STATE.audioAutoNext
         ? 'shrink-0 rounded-lg bg-gold-500 text-navy-900 font-bold whitespace-nowrap'
@@ -2016,7 +2036,7 @@
       }
 
       if (!hasSpeechEngine()) {
-        showToast('ఈ బ్రౌజర్‌లో ఆఫ్‌లైన్ ఆడియో సదుపాయం లేదు');
+        showToast(STATE.lang === 'en' ? 'Offline audio is not supported in this browser.' : 'ఈ బ్రౌజర్‌లో ఆఫ్‌లైన్ ఆడియో సదుపాయం లేదు');
         return;
       }
       startAudioQueue(STATE.currentVerses, true);
@@ -2123,7 +2143,9 @@
 
       updateAudioPlayerBar(audioQueue[0]);
       // Automatically cache played Wordproject MP3 silently in the background for offline listening
-      if (navigator.onLine && currentMp3Url && currentMp3Url.includes('audio.wordproject.org') && 'caches' in window && !String(currentAudioSourceLabel).includes('ఆఫ్‌లైన్')) {
+      const isEnNow = STATE.lang === 'en';
+      const offlineTag = isEnNow ? 'Offline' : 'ఆఫ్‌లైన్';
+      if (navigator.onLine && currentMp3Url && currentMp3Url.includes('audio.wordproject.org') && 'caches' in window && !/ఆఫ్‌లైన్|Offline/.test(String(currentAudioSourceLabel))) {
         (async () => {
           try {
             const cache = await caches.open(OFFLINE_AUDIO_CACHE);
@@ -2133,8 +2155,8 @@
               const resp = await fetch(targetUrl, { mode: 'no-cors' });
               if (currentMp3Url !== targetUrl || audioEl.error) return;
               await cache.put(targetUrl, resp);
-              if (currentMp3Url === targetUrl && isAudioPlaying && isMp3AudioMode && !String(currentAudioSourceLabel).includes('ఆఫ్‌లైన్')) {
-                currentAudioSourceLabel = currentAudioSourceLabel ? `${currentAudioSourceLabel} • ఆఫ్‌లైన్` : 'ఆఫ్‌లైన్';
+              if (currentMp3Url === targetUrl && isAudioPlaying && isMp3AudioMode && !/ఆఫ్‌లైన్|Offline/.test(String(currentAudioSourceLabel))) {
+                currentAudioSourceLabel = currentAudioSourceLabel ? `${currentAudioSourceLabel} • ${offlineTag}` : offlineTag;
                 updateAudioPlayerBar();
               }
               if (typeof updateOfflineAudioStatus === 'function') updateOfflineAudioStatus();
@@ -2183,7 +2205,7 @@
 
     function startAudioQueue(verses, announceChapter = false) {
       if (!hasSpeechEngine()) {
-        showToast('ఈ బ్రౌజర్‌లో ఆడియో సదుపాయం లేదు');
+        showToast(STATE.lang === 'en' ? 'Audio is not supported in this browser.' : 'ఈ బ్రౌజర్‌లో ఆడియో సదుపాయం లేదు');
         return;
       }
       if (!verses || !verses.length) return;
@@ -2270,7 +2292,7 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function nextChapter() {
+    function goToNextChapterNow() {
       const currBook = BOOKS_66.find((b) => b.id === STATE.bookId);
       if (STATE.chapter < currBook.ch) {
         loadChapter(STATE.bookId, STATE.chapter + 1);
@@ -2278,6 +2300,36 @@
         loadChapter(STATE.bookId + 1, 1);
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function nextChapter() {
+      if (typeof isCurrentChapterMarkedRead === 'function' && !isCurrentChapterMarkedRead()) {
+        const isEn = STATE.lang === 'en';
+        const currBook = BOOKS_66.find((b) => b.id === STATE.bookId);
+        const titleEl = document.getElementById('chapter-complete-title');
+        if (titleEl) titleEl.textContent = isEn ? 'Finished this chapter?' : 'ఈ అధ్యాయం చదవడం అయిందా?';
+        const yesBtn = document.querySelector('#modal-chapter-complete button[onclick="confirmCompleteAndNext(true)"]');
+        if (yesBtn) yesBtn.textContent = isEn ? '✓ Mark Read & Next →' : '✓ అవును, అయిపోయింది →';
+        const skipBtn = document.querySelector('#modal-chapter-complete button[onclick="confirmCompleteAndNext(false)"]');
+        if (skipBtn) skipBtn.textContent = isEn ? 'Skip & Next →' : 'ఇంకా లేదు, ముందుకు వెళ్ళండి →';
+        const refEl = document.getElementById('chapter-complete-ref');
+        if (refEl && currBook) {
+          refEl.textContent = isEn
+            ? `${currBook.en} - Chapter ${STATE.chapter}`
+            : `${currBook.te} - అధ్యాయము ${STATE.chapter}`;
+        }
+        openModal('modal-chapter-complete');
+        return;
+      }
+      goToNextChapterNow();
+    }
+
+    function confirmCompleteAndNext(markRead) {
+      closeModal('modal-chapter-complete', true);
+      if (markRead && !isCurrentChapterMarkedRead()) {
+        toggleCurrentChapterRead();
+      }
+      goToNextChapterNow();
     }
 
     (function initChapterSwipeGestures() {
@@ -2317,7 +2369,12 @@
     function openBookSelector(testament = null) {
       const currBook = BOOKS_66.find((b) => b.id === STATE.bookId);
       const activeT = testament || currBook.t;
-      document.getElementById('picker-modal-title').textContent = 'పుస్తకమును ఎంచుకోండి (66 Books)';
+      const isEn = STATE.lang === 'en';
+      document.getElementById('picker-modal-title').textContent = isEn ? 'Select a Book (66 Books)' : 'పుస్తకమును ఎంచుకోండి (66 Books)';
+      const otTab = document.getElementById('tab-ot');
+      const ntTab = document.getElementById('tab-nt');
+      if (otTab) otTab.textContent = isEn ? 'Old Testament (39)' : 'పాత నిబంధన (39)';
+      if (ntTab) ntTab.textContent = isEn ? 'New Testament (27)' : 'క్రొత్త నిబంధన (27)';
       document.getElementById('picker-testament-tabs').classList.remove('hidden');
       renderBookList(activeT);
       openModal('modal-picker');
@@ -2643,7 +2700,7 @@
         }
         showToast(successMsg);
       } catch (e) {
-        showToast('కాపీ చేయడంలో సమస్య ఏర్పడింది');
+        showToast(STATE.lang === 'en' ? 'Copy failed. Please try again.' : 'కాపీ చేయడంలో సమస్య ఏర్పడింది');
       }
     }
 
@@ -2720,7 +2777,7 @@
       renderBookmarksList(STATE.activeBookmarkFilter);
       closeModal('modal-bookmark');
       clearVerseSelection();
-      showToast('వాక్యము & గమనిక సేవ్ చేయబడ్డాయి 🔖');
+      showToast(STATE.lang === 'en' ? 'Verse & note saved 🔖' : 'వాక్యము & గమనిక సేవ్ చేయబడ్డాయి 🔖');
     }
 
     // Merge incoming Firebase Firestore bookmarks with local cache
@@ -3604,7 +3661,7 @@
       safeStorageSet('tb_bookmarks', JSON.stringify(STATE.bookmarks));
       if (window.CloudSync) window.CloudSync.deleteBookmarkDoc(id);
       renderBookmarksList(STATE.activeBookmarkFilter);
-      showToast('బుక్‌మార్క్ తొలగించబడింది');
+      showToast(STATE.lang === 'en' ? 'Bookmark removed' : 'బుక్‌మార్క్ తొలగించబడింది');
     }
 
     function switchSubTab(sub) {
@@ -3769,7 +3826,7 @@
         if (window.CloudSync) window.CloudSync.saveUserPrefs({ plans: STATE.plans });
         recordReadingStreak();
         renderReadingPlans();
-        showToast('అభినందనలు! నేటి బైబిల్ పఠన దినము పూర్తయింది 🎉');
+        showToast(STATE.lang === 'en' ? 'Congratulations! Today’s reading goal completed 🎉' : 'అభినందనలు! నేటి బైబిల్ పఠన దినము పూర్తయింది 🎉');
       }
     }
 
@@ -3780,16 +3837,6 @@
       STATE.history.unshift({ key, bookId: bookMeta.id, te: bookMeta.te, ch });
       STATE.history = STATE.history.slice(0, 8);
       safeStorageSet('tb_history', JSON.stringify(STATE.history));
-
-      const bKey = String(bookMeta.id);
-      const list = Array.isArray(STATE.readChapters[bKey]) ? STATE.readChapters[bKey] : [];
-      if (!list.includes(ch)) {
-        list.push(ch);
-        list.sort((a, b) => a - b);
-        STATE.readChapters[bKey] = list;
-        safeStorageSet('tb_read_chapters', JSON.stringify(STATE.readChapters));
-        if (window.CloudSync) window.CloudSync.saveUserPrefs({ readChapters: STATE.readChapters });
-      }
       renderRecentHistory();
     }
 
@@ -3896,8 +3943,8 @@
       const isEn = STATE.lang === 'en';
       const done = isCurrentChapterMarkedRead();
       btn.textContent = done
-        ? (isEn ? '✓ Chapter Completed' : '✓ అధ్యాయము పూర్తయింది')
-        : (isEn ? '○ Mark Chapter as Read' : '○ చదివినట్లు గుర్తించు (Mark Read)');
+        ? (isEn ? '✓ Chapter Completed' : '✓ చదవడం పూర్తయింది')
+        : (isEn ? '○ Mark Chapter as Read' : '○ చదవడం అయిపోయింది');
       btn.className = done
         ? 'px-5 py-2.5 rounded-2xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-300 border border-emerald-400 font-bold text-xs sm:text-sm transition flex items-center gap-1.5'
         : 'px-5 py-2.5 rounded-2xl bg-white dark:bg-navy-900 text-navy-900 dark:text-gold-400 border border-gold-500/50 font-bold text-xs sm:text-sm hover:border-gold-500 transition flex items-center gap-1.5';
@@ -4089,6 +4136,14 @@
       }).join('');
     }
 
+    function clearReadingHistory() {
+      STATE.history = [];
+      safeStorageSet('tb_history', '[]');
+      if (window.CloudSync) window.CloudSync.saveUserPrefs({ history: [] });
+      renderRecentHistory();
+      showToast(STATE.lang === 'en' ? 'Reading history cleared' : 'చదివిన చరిత్ర క్లియర్ చేయబడింది');
+    }
+
     function renderRecentHistory() {
       const sec = document.getElementById('recent-history-section');
       const chips = document.getElementById('recent-history-chips');
@@ -4113,7 +4168,7 @@
       const isEn = STATE.lang === 'en';
       document.getElementById('continue-reading-title').textContent = isEn
         ? `${book.en} - Chapter ${STATE.chapter}`
-        : `${book.te} (${book.en}) - అధ్యాయము ${STATE.chapter}`;
+        : `${book.te} - అధ్యాయము ${STATE.chapter}`;
       const streakEl = document.getElementById('home-streak-pill');
       if (streakEl) {
         const streak = typeof getReadingStreak === 'function' ? getReadingStreak() : 0;
@@ -4125,7 +4180,7 @@
         }
         const parts = [];
         if (streak > 0) parts.push(isEn ? `🔥 ${streak}d streak` : `🔥 ${streak} రోజుల వరుస`);
-        if (readCount > 0) parts.push(isEn ? `📖 ${readCount}/1,189 ch` : `📖 ${readCount}/1,189 అధ్య.`);
+        if (readCount > 0) parts.push(isEn ? `📖 ${readCount}/1,189 Chapters` : `📖 ${readCount}/1,189 అధ్యాయాలు`);
         if (parts.length) {
           streakEl.textContent = parts.join(' • ');
           streakEl.classList.remove('hidden');
@@ -4147,7 +4202,7 @@
 
     function listenDailyVerse() {
       if (!('speechSynthesis' in window)) {
-        showToast('ఈ బ్రౌజర్‌లో ఆడియో సదుపాయం లేదు');
+        showToast(STATE.lang === 'en' ? 'Audio is not supported in this browser.' : 'ఈ బ్రౌజర్‌లో ఆడియో సదుపాయం లేదు');
         return;
       }
       if (isDailyVerseSpeaking) {
@@ -4485,7 +4540,7 @@
       link.download = fileName;
       link.href = dataUrl;
       link.click();
-      showToast('Status Image డౌన్‌లోడ్ పూర్తయింది 🖼️');
+      showToast(STATE.lang === 'en' ? 'Status image downloaded 🖼️' : 'Status Image డౌన్‌లోడ్ పూర్తయింది 🖼️');
     }
 
     function shareStatusCardImage() {
@@ -4494,7 +4549,7 @@
       const caption = `${p.textTe || p.text || ''}${p.textEn ? '\n\n' + p.textEn : ''}\n— ${p.refTe || p.ref || ''}`;
       canvas.toBlob(async (blob) => {
         if (!blob) {
-          showToast('చిత్రం తయారు చేయడంలో సమస్య ఏర్పడింది');
+          showToast(STATE.lang === 'en' ? 'Could not generate image. Please try again.' : 'చిత్రం తయారు చేయడంలో సమస్య ఏర్పడింది');
           return;
         }
         const file = new File([blob], 'telugu_bible_verse.png', { type: 'image/png' });
@@ -4511,7 +4566,7 @@
           }
         }
         downloadStatusCard();
-        showToast('చిత్రం సేవ్ చేయబడింది — WhatsApp Status లో షేర్ చేయండి');
+        showToast(STATE.lang === 'en' ? 'Image saved — share it on WhatsApp Status' : 'చిత్రం సేవ్ చేయబడింది — WhatsApp Status లో షేర్ చేయండి');
       });
     }
 
@@ -4695,7 +4750,12 @@
       if (cfg.enabled) {
         scheduleDailyReminderCheck(true);
         if (window.CloudSync && typeof window.CloudSync.syncPushSubscription === 'function') {
-          window.CloudSync.syncPushSubscription({ enabled: true, time: cfg.time, lang: STATE.lang });
+          const pushRes = await window.CloudSync.syncPushSubscription({ enabled: true, time: cfg.time, lang: STATE.lang });
+          if (pushRes && !pushRes.ok && pushRes.reason === 'missing_vapid') {
+            showToast(STATE.lang === 'en'
+              ? 'In-app reminder active. Background push awaits server key setup.'
+              : 'యాప్‌లో రిమైండర్ ఆన్ అయింది. యాప్ మూసి ఉన్నప్పుడు వచ్చే నోటిఫికేషన్ సెటప్ ఇంకా పెండింగ్‌లో ఉంది.');
+          }
         }
       } else if (window.CloudSync && typeof window.CloudSync.unsubscribePush === 'function') {
         window.CloudSync.unsubscribePush();
@@ -5745,7 +5805,7 @@
 
     function playOrResumePrayerAudio() {
       if (!('speechSynthesis' in window)) {
-        showToast('ఈ బ్రౌజర్‌లో ఆడియో సదుపాయం లేదు');
+        showToast(STATE.lang === 'en' ? 'Audio is not supported in this browser.' : 'ఈ బ్రౌజర్‌లో ఆడియో సదుపాయం లేదు');
         return;
       }
       const p = DAILY_PRAYERS_DATA.find((x) => x.id === STATE.activePrayerId);
@@ -7486,7 +7546,7 @@
 
     function toggleTeachingAudio() {
       if (!('speechSynthesis' in window)) {
-        showToast('ఈ బ్రౌజర్‌లో ఆడియో సదుపాయం లేదు');
+        showToast(STATE.lang === 'en' ? 'Audio is not supported in this browser.' : 'ఈ బ్రౌజర్‌లో ఆడియో సదుపాయం లేదు');
         return;
       }
       if (isTeachingAudioPlaying) {
@@ -7531,10 +7591,30 @@
       shareTextSafely(msg);
     }
 
+    function selectFirstTimeLanguage(lang) {
+      const isEn = lang === 'en';
+      const modal = document.getElementById('modal-first-lang');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+      safeStorageSet('tb_lang', isEn ? 'en' : 'te');
+      safeStorageSet('tb_english', String(isEn));
+      toggleEnglishLabels(isEn);
+    }
+
     function applyEnglishLabelVisibility() {
       const isEn = STATE.lang === 'en';
+      document.documentElement.lang = isEn ? 'en' : 'te';
+      document.title = isEn ? 'Holy Bible' : 'పరిశుద్ధ బైబిల్';
       const sub = document.getElementById('header-subtitle');
-      sub.classList.toggle('hidden', !isEn);
+      if (sub) sub.classList.add('hidden');
+      const bmNoteEl = document.getElementById('bm-note');
+      if (bmNoteEl) {
+        bmNoteEl.placeholder = isEn
+          ? 'Write your prayer or reflection note here...'
+          : 'మీ ప్రార్థన లేదా ధ్యాన గమనికను ఇక్కడ వ్రాయండి...';
+      }
       const langBtn = document.getElementById('lang-btn');
       if (langBtn) {
         langBtn.textContent = isEn ? '🌐 తెలుగు' : '🌐 EN';
@@ -7545,6 +7625,13 @@
       document.querySelectorAll('[data-te]').forEach((el) => {
         el.textContent = isEn ? el.getAttribute('data-en') : el.getAttribute('data-te');
       });
+      document.querySelectorAll('[data-aria-te]').forEach((el) => {
+        el.setAttribute('aria-label', isEn ? el.getAttribute('data-aria-en') : el.getAttribute('data-aria-te'));
+      });
+      document.querySelectorAll('[data-title-te]').forEach((el) => {
+        el.setAttribute('title', isEn ? el.getAttribute('data-title-en') : el.getAttribute('data-title-te'));
+      });
+      if (typeof updateAudioAutoNextUI === 'function') updateAudioAutoNextUI();
       document.querySelectorAll('[data-placeholder-te]').forEach((el) => {
         el.placeholder = isEn ? el.getAttribute('data-placeholder-en') : el.getAttribute('data-placeholder-te');
       });
@@ -9566,7 +9653,7 @@
       if (speedSel) speedSel.value = String(STATE.audioSpeed);
       updateAudioAutoNextUI();
       applyDevModeVisibility();
-        showToast('Developer Mode ఇప్పటికే ఆన్‌లో ఉంది');
+        showToast(STATE.lang === 'en' ? 'Developer Mode is already active' : 'Developer Mode ఇప్పటికే ఆన్‌లో ఉంది');
         return;
       }
       document.getElementById('dev-userid').value = '';
@@ -9679,7 +9766,7 @@
       link.download = `telugu-bible-backup-${new Date().toISOString().slice(0, 10)}.json`;
       link.click();
       setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-      showToast('బ్యాకప్ ఫైల్ డౌన్‌లోడ్ పూర్తయింది 💾');
+      showToast(STATE.lang === 'en' ? 'Backup file downloaded 💾' : 'బ్యాకప్ ఫైల్ డౌన్‌లోడ్ పూర్తయింది 💾');
     }
 
     function importUserData(event) {
@@ -9689,7 +9776,7 @@
       reader.onload = () => {
         const data = safeJsonParse(reader.result, null);
         if (!data || typeof data !== 'object') {
-          showToast('చెల్లని బ్యాకప్ ఫైల్');
+          showToast(STATE.lang === 'en' ? 'Invalid backup file' : 'చెల్లని బ్యాకప్ ఫైల్');
           return;
         }
         if (data.highlights && typeof data.highlights === 'object') {
@@ -9712,7 +9799,7 @@
         renderReadingPlans();
         renderRecentHistory();
         if (STATE.currentVerses.length > 0) renderVersesList();
-        showToast('బ్యాకప్ విజయవంతంగా రీస్టోర్ చేయబడింది ✅');
+        showToast(STATE.lang === 'en' ? 'Backup restored successfully ✅' : 'బ్యాకప్ విజయవంతంగా రీస్టోర్ చేయబడింది ✅');
       };
       reader.readAsText(file);
       event.target.value = '';
@@ -9726,3 +9813,62 @@
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => box.classList.add('hidden'), 2600);
     }
+
+    async function checkForAppUpdate() {
+      const isEn = STATE.lang === 'en';
+      if (!('serviceWorker' in navigator)) {
+        showToast(isEn ? 'App updates are automatic in this browser.' : 'ఈ బ్రౌజర్‌లో అప్‌డేట్‌లు ఆటోమేటిక్‌గా వస్తాయి.');
+        return;
+      }
+      showToast(isEn ? 'Checking for updates...' : 'అప్‌డేట్‌ల కోసం తనిఖీ చేస్తోంది...');
+      try {
+        const reg = await navigator.serviceWorker.getRegistration();
+        if (!reg) {
+          showToast(isEn ? 'You are on the latest version!' : 'మీరు తాజా వెర్షన్‌లో ఉన్నారు!');
+          return;
+        }
+        await reg.update();
+        if (reg.waiting) {
+          reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+          showToast(isEn ? 'Update found! Reloading...' : 'కొత్త అప్‌డేట్ దొరికింది! రీలోడ్ అవుతోంది...');
+          setTimeout(() => window.location.reload(), 600);
+        } else {
+          showToast(isEn ? '✅ You are on the latest version!' : '✅ మీరు తాజా వెర్షన్‌లో ఉన్నారు!');
+        }
+      } catch (e) {
+        showToast(isEn ? 'Could not check updates (offline).' : 'అప్‌డేట్ తనిఖీ చేయలేకపోయాము (ఆఫ్‌లైన్).');
+      }
+    }
+
+    // Keyboard shortcuts for desktop/tablet: ArrowLeft/ArrowRight (chapters), Space (audio), Escape (modals/selection)
+    document.addEventListener('keydown', (e) => {
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || (e.target && e.target.isContentEditable)) return;
+
+      if (e.key === 'Escape') {
+        const openModalEl = Array.from(document.querySelectorAll('[id^="modal-"]')).find((m) => !m.classList.contains('hidden'));
+        if (openModalEl) {
+          closeModal(openModalEl.id);
+        } else if (STATE.selectedVerses && STATE.selectedVerses.size > 0) {
+          clearVerseSelection();
+        }
+        return;
+      }
+      const anyModalOpen = Array.from(document.querySelectorAll('[id^="modal-"]')).some((m) => !m.classList.contains('hidden'));
+      if (anyModalOpen) return;
+
+      if (e.key === ' ' && typeof isAudioPlaying !== 'undefined' && isAudioPlaying) {
+        e.preventDefault();
+        togglePauseAudio();
+        return;
+      }
+      if (currentActiveTab === 'bible') {
+        if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          prevChapter();
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          nextChapter();
+        }
+      }
+    });

@@ -83,8 +83,8 @@
       storageBucket: "telugu-holy-bible.firebasestorage.app",
       messagingSenderId: "1010169647294",
       appId: "1:1010169647294:web:cd17f12589a18403858eef",
-      // Paste your Web Push (VAPID) public key from Firebase Console -> Project Settings -> Cloud Messaging -> Web Push certificates
-      vapidKey: ""
+      // Web Push (VAPID) public key from Firebase Console -> Project Settings -> Cloud Messaging -> Web Push certificates
+      vapidKey: "BCD0lQUnceCLLbxoauc01_hLDEuhJi7MAIe0aN8VHPVF5xgJTdwGajTEnw_eR0f7y7du5Rg9f0qiW5FDtPMOBfM"
     };
 
     // Reusable gradient SVG fallback for any image that fails to load offline (with 1 online retry)
@@ -308,15 +308,16 @@
       },
       syncPushSubscription: async function (opts = {}) {
         const cfg = window.CUSTOM_FIREBASE_CONFIG || {};
-        if (!cfg.vapidKey || !this.db || !('serviceWorker' in navigator) || !('Notification' in window)) return false;
-        if (Notification.permission !== 'granted') return false;
+        if (!cfg.vapidKey) return { ok: false, reason: 'missing_vapid' };
+        if (!this.db || !('serviceWorker' in navigator) || !('Notification' in window)) return { ok: false, reason: 'unsupported' };
+        if (Notification.permission !== 'granted') return { ok: false, reason: 'permission_denied' };
         try {
           const supported = await isMessagingSupported();
-          if (!supported) return false;
+          if (!supported) return { ok: false, reason: 'unsupported' };
           const reg = await navigator.serviceWorker.ready;
           const messaging = getMessaging(this.auth.app);
           const token = await getToken(messaging, { vapidKey: cfg.vapidKey, serviceWorkerRegistration: reg });
-          if (!token) return false;
+          if (!token) return { ok: false, reason: 'no_token' };
           const tokenId = await this._hashToken(token);
           localStorage.setItem('tb_fcm_token_id', tokenId);
           await setDoc(doc(this.db, 'push_subscribers', tokenId), {
@@ -328,10 +329,10 @@
             uid: this.user ? this.user.uid : null,
             updatedAt: new Date().toISOString()
           }, { merge: true });
-          return true;
+          return { ok: true };
         } catch (e) {
           console.warn('FCM push subscription note:', e && e.message ? e.message : e);
-          return false;
+          return { ok: false, reason: 'error' };
         }
       },
       unsubscribePush: async function () {
@@ -430,10 +431,9 @@
           ✝
         </div>
         <div class="min-w-0">
-          <h1 class="font-teluguSerif font-bold text-sm sm:text-xl leading-tight text-white truncate" data-te="తెలుగు పరిశుద్ధ బైబిల్" data-en="Holy Bible">
-            తెలుగు పరిశుద్ధ బైబిల్
+          <h1 class="font-teluguSerif font-bold text-sm sm:text-xl leading-tight text-white whitespace-nowrap" data-te="పరిశుద్ధ బైబిల్" data-en="Holy Bible">
+            పరిశుద్ధ బైబిల్
           </h1>
-          <p id="header-subtitle" class="text-[11px] sm:text-xs text-gold-400 hidden truncate">Telugu & English</p>
         </div>
       </div>
 
@@ -442,14 +442,14 @@
           🕒 --:--:--
         </span>
         <!-- Font Size Quick Controls -->
-        <button onclick="changeFontSize(-2)" aria-label="అక్షర పరిమాణం తగ్గించు" title="అక్షర పరిమాణం తగ్గించు" class="px-1.5 sm:px-2.5 py-1.5 rounded-lg bg-navy-800 hover:bg-navy-700 text-xs sm:text-sm font-bold border border-white/10">
+        <button onclick="changeFontSize(-2)" aria-label="అక్షర పరిమాణం తగ్గించు" data-aria-te="అక్షర పరిమాణం తగ్గించు" data-aria-en="Decrease font size" title="అక్షర పరిమాణం తగ్గించు" data-title-te="అక్షర పరిమాణం తగ్గించు" data-title-en="Decrease font size" class="px-1.5 sm:px-2.5 py-1.5 rounded-lg bg-navy-800 hover:bg-navy-700 text-xs sm:text-sm font-bold border border-white/10">
           A-
         </button>
-        <button onclick="changeFontSize(2)" aria-label="అక్షర పరిమాణం పెంచు" title="అక్షర పరిమాణం పెంచు" class="px-1.5 sm:px-2.5 py-1.5 rounded-lg bg-navy-800 hover:bg-navy-700 text-xs sm:text-sm font-bold border border-white/10">
+        <button onclick="changeFontSize(2)" aria-label="అక్షర పరిమాణం పెంచు" data-aria-te="అక్షర పరిమాణం పెంచు" data-aria-en="Increase font size" title="అక్షర పరిమాణం పెంచు" data-title-te="అక్షర పరిమాణం పెంచు" data-title-en="Increase font size" class="px-1.5 sm:px-2.5 py-1.5 rounded-lg bg-navy-800 hover:bg-navy-700 text-xs sm:text-sm font-bold border border-white/10">
           A+
         </button>
         <!-- Teachings Quick Access -->
-        <button onclick="switchTab('teachings')" id="btn-header-teachings" aria-label="బైబిలు బోధలు (Bible Teachings)" title="బైబిలు బోధలు (Bible Teachings)" class="px-2 sm:px-2.5 py-1.5 rounded-lg bg-navy-800 hover:bg-navy-700 text-xs sm:text-sm font-bold border border-white/10">
+        <button onclick="switchTab('teachings')" id="btn-header-teachings" aria-label="బైబిలు బోధలు" data-aria-te="బైబిలు బోధలు" data-aria-en="Bible Teachings" title="బైబిలు బోధలు" data-title-te="బైబిలు బోధలు" data-title-en="Bible Teachings" class="px-2 sm:px-2.5 py-1.5 rounded-lg bg-navy-800 hover:bg-navy-700 text-xs sm:text-sm font-bold border border-white/10">
           📚
         </button>
         <!-- Language Toggle (Telugu / English) -->
@@ -574,9 +574,14 @@
           <h3 class="font-bold text-base text-navy-900 dark:text-gold-400" data-te="ఇటీవల చదివిన అధ్యాయములు" data-en="Recently Read">
             ఇటీవల చదివిన అధ్యాయములు
           </h3>
-          <button onclick="openReadingProgressModal()" data-te="మరిన్ని →" data-en="More →" class="text-xs font-bold text-gold-600 dark:text-gold-400 hover:underline px-2 py-1 rounded-lg">
-            మరిన్ని →
-          </button>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="clearReadingHistory()" data-te="క్లియర్" data-en="Clear" class="text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-red-600 dark:hover:text-red-400 px-2 py-1 rounded-lg transition">
+              క్లియర్
+            </button>
+            <button onclick="openReadingProgressModal()" data-te="మరిన్ని →" data-en="More →" class="text-xs font-bold text-gold-600 dark:text-gold-400 hover:underline px-2 py-1 rounded-lg">
+              మరిన్ని →
+            </button>
+          </div>
         </div>
         <div id="recent-history-chips" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
       </div>
@@ -832,7 +837,7 @@
       <!-- Loading Indicator -->
       <div id="reader-loader" class="hidden py-16 text-center space-y-3">
         <div class="inline-block w-10 h-10 border-4 border-gold-500 border-t-transparent rounded-full animate-spin"></div>
-        <p class="text-slate-600 dark:text-slate-300 font-medium">తెలుగు పరిశుద్ధ గ్రంథము లోడ్ అవుతోంది...</p>
+        <p class="text-slate-600 dark:text-slate-300 font-medium" data-te="తెలుగు పరిశుద్ధ గ్రంథము లోడ్ అవుతోంది..." data-en="Loading Holy Bible...">తెలుగు పరిశుద్ధ గ్రంథము లోడ్ అవుతోంది...</p>
       </div>
 
       <!-- Verses Container -->
@@ -871,19 +876,19 @@
       </div>
 
       <!-- Mark Chapter as Read Button -->
-      <div class="flex justify-center pt-1">
-        <button onclick="toggleCurrentChapterRead()" id="btn-mark-chapter-read" class="px-5 py-2.5 rounded-2xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700 font-bold text-xs sm:text-sm hover:border-emerald-500 transition flex items-center gap-1.5">
+      <div class="flex justify-center" style="margin-top: 10px;">
+        <button onclick="toggleCurrentChapterRead()" id="btn-mark-chapter-read" class="px-5 py-2 rounded-2xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700 font-bold text-xs sm:text-sm hover:border-emerald-500 transition flex items-center gap-1.5">
           ✓ అధ్యాయము పూర్తయింది (Mark as Read)
         </button>
       </div>
 
       <!-- Previous & Next Chapter Elderly-Friendly Navigation -->
-      <div class="flex items-center justify-between gap-3 pt-2">
-        <button onclick="prevChapter()" id="btn-prev-chapter" class="flex-1 py-3.5 px-4 rounded-2xl bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 font-bold text-base hover:border-gold-500 transition flex items-center justify-center gap-2">
-          <span>◀</span> <span data-te="మునుపటి అధ్యాయము" data-en="Previous Chapter">మునుపటి అధ్యాయము</span>
+      <div class="flex items-center justify-between gap-2" style="flex-wrap: nowrap; margin-top: 8px; margin-bottom: 4px;">
+        <button onclick="prevChapter()" id="btn-prev-chapter" class="flex-1 py-2.5 px-2 sm:px-4 rounded-2xl bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 font-bold text-xs sm:text-sm hover:border-gold-500 transition flex items-center justify-center gap-1.5 whitespace-nowrap">
+          <span>◀</span> <span data-te="మునుపటి అధ్యాయం" data-en="Previous Chapter">మునుపటి అధ్యాయం</span>
         </button>
-        <button onclick="nextChapter()" id="btn-next-chapter" class="flex-1 py-3.5 px-4 rounded-2xl bg-navy-900 text-white font-bold text-base hover:bg-navy-800 transition flex items-center justify-center gap-2 shadow">
-          <span data-te="తరువాతి అధ్యాయము" data-en="Next Chapter">తరువాతి అధ్యాయము</span> <span>▶</span>
+        <button onclick="nextChapter()" id="btn-next-chapter" class="flex-1 py-2.5 px-2 sm:px-4 rounded-2xl bg-navy-900 text-white font-bold text-xs sm:text-sm hover:bg-navy-800 transition flex items-center justify-center gap-1.5 shadow whitespace-nowrap">
+          <span data-te="తరువాతి అధ్యాయం" data-en="Next Chapter">తరువాతి అధ్యాయం</span> <span>▶</span>
         </button>
       </div>
     </section>
@@ -980,7 +985,7 @@
       <div class="rounded-2xl bg-white dark:bg-navy-900 p-3.5 sm:p-4 border border-slate-200 dark:border-slate-800 space-y-2">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div class="min-w-0 flex-1">
-            <h3 class="font-bold text-sm sm:text-base text-navy-900 dark:text-gold-400" data-te="☁️ ఖాతా & క్లౌడ్ సింక్ (Google Sign-In)" data-en="☁️ Account & Cloud Sync (Google Sign-In)">☁️ ఖాతా & క్లౌడ్ సింక్ (Google Sign-In)</h3>
+            <h3 class="font-bold text-sm sm:text-base text-navy-900 dark:text-gold-400" data-te="☁️ ఖాతా & క్లౌడ్ సింక్" data-en="☁️ Account & Cloud Sync">☁️ ఖాతా & క్లౌడ్ సింక్</h3>
             <p id="user-auth-status" data-te="ఐచ్ఛికం — మీ బుక్‌మార్క్‌లు మరియు ప్రార్థన గమనికలను ఒకటి కంటే ఎక్కువ ఫోన్లలో సింక్ చేసుకోవడానికి లేదా ఫోన్ మార్చినప్పుడు భద్రంగా ఉంచుకోవడానికి మాత్రమే ఉపయోగపడుతుంది." data-en="Optional — Only needed if you want to sync your bookmarks and prayer notes across multiple devices (e.g., phone & tablet) or keep them safe if you change phones." class="text-xs text-slate-500 mt-0.5">ఐచ్ఛికం — మీ బుక్‌మార్క్‌లు మరియు ప్రార్థన గమనికలను ఒకటి కంటే ఎక్కువ ఫోన్లలో సింక్ చేసుకోవడానికి లేదా ఫోన్ మార్చినప్పుడు భద్రంగా ఉంచుకోవడానికి మాత్రమే ఉపయోగపడుతుంది.</p>
           </div>
           <div class="flex gap-2 shrink-0">
@@ -1008,7 +1013,7 @@
       <!-- Typography Preview & Slider -->
       <div class="rounded-2xl bg-white dark:bg-navy-900 p-3.5 sm:p-4 border border-slate-200 dark:border-slate-800 space-y-2">
         <div class="flex justify-between items-center">
-          <span class="font-bold text-sm sm:text-base" data-te="తెలుగు అక్షర పరిమాణం (Font Size)" data-en="Scripture Font Size">తెలుగు అక్షర పరిమాణం (Font Size)</span>
+          <span class="font-bold text-sm sm:text-base" data-te="తెలుగు అక్షర పరిమాణం" data-en="Scripture Font Size">తెలుగు అక్షర పరిమాణం</span>
           <span id="font-size-display" class="font-bold text-sm text-gold-600 dark:text-gold-400">20px</span>
         </div>
         <input type="range" id="font-size-slider" min="14" max="36" value="20" oninput="setFontSize(this.value)" class="w-full accent-gold-500" />
@@ -1021,7 +1026,7 @@
       <div class="rounded-2xl bg-white dark:bg-navy-900 p-3.5 sm:p-4 border border-slate-200 dark:border-slate-800 space-y-2">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 class="font-bold text-sm sm:text-base text-navy-900 dark:text-gold-400" data-te="📥 ఆఫ్‌లైన్ బైబిల్ డౌన్‌లోడ్ (All 66 Books)" data-en="📥 Offline Bible Download (All 66 Books)">📥 ఆఫ్‌లైన్ బైబిల్ డౌన్‌లోడ్ (All 66 Books)</h3>
+            <h3 class="font-bold text-sm sm:text-base text-navy-900 dark:text-gold-400" data-te="📥 ఆఫ్‌లైన్ బైబిల్ డౌన్‌లోడ్ (66 పుస్తకాలు)" data-en="📥 Offline Bible Download (All 66 Books)">📥 ఆఫ్‌లైన్ బైబిల్ డౌన్‌లోడ్ (66 పుస్తకాలు)</h3>
             <p id="offline-books-status" class="text-xs text-slate-500 mt-0.5">0 / 66 పుస్తకములు ఆఫ్‌లైన్‌లో సేవ్ అయ్యాయి</p>
           </div>
           <button onclick="downloadAllBooksOffline()" id="btn-download-all" data-te="అన్నీ డౌన్‌లోడ్ చేయండి" data-en="Download All" class="px-3.5 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 text-xs font-bold shrink-0">
@@ -1036,22 +1041,11 @@
         </div>
       </div>
 
-      <!-- Offline Audio Cache Manager Card -->
-      <div class="rounded-2xl bg-white dark:bg-navy-900 p-3.5 sm:p-4 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h3 class="font-bold text-sm sm:text-base text-navy-900 dark:text-gold-400" data-te="🎧 సేవ్ అయిన ఆడియో MP3లు" data-en="🎧 Offline Audio Cache">🎧 సేవ్ అయిన ఆడియో MP3లు</h3>
-          <p id="offline-audio-status" class="text-xs text-slate-500 mt-0.5">వినే అధ్యాయాలు ఆఫ్‌లైన్ కోసం ఆటోమేటిక్‌గా సేవ్ అవుతాయి.</p>
-        </div>
-        <button type="button" onclick="clearOfflineAudioCache()" data-te="క్లియర్ చేయండి" data-en="Clear Cache" class="px-3.5 py-2 rounded-xl bg-slate-200 dark:bg-navy-800 hover:bg-red-100 dark:hover:bg-red-900/40 text-navy-900 dark:text-white text-xs font-bold shrink-0">
-          క్లియర్ చేయండి
-        </button>
-      </div>
-
       <!-- Daily Verse Reminder Card -->
       <div class="rounded-2xl bg-white dark:bg-navy-900 p-3.5 sm:p-4 border border-slate-200 dark:border-slate-800 space-y-2.5">
         <div class="flex items-center justify-between gap-2">
           <div>
-            <h3 class="font-bold text-sm sm:text-base text-navy-900 dark:text-gold-400" data-te="🔔 నేటి వాక్యము రిమైండర్ (Daily Reminder)" data-en="🔔 Daily Verse Reminder">🔔 నేటి వాక్యము రిమైండర్ (Daily Reminder)</h3>
+            <h3 class="font-bold text-sm sm:text-base text-navy-900 dark:text-gold-400" data-te="🔔 నేటి వాక్యము రిమైండర్" data-en="🔔 Daily Verse Reminder">🔔 నేటి వాక్యము రిమైండర్</h3>
             <p class="text-xs text-slate-500 mt-0.5" data-te="ప్రతిరోజూ మీరు ఎంచుకున్న సమయానికి నేటి వాక్యము గుర్తుచేస్తుంది" data-en="Get a daily reminder notification for the Verse of the Day">ప్రతిరోజూ మీరు ఎంచుకున్న సమయానికి నేటి వాక్యము గుర్తుచేస్తుంది</p>
           </div>
           <button onclick="toggleDailyReminder()" id="btn-daily-reminder" class="px-3.5 py-2 rounded-xl bg-slate-200 dark:bg-navy-800 text-navy-900 dark:text-white text-xs font-bold shrink-0">
@@ -1065,21 +1059,24 @@
             🔔 <span data-te="టెస్ట్" data-en="Test">టెస్ట్</span>
           </button>
         </div>
-        <p id="daily-reminder-push-note" class="text-[11px] text-slate-500 dark:text-slate-400" data-te="గమనిక: రిమైండర్ ఆన్ చేసి నోటిఫికేషన్‌లకు అనుమతి ఇస్తే, యాప్ మూసి ఉన్నా రోజువారీ వాక్యము వస్తుంది (FCM setup పూర్తి చేసిన తర్వాత)." data-en="Tip: Enable Daily Reminder & allow notifications to receive the Verse of the Day even when the app is closed (via FCM Push).">
-          గమనిక: రిమైండర్ ఆన్ చేసి నోటిఫికేషన్‌లకు అనుమతి ఇస్తే, యాప్ మూసి ఉన్నా రోజువారీ వాక్యము వస్తుంది (FCM setup పూర్తి చేసిన తర్వాత).
+        <p id="daily-reminder-push-note" class="text-[11px] text-slate-500 dark:text-slate-400" data-te="గమనిక: రిమైండర్ ఆన్ చేసి నోటిఫికేషన్‌లకు అనుమతి ఇస్తే, యాప్ మూసి ఉన్నా ప్రతిరోజూ సమయానికి నేటి వాక్యము వస్తుంది." data-en="Tip: Enable Daily Reminder & allow notifications to receive the Verse of the Day every day even when the app is closed.">
+          గమనిక: రిమైండర్ ఆన్ చేసి నోటిఫికేషన్‌లకు అనుమతి ఇస్తే, యాప్ మూసి ఉన్నా ప్రతిరోజూ సమయానికి నేటి వాక్యము వస్తుంది.
         </p>
       </div>
 
       <!-- Install & Share App Card -->
       <div class="rounded-2xl bg-white dark:bg-navy-900 p-3.5 sm:p-4 border border-slate-200 dark:border-slate-800 space-y-2.5">
         <div class="flex flex-col sm:flex-row gap-2">
-          <button id="settings-install-btn" onclick="handleInstallPWA()" data-te="📲 యాప్ ఇన్‌స్టాల్ చేయండి (Install App)" data-en="📲 Install App" class="flex-1 px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-xs shadow">
-            📲 యాప్ ఇన్‌స్టాల్ చేయండి (Install App)
+          <button id="settings-install-btn" onclick="handleInstallPWA()" data-te="📲 యాప్ ఇన్‌స్టాల్ చేయండి" data-en="📲 Install App" class="flex-1 px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-xs shadow">
+            📲 యాప్ ఇన్‌స్టాల్ చేయండి
           </button>
           <button onclick="shareAppLink()" data-te="📤 కుటుంబం & స్నేహితులతో షేర్ చేయండి" data-en="📤 Share App with Family & Friends" class="flex-1 px-4 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-900 font-bold text-xs shadow">
             📤 కుటుంబం & స్నేహితులతో షేర్ చేయండి
           </button>
         </div>
+        <button type="button" onclick="checkForAppUpdate()" data-te="↻ అప్‌డేట్ తనిఖీ చేయండి" data-en="↻ Check for App Update" class="w-full px-4 py-2 rounded-xl bg-slate-100 dark:bg-navy-800 hover:bg-slate-200 dark:hover:bg-navy-700 text-navy-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 font-bold text-xs transition">
+          ↻ అప్‌డేట్ తనిఖీ చేయండి
+        </button>
         <p id="install-status-badge" class="hidden text-xs font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-100/70 dark:bg-emerald-900/30 rounded-xl px-3 py-2" data-te="✅ యాప్ ఇప్పటికే మీ ఫోన్‌లో ఇన్‌స్టాల్ చేయబడింది." data-en="✅ App is already installed on this device.">
           ✅ యాప్ ఇప్పటికే మీ ఫోన్‌లో ఇన్‌స్టాల్ చేయబడింది.
         </p>
@@ -1093,7 +1090,7 @@
       <!-- About & Credits Card -->
       <div class="rounded-2xl bg-white dark:bg-navy-900 p-3.5 sm:p-4 border border-slate-200 dark:border-slate-800 space-y-1.5">
         <div class="flex items-center justify-between gap-2">
-          <h3 class="font-bold text-sm sm:text-base text-navy-900 dark:text-gold-400" data-te="ℹ️ యాప్ గురించి (About)" data-en="ℹ️ About">ℹ️ యాప్ గురించి (About)</h3>
+          <h3 class="font-bold text-sm sm:text-base text-navy-900 dark:text-gold-400" data-te="ℹ️ యాప్ గురించి" data-en="ℹ️ About">ℹ️ యాప్ గురించి</h3>
           <button onclick="forceRefreshAppCache()" data-te="🔄 అప్‌డేట్ చెక్" data-en="🔄 Refresh App" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-navy-800 text-xs font-semibold hover:border-gold-500 border border-slate-200 dark:border-slate-700">
             🔄 అప్‌డేట్ చెక్
           </button>
@@ -1270,7 +1267,7 @@
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-2">
                 <span class="text-gold-400 text-base">🔊</span>
-                <span class="text-xs font-bold" id="audio-status-label" data-te="ఆడియో ప్రార్థన (Audio Prayer)" data-en="Audio Prayer">ఆడియో ప్రార్థన (Audio Prayer)</span>
+                <span class="text-xs font-bold" id="audio-status-label" data-te="ఆడియో ప్రార్థన" data-en="Audio Prayer">ఆడియో ప్రార్థన (Audio Prayer)</span>
               </div>
               <button onclick="cycleAudioSpeed()" id="audio-speed-btn" class="px-2 py-0.5 rounded bg-white/15 font-bold text-gold-400 text-xs">1.0x</button>
             </div>
@@ -1287,12 +1284,12 @@
         </div>
 
         <div class="rounded-2xl bg-white dark:bg-navy-900 p-4 border border-slate-200 dark:border-slate-800 space-y-2">
-          <h4 class="font-bold text-xs sm:text-sm text-navy-900 dark:text-gold-400" data-te="📖 సంబంధిత బైబిల్ వాక్యములు (Tap to Read)" data-en="📖 Related Bible Verses (Tap to Read)">📖 సంబంధిత బైబిల్ వాక్యములు (Tap to Read)</h4>
+          <h4 class="font-bold text-xs sm:text-sm text-navy-900 dark:text-gold-400" data-te="📖 సంబంధిత బైబిల్ వాక్యములు" data-en="📖 Related Bible Verses (Tap to Read)">📖 సంబంధిత బైబిల్ వాక్యములు (Tap to Read)</h4>
           <div id="detail-prayer-verses" class="flex flex-wrap gap-2"></div>
         </div>
 
         <div class="rounded-2xl bg-gold-100/70 dark:bg-navy-800/80 p-4 border border-gold-500/40 space-y-1">
-          <h4 class="font-bold text-xs sm:text-sm text-navy-900 dark:text-gold-400" data-te="🕊️ నేటి ఆత్మీయ ధ్యానము (Daily Reflection)" data-en="🕊️ Daily Reflection">🕊️ నేటి ఆత్మీయ ధ్యానము (Daily Reflection)</h4>
+          <h4 class="font-bold text-xs sm:text-sm text-navy-900 dark:text-gold-400" data-te="🕊️ నేటి ఆత్మీయ ధ్యానము" data-en="🕊️ Daily Reflection">🕊️ నేటి ఆత్మీయ ధ్యానము (Daily Reflection)</h4>
           <p id="detail-prayer-reflection" class="text-xs sm:text-sm text-navy-950 dark:text-slate-200 leading-relaxed"></p>
         </div>
       </div>
@@ -1300,7 +1297,7 @@
       <!-- 6D. PERSONAL PRAYER JOURNAL SCREEN -->
       <div id="prayer-screen-personal" class="hidden space-y-4">
         <div class="rounded-2xl bg-white dark:bg-navy-900 p-4 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
-          <h3 class="font-bold text-sm sm:text-base text-navy-900 dark:text-gold-400" data-te="✍️ నా వ్యక్తిగత ప్రార్థన విన్నపము (Prayer Journal)" data-en="✍️ Add Personal Prayer Request">✍️ నా వ్యక్తిగత ప్రార్థన విన్నపము (Prayer Journal)</h3>
+          <h3 class="font-bold text-sm sm:text-base text-navy-900 dark:text-gold-400" data-te="✍️ నా వ్యక్తిగత ప్రార్థన విన్నపము" data-en="✍️ Add Personal Prayer Request">✍️ నా వ్యక్తిగత ప్రార్థన విన్నపము (Prayer Journal)</h3>
           <input type="text" id="personal-prayer-title" placeholder="ప్రార్థన అంశము (ఉదా: కుటుంబ ఆరోగ్యము, పరీక్షలు...)" data-placeholder-te="ప్రార్థన అంశము (ఉదా: కుటుంబ ఆరోగ్యము, పరీక్షలు...)" data-placeholder-en="Prayer title (e.g., Family health, Exams...)" class="w-full px-3.5 py-2.5 rounded-xl bg-ivory dark:bg-navy-950 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:border-gold-500" />
           <textarea id="personal-prayer-body" rows="2" placeholder="మీ ప్రార్థన లేదా కృతజ్ఞతను వ్రాయండి..." data-placeholder-te="మీ ప్రార్థన లేదా కృతజ్ఞతను వ్రాయండి..." data-placeholder-en="Write your prayer request or thanksgiving..." class="w-full px-3.5 py-2.5 rounded-xl bg-ivory dark:bg-navy-950 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:border-gold-500"></textarea>
           <button type="button" onclick="addPersonalPrayer()" class="px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 font-bold text-xs shadow">
@@ -1406,7 +1403,7 @@
         <!-- Mode 2: Chapter Quiz (All 1,189 Chapters) -->
         <div class="rounded-2xl bg-white dark:bg-navy-900 p-4 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
           <div>
-            <h3 class="font-bold text-sm sm:text-base text-navy-900 dark:text-gold-400" data-te="📖 అధ్యాయం వారీ క్విజ్ (All 1,189 Chapters)" data-en="📖 Chapter-by-Chapter Quiz (All 1,189 Chapters)">📖 అధ్యాయం వారీ క్విజ్ (All 1,189 Chapters)</h3>
+            <h3 class="font-bold text-sm sm:text-base text-navy-900 dark:text-gold-400" data-te="📖 అధ్యాయం వారీ క్విజ్ (1,189 అధ్యాయాలు)" data-en="📖 Chapter-by-Chapter Quiz (All 1,189 Chapters)">📖 అధ్యాయం వారీ క్విజ్ (All 1,189 Chapters)</h3>
             <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5" data-te="ఏదైనా పుస్తకం & అధ్యాయాన్ని ఎంచుకోండి — ఆ వచనాల నుండే ఆటోమేటిక్ ప్రశ్నలు!" data-en="Pick any book & chapter — questions are auto-generated straight from Scripture!">ఏదైనా పుస్తకం & అధ్యాయాన్ని ఎంచుకోండి — ఆ వచనాల నుండే ఆటోమేటిక్ ప్రశ్నలు!</p>
           </div>
           <div style="display: grid; grid-template-columns: 1fr 110px; gap: 8px;">
@@ -1461,7 +1458,7 @@
           <button onclick="highlightSelected('#FBCFE8')" class="w-6 h-6 rounded-full bg-pink-200 border border-white" title="Pink Highlight"></button>
           <button onclick="highlightSelected(null)" class="text-xs px-2 py-0.5 rounded bg-white/10 hover:bg-white/20">Clear</button>
         </div>
-        <button onclick="clearVerseSelection()" class="text-slate-300 hover:text-white font-bold px-1">✕</button>
+        <button onclick="clearVerseSelection()" aria-label="మూసివేయండి" data-aria-te="మూసివేయండి" data-aria-en="Close" class="text-slate-300 hover:text-white font-bold px-1">✕</button>
       </div>
 
       <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;" class="text-[11px] sm:text-xs font-bold">
@@ -1481,7 +1478,7 @@
           <span>🔄</span><span data-te="సరళ తెలుగు" data-en="Compare">సరళ తెలుగు</span>
         </button>
         <button onclick="openSelectedStatusCard()" class="py-2 px-1 rounded-xl bg-gold-500 text-navy-900 hover:bg-gold-400 flex flex-col items-center gap-0.5">
-          <span>🖼️</span><span>Status Card</span>
+          <span>🖼️</span><span data-te="స్టేటస్ కార్డ్" data-en="Status Card">స్టేటస్ కార్డ్</span>
         </button>
       </div>
       <div id="verse-cross-refs" class="hidden flex flex-wrap items-center gap-1.5 pt-1.5 border-t border-white/10 text-[11px]"></div>
@@ -1502,18 +1499,18 @@
       </div>
       <!-- Row 2: Main playback buttons -->
       <div class="flex items-center justify-center gap-2">
-        <button onclick="stepAudioVerse(-1)" aria-label="ముందు వాక్యము" title="Previous Verse" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold">
+        <button onclick="stepAudioVerse(-1)" aria-label="ముందు వాక్యము" data-aria-te="ముందు వాక్యము" data-aria-en="Previous Verse" title="ముందు వాక్యము" data-title-te="ముందు వాక్యము" data-title-en="Previous Verse" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold">
           ⏮️
         </button>
-        <button onclick="togglePauseAudio()" id="btn-audio-pause" aria-label="పాజ్ లేదా కొనసాగించు" class="flex-1 max-w-[160px] px-3 py-1.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-900 text-xs font-bold flex items-center justify-center gap-1 whitespace-nowrap">
+        <button onclick="togglePauseAudio()" id="btn-audio-pause" aria-label="పాజ్ లేదా కొనసాగించు" data-aria-te="పాజ్ లేదా కొనసాగించు" data-aria-en="Pause or Resume" class="flex-1 max-w-[160px] px-3 py-1.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-900 text-xs font-bold flex items-center justify-center gap-1 whitespace-nowrap">
           <span id="audio-pause-icon">⏸️</span>
           <span id="audio-pause-label">పాజ్</span>
         </button>
-        <button onclick="stepAudioVerse(1)" aria-label="తర్వాతి వాక్యము" title="Next Verse" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold">
+        <button onclick="stepAudioVerse(1)" aria-label="తర్వాతి వాక్యము" data-aria-te="తర్వాతి వాక్యము" data-aria-en="Next Verse" title="తర్వాతి వాక్యము" data-title-te="తర్వాతి వాక్యము" data-title-en="Next Verse" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold">
           ⏭️
         </button>
-        <button onclick="stopChapterAudio()" aria-label="ఆడియో ఆపు" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold whitespace-nowrap">
-          ⏹️ ఆపు
+        <button onclick="stopChapterAudio()" aria-label="ఆడియో ఆపు" data-aria-te="ఆడియో ఆపు" data-aria-en="Stop Audio" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold whitespace-nowrap">
+          ⏹️ <span id="audio-stop-label" data-te="ఆపు" data-en="Stop">ఆపు</span>
         </button>
       </div>
       <!-- Row 3: Verse scrubber -->
@@ -1526,6 +1523,8 @@
           max="0"
           value="0"
           aria-label="వాక్యము సీక్ బార్"
+          data-aria-te="వాక్యము సీక్ బార్"
+          data-aria-en="Verse seek bar"
           oninput="previewAudioSeek(this.value)"
           onchange="seekAudioTo(this.value)"
           class="w-full h-1.5 accent-gold-500 cursor-pointer"
@@ -1534,7 +1533,7 @@
       </div>
       <!-- Row 4: Speed, Sleep Timer, Voice Source, Save & Auto-Next (Single Line) -->
       <div class="flex items-center justify-between pt-1 border-t border-white/10 text-[10px] sm:text-[11px]" style="flex-wrap: nowrap; gap: 4px; overflow-x: auto;">
-        <select id="audio-speed-select" onchange="setAudioSpeed(this.value)" aria-label="ఆడియో వేగం" style="padding: 4px 2px;" class="shrink-0 rounded-lg bg-white/10 text-white font-bold border border-white/15 focus:outline-none">
+        <select id="audio-speed-select" onchange="setAudioSpeed(this.value)" aria-label="ఆడియో వేగం" data-aria-te="ఆడియో వేగం" data-aria-en="Audio speed" style="padding: 4px 2px;" class="shrink-0 rounded-lg bg-white/10 text-white font-bold border border-white/15 focus:outline-none">
           <option value="0.25" class="text-slate-900">0.25x</option>
           <option value="0.5" class="text-slate-900">0.5x</option>
           <option value="0.75" class="text-slate-900">0.75x</option>
@@ -1544,20 +1543,20 @@
           <option value="1.75" class="text-slate-900">1.75x</option>
           <option value="2" class="text-slate-900">2.0x</option>
         </select>
-        <select id="audio-sleep-select" onchange="setAudioSleepTimer(this.value)" aria-label="Sleep Timer" style="padding: 4px 2px;" class="shrink-0 rounded-lg bg-white/10 text-white font-semibold border border-white/15 focus:outline-none">
-          <option value="off" class="text-slate-900">⏲️ Off</option>
-          <option value="chapter" class="text-slate-900">⏲️ End</option>
-          <option value="15" class="text-slate-900">⏲️ 15m</option>
-          <option value="30" class="text-slate-900">⏲️ 30m</option>
-          <option value="45" class="text-slate-900">⏲️ 45m</option>
+        <select id="audio-sleep-select" onchange="setAudioSleepTimer(this.value)" aria-label="స్లీప్ టైమర్" data-aria-te="స్లీప్ టైమర్" data-aria-en="Sleep Timer" style="padding: 4px 2px;" class="shrink-0 rounded-lg bg-white/10 text-white font-semibold border border-white/15 focus:outline-none">
+          <option value="off" class="text-slate-900" data-te="⏲️ ఆఫ్" data-en="⏲️ Off">⏲️ ఆఫ్</option>
+          <option value="chapter" class="text-slate-900" data-te="⏲️ చివర" data-en="⏲️ End">⏲️ చివర</option>
+          <option value="15" class="text-slate-900" data-te="⏲️ 15ని" data-en="⏲️ 15m">⏲️ 15ని</option>
+          <option value="30" class="text-slate-900" data-te="⏲️ 30ని" data-en="⏲️ 30m">⏲️ 30ని</option>
+          <option value="45" class="text-slate-900" data-te="⏲️ 45ని" data-en="⏲️ 45m">⏲️ 45ని</option>
         </select>
-        <select id="audio-source-select" onchange="setAudioSource(this.value)" aria-label="Audio Voice Source" style="padding: 4px 2px;" class="shrink-0 rounded-lg bg-white/10 text-gold-400 font-bold border border-white/15 focus:outline-none">
-          <option value="auto" class="text-slate-900">🎧 Auto</option>
-          <option value="wordproject" class="text-slate-900">🎧 MP3</option>
-          <option value="tts" class="text-slate-900">🗣️ TTS</option>
+        <select id="audio-source-select" onchange="setAudioSource(this.value)" aria-label="ఆడియో వాయిస్ విధానం" data-aria-te="ఆడియో వాయిస్ విధానం" data-aria-en="Audio Voice Source" style="padding: 4px 2px;" class="shrink-0 rounded-lg bg-white/10 text-gold-400 font-bold border border-white/15 focus:outline-none">
+          <option value="auto" class="text-slate-900" data-te="🎧 ఆటో" data-en="🎧 Auto">🎧 ఆటో</option>
+          <option value="wordproject" class="text-slate-900" data-te="🎧 MP3" data-en="🎧 MP3">🎧 MP3</option>
+          <option value="tts" class="text-slate-900" data-te="🗣️ వాయిస్" data-en="🗣️ TTS">🗣️ వాయిస్</option>
         </select>
         <button onclick="toggleAudioAutoNext()" id="btn-audio-autonext" style="padding: 4px 6px;" class="shrink-0 rounded-lg bg-white/10 hover:bg-white/20 font-bold text-slate-200 whitespace-nowrap">
-          🔁 Next
+          🔁 తదుపరి
         </button>
       </div>
     </div>
@@ -1597,16 +1596,16 @@
   <div id="modal-picker" class="fixed inset-0 z-50 bg-black/60 hidden items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white dark:bg-navy-900 w-full max-w-xl rounded-t-3xl sm:rounded-3xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-        <h3 id="picker-modal-title" class="font-bold text-lg text-navy-900 dark:text-gold-400">పుస్తకమును ఎంచుకోండి (66 Books)</h3>
-        <button onclick="closeModal('modal-picker')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-navy-800 font-bold">✕</button>
+        <h3 id="picker-modal-title" class="font-bold text-lg text-navy-900 dark:text-gold-400" data-te="పుస్తకమును ఎంచుకోండి (66 Books)" data-en="Select a Book (66 Books)">పుస్తకమును ఎంచుకోండి (66 Books)</h3>
+        <button onclick="closeModal('modal-picker')" aria-label="మూసివేయండి" data-aria-te="మూసివేయండి" data-aria-en="Close" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-navy-800 font-bold">✕</button>
       </div>
 
       <!-- Testament Tabs -->
       <div id="picker-testament-tabs" class="p-3 grid grid-cols-2 gap-2 bg-ivory dark:bg-navy-950">
-        <button onclick="renderBookList('OT')" id="tab-ot" class="py-2 rounded-xl bg-navy-900 text-white font-bold text-sm">
+        <button onclick="renderBookList('OT')" id="tab-ot" class="py-2 rounded-xl bg-navy-900 text-white font-bold text-sm" data-te="పాత నిబంధన (39)" data-en="Old Testament (39)">
           పాత నిబంధన (39)
         </button>
-        <button onclick="renderBookList('NT')" id="tab-nt" class="py-2 rounded-xl bg-white dark:bg-navy-900 text-slate-700 dark:text-slate-300 font-bold text-sm border border-slate-200 dark:border-slate-700">
+        <button onclick="renderBookList('NT')" id="tab-nt" class="py-2 rounded-xl bg-white dark:bg-navy-900 text-slate-700 dark:text-slate-300 font-bold text-sm border border-slate-200 dark:border-slate-700" data-te="క్రొత్త నిబంధన (27)" data-en="New Testament (27)">
           క్రొత్త నిబంధన (27)
         </button>
       </div>
@@ -1618,27 +1617,27 @@
   <!-- ==================== MODAL: BOOKMARK & PRAYER NOTE ==================== -->
   <div id="modal-bookmark" class="fixed inset-0 z-50 bg-black/60 hidden items-center justify-center p-4">
     <div class="bg-white dark:bg-navy-900 w-full max-w-md rounded-3xl p-6 space-y-4 shadow-2xl">
-      <h3 class="font-bold text-lg text-navy-900 dark:text-gold-400">🔖 వాక్యమును సేవ్ చేయండి</h3>
+      <h3 class="font-bold text-lg text-navy-900 dark:text-gold-400" data-te="🔖 వాక్యమును సేవ్ చేయండి" data-en="🔖 Save Verse">🔖 వాక్యమును సేవ్ చేయండి</h3>
       <p id="bm-modal-preview" class="text-sm bg-ivory dark:bg-navy-950 p-3 rounded-xl border border-slate-200 dark:border-slate-800"></p>
 
       <div>
-        <label class="block text-xs font-bold mb-1">వర్గము (Category)</label>
+        <label class="block text-xs font-bold mb-1" data-te="వర్గము (Category)" data-en="Category">వర్గము (Category)</label>
         <select id="bm-category" class="w-full p-2.5 rounded-xl bg-ivory dark:bg-navy-950 border border-slate-300 dark:border-slate-700 text-sm">
-          <option value="ప్రార్థన">ప్రార్థన (Prayer)</option>
-          <option value="వాగ్దానములు">వాగ్దానములు (Promises)</option>
-          <option value="విశ్వాసము">విశ్వాసము (Faith)</option>
-          <option value="స్తుతి">స్తుతి (Praise)</option>
+          <option value="ప్రార్థన" data-te="ప్రార్థన (Prayer)" data-en="Prayer">ప్రార్థన (Prayer)</option>
+          <option value="వాగ్దానములు" data-te="వాగ్దానములు (Promises)" data-en="Promises">వాగ్దానములు (Promises)</option>
+          <option value="విశ్వాసము" data-te="విశ్వాసము (Faith)" data-en="Faith">విశ్వాసము (Faith)</option>
+          <option value="స్తుతి" data-te="స్తుతి (Praise)" data-en="Praise">స్తుతి (Praise)</option>
         </select>
       </div>
 
       <div>
-        <label class="block text-xs font-bold mb-1">వ్యక్తిగత ప్రార్థన గమనిక (Personal Prayer Note)</label>
-        <textarea id="bm-note" rows="3" placeholder="మీ ప్రార్థన లేదా ధ్యాన గమనికను ఇక్కడ వ్రాయండి..." class="w-full p-3 rounded-xl bg-ivory dark:bg-navy-950 border border-slate-300 dark:border-slate-700 text-sm"></textarea>
+        <label class="block text-xs font-bold mb-1" data-te="వ్యక్తిగత ప్రార్థన గమనిక" data-en="Personal Prayer Note">వ్యక్తిగత ప్రార్థన గమనిక (Personal Prayer Note)</label>
+        <textarea id="bm-note" rows="3" placeholder="Write your prayer or reflection note here..." class="w-full p-3 rounded-xl bg-ivory dark:bg-navy-950 border border-slate-300 dark:border-slate-700 text-sm"></textarea>
       </div>
 
       <div class="flex justify-end gap-2">
-        <button onclick="closeModal('modal-bookmark')" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-navy-800 font-bold text-sm">రద్దు</button>
-        <button onclick="confirmSaveBookmark()" class="px-5 py-2 rounded-xl bg-navy-900 text-white font-bold text-sm">సేవ్ చేయండి</button>
+        <button onclick="closeModal('modal-bookmark')" data-te="రద్దు" data-en="Cancel" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-navy-800 font-bold text-sm">రద్దు</button>
+        <button onclick="confirmSaveBookmark()" data-te="సేవ్ చేయండి" data-en="Save" class="px-5 py-2 rounded-xl bg-navy-900 text-white font-bold text-sm">సేవ్ చేయండి</button>
       </div>
     </div>
   </div>
@@ -1648,7 +1647,7 @@
     <div class="bg-white dark:bg-navy-900 w-full max-w-md rounded-3xl p-5 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h3 class="font-bold text-base text-navy-900 dark:text-gold-400">🖼️ WhatsApp Status Verse Card</h3>
-        <button onclick="closeModal('modal-status-card')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-navy-800 font-bold">✕</button>
+        <button onclick="closeModal('modal-status-card')" aria-label="మూసివేయండి" data-aria-te="మూసివేయండి" data-aria-en="Close" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-navy-800 font-bold">✕</button>
       </div>
       <!-- Theme Selector (Solid Gradients + 13 Biblical Photo Backdrops) -->
       <div class="space-y-2">
@@ -1670,10 +1669,10 @@
 
       <div class="grid grid-cols-2 gap-2.5">
         <button onclick="downloadStatusCard()" class="py-3 rounded-xl bg-navy-900 text-white font-bold text-sm flex items-center justify-center gap-1.5">
-          <span>⬇️</span> <span>డౌన్‌లోడ్ (PNG)</span>
+          <span>⬇️</span> <span data-te="డౌన్‌లోడ్ (PNG)" data-en="Download (PNG)">డౌన్‌లోడ్ (PNG)</span>
         </button>
         <button onclick="shareStatusCardImage()" class="py-3 rounded-xl bg-gold-500 text-navy-900 font-bold text-sm flex items-center justify-center gap-1.5">
-          <span>📲</span> <span>WhatsApp షేర్</span>
+          <span>📲</span> <span data-te="WhatsApp షేర్" data-en="WhatsApp Share">WhatsApp షేర్</span>
         </button>
       </div>
     </div>
@@ -1743,14 +1742,14 @@
           ◀ Back
         </button>
         <button onclick="listenCurrentStory()" id="btn-story-listen" class="px-3.5 py-2 rounded-xl bg-navy-900 text-gold-400 text-xs font-bold flex items-center gap-1.5 whitespace-nowrap">
-          <span id="story-listen-icon">🔊</span><span id="story-listen-label">వినండి</span>
+          <span id="story-listen-icon">🔊</span><span id="story-listen-label" data-te="వినండి" data-en="Listen">వినండి</span>
         </button>
         <button onclick="nextStoryScene()" id="btn-story-next" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-900 text-xs font-bold whitespace-nowrap">
           Next ▶
         </button>
       </div>
       <div style="padding: 4px 16px 20px;" class="flex gap-2">
-        <button onclick="openStoryChapter()" id="btn-story-chapter" class="flex-1 py-2.5 rounded-2xl bg-ivory dark:bg-navy-950 border border-gold-500/40 text-navy-900 dark:text-gold-400 text-xs font-bold hover:border-gold-500">
+        <button onclick="openStoryChapter()" id="btn-story-chapter" data-te="📖 అధ్యాయము చదవండి →" data-en="📖 Read Chapter →" class="flex-1 py-2.5 rounded-2xl bg-ivory dark:bg-navy-950 border border-gold-500/40 text-navy-900 dark:text-gold-400 text-xs font-bold hover:border-gold-500">
           📖 అధ్యాయము చదవండి →
         </button>
         <button onclick="shareCurrentStory()" id="btn-story-share" class="px-4 py-2.5 rounded-2xl bg-navy-900 text-gold-400 text-xs font-bold shrink-0">
@@ -1834,7 +1833,7 @@
           <h3 class="font-bold text-base sm:text-lg text-navy-900 dark:text-gold-400" data-te="📷 తెలుగు వాక్య స్కాన్ (OCR)" data-en="📷 Telugu Verse Scanner (OCR)">📷 తెలుగు వాక్య స్కాన్ (OCR)</h3>
           <p class="text-[11px] text-slate-500 dark:text-slate-400" data-te="బైబిల్ ఫోటో నుండి తెలుగు వచనాన్ని వెలికితీసి వెతకండి" data-en="Extract Telugu text from a photo and search the Bible">బైబిల్ ఫోటో నుండి తెలుగు వచనాన్ని వెలికితీసి వెతకండి</p>
         </div>
-        <button onclick="closeModal('modal-telugu-ocr')" aria-label="Close" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-navy-800 font-bold shrink-0">✕</button>
+        <button onclick="closeModal('modal-telugu-ocr')" aria-label="మూసివేయండి" data-aria-te="మూసివేయండి" data-aria-en="Close" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-navy-800 font-bold shrink-0">✕</button>
       </div>
       <div class="p-4 overflow-y-auto flex-1 space-y-3.5">
         <div id="ocr-offline-notice" class="hidden rounded-xl bg-amber-100/80 dark:bg-amber-900/30 border border-amber-400/50 p-3 text-xs text-amber-900 dark:text-amber-200" data-te="⚠️ మొదటిసారి OCR మోడల్ డౌన్‌లోడ్‌కు ఇంటర్నెట్ అవసరం. దయచేసి ఆన్‌లైన్‌లో ప్రయత్నించండి." data-en="⚠️ An internet connection is required to load the Telugu OCR engine. Please reconnect and try again.">
@@ -1855,10 +1854,10 @@
             </label>
             <div class="flex items-center gap-1.5">
               <button type="button" onclick="rotateOCRImage()" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-navy-800 text-navy-900 dark:text-slate-100 font-bold text-xs" title="Rotate 90°">↻ <span data-te="తిప్పండి" data-en="Rotate">తిప్పండి</span></button>
-              <select id="ocr-lang-select" class="px-2.5 py-1 rounded-lg bg-ivory dark:bg-navy-950 border border-slate-300 dark:border-slate-700 font-bold text-xs">
-                <option value="tel">తెలుగు (Telugu)</option>
-                <option value="tel+eng">తెలుగు + English</option>
-                <option value="eng">English</option>
+              <select id="ocr-lang-select" aria-label="స్కాన్ భాష" data-aria-te="స్కాన్ భాష" data-aria-en="OCR Language" class="px-2.5 py-1 rounded-lg bg-ivory dark:bg-navy-950 border border-slate-300 dark:border-slate-700 font-bold text-xs">
+                <option value="tel" data-te="తెలుగు" data-en="Telugu">తెలుగు</option>
+                <option value="tel+eng" data-te="తెలుగు + English" data-en="Telugu + English">తెలుగు + English</option>
+                <option value="eng" data-te="English" data-en="English">English</option>
               </select>
             </div>
           </div>
@@ -1866,13 +1865,13 @@
             <canvas id="ocr-preview-canvas" class="w-full max-h-48 object-contain block mx-auto"></canvas>
           </div>
           <button onclick="runTeluguOCR()" id="btn-run-ocr" class="w-full py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 font-bold text-xs sm:text-sm shadow">
-            🔍 <span data-te="వచనాన్ని వెలికితీయండి (Extract Text)" data-en="Extract Text (OCR)">వచనాన్ని వెలికితీయండి (Extract Text)</span>
+            🔍 <span data-te="వచనాన్ని వెలికితీయండి" data-en="Extract Text">వచనాన్ని వెలికితీయండి</span>
           </button>
         </div>
 
         <div id="ocr-progress-wrap" class="hidden space-y-1.5">
           <div class="flex items-center justify-between text-xs font-semibold text-slate-600 dark:text-slate-300">
-            <span id="ocr-status-text">సిద్ధమవుతోంది...</span>
+            <span id="ocr-status-text" data-te="సిద్ధమవుతోంది..." data-en="Preparing...">సిద్ధమవుతోంది...</span>
             <span id="ocr-progress-pct">0%</span>
           </div>
           <div class="h-2 rounded-full bg-slate-200 dark:bg-navy-800 overflow-hidden">
@@ -1926,6 +1925,45 @@
   </div>
 
   <!-- ==================== APPLICATION LOGIC ==================== -->
+  <!-- ==================== MODAL: FIRST-TIME LANGUAGE PICKER (BUG-02) ==================== -->
+  <div id="modal-first-lang" class="fixed inset-0 z-50 bg-black/75 hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="first-lang-title">
+    <div class="bg-white dark:bg-navy-900 w-full max-w-xs rounded-3xl p-6 space-y-5 shadow-2xl text-center border border-gold-500/40">
+      <div style="width: 48px; height: 48px; margin-left: auto; margin-right: auto;" class="rounded-2xl bg-gradient-to-br from-gold-400 to-gold-600 text-navy-900 flex items-center justify-center font-bold text-2xl shadow">✝</div>
+      <div class="space-y-1">
+        <h2 id="first-lang-title" class="font-teluguSerif text-lg font-bold text-navy-900 dark:text-gold-400">భాషను ఎంచుకోండి</h2>
+        <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">Choose your language</p>
+      </div>
+      <div class="grid grid-cols-1 gap-3">
+        <button type="button" onclick="selectFirstTimeLanguage('te')" class="w-full py-3 rounded-2xl bg-navy-900 hover:bg-navy-800 text-gold-400 font-bold text-base shadow transition">
+          తెలుగు
+        </button>
+        <button type="button" onclick="selectFirstTimeLanguage('en')" class="w-full py-3 rounded-2xl bg-gold-500 hover:bg-gold-400 text-navy-900 font-bold text-base shadow transition">
+          English
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CHAPTER COMPLETION CONFIRM ==================== -->
+  <div id="modal-chapter-complete" class="fixed inset-0 z-50 bg-black/60 hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="chapter-complete-title">
+    <div class="bg-white dark:bg-navy-900 w-full max-w-xs rounded-3xl p-5 space-y-4 shadow-2xl border border-gold-500/40 text-center">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-lg">📖</span>
+        <h3 id="chapter-complete-title" class="font-bold text-base text-navy-900 dark:text-gold-400 flex-1" data-te="ఈ అధ్యాయం చదవడం అయిందా?" data-en="Finished this chapter?">ఈ అధ్యాయం చదవడం అయిందా?</h3>
+        <button type="button" onclick="closeModal('modal-chapter-complete')" aria-label="మూసివేయండి" data-aria-te="మూసివేయండి" data-aria-en="Close" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-navy-800 font-bold text-xs">✕</button>
+      </div>
+      <p id="chapter-complete-ref" class="text-sm font-bold text-slate-700 dark:text-slate-200"></p>
+      <div class="grid grid-cols-1 gap-2">
+        <button type="button" onclick="confirmCompleteAndNext(true)" class="w-full py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 font-bold text-sm shadow transition" data-te="✓ అవును, అయిపోయింది →" data-en="✓ Mark Read & Next →">
+          ✓ అవును, అయిపోయింది →
+        </button>
+        <button type="button" onclick="confirmCompleteAndNext(false)" class="w-full py-2 rounded-xl bg-slate-100 dark:bg-navy-800 hover:bg-slate-200 dark:hover:bg-navy-700 text-slate-700 dark:text-slate-200 font-bold text-xs transition" data-te="ఇంకా లేదు, ముందుకు వెళ్ళండి →" data-en="Skip & Next →">
+          ఇంకా లేదు, ముందుకు వెళ్ళండి →
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script src="./app.js"></script>
 </body>
 </html>
