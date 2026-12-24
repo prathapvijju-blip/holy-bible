@@ -1,4 +1,4 @@
-const CACHE_NAME = 'telugu-bible-v83';
+const CACHE_NAME = 'telugu-bible-v84';
 const AUDIO_CACHE_NAME = 'telugu-bible-audio-v1';
 const APP_SHELL = [
   './',

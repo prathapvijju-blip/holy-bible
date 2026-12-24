@@ -538,8 +538,8 @@
       </div>
 
       <!-- Featured Daily Prayer Quick Entry Banner -->
-      <div role="button" tabindex="0" onclick="switchTab('prayers')" style="background: linear-gradient(135deg, #0F2544 0%, #1B3B6B 100%);" class="cursor-pointer rounded-2xl bg-navy-900 text-white p-3 sm:p-3.5 border border-gold-500/40 shadow-sm flex items-center justify-between gap-3 hover:border-gold-400 transition">
-        <div class="min-w-0 space-y-1">
+      <div role="button" tabindex="0" onclick="switchTab('prayers')" style="background: linear-gradient(135deg, #0F2544 0%, #1B3B6B 100%);" class="cursor-pointer rounded-2xl bg-navy-900 text-white p-3 sm:p-3.5 border border-gold-500/40 shadow-sm flex items-center justify-between gap-2.5 hover:border-gold-400 transition">
+        <div class="min-w-0 flex-1 space-y-1">
           <span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-gold-500 text-navy-900" data-te="🙏 నేటి ప్రత్యేక ప్రార్థన" data-en="🙏 Prayer of the Day">
             🙏 నేటి ప్రత్యేక ప్రార్థన
           </span>
@@ -547,6 +547,9 @@
             ఉదయకాల ప్రార్థన
           </h3>
         </div>
+        <button type="button" onclick="event.stopPropagation(); shareMorningBundle();" aria-label="ఉదయ సందేశం షేర్" data-aria-te="ఉదయ సందేశం షేర్" data-aria-en="Share morning verse and prayer" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-gold-400/40 text-gold-300 text-[11px] font-bold whitespace-nowrap transition">
+          🌅 <span data-te="షేర్" data-en="Share">షేర్</span>
+        </button>
         <div class="w-10 h-10 shrink-0 rounded-2xl bg-gold-500/20 border border-gold-400/50 text-gold-400 flex items-center justify-center text-xl">
           🙏
         </div>
@@ -999,13 +1002,13 @@
 
       <!-- Bookmarks & Notes View -->
       <div id="subview-saved" class="space-y-4">
-        <div class="flex gap-2 overflow-x-auto no-scrollbar">
-          <button onclick="filterBookmarks('ALL')" data-cat="ALL" data-te="అన్ని (All)" data-en="All" class="bm-filter-btn px-3 py-1.5 rounded-full bg-navy-900 text-white text-xs font-bold shrink-0">అన్ని (All)</button>
-          <button onclick="filterBookmarks('ప్రార్థన')" data-cat="ప్రార్థన" data-te="ప్రార్థన" data-en="Prayer" class="bm-filter-btn px-3 py-1.5 rounded-full bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-xs font-bold shrink-0">ప్రార్థన</button>
-          <button onclick="filterBookmarks('వాగ్దానములు')" data-cat="వాగ్దానములు" data-te="వాగ్దానములు" data-en="Promises" class="bm-filter-btn px-3 py-1.5 rounded-full bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-xs font-bold shrink-0">వాగ్దానములు</button>
-          <button onclick="filterBookmarks('విశ్వాసము')" data-cat="విశ్వాసము" data-te="విశ్వాసము" data-en="Faith" class="bm-filter-btn px-3 py-1.5 rounded-full bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-xs font-bold shrink-0">విశ్వాసము</button>
-          <button onclick="filterBookmarks('స్తుతి')" data-cat="స్తుతి" data-te="స్తుతి" data-en="Praise" class="bm-filter-btn px-3 py-1.5 rounded-full bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-xs font-bold shrink-0">స్తుతి</button>
-          <button onclick="filterBookmarks('బలం')" data-cat="బలం" data-te="బలం" data-en="Strength" class="bm-filter-btn px-3 py-1.5 rounded-full bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-xs font-bold shrink-0">బలం</button>
+        <div class="flex flex-wrap gap-1.5">
+          <button onclick="filterBookmarks('ALL')" data-cat="ALL" data-te="అన్నీ" data-en="All" class="bm-filter-btn px-2.5 py-1 rounded-full bg-navy-900 text-white text-xs font-bold shrink-0">అన్నీ</button>
+          <button onclick="filterBookmarks('ప్రార్థన')" data-cat="ప్రార్థన" data-te="ప్రార్థన" data-en="Prayer" class="bm-filter-btn px-2.5 py-1 rounded-full bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-xs font-bold shrink-0">ప్రార్థన</button>
+          <button onclick="filterBookmarks('వాగ్దానములు')" data-cat="వాగ్దానములు" data-te="వాగ్దానములు" data-en="Promises" class="bm-filter-btn px-2.5 py-1 rounded-full bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-xs font-bold shrink-0">వాగ్దానములు</button>
+          <button onclick="filterBookmarks('విశ్వాసము')" data-cat="విశ్వాసము" data-te="విశ్వాసము" data-en="Faith" class="bm-filter-btn px-2.5 py-1 rounded-full bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-xs font-bold shrink-0">విశ్వాసము</button>
+          <button onclick="filterBookmarks('స్తుతి')" data-cat="స్తుతి" data-te="స్తుతి" data-en="Praise" class="bm-filter-btn px-2.5 py-1 rounded-full bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-xs font-bold shrink-0">స్తుతి</button>
+          <button onclick="filterBookmarks('బలం')" data-cat="బలం" data-te="బలం" data-en="Strength" class="bm-filter-btn px-2.5 py-1 rounded-full bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-xs font-bold shrink-0">బలం</button>
         </div>
         <div id="bookmarks-list" class="space-y-3"></div>
       </div>

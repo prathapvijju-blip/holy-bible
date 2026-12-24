@@ -874,10 +874,44 @@
       }
     });
 
+    function getLastReadVerse(bookId, ch) {
+      const saved = safeJsonParse(localStorage.getItem('tb_last_verse'), null);
+      if (saved && Number(saved.bookId) === Number(bookId) && Number(saved.ch) === Number(ch) && Number(saved.v) > 1) {
+        return Number(saved.v);
+      }
+      return null;
+    }
+
+    function saveLastReadVerse(bookId, ch, v) {
+      if (!bookId || !ch || !v || v < 1) return;
+      safeStorageSet('tb_last_verse', JSON.stringify({ bookId: Number(bookId), ch: Number(ch), v: Number(v) }));
+    }
+
+    let _resumeScrollTimer = null;
+    window.addEventListener('scroll', () => {
+      if (currentActiveTab !== 'bible' || !STATE.currentVerses || !STATE.currentVerses.length) return;
+      clearTimeout(_resumeScrollTimer);
+      _resumeScrollTimer = setTimeout(() => {
+        const listEl = document.getElementById('verses-list');
+        if (!listEl) return;
+        const rows = listEl.children;
+        for (let i = 0; i < rows.length; i++) {
+          const el = rows[i];
+          if (!el.id || !el.id.startsWith('verse-')) continue;
+          const rect = el.getBoundingClientRect();
+          if (rect.bottom > 140) {
+            const vNum = parseInt(el.id.slice(6), 10);
+            if (!isNaN(vNum)) saveLastReadVerse(STATE.bookId, STATE.chapter, vNum);
+            break;
+          }
+        }
+      }, 280);
+    }, { passive: true });
+
     function continueReading() {
-      const hadVerses = STATE.currentVerses.length > 0;
+      const resumeVerse = getLastReadVerse(STATE.bookId, STATE.chapter);
       switchTab('bible');
-      if (hadVerses) loadChapter(STATE.bookId, STATE.chapter);
+      loadChapter(STATE.bookId, STATE.chapter, resumeVerse || undefined);
     }
 
     // ==================== DATA FETCHING & OFFLINE CACHING (IndexedDB + Memory) ====================
@@ -1316,6 +1350,7 @@
         div.onclick = () => {
           const sel = window.getSelection ? window.getSelection().toString().trim() : '';
           if (sel) return;
+          saveLastReadVerse(v.bookId, v.chapter, v.verse);
           toggleVerseSelection(v.verse);
         };
         div.style.fontSize = `${STATE.fontSize}px`;
@@ -2461,7 +2496,37 @@
       openModal('modal-picker');
     }
 
-    function renderBookList(testament) {
+    const BIBLE_CATEGORIES = {
+      OT: [
+        { id: 'law', en: 'Law', te: 'ధర్మశాస్త్రము', ids: [1, 2, 3, 4, 5], descEn: 'Creation to Mount Sinai — written by Moses (~1446–1406 BC)', descTe: 'సృష్టి నుండి సీనాయి పర్వతం వరకు — మోషే వ్రాసిన గ్రంథములు' },
+        { id: 'history', en: 'History', te: 'చరిత్ర', ids: [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17], descEn: 'Entering the Promised Land, Israel’s kings, exile & return (~1400–430 BC)', descTe: 'వాగ్దాన దేశ ప్రవేశం, రాజులు, చెర మరియు తిరిగి రావడం' },
+        { id: 'poetry', en: 'Poetry', te: 'కావ్యములు', ids: [19, 22], descEn: 'Inspired songs of praise, prayer, grief & faithful love', descTe: 'స్తుతి, ప్రార్థన, ఓదార్పు మరియు పవిత్ర ప్రేమ గీతాలు' },
+        { id: 'wisdom', en: 'Wisdom', te: 'జ్ఞానము', ids: [18, 20, 21], descEn: 'Practical wisdom for suffering, daily choices & meaning of life', descTe: 'కష్టాలలో నమ్మకత్వం, జ్ఞానం మరియు జీవిత అర్థాన్ని నేర్పే గ్రంథములు' },
+        { id: 'major', en: 'Major Prophets', te: 'పెద్ద ప్రవక్తలు', ids: [23, 24, 25, 26, 27], descEn: 'Longer prophetic books calling hearts back & foretelling the Messiah (~740–530 BC)', descTe: 'పశ్చాత్తాప పిలుపు మరియు మెస్సీయ రాకడను తెలిపే పెద్ద ప్రవక్తల గ్రంథములు' },
+        { id: 'minor', en: 'Minor Prophets', te: 'చిన్న ప్రవక్తలు', ids: [28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39], descEn: '12 shorter prophetic voices of justice, mercy & hope (~840–430 BC)', descTe: 'న్యాయం, దయ మరియు నిరీక్షణను ప్రకటించే 12 చిన్న ప్రవక్తల గ్రంథములు' }
+      ],
+      NT: [
+        { id: 'gospels', en: 'Gospels', te: 'సువార్తలు', ids: [40, 41, 42, 43], descEn: 'The life, miracles, cross & resurrection of Jesus Christ (AD 4–30)', descTe: 'యేసు క్రీస్తు జీవితము, అద్భుతాలు, సిలువ మరియు పునరుత్థానం' },
+        { id: 'acts', en: 'Acts / Church History', te: 'అపొ. కార్యములు / సంఘ చరిత్ర', ids: [44], descEn: 'Birth of the early Church after Pentecost — Jerusalem to Rome (AD 30–62)', descTe: 'పెంతెకొస్తు తర్వాత ఆదిమ సంఘ ఎదుగుదల మరియు సువార్త వ్యాప్తి' },
+        { id: 'pauline', en: 'Pauline Letters', te: 'పౌలు పత్రికలు', ids: [45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57], descEn: '13 letters from Paul teaching grace, faith & Christlike living (AD 48–67)', descTe: 'కృప, విశ్వాసం మరియు క్రైస్తవ జీవితంపై అపొస్తలుడైన పౌలు 13 పత్రికలు' },
+        { id: 'general', en: 'General Letters', te: 'సాధారణ పత్రికలు', ids: [58, 59, 60, 61, 62, 63, 64, 65], descEn: '8 letters to all believers encouraging endurance, wisdom & love', descTe: 'సహనం, జ్ఞానం మరియు ప్రేమను ప్రోత్సహించే 8 సాధారణ పత్రికలు' },
+        { id: 'prophecy', en: 'Prophecy', te: 'ప్రవచనము', ids: [66], descEn: 'John’s vision of Christ’s final victory & the new creation (~AD 95)', descTe: 'క్రీస్తు అంతిమ విజయం మరియు క్రొత్త ఆకాశం–క్రొత్త భూమి దర్శనం' }
+      ]
+    };
+
+    let activeBookPickerTestament = 'OT';
+    let activeBookPickerCat = 'ALL';
+
+    function selectBookPickerCategory(catId) {
+      activeBookPickerCat = catId || 'ALL';
+      renderBookList(activeBookPickerTestament, true);
+    }
+
+    function renderBookList(testament, keepCategory = false) {
+      if (!keepCategory || testament !== activeBookPickerTestament) {
+        activeBookPickerCat = 'ALL';
+      }
+      activeBookPickerTestament = testament;
       const otBtn = document.getElementById('tab-ot');
       const ntBtn = document.getElementById('tab-nt');
       if (testament === 'OT') {
@@ -2472,10 +2537,35 @@
         otBtn.className = 'py-2 rounded-xl bg-white dark:bg-navy-900 text-slate-700 dark:text-slate-300 font-bold text-sm border border-slate-200 dark:border-slate-700';
       }
 
-      const filtered = BOOKS_66.filter((b) => b.t === testament);
       const isEn = STATE.lang === 'en';
+      const cats = BIBLE_CATEGORIES[testament] || [];
+      const activeCatObj = activeBookPickerCat === 'ALL' ? null : cats.find((c) => c.id === activeBookPickerCat);
+      const filtered = BOOKS_66.filter((b) => {
+        if (b.t !== testament) return false;
+        if (activeCatObj && !activeCatObj.ids.includes(b.id)) return false;
+        return true;
+      });
+      const catLookup = (bookId) => cats.find((c) => c.ids.includes(bookId));
+
+      const pillsHtml = `
+        <div class="flex flex-wrap gap-1.5 mb-2.5">
+          <button type="button" onclick="selectBookPickerCategory('ALL')" style="padding: 3px 9px;" class="rounded-full text-[11px] font-bold border transition ${activeBookPickerCat === 'ALL' ? 'bg-gold-500 text-navy-900 border-gold-500' : 'bg-white dark:bg-navy-900 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-700'}">
+            ${isEn ? `All (${testament === 'OT' ? 39 : 27})` : `అన్నీ (${testament === 'OT' ? 39 : 27})`}
+          </button>
+          ${cats.map((c) => `
+            <button type="button" onclick="selectBookPickerCategory('${c.id}')" style="padding: 3px 9px;" class="rounded-full text-[11px] font-bold border transition ${activeBookPickerCat === c.id ? 'bg-navy-900 text-gold-400 border-navy-900' : 'bg-white dark:bg-navy-900 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-700'}">
+              ${isEn ? `${c.en} (${c.ids.length})` : `${c.te} (${c.ids.length})`}
+            </button>
+          `).join('')}
+        </div>
+      `;
+
+      const catHintHtml = activeCatObj
+        ? `<p style="padding: 5px 10px;" class="mb-2.5 rounded-xl bg-gold-100/60 dark:bg-navy-800 border border-gold-500/40 text-[11px] font-semibold text-navy-900 dark:text-gold-300 leading-snug">📜 ${escapeHtml(isEn ? activeCatObj.descEn : activeCatObj.descTe)}</p>`
+        : '';
+
       const body = document.getElementById('picker-body');
-      body.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+      body.innerHTML = `${pillsHtml}${catHintHtml}<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
         ${filtered.map((b) => {
           const doneList = Array.isArray(STATE.readChapters[String(b.id)]) ? STATE.readChapters[String(b.id)] : [];
           const doneCnt = doneList.length;
@@ -2486,13 +2576,17 @@
               ? 'bg-gold-100 dark:bg-navy-800 text-navy-900 dark:text-gold-400'
               : 'bg-slate-100 dark:bg-navy-950 text-slate-600 dark:text-slate-300');
           const badgeTxt = isAllDone ? `✓ ${b.ch}` : (doneCnt > 0 ? `${doneCnt}/${b.ch}` : `${b.ch}`);
+          const cObj = catLookup(b.id);
+          const subLine = isEn
+            ? (activeBookPickerCat === 'ALL' && cObj ? cObj.en : '')
+            : `${b.en}${activeBookPickerCat === 'ALL' && cObj ? ` • ${cObj.te}` : ''}`;
           return `
           <button onclick="selectBookForChapterGrid(${b.id})" class="text-left p-3 rounded-xl border ${
             b.id === STATE.bookId ? 'border-gold-500 bg-gold-100/50 dark:bg-navy-800' : 'border-slate-200 dark:border-slate-800 hover:border-gold-500'
           } flex items-center justify-between gap-2">
             <div class="min-w-0">
               <p class="font-bold text-base text-navy-900 dark:text-white truncate">${isEn ? b.en : b.te}</p>
-              ${!isEn ? `<p class="text-xs text-slate-500 truncate">${b.en}</p>` : ''}
+              ${subLine ? `<p class="text-[11px] text-slate-500 truncate">${escapeHtml(subLine)}</p>` : ''}
             </div>
             <span class="shrink-0 text-xs font-bold px-2 py-1 rounded ${badgeCls}">${badgeTxt}</span>
           </button>
@@ -3861,8 +3955,8 @@
       document.querySelectorAll('.bm-filter-btn').forEach((btn) => {
         const active = btn.getAttribute('data-cat') === filterCat;
         btn.className = active
-          ? 'bm-filter-btn px-3 py-1.5 rounded-full bg-navy-900 text-white text-xs font-bold shrink-0'
-          : 'bm-filter-btn px-3 py-1.5 rounded-full bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-xs font-bold shrink-0';
+          ? 'bm-filter-btn px-2.5 py-1 rounded-full bg-navy-900 text-white text-xs font-bold shrink-0'
+          : 'bm-filter-btn px-2.5 py-1 rounded-full bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-xs font-bold shrink-0';
       });
 
       const container = document.getElementById('bookmarks-list');
@@ -5089,9 +5183,13 @@
     function updateContinueReadingCard() {
       const book = BOOKS_66.find((b) => b.id === STATE.bookId) || BOOKS_66[42];
       const isEn = STATE.lang === 'en';
+      const resumeV = getLastReadVerse(STATE.bookId, STATE.chapter);
+      const verseSuffix = resumeV
+        ? (isEn ? ` • Verse ${resumeV}` : ` • వచనం ${resumeV}`)
+        : '';
       document.getElementById('continue-reading-title').textContent = isEn
-        ? `${book.en} - Chapter ${STATE.chapter}`
-        : `${book.te} - అధ్యాయము ${STATE.chapter}`;
+        ? `${book.en} - Chapter ${STATE.chapter}${verseSuffix}`
+        : `${book.te} - అధ్యాయము ${STATE.chapter}${verseSuffix}`;
       const streakEl = document.getElementById('home-streak-pill');
       if (streakEl) {
         const streak = typeof getReadingStreak === 'function' ? getReadingStreak() : 0;
@@ -5158,6 +5256,34 @@
     }
 
     // ==================== TELUGU VERSE STATUS IMAGE CARD GENERATOR (HTML5 CANVAS) ====================
+    function shareMorningBundle() {
+      const isEn = STATE.lang === 'en';
+      const d = STATE.dailyVerseObj;
+      const p = (typeof DAILY_PRAYERS_DATA !== 'undefined' && Array.isArray(DAILY_PRAYERS_DATA))
+        ? (DAILY_PRAYERS_DATA.find((x) => x.id === STATE.prayerOfTheDayId) || DAILY_PRAYERS_DATA[0])
+        : null;
+      const versePart = d
+        ? (isEn ? `"${d.en}"\n— ${d.refEn}` : `"${d.text}"\n— ${d.ref}`)
+        : '';
+      const prayerPart = p
+        ? (isEn
+          ? `🙏 ${p.titleEn}\n${p.prayerEn}`
+          : `🙏 ${p.titleTe}\n${p.prayerTe}`)
+        : '';
+      const header = isEn ? '🌅 Good Morning • Daily Verse & Prayer' : '🌅 శుభోదయం • నేటి వాక్యము & ప్రార్థన';
+      const footer = isEn ? '✝ Holy Bible App' : '✝ పరిశుద్ధ బైబిల్ యాప్';
+      const text = [header, versePart, prayerPart, footer].filter(Boolean).join('\n\n');
+      if (navigator.share) {
+        navigator.share({ title: isEn ? 'Morning Verse & Prayer' : 'ఉదయ వాక్యము & ప్రార్థన', text }).catch(() => {});
+        return;
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast(isEn ? 'Morning blessing copied! 🌅' : 'ఉదయ సందేశం కాపీ చేయబడింది! 🌅'))
+          .catch(() => showToast(isEn ? 'Unable to share' : 'షేర్ చేయలేకపోయాము'));
+      }
+    }
+
     function copyDailyVerse() {
       const d = STATE.dailyVerseObj;
       const isEn = STATE.lang === 'en';
@@ -7704,36 +7830,6 @@
             headingTe: '2. దేవునికి లోబడి అపవాదిని ఎదిరించుట',
             headingEn: '2. Submit to God and Resist the Devil',
             explanationTe: 'హృదయములో దేవుని వాక్యమును ఉంచుకొని ప్రార్థనలో మెలకువగా ఉన్నప్పుడు శత్రువు పారిపోవును.',
-            explanationEn: 'Drawing near to God and hiding His Word in our heart empowers us to resist evil.',
-            verses: [{ bookId: 59, ch: 4, v: 7, refTe: 'యాకోబు 4:7' }, { bookId: 40, ch: 26, v: 41, refTe: 'మత్తయి 26:41' }]
-          }
-        ],
-        actionStepTe: 'బలహీనత కలిగే సమయములో వెంటనే ఒక కీర్తన చదవండి లేదా ఒక విశ్వాసితో ప్రార్థించండి.',
-        actionStepEn: 'When tempted, immediately pause to read a Psalm or call a trusted Christian friend to pray.',
-        prayerTe: 'ప్రభువా, శోధనలలో పడిపోకుండా దేవుని సర్వాంగ కవచమును ధరించుకొని పవిత్రముగా జీవించు శక్తినిమ్ము. ఆమేన్.',
-        prayerEn: 'Lord, clothe me in Your spiritual armor so I may stand firm and walk in purity. Amen.'
-      },
-      {
-        id: 'christ-centered-marriage',
-        category: 'family-life',
-        icon: '💍',
-        questionTe: 'సంతోషకరమైన, క్రీస్తు కేంద్రమైన వివాహ జీవిత రహస్యం ఏమిటి?',
-        questionEn: 'What is the secret to a joyful, Christ-centered marriage?',
-        summaryTe: 'భార్యాభర్తలు ఒకరినొకరు గౌరవించుకొనుచు, క్రీస్తు సంఘమును ప్రేమించినట్లు త్యాగపూరిత ప్రేమతో జీవించుట.',
-        summaryEn: 'Mutual respect, sacrificial Christlike love, and keeping God at the center of the home.',
-        points: [
-          {
-            headingTe: '1. మూడు పేటల త్రాడు త్వరగా తెగిపోదు',
-            headingEn: '1. A Cord of Three Strands',
-            explanationTe: 'భార్య, భర్త మరియు వారి మధ్య క్రీస్తు ఉన్నప్పుడు ఆ కుటుంబ బంధము ఎంతో బలముగా నిలుచును.',
-            explanationEn: 'When Christ is woven into a marriage, the bond withstands life’s heaviest pressures.',
-            verses: [{ bookId: 21, ch: 4, v: 12, refTe: 'ప్రసంగి 4:12' }]
-          },
-          {
-            headingTe: '2. త్యాగపూరిత ప్రేమ మరియు గౌరవము',
-            headingEn: '2. Sacrificial Love and Mutual Honor',
-            explanationTe: 'భర్తలు తమ భార్యలను క్రీస్తు సంఘమును ప్రేమించినట్లు ప్రేమించాలి; భార్యలు తమ భర్తలను గౌరవించాలి.',
-            explanationEn: 'Husbands are called to love sacrificially and wives to show deep respect in Christ.',
             verses: [{ bookId: 49, ch: 5, v: 25, refTe: 'ఎఫెసీయులకు 5:25' }, { bookId: 60, ch: 3, v: 7, refTe: '1 పేతురు 3:7' }]
           }
         ],
@@ -10339,6 +10435,9 @@
               <button type="button" onclick="${replayFn}" class="flex-1 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-900 font-bold text-xs shadow">
                 🔄 ${isEn ? 'Play Again' : 'మరో సెట్ ఆడండి'}
               </button>
+              <button type="button" onclick="shareQuizChallenge(${score}, ${total}, ${pct})" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow">
+                📤 ${isEn ? 'Challenge Friends' : 'స్నేహితులతో షేర్'}
+              </button>
               <button type="button" onclick="backToQuizHub()" class="flex-1 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-xs">
                 ← ${isEn ? 'Back to Quiz Hub' : 'క్విజ్ హబ్'}
               </button>
@@ -10347,6 +10446,26 @@
           ${reviewHtml}
         </div>
       `;
+    }
+
+    function shareQuizChallenge(score, total, pct) {
+      const isEn = STATE.lang === 'en';
+      const label = QUIZ_HUB_STATE.modeLabel || (isEn ? 'Bible Quiz' : 'బైబిల్ క్విజ్');
+      const appUrl = (window.location && window.location.origin && window.location.origin.startsWith('http'))
+        ? `${window.location.origin}/#quiz`
+        : 'https://holy-bible-pwa.vercel.app/#quiz';
+      const text = isEn
+        ? `🧠 I scored ${score}/${total} (${pct}%) on ${label}!\nCan you beat my score? Try it now:\n${appUrl}`
+        : `🧠 ${label} లో నేను ${score}/${total} (${pct}%) మార్కులు సాధించాను!\nమీరు కూడా ఆడి మీ స్కోర్ చూడండి:\n${appUrl}`;
+      if (navigator.share) {
+        navigator.share({ title: isEn ? 'Bible Quiz Challenge' : 'బైబిల్ క్విజ్ ఛాలెంజ్', text }).catch(() => {});
+        return;
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast(isEn ? 'Quiz challenge copied! 📤' : 'క్విజ్ ఛాలెంజ్ కాపీ చేయబడింది! 📤'))
+          .catch(() => showToast(isEn ? 'Unable to share' : 'షేర్ చేయలేకపోయాము'));
+      }
     }
 
     function openBibleQuizModal() {
