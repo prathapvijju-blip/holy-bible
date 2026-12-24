@@ -318,12 +318,6 @@
       bookmarks: safeJsonParse(localStorage.getItem('tb_bookmarks'), []),
       history: safeJsonParse(localStorage.getItem('tb_history'), []),
       readChapters: safeJsonParse(localStorage.getItem('tb_read_chapters'), {}),
-      plans: safeJsonParse(localStorage.getItem('tb_plans'), [
-        { id: 'p7', te: '7 రోజుల ప్రార్థన & కీర్తనలు', en: '7-Day Prayer & Psalms', total: 7, done: 0 },
-        { id: 'p30', te: '30 రోజుల సువార్త ప్రయాణం', en: '30-Day Gospels Journey', total: 30, done: 0 },
-        { id: 'p90', te: '90 రోజుల క్రొత్త నిబంధన', en: '90-Day New Testament', total: 90, done: 0 },
-        { id: 'p365', te: '365 రోజుల సంపూర్ణ బైబిల్', en: '365-Day Complete Bible', total: 365, done: 0 }
-      ]),
       statusCardPayload: { text: '', ref: '' },
       deferredPrompt: null,
       prayerFavorites: safeJsonParse(localStorage.getItem('tb_prayer_favs'), []),
@@ -359,12 +353,12 @@
       const prayerDetailEl = document.getElementById('prayer-screen-detail');
       const prayerTopicsEl = document.getElementById('prayer-screen-topics');
       if (prayerDetailEl && !prayerDetailEl.classList.contains('hidden') && STATE.activePrayerId) {
-        openPrayerDetail(STATE.activePrayerId);
+        openPrayerDetail(STATE.activePrayerId, true);
       } else if (prayerTopicsEl && !prayerTopicsEl.classList.contains('hidden')) {
         if (STATE.previousPrayerScreen === 'favorites') {
-          setPrayerSubView('favorites');
+          setPrayerSubView('favorites', true);
         } else if (STATE.activePrayerCategory) {
-          openPrayerCategory(STATE.activePrayerCategory);
+          openPrayerCategory(STATE.activePrayerCategory, true);
         }
       }
       scheduleDailyReminderCheck();
@@ -372,7 +366,6 @@
       updateContinueReadingCard();
       renderRecentHistory();
       renderBookmarksList();
-      renderReadingPlans();
       setFontSize(STATE.fontSize, false);
       registerDynamicPWA();
       updateOfflineBooksStatus();
@@ -668,6 +661,43 @@
     const tabNavStack = [];
     let lastNativeBackAt = 0;
 
+    let readerAutoScrollTimer = null;
+    function stopReaderAutoScroll() {
+      if (readerAutoScrollTimer) {
+        clearInterval(readerAutoScrollTimer);
+        readerAutoScrollTimer = null;
+      }
+      const btn = document.getElementById('btn-reader-autoscroll');
+      const lbl = document.getElementById('reader-autoscroll-label');
+      const isEn = STATE.lang === 'en';
+      if (btn) {
+        btn.className = 'shrink-0 px-2.5 py-1.5 rounded-xl bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-navy-900 dark:text-slate-200 text-xs font-bold shadow-sm transition whitespace-nowrap';
+      }
+      if (lbl) lbl.textContent = isEn ? 'Scroll' : 'స్క్రోల్';
+    }
+
+    function toggleReaderAutoScroll() {
+      const isEn = STATE.lang === 'en';
+      if (readerAutoScrollTimer) {
+        stopReaderAutoScroll();
+        return;
+      }
+      const btn = document.getElementById('btn-reader-autoscroll');
+      const lbl = document.getElementById('reader-autoscroll-label');
+      if (btn) {
+        btn.className = 'shrink-0 px-2.5 py-1.5 rounded-xl bg-gold-500 text-navy-900 border border-gold-500 text-xs font-bold shadow-sm transition whitespace-nowrap';
+      }
+      if (lbl) lbl.textContent = isEn ? 'Stop' : 'ఆపు';
+      readerAutoScrollTimer = setInterval(() => {
+        const atBottom = (window.innerHeight + window.scrollY) >= (document.documentElement.scrollHeight - 4);
+        if (atBottom || currentActiveTab !== 'bible') {
+          stopReaderAutoScroll();
+          return;
+        }
+        window.scrollBy(0, 1);
+      }, 45);
+    }
+
     function switchTab(tabName, smoothScroll = true, fromBackNav = false) {
       if (!VALID_TABS.includes(tabName)) tabName = 'home';
       if (!fromBackNav && !isPopstateNav && currentActiveTab && currentActiveTab !== tabName) {
@@ -676,6 +706,7 @@
       }
       currentActiveTab = tabName;
 
+      if (tabName !== 'bible' && typeof stopReaderAutoScroll === 'function') stopReaderAutoScroll();
       if (tabName !== 'prayers' && typeof stopPrayerAudio === 'function') stopPrayerAudio();
       if (tabName !== 'teachings' && typeof stopTeachingAudio === 'function') stopTeachingAudio();
       VALID_TABS.forEach((t) => {
@@ -784,6 +815,20 @@
         isPopstateNav = false;
         return;
       }
+      if (rawHash === 'prayers/favorites') {
+        isPopstateNav = true;
+        switchTab('prayers', false, true);
+        if (typeof setPrayerSubView === 'function') setPrayerSubView('favorites', true);
+        isPopstateNav = false;
+        return;
+      }
+      if (rawHash === 'prayers/personal') {
+        isPopstateNav = true;
+        switchTab('prayers', false, true);
+        if (typeof setPrayerSubView === 'function') setPrayerSubView('personal', true);
+        isPopstateNav = false;
+        return;
+      }
       if (rawHash.startsWith('prayers/cat/')) {
         const cid = rawHash.slice('prayers/cat/'.length);
         isPopstateNav = true;
@@ -797,6 +842,21 @@
         isPopstateNav = true;
         switchTab('prayers', false, true);
         if (typeof openPrayerDetail === 'function') openPrayerDetail(pid, true);
+        isPopstateNav = false;
+        return;
+      }
+      if (rawHash === 'bookmarks') {
+        isPopstateNav = true;
+        switchTab('bookmarks', false, true);
+        if (typeof renderBookmarksList === 'function') renderBookmarksList('ALL');
+        isPopstateNav = false;
+        return;
+      }
+      if (rawHash.startsWith('bookmarks/')) {
+        const cat = decodeURIComponent(rawHash.slice('bookmarks/'.length));
+        isPopstateNav = true;
+        switchTab('bookmarks', false, true);
+        if (typeof renderBookmarksList === 'function') renderBookmarksList(cat || 'ALL');
         isPopstateNav = false;
         return;
       }
@@ -1116,6 +1176,11 @@
 
       STATE.bookId = bookMeta.id;
       STATE.chapter = validCh;
+      const newChKey = `${bookMeta.id}:${validCh}`;
+      if (window._chReadStartKey !== newChKey) {
+        window._chReadStartKey = newChKey;
+        window._chReadStartMs = Date.now();
+      }
       clearVerseSelection();
 
       safeStorageSet('tb_last_book', bookMeta.id);
@@ -2401,17 +2466,28 @@
       const isEn = STATE.lang === 'en';
       const body = document.getElementById('picker-body');
       body.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-        ${filtered.map((b) => `
+        ${filtered.map((b) => {
+          const doneList = Array.isArray(STATE.readChapters[String(b.id)]) ? STATE.readChapters[String(b.id)] : [];
+          const doneCnt = doneList.length;
+          const isAllDone = doneCnt >= b.ch && b.ch > 0;
+          const badgeCls = isAllDone
+            ? 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-300'
+            : (doneCnt > 0
+              ? 'bg-gold-100 dark:bg-navy-800 text-navy-900 dark:text-gold-400'
+              : 'bg-slate-100 dark:bg-navy-950 text-slate-600 dark:text-slate-300');
+          const badgeTxt = isAllDone ? `✓ ${b.ch}` : (doneCnt > 0 ? `${doneCnt}/${b.ch}` : `${b.ch}`);
+          return `
           <button onclick="selectBookForChapterGrid(${b.id})" class="text-left p-3 rounded-xl border ${
             b.id === STATE.bookId ? 'border-gold-500 bg-gold-100/50 dark:bg-navy-800' : 'border-slate-200 dark:border-slate-800 hover:border-gold-500'
-          } flex items-center justify-between">
-            <div>
-              <p class="font-bold text-base text-navy-900 dark:text-white">${isEn ? b.en : b.te}</p>
-              ${!isEn ? `<p class="text-xs text-slate-500">${b.en}</p>` : ''}
+          } flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p class="font-bold text-base text-navy-900 dark:text-white truncate">${isEn ? b.en : b.te}</p>
+              ${!isEn ? `<p class="text-xs text-slate-500 truncate">${b.en}</p>` : ''}
             </div>
-            <span class="text-xs font-semibold px-2 py-1 rounded bg-slate-100 dark:bg-navy-950 text-slate-600 dark:text-slate-300">${b.ch}</span>
+            <span class="shrink-0 text-xs font-bold px-2 py-1 rounded ${badgeCls}">${badgeTxt}</span>
           </button>
-        `).join('')}
+        `;
+        }).join('')}
       </div>`;
     }
 
@@ -3004,17 +3080,6 @@
         });
         safeStorageSet('tb_read_chapters', JSON.stringify(STATE.readChapters));
       }
-      if (Array.isArray(cloudPrefs.plans)) {
-        STATE.plans = STATE.plans.map((localPlan) => {
-          const cloudPlan = cloudPrefs.plans.find((cp) => cp && cp.id === localPlan.id);
-          if (cloudPlan && typeof cloudPlan.done === 'number' && cloudPlan.done > localPlan.done) {
-            return { ...localPlan, done: Math.min(localPlan.total, cloudPlan.done) };
-          }
-          return localPlan;
-        });
-        safeStorageSet('tb_plans', JSON.stringify(STATE.plans));
-        renderReadingPlans();
-      }
     };
 
     // Apply incremental Firestore bookmark additions, updates, and deletions
@@ -3310,7 +3375,6 @@
         updateContinueReadingCard();
         renderRecentHistory();
         renderBookmarksList(STATE.activeBookmarkFilter);
-        renderReadingPlans();
         updateOfflineBooksStatus();
       }
       chooseChapterFromPicker(bookId, chapter, verse);
@@ -3779,14 +3843,14 @@
       listEl.innerHTML = html || `<p class="text-sm text-slate-500">${isEnUI ? 'No results found.' : 'ఫలితాలు కనుగొనబడలేదు.'}</p>`;
     }
 
-    // ==================== BOOKMARKS, HISTORY & READING PLANS ====================
+    // ==================== BOOKMARKS & HISTORY ====================
     function renderBookmarksList(filterCat = STATE.activeBookmarkFilter || 'ALL') {
       STATE.activeBookmarkFilter = filterCat;
       document.querySelectorAll('.bm-filter-btn').forEach((btn) => {
         const active = btn.getAttribute('data-cat') === filterCat;
         btn.className = active
-          ? 'bm-filter-btn px-3 py-1.5 rounded-full bg-navy-900 text-white text-xs font-bold'
-          : 'bm-filter-btn px-3 py-1.5 rounded-full bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-xs font-bold';
+          ? 'bm-filter-btn px-3 py-1.5 rounded-full bg-navy-900 text-white text-xs font-bold shrink-0'
+          : 'bm-filter-btn px-3 py-1.5 rounded-full bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-xs font-bold shrink-0';
       });
 
       const container = document.getElementById('bookmarks-list');
@@ -3803,15 +3867,18 @@
         return;
       }
 
-      const catEnMap = { 'ప్రార్థన': 'Prayer', 'వాగ్దానములు': 'Promises', 'విశ్వాసము': 'Faith', 'స్తుతి': 'Praise' };
+      const catEnMap = { 'ప్రార్థన': 'Prayer', 'వాగ్దానములు': 'Promises', 'విశ్వాసము': 'Faith', 'స్తుతి': 'Praise', 'బలం': 'Strength' };
       container.innerHTML = items.map((bm) => {
         const bMeta = BOOKS_66.find((b) => b.id === Number(bm.bookId));
         const bmBookLabel = isEn && bMeta ? bMeta.en : (bMeta ? bMeta.te : bm.bookTe);
         return `
         <div class="p-4 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 space-y-2">
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-gold-100 dark:bg-navy-800 text-navy-900 dark:text-gold-400">${escapeHtml(isEn ? (catEnMap[bm.category] || bm.category) : bm.category)}</span>
-            <button onclick="deleteBookmark(${Number(bm.id)})" class="text-xs text-red-500 font-bold">${isEn ? 'Delete' : 'తొలగించు'}</button>
+            <div class="flex items-center gap-2.5 shrink-0">
+              <button onclick="editBookmarkNote(${Number(bm.id)})" class="text-xs text-navy-700 dark:text-gold-400 font-bold hover:underline">${isEn ? (bm.note ? '✏️ Edit Note' : '➕ Note') : (bm.note ? '✏️ గమనిక మార్చు' : '➕ గమనిక')}</button>
+              <button onclick="deleteBookmark(${Number(bm.id)})" class="text-xs text-red-500 font-bold">${isEn ? 'Delete' : 'తొలగించు'}</button>
+            </div>
           </div>
           <p onclick="chooseChapterFromPicker(${Number(bm.bookId)}, ${Number(bm.chapter)}, ${parseInt(String(bm.verseRange).split(/[-,]/)[0], 10) || 'null'})" class="cursor-pointer font-bold text-navy-900 dark:text-gold-400">
             ${escapeHtml(bmBookLabel)} ${Number(bm.chapter)}:${escapeHtml(bm.verseRange)}
@@ -3851,7 +3918,54 @@
     }
 
     function filterBookmarks(cat) {
-      renderBookmarksList(cat);
+      const nextCat = cat || 'ALL';
+      if (history && history.pushState && currentActiveTab === 'bookmarks') {
+        const targetHash = nextCat === 'ALL' ? '#bookmarks' : `#bookmarks/${encodeURIComponent(nextCat)}`;
+        if (location.hash !== targetHash) {
+          history.replaceState({ tab: 'bookmarks', bmCat: nextCat }, '', targetHash);
+        }
+      }
+      renderBookmarksList(nextCat);
+    }
+
+    function editBookmarkNote(id) {
+      const bm = STATE.bookmarks.find((b) => Number(b.id) === Number(id));
+      if (!bm) return;
+      const isEn = STATE.lang === 'en';
+      const updated = window.prompt(
+        isEn ? 'Add or edit your reflection note:' : 'మీ గమనికను వ్రాయండి లేదా మార్చండి:',
+        bm.note || ''
+      );
+      if (updated === null) return;
+      bm.note = updated.trim();
+      safeStorageSet('tb_bookmarks', JSON.stringify(STATE.bookmarks));
+      if (window.CloudSync && typeof window.CloudSync.upsertBookmark === 'function') {
+        window.CloudSync.upsertBookmark(bm);
+      }
+      renderBookmarksList(STATE.activeBookmarkFilter);
+      showToast(isEn ? (bm.note ? 'Note saved ✅' : 'Note cleared') : (bm.note ? 'గమనిక సేవ్ చేయబడింది ✅' : 'గమనిక తొలగించబడింది'));
+    }
+
+    function updateSavedProgressStrip() {
+      const textEl = document.getElementById('saved-progress-text');
+      const barEl = document.getElementById('saved-progress-bar');
+      if (!textEl || !barEl) return;
+      const isEn = STATE.lang === 'en';
+      const totalChaptersAll = BOOKS_66.reduce((sum, b) => sum + b.ch, 0);
+      let readCount = 0;
+      if (STATE.readChapters && typeof STATE.readChapters === 'object') {
+        Object.values(STATE.readChapters).forEach((arr) => {
+          if (Array.isArray(arr)) readCount += arr.length;
+        });
+      }
+      const pct = totalChaptersAll ? Math.round((readCount / totalChaptersAll) * 100) : 0;
+      const streak = typeof getReadingStreak === 'function' ? getReadingStreak() : 0;
+      const parts = [];
+      if (streak > 0) parts.push(isEn ? `🔥 ${streak}d streak` : `🔥 ${streak} రోజుల వరుస`);
+      parts.push(isEn ? `📖 ${readCount}/${totalChaptersAll} chapters (${pct}%)` : `📖 ${readCount}/${totalChaptersAll} అధ్యాయాలు (${pct}%)`);
+      textEl.textContent = parts.join(' • ');
+      barEl.style.width = `${Math.max(readCount > 0 ? 2 : 0, pct)}%`;
+      barEl.style.background = pct >= 100 ? '#10b981' : '#d4af37';
     }
 
     function deleteBookmark(id) {
@@ -3860,64 +3974,6 @@
       if (window.CloudSync) window.CloudSync.deleteBookmarkDoc(id);
       renderBookmarksList(STATE.activeBookmarkFilter);
       showToast(STATE.lang === 'en' ? 'Bookmark removed' : 'బుక్‌మార్క్ తొలగించబడింది');
-    }
-
-    function switchSubTab(sub) {
-      const isSaved = sub === 'saved';
-      document.getElementById('subview-saved').classList.toggle('hidden', !isSaved);
-      document.getElementById('subview-plans').classList.toggle('hidden', isSaved);
-
-      document.getElementById('subtab-saved').className = isSaved
-        ? 'flex-1 py-2.5 rounded-xl bg-navy-900 text-white font-bold text-sm transition'
-        : 'flex-1 py-2.5 rounded-xl text-slate-700 dark:text-slate-300 font-bold text-sm transition';
-      document.getElementById('subtab-plans').className = !isSaved
-        ? 'flex-1 py-2.5 rounded-xl bg-navy-900 text-white font-bold text-sm transition'
-        : 'flex-1 py-2.5 rounded-xl text-slate-700 dark:text-slate-300 font-bold text-sm transition';
-    }
-
-    const PLAN_PORTIONS = {
-      p7: [
-        { bookId: 19, ch: 1, label: 'కీర్తనల గ్రంథము 1–3' },
-        { bookId: 19, ch: 23, label: 'కీర్తనల గ్రంథము 23–25' },
-        { bookId: 19, ch: 27, label: 'కీర్తనల గ్రంథము 27–30' },
-        { bookId: 19, ch: 46, label: 'కీర్తనల గ్రంథము 46–48' },
-        { bookId: 19, ch: 91, label: 'కీర్తనల గ్రంథము 91–93' },
-        { bookId: 19, ch: 103, label: 'కీర్తనల గ్రంథము 103–105' },
-        { bookId: 19, ch: 121, label: 'కీర్తనల గ్రంథము 121–123' }
-      ]
-    };
-
-    function getBookRangeSlice(startBookId, endBookId, dayIndex, totalDays) {
-      const chapters = [];
-      for (let id = startBookId; id <= endBookId; id++) {
-        const b = BOOKS_66.find((x) => x.id === id);
-        if (!b) continue;
-        for (let c = 1; c <= b.ch; c++) chapters.push({ bookId: id, te: b.te, ch: c });
-      }
-      const perDay = Math.ceil(chapters.length / totalDays);
-      const start = Math.min(chapters.length - 1, dayIndex * perDay);
-      const first = chapters[start];
-      const end = Math.min(chapters.length - 1, start + perDay - 1);
-      const last = chapters[end];
-      const label = first.bookId === last.bookId
-        ? (first.ch === last.ch ? `${first.te} ${first.ch}` : `${first.te} ${first.ch}–${last.ch}`)
-        : `${first.te} ${first.ch} – ${last.te} ${last.ch}`;
-      return { bookId: first.bookId, ch: first.ch, label };
-    }
-
-    function getPlanPortion(plan) {
-      const dayIdx = Math.min(plan.done, plan.total - 1);
-      if (plan.id === 'p7') return PLAN_PORTIONS.p7[dayIdx % PLAN_PORTIONS.p7.length];
-      if (plan.id === 'p30') return getBookRangeSlice(40, 43, dayIdx, plan.total);
-      if (plan.id === 'p90') return getBookRangeSlice(40, 66, dayIdx, plan.total);
-      return getBookRangeSlice(1, 66, dayIdx, plan.total);
-    }
-
-    function openPlanPortion(index) {
-      const plan = STATE.plans[index];
-      if (!plan) return;
-      const portion = getPlanPortion(plan);
-      chooseChapterFromPicker(portion.bookId, portion.ch);
     }
 
     function getTodayIsoDate() {
@@ -3946,86 +4002,6 @@
       const yesterday = `${yesterdayD.getFullYear()}-${String(yesterdayD.getMonth() + 1).padStart(2, '0')}-${String(yesterdayD.getDate()).padStart(2, '0')}`;
       if (streak.lastDate !== today && streak.lastDate !== yesterday) return 0;
       return streak.count || 0;
-    }
-
-    function renderReadingPlans() {
-      const container = document.getElementById('subview-plans');
-      const isEn = STATE.lang === 'en';
-      const streakCount = getReadingStreak();
-      const streakHtml = `
-        <div style="background: linear-gradient(135deg, #0F2544 0%, #1B3B6B 100%);" class="p-3.5 rounded-2xl bg-navy-900 bg-gradient-to-r from-navy-900 to-navy-800 text-white border border-gold-500/40 flex items-center justify-between">
-          <div class="flex items-center gap-2.5">
-            <span class="text-2xl">🔥</span>
-            <div>
-              <p class="text-xs font-bold text-gold-400 uppercase tracking-wider">${isEn ? 'Reading Streak' : 'పఠన ధారావాహికం (Streak)'}</p>
-              <p class="text-sm font-bold">${isEn ? `${streakCount} Day${streakCount === 1 ? '' : 's'} in a row` : `వరుసగా ${streakCount} రోజులు`}</p>
-            </div>
-          </div>
-          <span class="px-3 py-1 rounded-full bg-gold-500 text-navy-900 font-bold text-xs">${streakCount} 🔥</span>
-        </div>
-      `;
-      container.innerHTML = streakHtml + STATE.plans.map((p, idx) => {
-        const pct = Math.round((p.done / p.total) * 100);
-        const portion = getPlanPortion(p);
-        const isDone = p.done >= p.total;
-        const upcomingDays = [];
-        if (!isDone) {
-          for (let dOffset = 0; dOffset < 3 && (p.done + dOffset) < p.total; dOffset++) {
-            const simPlan = { ...p, done: p.done + dOffset };
-            const simPortion = getPlanPortion(simPlan);
-            upcomingDays.push({
-              dayNum: p.done + dOffset + 1,
-              portion: simPortion,
-              isToday: dOffset === 0
-            });
-          }
-        }
-        return `
-          <div class="p-5 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 space-y-3">
-            <div class="flex justify-between items-start">
-              <div>
-                <h4 class="font-bold text-lg text-navy-900 dark:text-white">${escapeHtml(isEn ? p.en : p.te)}</h4>
-                ${!isEn ? `<p class="text-xs text-slate-500">${escapeHtml(p.en)}</p>` : ''}
-              </div>
-              <span class="font-bold text-sm text-gold-600 dark:text-gold-400">${pct}%</span>
-            </div>
-            <div class="w-full h-2.5 bg-slate-200 dark:bg-navy-950 rounded-full overflow-hidden">
-              <div class="h-full bg-gold-500 transition-all" style="width: ${pct}%"></div>
-            </div>
-            ${isDone ? `
-              <p class="text-xs text-emerald-700 dark:text-emerald-400 font-semibold">${isEn ? '🎉 Plan completed!' : '🎉 ఈ ప్రణాళిక పూర్తయింది!'}</p>
-            ` : `
-              <div class="flex flex-wrap gap-1.5">
-                ${upcomingDays.map((ud) => `
-                  <button type="button" onclick="chooseChapterFromPicker(${ud.portion.bookId}, ${ud.portion.ch})" class="px-2.5 py-1 rounded-full text-xs font-bold border transition ${ud.isToday ? 'bg-gold-100 dark:bg-navy-800 border-gold-500 text-navy-900 dark:text-gold-400' : 'bg-ivory dark:bg-navy-950 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-gold-500'}">
-                    ${ud.isToday ? '📖 ' : ''}${isEn ? `Day ${ud.dayNum}` : `${ud.dayNum}వ రోజు`}: ${escapeHtml(ud.portion.label)} →
-                  </button>
-                `).join('')}
-              </div>
-            `}
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-xs font-semibold">${isEn ? `Days completed: ${p.done} / ${p.total}` : `పూర్తయిన రోజులు: ${p.done} / ${p.total}`}</span>
-              <div class="flex gap-2">
-                ${!isDone ? `<button onclick="openPlanPortion(${idx})" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-900 text-xs font-bold">${isEn ? '📖 Read Today →' : '📖 నేటి అధ్యాయం →'}</button>` : ''}
-                <button onclick="advancePlan(${idx})" ${isDone ? 'disabled' : ''} class="px-4 py-2 rounded-xl bg-navy-900 text-white text-xs font-bold disabled:opacity-40">
-                  ${isEn ? '✓ Complete Today' : '✓ నేటి పఠనం పూర్తి'}
-                </button>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function advancePlan(index) {
-      if (STATE.plans[index].done < STATE.plans[index].total) {
-        STATE.plans[index].done += 1;
-        safeStorageSet('tb_plans', JSON.stringify(STATE.plans));
-        if (window.CloudSync) window.CloudSync.saveUserPrefs({ plans: STATE.plans });
-        recordReadingStreak();
-        renderReadingPlans();
-        showToast(STATE.lang === 'en' ? 'Congratulations! Today’s reading goal completed 🎉' : 'అభినందనలు! నేటి బైబిల్ పఠన దినము పూర్తయింది 🎉');
-      }
     }
 
     function recordHistory(bookMeta, ch) {
@@ -4159,41 +4135,60 @@
         : 'px-5 py-2.5 rounded-2xl bg-white dark:bg-navy-900 text-navy-900 dark:text-gold-400 border border-gold-500/50 font-bold text-xs sm:text-sm hover:border-gold-500 transition flex items-center gap-1.5';
     }
 
+    function getReadChapterMeta() {
+      return safeJsonParse(localStorage.getItem('tb_read_meta'), {});
+    }
+
+    function saveReadChapterMeta(meta) {
+      safeStorageSet('tb_read_meta', JSON.stringify(meta || {}));
+    }
+
+    function formatCompletionDateTime(iso, isEn) {
+      if (!iso) return '';
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return '';
+      try {
+        return d.toLocaleString(isEn ? 'en-IN' : 'te-IN', {
+          day: 'numeric', month: 'short', year: 'numeric',
+          hour: 'numeric', minute: '2-digit', hour12: true
+        });
+      } catch (e) {
+        return iso.slice(0, 16).replace('T', ' ');
+      }
+    }
+
     function toggleCurrentChapterRead() {
       const bKey = String(STATE.bookId);
       const list = Array.isArray(STATE.readChapters[bKey]) ? STATE.readChapters[bKey] : [];
       const idx = list.indexOf(STATE.chapter);
       const isEn = STATE.lang === 'en';
+      const meta = getReadChapterMeta();
+      const metaKey = `${STATE.bookId}:${STATE.chapter}`;
       if (idx >= 0) {
         list.splice(idx, 1);
+        delete meta[metaKey];
+        saveReadChapterMeta(meta);
         showToast(isEn ? 'Removed from read chapters' : 'చదివిన జాబితా నుండి తొలగించబడింది');
       } else {
         list.push(STATE.chapter);
         list.sort((a, b) => a - b);
+        const endMs = Date.now();
+        const startMs = (window._chReadStartKey === metaKey && window._chReadStartMs) ? window._chReadStartMs : endMs;
+        const durationSec = Math.max(0, Math.round((endMs - startMs) / 1000));
+        meta[metaKey] = {
+          startTs: new Date(startMs).toISOString(),
+          endTs: new Date(endMs).toISOString(),
+          durationSec
+        };
+        saveReadChapterMeta(meta);
         recordReadingStreak();
-        let advancedPlanName = '';
-        STATE.plans.forEach((p) => {
-          if (p.done < p.total) {
-            const portion = getPlanPortion(p);
-            if (portion && portion.bookId === STATE.bookId && portion.ch === STATE.chapter) {
-              p.done += 1;
-              advancedPlanName = isEn ? p.en : p.te;
-            }
-          }
-        });
-        if (advancedPlanName) {
-          safeStorageSet('tb_plans', JSON.stringify(STATE.plans));
-          if (window.CloudSync) window.CloudSync.saveUserPrefs({ plans: STATE.plans });
-          renderReadingPlans();
-          showToast(isEn ? `Chapter marked read & "${advancedPlanName}" advanced! 🎉` : `అధ్యాయము పూర్తి! "${advancedPlanName}" తదుపరి రోజుకు చేరింది 🎉`);
-        } else {
-          showToast(isEn ? 'Chapter marked as read 🎉' : 'అధ్యాయము పూర్తయిందిగా గుర్తించబడింది 🎉');
-        }
+        showToast(isEn ? 'Chapter marked as read 🎉' : 'అధ్యాయము పూర్తయిందిగా గుర్తించబడింది 🎉');
       }
       STATE.readChapters[bKey] = list;
       safeStorageSet('tb_read_chapters', JSON.stringify(STATE.readChapters));
       if (window.CloudSync) window.CloudSync.saveUserPrefs({ readChapters: STATE.readChapters });
       updateMarkChapterReadBtn();
+      if (typeof updateContinueReadingCard === 'function') updateContinueReadingCard();
     }
 
     function setSearchTestamentFilter(filter) {
@@ -4221,32 +4216,113 @@
       }
     }
 
+    let progressActiveTestament = null;
+    let progressExpandedDate = null;
+    let progressStartDate = '';
+    let progressEndDate = '';
+
+    function setProgressDateFilter(kind, val) {
+      if (kind === 'start') progressStartDate = val || '';
+      else if (kind === 'end') progressEndDate = val || '';
+      renderReadingProgressModal();
+    }
+
+    function clearProgressDateFilter() {
+      progressStartDate = '';
+      progressEndDate = '';
+      renderReadingProgressModal();
+    }
+
+    function toggleProgressTestament(t) {
+      progressActiveTestament = progressActiveTestament === t ? null : t;
+      renderReadingProgressModal();
+    }
+
+    function toggleProgressDate(dateKey) {
+      progressExpandedDate = progressExpandedDate === dateKey ? null : dateKey;
+      renderReadingProgressModal();
+    }
+
+    function formatProgressDateLabel(dateKey, isEn) {
+      if (!dateKey) return '';
+      const [y, m, d] = dateKey.split('-').map(Number);
+      const dt = new Date(y, (m || 1) - 1, d || 1);
+      try {
+        return dt.toLocaleDateString(isEn ? 'en-IN' : 'te-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+      } catch (e) {
+        return dateKey;
+      }
+    }
+
+    function formatDurationShort(sec, isEn) {
+      const s = Math.max(0, Math.round(Number(sec) || 0));
+      if (s < 60) return isEn ? `${s}s` : `${s}సె`;
+      const m = Math.floor(s / 60);
+      const rem = s % 60;
+      if (m < 60) return isEn ? (rem ? `${m}m ${rem}s` : `${m}m`) : (rem ? `${m}ని ${rem}సె` : `${m}ని`);
+      const h = Math.floor(m / 60);
+      const rm = m % 60;
+      return isEn ? `${h}h ${rm}m` : `${h}గం ${rm}ని`;
+    }
+
+    function normalizeReadMetaEntry(val) {
+      if (!val) return null;
+      if (typeof val === 'string') return { startTs: '', endTs: val, durationSec: 0 };
+      if (typeof val === 'object' && (val.endTs || val.startTs)) return val;
+      return null;
+    }
+
+    function formatProgressTimeOnly(iso, isEn) {
+      if (!iso) return '';
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return '';
+      try {
+        return d.toLocaleTimeString(isEn ? 'en-IN' : 'te-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+      } catch (e) {
+        return iso.slice(11, 19);
+      }
+    }
+
     function openReadingProgressModal() {
       ensureReadChaptersSeeded();
+      progressActiveTestament = null;
+      progressExpandedDate = null;
       renderReadingProgressModal();
       openModal('modal-reading-progress');
     }
 
     function clearBookReadingProgress(bookId) {
       delete STATE.readChapters[String(bookId)];
+      const meta = getReadChapterMeta();
+      Object.keys(meta).forEach((k) => { if (k.startsWith(`${bookId}:`)) delete meta[k]; });
+      saveReadChapterMeta(meta);
       STATE.history = STATE.history.filter((h) => h.bookId !== bookId);
       safeStorageSet('tb_read_chapters', JSON.stringify(STATE.readChapters));
       safeStorageSet('tb_history', JSON.stringify(STATE.history));
       if (window.CloudSync) window.CloudSync.saveUserPrefs({ readChapters: STATE.readChapters });
       renderRecentHistory();
       renderReadingProgressModal();
+      if (typeof updateContinueReadingCard === 'function') updateContinueReadingCard();
       showToast(STATE.lang === 'en' ? 'Book progress cleared' : 'పుస్తక పఠన స్థితి క్లియర్ చేయబడింది');
     }
 
     function clearAllReadingProgress() {
+      const isEn = STATE.lang === 'en';
+      const ok = window.confirm(isEn
+        ? 'Clear ALL completed chapters and completion dates?'
+        : 'పూర్తయిన అన్ని అధ్యాయాలు మరియు తేదీలను క్లియర్ చేయాలా?');
+      if (!ok) return;
       STATE.readChapters = {};
       STATE.history = [];
       safeStorageSet('tb_read_chapters', '{}');
+      safeStorageSet('tb_read_meta', '{}');
       safeStorageSet('tb_history', '[]');
       if (window.CloudSync) window.CloudSync.saveUserPrefs({ readChapters: {} });
       renderRecentHistory();
       renderReadingProgressModal();
-      showToast(STATE.lang === 'en' ? 'All reading progress cleared' : 'అన్ని పఠన వివరాలు క్లియర్ చేయబడ్డాయి');
+      if (typeof updateContinueReadingCard === 'function') updateContinueReadingCard();
+      if (typeof updateMarkChapterReadBtn === 'function') updateMarkChapterReadBtn();
+      showToast(isEn ? 'All reading progress cleared' : 'అన్ని పఠన వివరాలు క్లియర్ చేయబడ్డాయి');
     }
 
     function continueFromProgress(bookId, ch) {
@@ -4254,18 +4330,137 @@
       chooseChapterFromPicker(bookId, ch);
     }
 
+    function computeReadingStats() {
+      const meta = getReadChapterMeta();
+      const now = new Date();
+      const mkKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const weekStart = new Date(now);
+      weekStart.setDate(now.getDate() - 6);
+      const monthStart = new Date(now);
+      monthStart.setDate(now.getDate() - 29);
+      const weekKey = mkKey(weekStart);
+      const monthKey = mkKey(monthStart);
+      let weekDone = 0, monthDone = 0, durSum = 0, durCount = 0;
+      Object.values(meta).forEach((rawVal) => {
+        const entry = normalizeReadMetaEntry(rawVal);
+        if (!entry) return;
+        const ts = entry.endTs || entry.startTs;
+        const dObj = new Date(ts);
+        const dateKey = isNaN(dObj.getTime()) ? String(ts).slice(0, 10) : mkKey(dObj);
+        if (dateKey >= weekKey) weekDone += 1;
+        if (dateKey >= monthKey) monthDone += 1;
+        if (entry.durationSec > 0 && entry.durationSec < 7200) {
+          durSum += entry.durationSec;
+          durCount += 1;
+        }
+      });
+      const avgSec = durCount > 0 ? Math.round(durSum / durCount) : 0;
+      return { weekDone, monthDone, avgSec };
+    }
+
+    function exportReadingProgressCSV() {
+      const isEn = STATE.lang === 'en';
+      const meta = getReadChapterMeta();
+      const rows = [];
+      Object.entries(meta).forEach(([k, rawVal]) => {
+        const entry = normalizeReadMetaEntry(rawVal);
+        if (!entry) return;
+        const [bStr, cStr] = k.split(':');
+        const book = BOOKS_66.find((b) => b.id === parseInt(bStr, 10));
+        if (!book) return;
+        const ts = entry.endTs || entry.startTs;
+        const dObj = new Date(ts);
+        const dateKey = isNaN(dObj.getTime())
+          ? String(ts).slice(0, 10)
+          : `${dObj.getFullYear()}-${String(dObj.getMonth() + 1).padStart(2, '0')}-${String(dObj.getDate()).padStart(2, '0')}`;
+        rows.push({
+          dateKey,
+          sortTs: String(ts),
+          bookName: isEn ? book.en : book.te,
+          ch: parseInt(cStr, 10) || 0,
+          start: entry.startTs ? formatProgressTimeOnly(entry.startTs) : '',
+          end: entry.endTs ? formatProgressTimeOnly(entry.endTs) : '',
+          dur: entry.durationSec || 0
+        });
+      });
+      if (!rows.length) {
+        showToast(isEn ? 'No reading history to export yet' : 'ఎగుమతి చేయడానికి పఠన వివరాలు లేవు');
+        return;
+      }
+      rows.sort((a, b) => b.sortTs.localeCompare(a.sortTs));
+      const esc = (v) => `"${String(v).replace(/"/g, '""')}"`;
+      const header = isEn
+        ? 'Date,Book,Chapter,Start Time,End Time,Duration (sec)'
+        : 'తేదీ,పుస్తకం,అధ్యాయం,ప్రారంభ సమయం,ముగింపు సమయం,సమయం (సెకన్లు)';
+      const csv = [
+        header,
+        ...rows.map((r) => [esc(r.dateKey), esc(r.bookName), r.ch, esc(r.start), esc(r.end), r.dur].join(','))
+      ].join('\n');
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `holy-bible-reading-log-${getTodayIsoDate()}.csv`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(isEn ? 'Reading log CSV downloaded ⬇️' : 'పఠన వివరాలు CSV డౌన్‌లోడ్ అయ్యాయి ⬇️');
+    }
+
+    function shareReadingProgress() {
+      const isEn = STATE.lang === 'en';
+      const totalChaptersAll = BOOKS_66.reduce((sum, b) => sum + b.ch, 0);
+      let totalCompleted = 0;
+      BOOKS_66.forEach((b) => {
+        const list = STATE.readChapters[String(b.id)];
+        if (Array.isArray(list)) totalCompleted += list.length;
+      });
+      const pct = totalChaptersAll ? Math.round((totalCompleted / totalChaptersAll) * 100) : 0;
+      const streak = typeof getReadingStreak === 'function' ? getReadingStreak() : 0;
+      const stats = computeReadingStats();
+      const text = isEn
+        ? `📖 Holy Bible Reading Progress\n✅ ${totalCompleted} / ${totalChaptersAll} chapters (${pct}%)\n🔥 ${streak}-day streak\n📅 This week: ${stats.weekDone} • This month: ${stats.monthDone}\n✨ Keep reading daily!`
+        : `📖 పరిశుద్ధ బైబిల్ పఠన పురోగతి\n✅ ${totalCompleted} / ${totalChaptersAll} అధ్యాయాలు (${pct}%)\n🔥 ${streak} రోజుల వరుస\n📅 ఈ వారం: ${stats.weekDone} • ఈ నెల: ${stats.monthDone}\n✨ ప్రతిరోజూ వాక్యం చదువుదాం!`;
+      if (navigator.share) {
+        navigator.share({ title: isEn ? 'Holy Bible Progress' : 'బైబిల్ పఠన పురోగతి', text }).catch(() => {});
+        return;
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast(isEn ? 'Progress summary copied! 📋' : 'పురోగతి వివరాలు కాపీ చేయబడ్డాయి! 📋'))
+          .catch(() => showToast(text));
+      } else {
+        showToast(isEn ? 'Share not supported on this device' : 'ఈ పరికరంలో షేర్ సదుపాయం లేదు');
+      }
+    }
+
     function renderReadingProgressModal() {
       const body = document.getElementById('reading-progress-body');
       const summaryEl = document.getElementById('progress-overall-summary');
       const isEn = STATE.lang === 'en';
+      const stats = computeReadingStats();
+      const avgLabel = stats.avgSec > 0
+        ? (isEn
+          ? `${Math.floor(stats.avgSec / 60)}m ${stats.avgSec % 60}s/ch`
+          : `${Math.floor(stats.avgSec / 60)}ని ${stats.avgSec % 60}సె/అధ్య.`)
+        : '';
 
       let totalCompleted = 0;
+      let otDone = 0, otTotal = 0, ntDone = 0, ntTotal = 0;
       const totalChaptersAll = BOOKS_66.reduce((sum, b) => sum + b.ch, 0);
+      const meta = getReadChapterMeta();
+      const todayPrefix = getTodayIsoDate();
+      let todayDone = 0;
 
       const startedBooks = [];
       BOOKS_66.forEach((book) => {
         const completed = Array.isArray(STATE.readChapters[String(book.id)]) ? STATE.readChapters[String(book.id)] : [];
         totalCompleted += completed.length;
+        if (book.t === 'OT') { otTotal += book.ch; otDone += completed.length; }
+        else { ntTotal += book.ch; ntDone += completed.length; }
+        completed.forEach((c) => {
+          const entry = normalizeReadMetaEntry(meta[`${book.id}:${c}`]);
+          if (entry && entry.endTs && entry.endTs.startsWith(todayPrefix)) todayDone += 1;
+        });
         if (completed.length > 0) {
           const completedSet = new Set(completed);
           const pending = [];
@@ -4276,6 +4471,136 @@
           startedBooks.push({ book, completed, pending, nextCh });
         }
       });
+
+      const otPct = otTotal ? Math.round((otDone / otTotal) * 100) : 0;
+      const ntPct = ntTotal ? Math.round((ntDone / ntTotal) * 100) : 0;
+
+      // Group completion timestamps by local date (YYYY-MM-DD)
+      const byDateMap = {};
+      Object.entries(meta).forEach(([k, rawVal]) => {
+        const entry = normalizeReadMetaEntry(rawVal);
+        if (!entry) return;
+        const ts = entry.endTs || entry.startTs;
+        const [bStr, cStr] = k.split(':');
+        const bId = parseInt(bStr, 10);
+        const cNum = parseInt(cStr, 10);
+        const book = BOOKS_66.find((b) => b.id === bId);
+        if (!book) return;
+        const dObj = new Date(ts);
+        const dateKey = isNaN(dObj.getTime())
+          ? String(ts).slice(0, 10)
+          : `${dObj.getFullYear()}-${String(dObj.getMonth() + 1).padStart(2, '0')}-${String(dObj.getDate()).padStart(2, '0')}`;
+        if (!byDateMap[dateKey]) byDateMap[dateKey] = [];
+        byDateMap[dateKey].push({ book, ch: cNum, ts, startTs: entry.startTs, durationSec: entry.durationSec || 0 });
+      });
+      const allDateGroups = Object.entries(byDateMap)
+        .sort((a, b) => b[0].localeCompare(a[0]))
+        .map(([dateKey, items]) => ({
+          dateKey,
+          items: items.sort((a, b) => String(b.ts).localeCompare(String(a.ts)))
+        }));
+      const hasDateFilter = Boolean(progressStartDate || progressEndDate);
+      const dateGroups = allDateGroups
+        .filter((g) => {
+          if (progressStartDate && g.dateKey < progressStartDate) return false;
+          if (progressEndDate && g.dateKey > progressEndDate) return false;
+          return true;
+        })
+        .slice(0, hasDateFilter ? 366 : 30);
+      const filteredTotal = dateGroups.reduce((sum, g) => sum + g.items.length, 0);
+
+      const otActive = progressActiveTestament === 'OT';
+      const ntActive = progressActiveTestament === 'NT';
+      const summaryCardsHtml = `
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px;">
+          <button type="button" onclick="toggleProgressTestament('OT')" style="padding: 7px 9px; border: 2px solid ${otActive ? '#D4AF37' : '#e2e8f0'};" class="text-left rounded-xl ${otActive ? 'bg-gold-100/70 dark:bg-navy-800' : 'bg-ivory dark:bg-navy-950'} space-y-1 transition cursor-pointer">
+            <div class="flex justify-between text-[11px] font-bold">
+              <span class="text-navy-900 dark:text-gold-400">${isEn ? 'Old Testament' : 'పాత నిబంధన'} ${otActive ? '▾' : '▸'}</span>
+              <span>${otDone}/${otTotal}</span>
+            </div>
+            <div style="width: 100%; height: 6px; border-radius: 999px; overflow: hidden;" class="bg-slate-200 dark:bg-navy-900">
+              <div style="height: 100%; width: ${Math.max(otDone > 0 ? 3 : 0, otPct)}%; background-color: #D4AF37;"></div>
+            </div>
+          </button>
+          <button type="button" onclick="toggleProgressTestament('NT')" style="padding: 7px 9px; border: 2px solid ${ntActive ? '#16A34A' : '#e2e8f0'};" class="text-left rounded-xl ${ntActive ? 'bg-emerald-50 dark:bg-navy-800' : 'bg-ivory dark:bg-navy-950'} space-y-1 transition cursor-pointer">
+            <div class="flex justify-between text-[11px] font-bold">
+              <span class="text-navy-900 dark:text-gold-400">${isEn ? 'New Testament' : 'క్రొత్త నిబంధన'} ${ntActive ? '▾' : '▸'}</span>
+              <span>${ntDone}/${ntTotal}</span>
+            </div>
+            <div style="width: 100%; height: 6px; border-radius: 999px; overflow: hidden;" class="bg-slate-200 dark:bg-navy-900">
+              <div style="height: 100%; width: ${Math.max(ntDone > 0 ? 3 : 0, ntPct)}%; background-color: #16A34A;"></div>
+            </div>
+          </button>
+        </div>
+        ${todayDone > 0 ? `<div style="padding: 4px 10px;" class="rounded-xl bg-emerald-100/70 dark:bg-emerald-900/30 border border-emerald-400/40 text-[11px] font-bold text-emerald-800 dark:text-emerald-300 text-center">🎉 ${isEn ? `Today: ${todayDone} chapter${todayDone === 1 ? '' : 's'} completed` : `ఈ రోజు: ${todayDone} అధ్యాయం${todayDone === 1 ? '' : 'లు'} పూర్తి`}</div>` : ''}
+        <div style="padding: 5px 10px; border: 1px solid #e2e8f0;" class="rounded-xl bg-ivory dark:bg-navy-950 text-[11px] font-bold text-navy-800 dark:text-gold-400 text-center">
+          ${isEn
+            ? `This week: ${stats.weekDone} ch • This month: ${stats.monthDone} ch${avgLabel ? ` • Avg: ~${avgLabel}` : ''}`
+            : `ఈ వారం: ${stats.weekDone} అధ్య. • ఈ నెల: ${stats.monthDone} అధ్య.${avgLabel ? ` • సగటు: ~${avgLabel}` : ''}`}
+        </div>
+        ${startedBooks.length ? `
+          <div style="padding: 7px 10px; border: 1px solid #e2e8f0;" class="rounded-xl bg-white dark:bg-navy-950 space-y-1.5">
+            <p class="text-[11px] font-bold text-navy-900 dark:text-gold-400">🏆 ${isEn ? 'Top Books' : 'ఎక్కువ చదివిన పుస్తకాలు'}</p>
+            <div style="display: flex; flex-wrap: wrap; gap: 4px;">
+              ${[...startedBooks]
+                .sort((a, b) => (b.completed.length / b.book.ch) - (a.completed.length / a.book.ch))
+                .slice(0, 5)
+                .map((sb) => {
+                  const p = Math.round((sb.completed.length / sb.book.ch) * 100);
+                  const bName = isEn ? sb.book.en : sb.book.te;
+                  return `<button type="button" onclick="continueFromProgress(${sb.book.id}, ${sb.nextCh})" style="padding: 2px 8px;" class="rounded-full text-[10.5px] font-bold border border-gold-500/40 bg-gold-100/60 dark:bg-navy-800 text-navy-900 dark:text-gold-400 whitespace-nowrap">${escapeHtml(bName)} ${p}%</button>`;
+                }).join('')}
+            </div>
+          </div>
+        ` : ''}
+        ${allDateGroups.length ? `
+          <div style="padding: 8px 10px; border: 1px solid #e2e8f0;" class="rounded-xl bg-white dark:bg-navy-950 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-[11px] font-bold text-navy-900 dark:text-gold-400">📅 ${isEn ? 'Daily Status (By Date)' : 'తేదీ వారీ స్థితి'}</p>
+              ${hasDateFilter ? `<span style="padding: 1px 6px;" class="rounded-full bg-gold-100 dark:bg-navy-800 text-navy-900 dark:text-gold-400 font-bold text-[10px]">${isEn ? `Total: ${filteredTotal}` : `మొత్తం: ${filteredTotal}`}</span>` : ''}
+            </div>
+            <div style="display: flex; align-items: center; gap: 5px; flex-wrap: nowrap;">
+              <input type="date" value="${progressStartDate}" onchange="setProgressDateFilter('start', this.value)" aria-label="${isEn ? 'Start Date' : 'ప్రారంభ తేదీ'}" title="${isEn ? 'Start Date' : 'ప్రారంభ తేదీ'}" style="flex: 1; min-width: 0; padding: 3px 5px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 10.5px;" class="bg-ivory dark:bg-navy-900 text-navy-900 dark:text-white font-semibold" />
+              <span class="text-[10px] text-slate-400 shrink-0">→</span>
+              <input type="date" value="${progressEndDate}" onchange="setProgressDateFilter('end', this.value)" aria-label="${isEn ? 'End Date' : 'ముగింపు తేదీ'}" title="${isEn ? 'End Date' : 'ముగింపు తేదీ'}" style="flex: 1; min-width: 0; padding: 3px 5px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 10.5px;" class="bg-ivory dark:bg-navy-900 text-navy-900 dark:text-white font-semibold" />
+              ${hasDateFilter ? `<button type="button" onclick="clearProgressDateFilter()" aria-label="${isEn ? 'Clear dates' : 'తేదీలు క్లియర్'}" title="${isEn ? 'Clear dates' : 'తేదీలు క్లియర్'}" style="padding: 3px 7px; border-radius: 8px;" class="shrink-0 bg-slate-200 dark:bg-navy-800 text-navy-900 dark:text-white text-[10px] font-bold">✕</button>` : ''}
+            </div>
+            <div style="max-height: 150px;" class="space-y-1 overflow-y-auto">
+              ${dateGroups.length ? dateGroups.map((g) => {
+                const isOpen = progressExpandedDate === g.dateKey;
+                const dLabel = g.dateKey === todayPrefix
+                  ? (isEn ? `Today (${formatProgressDateLabel(g.dateKey, true)})` : `ఈ రోజు (${formatProgressDateLabel(g.dateKey, false)})`)
+                  : formatProgressDateLabel(g.dateKey, isEn);
+                const cntLabel = isEn
+                  ? `${g.items.length} chapter${g.items.length === 1 ? '' : 's'}`
+                  : `${g.items.length} అధ్యాయం${g.items.length === 1 ? '' : 'లు'}`;
+                return `
+                  <div style="border: 1px solid ${isOpen ? '#D4AF37' : '#e2e8f0'}; border-radius: 10px;" class="${isOpen ? 'bg-gold-100/30 dark:bg-navy-900' : 'bg-ivory dark:bg-navy-900'} overflow-hidden">
+                    <button type="button" onclick="toggleProgressDate('${g.dateKey}')" style="padding: 5px 8px;" class="w-full flex items-center justify-between gap-2 text-left text-[11px]">
+                      <span class="font-bold text-navy-900 dark:text-white truncate">${isOpen ? '▾' : '▸'} ${escapeHtml(dLabel)}</span>
+                      <span style="padding: 1px 7px;" class="rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-300 font-bold text-[10px] shrink-0">${cntLabel}</span>
+                    </button>
+                    ${isOpen ? `
+                      <div style="padding: 4px 8px 6px; border-top: 1px solid #e2e8f0;" class="space-y-1">
+                        ${g.items.map((item) => {
+                          const endTxt = formatProgressTimeOnly(item.ts, isEn);
+                          const startTxt = item.startTs ? formatProgressTimeOnly(item.startTs, isEn) : '';
+                          const durTxt = item.durationSec > 0 ? formatDurationShort(item.durationSec, isEn) : '';
+                          const timeLabel = (startTxt && durTxt)
+                            ? `${startTxt} → ${endTxt} • ${durTxt}`
+                            : endTxt;
+                          return `
+                          <button type="button" onclick="continueFromProgress(${item.book.id}, ${item.ch})" style="padding: 3px 6px; border: 1px solid #e2e8f0; border-radius: 6px;" class="w-full flex items-center justify-between gap-2 text-left bg-white dark:bg-navy-950 hover:border-gold-500 text-[11px]">
+                            <span class="font-semibold text-navy-900 dark:text-slate-100 truncate">✓ ${escapeHtml(isEn ? item.book.en : item.book.te)} ${item.ch}</span>
+                            <span class="text-[10px] text-slate-500 dark:text-slate-400 shrink-0">${escapeHtml(timeLabel)}</span>
+                          </button>`;
+                        }).join('')}
+                      </div>` : ''}
+                  </div>`;
+              }).join('') : `<p class="text-[11px] text-slate-500 text-center py-3">${isEn ? 'No chapters completed in this date range.' : 'ఈ తేదీల మధ్య అధ్యాయాలు పూర్తి కాలేదు.'}</p>`}
+            </div>
+          </div>` : ''}
+      `;
 
       // Put currently active book first, then most recently read
       startedBooks.sort((a, b) => {
@@ -4293,56 +4618,63 @@
         return;
       }
 
-      body.innerHTML = startedBooks.map(({ book, completed, pending, nextCh }) => {
-        const pct = Math.round((completed.length / book.ch) * 100);
-        const bookLabel = isEn ? book.en : `${book.te} (${book.en})`;
-        const isBookComplete = pending.length === 0;
-        const completedChips = completed.map((c) => `
-          <button onclick="continueFromProgress(${book.id}, ${c})" class="px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-300 text-xs font-bold hover:ring-1 hover:ring-emerald-500">
-            ✓ ${c}
-          </button>
-        `).join('');
-        const pendingLimit = 24;
-        const pendingChips = pending.slice(0, pendingLimit).map((c) => `
-          <button onclick="continueFromProgress(${book.id}, ${c})" class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-navy-950 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:border-gold-500">
-            ${c}
-          </button>
-        `).join('') + (pending.length > pendingLimit ? `<span class="text-xs text-slate-400 px-1">+${pending.length - pendingLimit} ${isEn ? 'more' : 'ఇంకా'}</span>` : '');
+      let progressBooksHtml = '';
+      if (progressActiveTestament) {
+        const filteredBooks = startedBooks.filter((x) => x.book.t === progressActiveTestament);
+        if (!filteredBooks.length) {
+          progressBooksHtml = `<p class="text-xs text-slate-500 text-center py-4">${
+            progressActiveTestament === 'OT'
+              ? (isEn ? 'No Old Testament chapters completed yet.' : 'పాత నిబంధనలో ఇంకా అధ్యాయాలు పూర్తి కాలేదు.')
+              : (isEn ? 'No New Testament chapters completed yet.' : 'క్రొత్త నిబంధనలో ఇంకా అధ్యాయాలు పూర్తి కాలేదు.')
+          }</p>`;
+        } else {
+          progressBooksHtml = filteredBooks.map(({ book, completed, pending, nextCh }) => {
+            const pct = Math.round((completed.length / book.ch) * 100);
+            const isBookComplete = pending.length === 0;
+            const completedChips = completed.map((c) => `
+              <button onclick="continueFromProgress(${book.id}, ${c})" style="padding: 1px 6px;" class="rounded-md bg-emerald-100 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-300 text-[11px] font-bold hover:ring-1 hover:ring-emerald-500">
+                ✓${c}
+              </button>
+            `).join('');
+            const pendingLimit = 24;
+            const pendingChips = pending.slice(0, pendingLimit).map((c) => `
+              <button onclick="continueFromProgress(${book.id}, ${c})" style="padding: 1px 6px;" class="rounded-md bg-slate-100 dark:bg-navy-950 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold hover:border-gold-500">
+                ${c}
+              </button>
+            `).join('') + (pending.length > pendingLimit ? `<span class="text-[11px] text-slate-400 px-1">+${pending.length - pendingLimit} ${isEn ? 'more' : 'ఇంకా'}</span>` : '');
 
-        return `
-          <div class="p-4 rounded-2xl bg-ivory dark:bg-navy-950 border border-slate-200 dark:border-slate-800 space-y-2.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h4 class="font-bold text-base text-navy-900 dark:text-white">${escapeHtml(bookLabel)}</h4>
-                <p class="text-xs text-slate-500">${isEn ? `Completed: ${completed.length} • Pending: ${pending.length}` : `పూర్తయినవి: ${completed.length} • మిగిలినవి: ${pending.length}`} (${pct}%)</p>
+            return `
+              <div style="padding: 10px 12px;" class="rounded-2xl bg-ivory dark:bg-navy-950 border border-slate-200 dark:border-slate-800 space-y-1.5">
+                <div class="flex items-center justify-between gap-2" style="flex-wrap: nowrap;">
+                  <div class="min-w-0">
+                    <h4 class="font-bold text-sm text-navy-900 dark:text-white truncate">${escapeHtml(isEn ? book.en : book.te)}</h4>
+                    <p class="text-[11px] text-slate-500">${completed.length}/${book.ch} (${pct}%)</p>
+                  </div>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <button onclick="clearBookReadingProgress(${book.id})" style="padding: 4px 8px;" class="rounded-lg bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400 hover:bg-red-100 text-[11px] font-bold">
+                      ${isEn ? 'Clear' : 'క్లియర్'}
+                    </button>
+                    <button onclick="continueFromProgress(${book.id}, ${nextCh})" style="padding: 4px 9px;" class="rounded-lg bg-gold-500 hover:bg-gold-400 text-navy-900 text-[11px] font-bold shadow-sm whitespace-nowrap">
+                      ${isBookComplete
+                        ? (isEn ? `↺ Ch ${nextCh}` : `↺ ${nextCh}`)
+                        : (isEn ? `▶ Ch ${nextCh}` : `▶ ${nextCh}`)}
+                    </button>
+                  </div>
+                </div>
+                <div style="width: 100%; height: 6px; border-radius: 999px; overflow: hidden;" class="bg-slate-200 dark:bg-navy-900">
+                  <div style="height: 100%; width: ${pct}%; background-color: #D4AF37;"></div>
+                </div>
+                <div class="flex flex-wrap gap-1">${completedChips}</div>
+                ${pending.length > 0 ? `<div class="flex flex-wrap gap-1 pt-0.5">${pendingChips}</div>` : ''}
               </div>
-              <div class="flex items-center gap-1.5">
-                <button onclick="clearBookReadingProgress(${book.id})" class="px-2.5 py-1.5 rounded-xl bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400 hover:bg-red-100 text-xs font-bold">
-                  ${isEn ? 'Clear' : 'క్లియర్'}
-                </button>
-                <button onclick="continueFromProgress(${book.id}, ${nextCh})" class="px-3.5 py-1.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-900 text-xs font-bold shadow-sm">
-                  ${isBookComplete
-                    ? (isEn ? `↺ Read Again (Ch ${nextCh})` : `↺ మళ్ళీ చదవండి (${nextCh})`)
-                    : (isEn ? `▶ Continue Ch ${nextCh}` : `▶ కొనసాగించు (${nextCh})`)}
-                </button>
-              </div>
-            </div>
-            <div class="w-full h-2 bg-slate-200 dark:bg-navy-900 rounded-full overflow-hidden">
-              <div class="h-full bg-gold-500 transition-all" style="width: ${pct}%"></div>
-            </div>
-            <div class="space-y-1.5">
-              <p class="text-[11px] font-bold text-emerald-700 dark:text-emerald-400">${isEn ? 'Completed Chapters:' : 'పూర్తయిన అధ్యాయములు:'}</p>
-              <div class="flex flex-wrap gap-1.5">${completedChips}</div>
-            </div>
-            ${pending.length > 0 ? `
-              <div class="space-y-1.5">
-                <p class="text-[11px] font-bold text-slate-600 dark:text-slate-400">${isEn ? 'Pending Chapters:' : 'మిగిలిన అధ్యాయములు:'}</p>
-                <div class="flex flex-wrap gap-1.5">${pendingChips}</div>
-              </div>
-            ` : ''}
-          </div>
-        `;
-      }).join('');
+            `;
+          }).join('');
+        }
+      } else {
+        progressBooksHtml = `<p class="text-[11px] text-slate-500 text-center py-2">${isEn ? 'Tap Old Testament or New Testament above to view books.' : 'పుస్తకాల వివరాలు చూడటానికి పైన పాత నిబంధన లేదా క్రొత్త నిబంధన నొక్కండి.'}</p>`;
+      }
+
+      body.innerHTML = summaryCardsHtml + progressBooksHtml;
     }
 
     function clearReadingHistory() {
@@ -4397,6 +4729,7 @@
           streakEl.classList.add('hidden');
         }
       }
+      if (typeof updateSavedProgressStrip === 'function') updateSavedProgressStrip();
     }
 
     let isDailyVerseSpeaking = false;
@@ -4889,12 +5222,12 @@
       const prayerDetailEl = document.getElementById('prayer-screen-detail');
       const prayerTopicsEl = document.getElementById('prayer-screen-topics');
       if (prayerDetailEl && !prayerDetailEl.classList.contains('hidden') && STATE.activePrayerId) {
-        openPrayerDetail(STATE.activePrayerId);
+        openPrayerDetail(STATE.activePrayerId, true);
       } else if (prayerTopicsEl && !prayerTopicsEl.classList.contains('hidden')) {
         if (STATE.previousPrayerScreen === 'favorites') {
-          setPrayerSubView('favorites');
+          setPrayerSubView('favorites', true);
         } else if (STATE.activePrayerCategory) {
-          openPrayerCategory(STATE.activePrayerCategory);
+          openPrayerCategory(STATE.activePrayerCategory, true);
         }
       }
       scheduleDailyReminderCheck();
@@ -4902,7 +5235,6 @@
       updateContinueReadingCard();
       renderRecentHistory();
       renderBookmarksList(STATE.activeBookmarkFilter);
-      renderReadingPlans();
       updateOfflineBooksStatus();
       if (window.CloudSync) {
         window.CloudSync.updateAuthUI(window.CloudSync.user);
@@ -5750,12 +6082,18 @@
         topicsScreen.classList.remove('hidden');
         STATE.previousPrayerScreen = 'favorites';
         if (pillFav) pillFav.className = activePillCls;
+        if (!fromPopstate && currentActiveTab === 'prayers' && history && history.pushState && location.hash !== '#prayers/favorites') {
+          history.pushState({ tab: 'prayers', prayerSub: 'favorites' }, '', '#prayers/favorites');
+        }
         const favList = DAILY_PRAYERS_DATA.filter((p) => (STATE.prayerFavorites || []).includes(p.id));
         renderPrayerTopicsList(favList, isEn ? 'Saved Prayers' : 'ఇష్టమైన ప్రార్థనలు', isEn ? 'Your bookmarked prayers' : 'మీరు సేవ్ చేసిన ప్రార్థనలు');
       } else if (mode === 'personal') {
         if (personalScreen) personalScreen.classList.remove('hidden');
         STATE.previousPrayerScreen = 'personal';
         if (pillPersonal) pillPersonal.className = activePillCls;
+        if (!fromPopstate && currentActiveTab === 'prayers' && history && history.pushState && location.hash !== '#prayers/personal') {
+          history.pushState({ tab: 'prayers', prayerSub: 'personal' }, '', '#prayers/personal');
+        }
         renderPersonalPrayers();
       }
     }
@@ -5771,13 +6109,17 @@
         listEl.innerHTML = `<div class="p-6 text-center rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 text-xs text-slate-500">${isEn ? 'No personal prayer requests yet. Write your first prayer above.' : 'ఇంకా వ్యక్తిగత ప్రార్థనలు లేవు. పైన మీ మొదటి ప్రార్థనను వ్రాయండి.'}</div>`;
         return;
       }
-      listEl.innerHTML = list.map((item) => `
+      const answeredCount = list.filter((x) => x.answered).length;
+      const summaryHtml = answeredCount > 0
+        ? `<div style="padding: 5px 10px;" class="rounded-xl bg-emerald-100/70 dark:bg-emerald-900/30 border border-emerald-400/40 text-xs font-bold text-emerald-800 dark:text-emerald-300 text-center">✅ ${isEn ? `${answeredCount} of ${list.length} prayers answered` : `${list.length} ప్రార్థనలలో ${answeredCount} జవాబు పొందాయి`}</div>`
+        : '';
+      listEl.innerHTML = summaryHtml + list.map((item) => `
         <div class="rounded-2xl bg-white dark:bg-navy-900 p-4 border ${item.answered ? 'border-emerald-500/60 bg-emerald-50/40 dark:bg-emerald-950/20' : 'border-slate-200 dark:border-slate-800'} space-y-2">
           <div class="flex items-start justify-between gap-2">
             <div class="min-w-0">
               <div class="flex flex-wrap items-center gap-2">
                 <h4 class="font-bold text-sm text-navy-900 dark:text-white">${escapeHtml(item.title)}</h4>
-                ${item.answered ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-300">✅ ${isEn ? 'Answered' : 'జవాబు పొందింది'}</span>` : ''}
+                ${item.answered ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-300">✅ ${isEn ? 'Answered' : 'జవాబు పొందింది'}${item.answeredDate ? ` • ${escapeHtml(item.answeredDate)}` : ''}</span>` : ''}
               </div>
               <p class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(item.date || '')}</p>
             </div>
@@ -5822,9 +6164,12 @@
       const item = STATE.personalPrayers.find((p) => p.id === id);
       if (!item) return;
       item.answered = !item.answered;
+      item.answeredDate = item.answered ? getTodayIsoDate() : '';
       safeStorageSet('tb_personal_prayers', JSON.stringify(STATE.personalPrayers));
       if (window.CloudSync) window.CloudSync.saveUserPrefs({ personalPrayers: STATE.personalPrayers });
       renderPersonalPrayers();
+      const isEn = STATE.lang === 'en';
+      if (item.answered) showToast(isEn ? 'Praise God! Marked as answered ✅' : 'దేవునికి స్తోత్రం! జవాబు పొందిన ప్రార్థనగా గుర్తించబడింది ✅');
     }
 
     function deletePersonalPrayer(id) {
@@ -5955,6 +6300,15 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    function backToPrayerCategories() {
+      stopPrayerAudio();
+      if (history.state && (history.state.prayerCat || history.state.prayerSub)) {
+        history.back();
+        return;
+      }
+      setPrayerSubView('categories');
+    }
+
     function backFromPrayerDetail() {
       stopPrayerAudio();
       if (history.state && history.state.prayerId) {
@@ -5972,7 +6326,7 @@
 
     function setPrayerLang(lang) {
       STATE.prayerLang = lang === 'en' ? 'en' : 'te';
-      if (STATE.activePrayerId) openPrayerDetail(STATE.activePrayerId);
+      if (STATE.activePrayerId) openPrayerDetail(STATE.activePrayerId, true);
     }
 
     function togglePrayerFavorite(prayerId) {
@@ -6468,7 +6822,6 @@
         highlights: STATE.highlights || {},
         history: STATE.history || [],
         readChapters: STATE.readChapters || {},
-        plans: STATE.plans || [],
         prayerFavorites: STATE.prayerFavorites || [],
         storyProgress: getStoryProgress(),
         quizBest: parseInt(localStorage.getItem('tb_quiz_best') || '0', 10),
@@ -6521,10 +6874,6 @@
           STATE.readChapters = data.readChapters;
           safeStorageSet('tb_read_chapters', JSON.stringify(STATE.readChapters));
         }
-        if (Array.isArray(data.plans)) {
-          STATE.plans = data.plans;
-          safeStorageSet('tb_plans', JSON.stringify(STATE.plans));
-        }
         if (Array.isArray(data.prayerFavorites)) {
           STATE.prayerFavorites = data.prayerFavorites;
           safeStorageSet('tb_prayer_favs', JSON.stringify(STATE.prayerFavorites));
@@ -6562,7 +6911,6 @@
           }
         }
         renderBookmarksList();
-        renderReadingPlans();
         renderRecentHistory();
         updateContinueReadingCard();
         updatePrayerFavBadge();
@@ -7368,73 +7716,6 @@
         icon: '📜',
         questionTe: 'వేల సంవత్సరాలు గడిచినా బైబిల్ మన వరకు ఎలా భద్రపరచబడింది?',
         questionEn: 'How was the Bible preserved accurately across thousands of years?',
-        summaryTe: 'దాదాపు 1,500 సంవత్సరాల కాలములో 40 మంది రచయితలు వ్రాసినా, బైబిల్ సందేశము ఏకరీతిగా భద్రపరచబడినది.',
-        summaryEn: 'Written over ~1,500 years by 40 authors yet unified in message, Scripture endures forever.',
-        points: [
-          {
-            headingTe: '1. నిరంతరము నిలుచు దేవుని వాక్యము',
-            headingEn: '1. The Word of Our God Endures Forever',
-            explanationTe: 'గడ్డి ఎండును, దాని పువ్వు వాడును; మన దేవుని వాక్యము నిత్యము నిలుచును.',
-            explanationEn: 'Empires rise and fall, yet God’s written Word remains trustworthy across generations.',
-            verses: [{ bookId: 23, ch: 40, v: 8, refTe: 'యెషయా 40:8' }, { bookId: 60, ch: 1, v: 25, refTe: '1 పేతురు 1:25' }]
-          }
-        ],
-        actionStepTe: 'మన భాషలో సులభముగా బైబిల్ చదవగలుగుతున్న భాగ్యమునకు దేవునికి కృతజ్ఞతలు చెప్పండి.',
-        actionStepEn: 'Thank God today that we can freely read His Word in Telugu and English.',
-        prayerTe: 'ప్రభువా, తరతరములుగా నీ వాక్యమును కాపాడి మా చేతులకు అందించినందుకు వందనములు. ఆమేన్.',
-        prayerEn: 'Lord, thank You for faithfully preserving Your Word across every generation. Amen.'
-      },
-      {
-        id: 'bible-timeline-jesus',
-        category: 'history-bible',
-        icon: '🕰️',
-        questionTe: 'పాత నిబంధన ప్రవచనాలు యేసు క్రీస్తులో ఎలా నెరవేరాయి?',
-        questionEn: 'How did Old Testament history and prophecies point to Jesus?',
-        summaryTe: 'బెత్లెహేములో జననము నుండి సిలువ, పునరుత్థానము వరకు వందలాది ప్రవచనాలు యేసులో నెరవేరాయి.',
-        summaryEn: 'From Bethlehem to the cross and resurrection, Scripture’s historical promises converge in Christ.',
-        points: [
-          {
-            headingTe: '1. లేఖనముల నెరవేర్పు',
-            headingEn: '1. Fulfilling Law and Prophets',
-            explanationTe: 'మోషే ధర్మశాస్త్రములోను ప్రవక్తల గ్రంథములలోను కీర్తనలలోను తనను గూర్చి వ్రాయబడినవన్నియు నెరవేరవలెనని యేసు వివరించెను.',
-            explanationEn: 'Jesus showed His disciples how all the Scriptures point to His saving work.',
-            verses: [{ bookId: 42, ch: 24, v: 27, refTe: 'లూకా 24:27' }, { bookId: 33, ch: 5, v: 2, refTe: 'మీకా 5:2' }]
-          }
-        ],
-        actionStepTe: 'యెషయా 53వ అధ్యాయమును చదివి యేసు త్యాగము గురించి ముందుగానే ఎలా వ్రాయబడిందో గమనించండి.',
-        actionStepEn: 'Read Isaiah 53 today and notice how clearly it foretold Jesus’ sacrifice.',
-        prayerTe: 'తండ్రీ, చరిత్రలో నీ ప్రణాళిక ఎంత ఖచ్చితమైనదో చూచి నీ నామమును స్తుతిస్తున్నాము. ఆమేన్.',
-        prayerEn: 'Father, we praise You for Your faithful plan woven across all of Bible history. Amen.'
-      },
-      // 10. BIBLE VERSES EXPLAINED
-      {
-        id: 'verse-explained-phil-4-13',
-        category: 'verses-explained',
-        icon: '💬',
-        questionTe: 'ఫిలిప్పీయులకు 4:13 — "నన్ను బలపరచువానియందే నేను సమస్తమును చేయగలను" అసలు అర్థమేమిటి?',
-        questionEn: 'Philippians 4:13 — What does "I can do all things through Christ" really mean?',
-        summaryTe: 'ఇది సంపద ఉన్నా లేమి ఉన్నా ప్రతి పరిస్థితిలో క్రీస్తు ఇచ్చే ఆత్మీయ బలముతో తృప్తిగా నిలబడుటను గూర్చిన వాక్యము.',
-        summaryEn: 'Paul wrote this in prison to show that Christ gives strength to stay content in both plenty and hardship.',
-        points: [
-          {
-            headingTe: '1. ప్రతి స్థితిలో తృప్తి మరియు క్రీస్తు బలము',
-            headingEn: '1. Contentment and Strength in Every Season',
-            explanationTe: 'పౌలు చెరసాలలో ఉండి ఈ మాటలు వ్రాశాడు—క్రీస్తు తోడైయుంటే కష్టమైన సమయాన్ని కూడా ధైర్యముగా ఎదుర్కొనగలము.',
-            explanationEn: 'Christ’s strength enables us to endure any trial with joy and faithfulness.',
-            verses: [{ bookId: 50, ch: 4, v: 12, refTe: 'ఫిలిప్పీయులకు 4:12-13' }]
-          }
-        ],
-        actionStepTe: 'ఫిలిప్పీయులకు 4:11-13 వచనాలను పూర్తిగా చదివి కష్టంలో కూడా క్రీస్తు బలాన్ని ఆశ్రయించండి.',
-        actionStepEn: 'Read Philippians 4:11-13 in context and lean on Christ’s strength today.',
-        prayerTe: 'యేసయ్యా, సుఖదుఃఖములన్నిటిలో నీ బలముపై ఆధారపడు హృదయమును నాకు అనుగ్రహించండి. ఆమేన్.',
-        prayerEn: 'Jesus, be my strength and peace in every season of abundance or need. Amen.'
-      },
-      {
-        id: 'verse-explained-rom-8-28',
-        category: 'verses-explained',
-        icon: '✨',
-        questionTe: 'రోమీయులకు 8:28 — "సమస్తమును మేలు కొరకే సమకూడి జరుగును" అంటే ఏమిటి?',
-        questionEn: 'Romans 8:28 — How do "all things work together for good"?',
         summaryTe: 'ప్రతి సంఘటన మంచిది అని కాదు, కానీ దేవుడు కఠిన పరిస్థితులను సైతము మన ఆత్మీయ మేలు కొరకు మలచును.',
         summaryEn: 'It does not mean everything that happens is good, but God redeems even hard things for our spiritual good.',
         points: [
@@ -7597,7 +7878,7 @@
     function setTeachingLang(lang) {
       stopTeachingAudio();
       STATE.teachingLang = lang === 'en' ? 'en' : 'te';
-      if (STATE.activeTeachingId) openTeachingDetail(STATE.activeTeachingId);
+      if (STATE.activeTeachingId) openTeachingDetail(STATE.activeTeachingId, true);
     }
 
     function showTeachingsHubScreen() {
@@ -9347,6 +9628,7 @@
       QUIZ_HUB_STATE.index = 0;
       QUIZ_HUB_STATE.score = 0;
       QUIZ_HUB_STATE.answered = false;
+      QUIZ_HUB_STATE.missed = [];
       document.getElementById('quiz-hub-screen').classList.add('hidden');
       document.getElementById('quiz-runner-screen').classList.remove('hidden');
       if (history && history.pushState && location.hash !== '#quiz/play') {
@@ -9410,7 +9692,19 @@
       const q = QUIZ_HUB_STATE.questions[QUIZ_HUB_STATE.index];
       const isEn = STATE.lang === 'en';
       const isCorrect = selectedIdx === q.ans;
-      if (isCorrect) QUIZ_HUB_STATE.score += 1;
+      if (isCorrect) {
+        QUIZ_HUB_STATE.score += 1;
+      } else {
+        if (!Array.isArray(QUIZ_HUB_STATE.missed)) QUIZ_HUB_STATE.missed = [];
+        QUIZ_HUB_STATE.missed.push({
+          prompt: q.prompt,
+          correctOpt: q.opts[q.ans] || '',
+          ref: q.ref,
+          bookId: q.bookId,
+          ch: q.ch,
+          v: q.v || 1
+        });
+      }
 
       const scoreEl = document.getElementById('quiz-runner-score');
       if (scoreEl) scoreEl.textContent = `${QUIZ_HUB_STATE.score} / ${total}`;
@@ -9494,20 +9788,41 @@
           ? 'startJumbledScriptureQuiz()'
           : 'startHubCuratedQuiz()';
 
-      body.innerHTML = `
-        <div class="rounded-2xl bg-white dark:bg-navy-900 p-6 border border-slate-200 dark:border-slate-800 text-center space-y-3 shadow-sm">
-          <div class="text-4xl">${pct >= 80 ? '🏆' : pct >= 60 ? '🌟' : '📖'}</div>
-          <h4 class="font-teluguSerif text-2xl font-bold text-navy-900 dark:text-gold-400">${score} / ${total} (${pct}%)</h4>
-          <p class="text-sm font-semibold text-slate-700 dark:text-slate-200 leading-relaxed">${msg}</p>
-          <p class="text-xs text-slate-500 dark:text-slate-400">${isEn ? `Best Score: ${best}%` : `అత్యుత్తమ స్కోర్: ${best}%`}</p>
-          <div class="flex flex-col sm:flex-row gap-2 pt-2">
-            <button type="button" onclick="${replayFn}" class="flex-1 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-900 font-bold text-xs shadow">
-              🔄 ${isEn ? 'Play Again' : 'మరో సెట్ ఆడండి'}
-            </button>
-            <button type="button" onclick="backToQuizHub()" class="flex-1 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-xs">
-              ← ${isEn ? 'Back to Quiz Hub' : 'క్విజ్ హబ్'}
-            </button>
+      const missedList = Array.isArray(QUIZ_HUB_STATE.missed) ? QUIZ_HUB_STATE.missed : [];
+      const reviewHtml = missedList.length ? `
+        <div class="rounded-2xl bg-white dark:bg-navy-900 p-4 border border-slate-200 dark:border-slate-800 space-y-2.5 text-left">
+          <h5 class="font-bold text-xs sm:text-sm text-navy-900 dark:text-gold-400">📖 ${isEn ? `Review Missed Answers (${missedList.length})` : `తప్పు సమాధానాల సమీక్ష (${missedList.length})`}</h5>
+          <div class="space-y-2">
+            ${missedList.map((m) => `
+              <div class="p-2.5 rounded-xl bg-ivory dark:bg-navy-950 border border-slate-200 dark:border-slate-800 space-y-1">
+                <p class="text-xs font-semibold text-navy-900 dark:text-white leading-snug">${escapeHtml(m.prompt)}</p>
+                <div class="flex flex-wrap items-center justify-between gap-1.5">
+                  <span class="text-[11px] font-bold text-emerald-700 dark:text-emerald-400">✓ ${escapeHtml(m.correctOpt)}</span>
+                  <button type="button" onclick="chooseChapterFromPicker(${m.bookId}, ${m.ch}, ${m.v})" class="text-[11px] font-bold text-gold-600 dark:text-gold-400 hover:underline">📖 ${escapeHtml(m.ref)} →</button>
+                </div>
+              </div>
+            `).join('')}
           </div>
+        </div>
+      ` : '';
+
+      body.innerHTML = `
+        <div class="space-y-3">
+          <div class="rounded-2xl bg-white dark:bg-navy-900 p-6 border border-slate-200 dark:border-slate-800 text-center space-y-3 shadow-sm">
+            <div class="text-4xl">${pct >= 80 ? '🏆' : pct >= 60 ? '🌟' : '📖'}</div>
+            <h4 class="font-teluguSerif text-2xl font-bold text-navy-900 dark:text-gold-400">${score} / ${total} (${pct}%)</h4>
+            <p class="text-sm font-semibold text-slate-700 dark:text-slate-200 leading-relaxed">${msg}</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">${isEn ? `Best Score: ${best}%` : `అత్యుత్తమ స్కోర్: ${best}%`}</p>
+            <div class="flex flex-col sm:flex-row gap-2 pt-2">
+              <button type="button" onclick="${replayFn}" class="flex-1 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-900 font-bold text-xs shadow">
+                🔄 ${isEn ? 'Play Again' : 'మరో సెట్ ఆడండి'}
+              </button>
+              <button type="button" onclick="backToQuizHub()" class="flex-1 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-xs">
+                ← ${isEn ? 'Back to Quiz Hub' : 'క్విజ్ హబ్'}
+              </button>
+            </div>
+          </div>
+          ${reviewHtml}
         </div>
       `;
     }
@@ -9960,7 +10275,6 @@
         exportedAt: new Date().toISOString(),
         highlights: STATE.highlights,
         bookmarks: STATE.bookmarks,
-        plans: STATE.plans,
         history: STATE.history,
         settings: {
           fontSize: STATE.fontSize,
@@ -9996,16 +10310,11 @@
           STATE.bookmarks = data.bookmarks;
           safeStorageSet('tb_bookmarks', JSON.stringify(STATE.bookmarks));
         }
-        if (Array.isArray(data.plans)) {
-          STATE.plans = data.plans;
-          safeStorageSet('tb_plans', JSON.stringify(STATE.plans));
-        }
         if (Array.isArray(data.history)) {
           STATE.history = data.history;
           safeStorageSet('tb_history', JSON.stringify(STATE.history));
         }
         renderBookmarksList(STATE.activeBookmarkFilter);
-        renderReadingPlans();
         renderRecentHistory();
         if (STATE.currentVerses.length > 0) renderVersesList();
         showToast(STATE.lang === 'en' ? 'Backup restored successfully ✅' : 'బ్యాకప్ విజయవంతంగా రీస్టోర్ చేయబడింది ✅');

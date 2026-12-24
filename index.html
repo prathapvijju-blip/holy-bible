@@ -557,7 +557,7 @@
             <p class="text-[11px] font-bold uppercase tracking-wider text-navy-800 dark:text-gold-400" data-te="చదువుట కొనసాగించండి" data-en="Continue Reading">
               చదువుట కొనసాగించండి
             </p>
-            <span id="home-streak-pill" class="hidden text-[11px] font-bold px-2 py-0.5 rounded-full bg-navy-900 text-gold-400"></span>
+            <button type="button" id="home-streak-pill" onclick="event.stopPropagation(); openReadingProgressModal();" title="పఠన పురోగతి చూడండి" data-title-te="పఠన పురోగతి చూడండి" data-title-en="View Reading Progress" class="hidden text-[11px] font-bold px-2 py-0.5 rounded-full bg-navy-900 hover:bg-navy-800 text-gold-400 cursor-pointer transition"></button>
           </div>
           <h2 id="continue-reading-title" class="text-sm sm:text-lg font-bold text-navy-900 dark:text-white mt-0.5 truncate">
             యోహాను సువార్త - అధ్యాయము 3
@@ -831,8 +831,11 @@
           <button onclick="toggleBilingualVerseMode()" id="btn-bilingual-mode" aria-label="తెలుగు + English ద్విభాషా పఠనం" data-aria-te="తెలుగు + English ద్విభాషా పఠనం" data-aria-en="Bilingual Telugu + English" class="flex-1 px-3 py-1.5 rounded-xl bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-navy-900 dark:text-slate-200 text-xs font-bold shadow-sm transition whitespace-nowrap">
             🌐 TE+EN
           </button>
-          <button onclick="openChapterQuizFromReader()" aria-label="అధ్యాయ క్విజ్" data-aria-te="అధ్యాయ క్విజ్" data-aria-en="Chapter Quiz" class="flex-1 px-3 py-1.5 rounded-xl bg-gold-100 dark:bg-navy-800 border border-gold-500/40 text-navy-900 dark:text-gold-400 text-xs font-bold shadow-sm transition whitespace-nowrap">
+          <button onclick="openChapterQuizFromReader()" aria-label="అధ్యాయ క్విజ్" data-aria-te="అధ్యాయ క్విజ్" data-aria-en="Chapter Quiz" class="flex-1 px-2.5 py-1.5 rounded-xl bg-gold-100 dark:bg-navy-800 border border-gold-500/40 text-navy-900 dark:text-gold-400 text-xs font-bold shadow-sm transition whitespace-nowrap">
             🧠 <span data-te="క్విజ్" data-en="Quiz">క్విజ్</span>
+          </button>
+          <button type="button" onclick="toggleReaderAutoScroll()" id="btn-reader-autoscroll" aria-label="ఆటో స్క్రోల్" data-aria-te="ఆటో స్క్రోల్" data-aria-en="Auto Scroll" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-navy-900 dark:text-slate-200 text-xs font-bold shadow-sm transition whitespace-nowrap">
+            ⏬ <span id="reader-autoscroll-label" data-te="స్క్రోల్" data-en="Scroll">స్క్రోల్</span>
           </button>
         </div>
       </div>
@@ -952,30 +955,37 @@
       <div id="search-results-list" class="space-y-3"></div>
     </section>
 
-    <!-- ==================== 4. BOOKMARKS & PLANS VIEW ==================== -->
+    <!-- ==================== 4. BOOKMARKS & NOTES VIEW ==================== -->
     <section id="view-bookmarks" class="hidden space-y-5 animate-fade">
-      <div class="flex gap-2 bg-slate-200/70 dark:bg-navy-900 p-1.5 rounded-2xl">
-        <button onclick="switchSubTab('saved')" id="subtab-saved" data-te="🔖 బుక్‌మార్క్‌లు & గమనికలు" data-en="🔖 Bookmarks & Notes" class="flex-1 py-2.5 rounded-xl bg-navy-900 text-white font-bold text-sm transition">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="font-teluguSerif text-xl sm:text-2xl font-bold text-navy-900 dark:text-gold-400" data-te="🔖 బుక్‌మార్క్‌లు & గమనికలు" data-en="🔖 Bookmarks & Notes">
           🔖 బుక్‌మార్క్‌లు & గమనికలు
-        </button>
-        <button onclick="switchSubTab('plans')" id="subtab-plans" data-te="📅 పఠన ప్రణాళికలు (Plans)" data-en="📅 Reading Plans" class="flex-1 py-2.5 rounded-xl text-slate-700 dark:text-slate-300 font-bold text-sm transition">
-          📅 పఠన ప్రణాళికలు (Plans)
-        </button>
+        </h2>
       </div>
 
-      <!-- Bookmarks & Notes Sub-View -->
+      <!-- Compact Reading Progress & Streak Strip -->
+      <button type="button" id="saved-progress-strip" onclick="openReadingProgressModal()" class="w-full text-left rounded-2xl bg-white dark:bg-navy-900 px-3.5 py-2.5 shadow-sm flex items-center justify-between gap-3 hover:border-gold-500 transition" style="border: 1px solid rgba(148,163,184,0.35);">
+        <div class="min-w-0 flex-1 space-y-1">
+          <div id="saved-progress-text" class="text-xs font-bold text-navy-900 dark:text-gold-400 truncate"></div>
+          <div class="w-full rounded-full overflow-hidden bg-slate-200 dark:bg-navy-800" style="height: 5px;">
+            <div id="saved-progress-bar" class="h-full rounded-full" style="width: 0%; background: #d4af37;"></div>
+          </div>
+        </div>
+        <span id="saved-progress-more" data-te="మరిన్ని →" data-en="More →" class="shrink-0 text-xs font-bold text-gold-600 dark:text-gold-400 whitespace-nowrap">మరిన్ని →</span>
+      </button>
+
+      <!-- Bookmarks & Notes View -->
       <div id="subview-saved" class="space-y-4">
         <div class="flex gap-2 overflow-x-auto no-scrollbar">
-          <button onclick="filterBookmarks('ALL')" data-cat="ALL" data-te="అన్ని (All)" data-en="All" class="bm-filter-btn px-3 py-1.5 rounded-full bg-navy-900 text-white text-xs font-bold">అన్ని (All)</button>
-          <button onclick="filterBookmarks('ప్రార్థన')" data-cat="ప్రార్థన" data-te="ప్రార్థన" data-en="Prayer" class="bm-filter-btn px-3 py-1.5 rounded-full bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-xs font-bold">ప్రార్థన</button>
-          <button onclick="filterBookmarks('వాగ్దానములు')" data-cat="వాగ్దానములు" data-te="వాగ్దానములు" data-en="Promises" class="bm-filter-btn px-3 py-1.5 rounded-full bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-xs font-bold">వాగ్దానములు</button>
-          <button onclick="filterBookmarks('విశ్వాసము')" data-cat="విశ్వాసము" data-te="విశ్వాసము" data-en="Faith" class="bm-filter-btn px-3 py-1.5 rounded-full bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-xs font-bold">విశ్వాసము</button>
+          <button onclick="filterBookmarks('ALL')" data-cat="ALL" data-te="అన్ని (All)" data-en="All" class="bm-filter-btn px-3 py-1.5 rounded-full bg-navy-900 text-white text-xs font-bold shrink-0">అన్ని (All)</button>
+          <button onclick="filterBookmarks('ప్రార్థన')" data-cat="ప్రార్థన" data-te="ప్రార్థన" data-en="Prayer" class="bm-filter-btn px-3 py-1.5 rounded-full bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-xs font-bold shrink-0">ప్రార్థన</button>
+          <button onclick="filterBookmarks('వాగ్దానములు')" data-cat="వాగ్దానములు" data-te="వాగ్దానములు" data-en="Promises" class="bm-filter-btn px-3 py-1.5 rounded-full bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-xs font-bold shrink-0">వాగ్దానములు</button>
+          <button onclick="filterBookmarks('విశ్వాసము')" data-cat="విశ్వాసము" data-te="విశ్వాసము" data-en="Faith" class="bm-filter-btn px-3 py-1.5 rounded-full bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-xs font-bold shrink-0">విశ్వాసము</button>
+          <button onclick="filterBookmarks('స్తుతి')" data-cat="స్తుతి" data-te="స్తుతి" data-en="Praise" class="bm-filter-btn px-3 py-1.5 rounded-full bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-xs font-bold shrink-0">స్తుతి</button>
+          <button onclick="filterBookmarks('బలం')" data-cat="బలం" data-te="బలం" data-en="Strength" class="bm-filter-btn px-3 py-1.5 rounded-full bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-xs font-bold shrink-0">బలం</button>
         </div>
         <div id="bookmarks-list" class="space-y-3"></div>
       </div>
-
-      <!-- Reading Plans Sub-View (7, 30, 90, 365 Days) -->
-      <div id="subview-plans" class="hidden space-y-4"></div>
     </section>
 
     <!-- ==================== 5. SETTINGS & PWA VIEW ==================== -->
@@ -1219,7 +1229,7 @@
       <div id="prayer-screen-topics" class="hidden space-y-4">
         <div class="flex items-center justify-between bg-white dark:bg-navy-900 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800">
           <div class="flex items-center gap-3">
-            <button onclick="setPrayerSubView('categories')" data-te="← వెనుకకు" data-en="← Back" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-navy-800 font-bold text-xs">
+            <button onclick="backToPrayerCategories()" data-te="← వెనుకకు" data-en="← Back" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-navy-800 font-bold text-xs">
               ← వెనుకకు
             </button>
             <div>
@@ -1630,6 +1640,7 @@
           <option value="వాగ్దానములు" data-te="వాగ్దానములు (Promises)" data-en="Promises">వాగ్దానములు (Promises)</option>
           <option value="విశ్వాసము" data-te="విశ్వాసము (Faith)" data-en="Faith">విశ్వాసము (Faith)</option>
           <option value="స్తుతి" data-te="స్తుతి (Praise)" data-en="Praise">స్తుతి (Praise)</option>
+          <option value="బలం" data-te="బలం (Strength)" data-en="Strength">బలం (Strength)</option>
         </select>
       </div>
 
@@ -1684,19 +1695,25 @@
   <!-- ==================== MODAL: READING PROGRESS (COMPLETED & PENDING) ==================== -->
   <div id="modal-reading-progress" class="fixed inset-0 z-50 bg-black/60 hidden items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white dark:bg-navy-900 w-full max-w-2xl rounded-t-3xl sm:rounded-3xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
-      <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
-        <div>
-          <h3 class="font-bold text-lg text-navy-900 dark:text-gold-400" data-te="📊 పఠన పురోగతి (అధ్యాయాల స్థితి)" data-en="📊 Reading Progress (Chapters Status)">📊 పఠన పురోగతి (అధ్యాయాల స్థితి)</h3>
-          <p id="progress-overall-summary" class="text-xs text-slate-500 mt-0.5"></p>
+      <div style="padding: 10px 14px;" class="border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <h3 class="font-bold text-base text-navy-900 dark:text-gold-400 truncate" data-te="📊 పఠన పురోగతి" data-en="📊 Reading Progress">📊 పఠన పురోగతి</h3>
+          <p id="progress-overall-summary" class="text-[11px] text-slate-500 truncate"></p>
         </div>
-        <div class="flex items-center gap-2 shrink-0">
-          <button onclick="clearAllReadingProgress()" data-te="అన్నీ క్లియర్" data-en="Clear All" class="px-3 py-1 rounded-lg bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400 hover:bg-red-100 text-xs font-bold">
-            అన్నీ క్లియర్
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button onclick="exportReadingProgressCSV()" data-te="⬇️ CSV" data-en="⬇️ CSV" style="padding: 4px 8px;" class="rounded-lg bg-slate-100 dark:bg-navy-800 text-navy-900 dark:text-gold-400 hover:bg-slate-200 text-[11px] font-bold whitespace-nowrap" title="Export CSV" aria-label="Export CSV">
+            ⬇️ CSV
           </button>
-          <button onclick="closeModal('modal-reading-progress')" aria-label="Close" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-navy-800 font-bold">✕</button>
+          <button onclick="shareReadingProgress()" data-te="📤 షేర్" data-en="📤 Share" style="padding: 4px 8px;" class="rounded-lg bg-gold-100 dark:bg-navy-800 text-navy-900 dark:text-gold-400 hover:bg-gold-200 text-[11px] font-bold whitespace-nowrap">
+            📤 షేర్
+          </button>
+          <button onclick="clearAllReadingProgress()" data-te="క్లియర్" data-en="Clear" style="padding: 4px 8px;" class="rounded-lg bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400 hover:bg-red-100 text-[11px] font-bold whitespace-nowrap">
+            క్లియర్
+          </button>
+          <button onclick="closeModal('modal-reading-progress')" aria-label="మూసివేయండి" data-aria-te="మూసివేయండి" data-aria-en="Close" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-navy-800 font-bold text-xs">✕</button>
         </div>
       </div>
-      <div id="reading-progress-body" class="p-4 overflow-y-auto flex-1 space-y-3"></div>
+      <div id="reading-progress-body" style="padding: 10px 12px;" class="overflow-y-auto flex-1 space-y-2"></div>
     </div>
   </div>
 
