@@ -6732,7 +6732,7 @@
               <p class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(item.date || '')}</p>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" onclick="togglePersonalPrayerAnswered(${item.id})" class="px-2.5 py-1 rounded-lg text-xs font-bold border ${item.answered ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-ivory dark:bg-navy-950 text-navy-900 dark:text-gold-400 border-slate-300 dark:border-slate-700'}">
+              <button type="button" onclick="togglePersonalPrayerAnswered(${item.id})" ${item.answered ? 'style="background-color: #059669; color: #ffffff; border-color: #059669;"' : ''} class="px-2.5 py-1 rounded-lg text-xs font-bold border ${item.answered ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-ivory dark:bg-navy-950 text-navy-900 dark:text-gold-400 border-slate-300 dark:border-slate-700'}">
                 ${item.answered ? '✓' : (isEn ? 'Answered?' : 'జవాబు?')}
               </button>
               <button type="button" onclick="editPersonalPrayer(${item.id})" aria-label="${isEn ? 'Edit prayer' : 'ప్రార్థన మార్చండి'}" title="${isEn ? 'Edit prayer' : 'ప్రార్థన మార్చండి'}" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-navy-800 text-navy-900 dark:text-gold-400 text-xs font-bold">✏️</button>
@@ -10435,7 +10435,7 @@
               <button type="button" onclick="${replayFn}" class="flex-1 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-900 font-bold text-xs shadow">
                 🔄 ${isEn ? 'Play Again' : 'మరో సెట్ ఆడండి'}
               </button>
-              <button type="button" onclick="shareQuizChallenge(${score}, ${total}, ${pct})" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow">
+              <button type="button" onclick="shareQuizChallenge(${score}, ${total}, ${pct})" style="background-color: #059669; color: #ffffff;" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow">
                 📤 ${isEn ? 'Challenge Friends' : 'స్నేహితులతో షేర్'}
               </button>
               <button type="button" onclick="backToQuizHub()" class="flex-1 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-xs">
