@@ -156,8 +156,9 @@
         }
       },
       signInGoogle: async function () {
+        const isEn = window.STATE && window.STATE.lang === 'en';
         if (!this.auth) {
-          if (typeof window.showToast === 'function') window.showToast('Firebase సిద్ధంగా లేదు');
+          if (typeof window.showToast === 'function') window.showToast(isEn ? 'Firebase is not ready' : 'Firebase సిద్ధంగా లేదు');
           return;
         }
         const provider = new GoogleAuthProvider();
@@ -167,13 +168,13 @@
             await signInWithRedirect(this.auth, provider);
           } catch (err) {
             console.error('Google redirect sign-in error:', err);
-            if (typeof window.showToast === 'function') window.showToast('Google సైన్ ఇన్ విఫలమైంది');
+            if (typeof window.showToast === 'function') window.showToast(isEn ? 'Google Sign-In failed' : 'Google సైన్ ఇన్ విఫలమైంది');
           }
           return;
         }
         try {
           await signInWithPopup(this.auth, provider);
-          if (typeof window.showToast === 'function') window.showToast('Google ఖాతాతో సైన్ ఇన్ పూర్తయింది ✅');
+          if (typeof window.showToast === 'function') window.showToast(isEn ? 'Signed in with Google ✅' : 'Google ఖాతాతో సైన్ ఇన్ పూర్తయింది ✅');
         } catch (err) {
           if (err && (err.code === 'auth/popup-closed-by-user' || err.code === 'auth/cancelled-popup-request')) {
             return;
@@ -189,7 +190,7 @@
           console.error('Google sign-in error:', err);
           const codeHint = err && err.code ? ` [${err.code}]` : '';
           if (typeof window.showToast === 'function') {
-            window.showToast(window.STATE && window.STATE.lang === 'en'
+            window.showToast(isEn
               ? `Google Sign-In failed${codeHint}`
               : `Google సైన్ ఇన్ విఫలమైంది${codeHint}`);
           }
@@ -197,10 +198,11 @@
       },
       signOutUser: async function () {
         if (!this.auth) return;
+        const isEn = window.STATE && window.STATE.lang === 'en';
         try {
           await signOut(this.auth);
           await signInAnonymously(this.auth);
-          if (typeof window.showToast === 'function') window.showToast('సైన్ అవుట్ పూర్తయింది');
+          if (typeof window.showToast === 'function') window.showToast(isEn ? 'Signed out' : 'సైన్ అవుట్ పూర్తయింది');
         } catch (err) {
           console.error('Sign-out error:', err);
         }
@@ -457,7 +459,7 @@
           🌐 EN
         </button>
         <!-- Dark Mode Toggle -->
-        <button onclick="toggleDarkMode()" id="theme-btn" aria-label="డార్క్ లేదా లైట్ మోడ్ మార్చు" title="డార్క్ / లైట్ మోడ్" class="p-1.5 sm:p-2 rounded-lg bg-navy-800 hover:bg-navy-700 border border-white/10">
+        <button onclick="toggleDarkMode()" id="theme-btn" aria-label="డార్క్ లేదా లైట్ మోడ్ మార్చు" data-aria-te="డార్క్ లేదా లైట్ మోడ్ మార్చు" data-aria-en="Toggle dark or light mode" title="డార్క్ / లైట్ మోడ్" data-title-te="డార్క్ / లైట్ మోడ్" data-title-en="Dark / Light mode" class="p-1.5 sm:p-2 rounded-lg bg-navy-800 hover:bg-navy-700 border border-white/10">
           🌙
         </button>
         <!-- PWA Install Button (Shown when supported or for guide) -->
@@ -496,7 +498,7 @@
           id="daily-verse-bg"
           src="./images/sunrise.jpg"
           onerror="handleImgFallback(this)"
-          alt="ఉదయకాల ప్రార్థన మరియు వాక్య ధ్యానం"
+          alt="ఉదయకాల ప్రార్థన మరియు వాక్య ధ్యానం" data-alt-te="ఉదయకాల ప్రార్థన మరియు వాక్య ధ్యానం" data-alt-en="Morning prayer and Scripture meditation"
           class="absolute inset-0 w-full h-full object-cover opacity-50 pointer-events-none transition-opacity duration-300"
         />
         <div class="absolute inset-0 bg-gradient-to-br from-navy-950/80 via-navy-900/65 to-navy-800/55 pointer-events-none"></div>
@@ -623,7 +625,7 @@
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
           <div role="button" tabindex="0" onclick="switchTab('teachings'); openTeachingDetail('gods-love')" class="cursor-pointer group rounded-xl overflow-hidden bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-gold-500 transition">
             <div style="height: 68px;" class="relative overflow-hidden bg-navy-900">
-              <img src="./images/teaching-love.jpg" onerror="handleImgFallback(this)" alt="దేవుని ప్రేమ" style="object-position: center 25%;" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+              <img src="./images/teaching-love.jpg" onerror="handleImgFallback(this)" alt="దేవుని ప్రేమ" data-alt-te="దేవుని ప్రేమ" data-alt-en="God's Love" style="object-position: center 25%;" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
               <span class="absolute bottom-1 left-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-navy-950/85 text-gold-400" data-te="విశ్వాస పునాదులు" data-en="Foundations">విశ్వాస పునాదులు</span>
             </div>
             <div class="p-1.5">
@@ -633,7 +635,7 @@
 
           <div role="button" tabindex="0" onclick="switchTab('teachings'); openTeachingDetail('salvation-jesus')" class="cursor-pointer group rounded-xl overflow-hidden bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-gold-500 transition">
             <div style="height: 68px;" class="relative overflow-hidden bg-navy-900">
-              <img src="./images/cross.jpg" onerror="handleImgFallback(this)" alt="రక్షణ & పాపక్షమాపణ" style="object-position: center 25%;" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+              <img src="./images/cross.jpg" onerror="handleImgFallback(this)" alt="రక్షణ & పాపక్షమాపణ" data-alt-te="రక్షణ & పాపక్షమాపణ" data-alt-en="Salvation and Forgiveness" style="object-position: center 25%;" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
               <span class="absolute bottom-1 left-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-navy-950/85 text-gold-400" data-te="రక్షణ & కృప" data-en="Salvation">రక్షణ & కృప</span>
             </div>
             <div class="p-1.5">
@@ -643,7 +645,7 @@
 
           <div role="button" tabindex="0" onclick="switchTab('teachings'); openTeachingDetail('how-to-pray')" class="cursor-pointer group rounded-xl overflow-hidden bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-gold-500 transition">
             <div style="height: 68px;" class="relative overflow-hidden bg-navy-900">
-              <img src="./images/teaching-prayer.jpg" onerror="handleImgFallback(this)" alt="ప్రార్థన ఎలా చేయాలి?" style="object-position: center 25%;" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+              <img src="./images/teaching-prayer.jpg" onerror="handleImgFallback(this)" alt="ప్రార్థన ఎలా చేయాలి?" data-alt-te="ప్రార్థన ఎలా చేయాలి?" data-alt-en="How to Pray" style="object-position: center 25%;" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
               <span class="absolute bottom-1 left-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-navy-950/85 text-gold-400" data-te="ఆత్మీయ జీవితం" data-en="Spiritual Life">ఆత్మీయ జీవితం</span>
             </div>
             <div class="p-1.5">
@@ -653,7 +655,7 @@
 
           <div role="button" tabindex="0" onclick="switchTab('teachings'); openTeachingDetail('overcoming-anxiety')" class="cursor-pointer group rounded-xl overflow-hidden bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-gold-500 transition">
             <div style="height: 68px;" class="relative overflow-hidden bg-emerald-950">
-              <img src="./images/teaching-peace.jpg" onerror="handleImgFallback(this)" alt="ఆందోళన & మనశ్శాంతి" style="object-position: center 25%;" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+              <img src="./images/teaching-peace.jpg" onerror="handleImgFallback(this)" alt="ఆందోళన & మనశ్శాంతి" data-alt-te="ఆందోళన & మనశ్శాంతి" data-alt-en="Worry and Peace of Mind" style="object-position: center 25%;" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
               <span class="absolute bottom-1 left-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-navy-950/85 text-gold-400" data-te="మనశ్శాంతి & ఓదార్పు" data-en="Peace & Comfort">మనశ్శాంతి & ఓదార్పు</span>
             </div>
             <div class="p-1.5">
@@ -683,7 +685,7 @@
               <img
                 src="./images/creation.jpg"
                 onerror="handleImgFallback(this)"
-                alt="దేవుడు లోకమును సృష్టించిన కథ"
+                alt="దేవుడు లోకమును సృష్టించిన కథ" data-alt-te="దేవుడు లోకమును సృష్టించిన కథ" data-alt-en="God Creates the World"
                 style="object-position: center 22%;"
                 class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
               />
@@ -702,7 +704,7 @@
               <img
                 src="./images/shepherd.jpg"
                 onerror="handleImgFallback(this)"
-                alt="మంచి కాపరి & తప్పిపోయిన గొఱ్ఱెపిల్ల"
+                alt="మంచి కాపరి & తప్పిపోయిన గొఱ్ఱెపిల్ల" data-alt-te="మంచి కాపరి & తప్పిపోయిన గొఱ్ఱెపిల్ల" data-alt-en="The Good Shepherd and Lost Sheep"
                 style="object-position: center 22%;"
                 class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
               />
@@ -721,7 +723,7 @@
               <img
                 src="./images/story-bless-children.jpg"
                 onerror="handleImgFallback(this)"
-                alt="చిన్నపిల్లలను దీవించిన యేసయ్య"
+                alt="చిన్నపిల్లలను దీవించిన యేసయ్య" data-alt-te="చిన్నపిల్లలను దీవించిన యేసయ్య" data-alt-en="Jesus Blesses the Children"
                 style="object-position: center 15%;"
                 class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
               />
@@ -740,7 +742,7 @@
               <img
                 src="./images/story-loaves.jpg"
                 onerror="handleImgFallback(this)"
-                alt="ఐదు రొట్టెలు, రెండు చిన్న చేపలు"
+                alt="ఐదు రొట్టెలు, రెండు చిన్న చేపలు" data-alt-te="ఐదు రొట్టెలు, రెండు చిన్న చేపలు" data-alt-en="Five Loaves and Two Fish"
                 style="object-position: center 15%;"
                 class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
               />
@@ -759,10 +761,10 @@
       <div id="home-topical-promises-card" class="rounded-2xl bg-white dark:bg-navy-900 p-4 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
         <div class="flex items-center justify-between gap-2">
           <h3 class="font-bold text-sm sm:text-base text-navy-900 dark:text-gold-400 flex items-center gap-1.5">
-            <span>🕊️</span>
-            <span data-te="సందర్భానుసార వాక్యములు" data-en="Promises by Need">సందర్భానుసార వాక్యములు</span>
+            <span>💛</span>
+            <span data-te="ఈ రోజు మీ మనసు ఎలా ఉంది?" data-en="How is your heart today?">ఈ రోజు మీ మనసు ఎలా ఉంది?</span>
           </h3>
-          <span class="text-[11px] text-slate-500 dark:text-slate-400" data-te="వాగ్దానం & ప్రార్థన" data-en="Verse & Prayer">వాగ్దానం & ప్రార్థన</span>
+          <span class="text-[11px] text-slate-500 dark:text-slate-400" data-te="వచనం & ప్రార్థన" data-en="Read & Pray">వచనం & ప్రార్థన</span>
         </div>
         <div id="topical-promises-pills" class="flex flex-wrap gap-2"></div>
         <div id="topical-promise-preview" class="hidden rounded-xl bg-ivory dark:bg-navy-950 p-3.5 border border-gold-500/30 space-y-2.5">
@@ -854,7 +856,7 @@
             id="chapter-banner-img"
             src="./images/sunrise.jpg"
             onerror="handleImgFallback(this)"
-            alt="అధ్యాయ దృశ్య చిత్రం"
+            alt="అధ్యాయ దృశ్య చిత్రం" data-alt-te="అధ్యాయ దృశ్య చిత్రం" data-alt-en="Chapter illustration"
             class="absolute inset-0 w-full h-full object-cover opacity-55"
           />
           <div class="absolute inset-0 bg-gradient-to-t from-navy-950/90 via-navy-950/55 to-navy-950/35"></div>
@@ -874,10 +876,31 @@
         </div>
 
         <div class="p-4 sm:p-6 space-y-1.5">
+          <!-- Whole Book Overview Card (shown on Chapter 1 of every book) -->
+          <div id="book-overview-card" class="hidden mb-2 rounded-2xl bg-navy-900/5 dark:bg-navy-800/70 border border-navy-900/20 dark:border-gold-500/30 px-3 py-2.5 space-y-1">
+            <button type="button" onclick="toggleBookOverview()" class="w-full flex items-center justify-between gap-2 text-left text-xs font-bold text-navy-900 dark:text-gold-400">
+              <span id="book-overview-heading">📘 ఈ పుస్తకం గురించి</span>
+              <span id="book-overview-arrow" class="shrink-0">▾</span>
+            </button>
+            <p id="book-overview-text" class="text-xs text-slate-700 dark:text-slate-200 leading-relaxed"></p>
+          </div>
+          <!-- 30-Second Chapter Summary (Collapsible — shown only for curated chapter summaries) -->
+          <div id="chapter-summary-card" class="hidden mb-2 rounded-2xl bg-gold-100/55 dark:bg-navy-800/80 border border-gold-500/40 px-3 py-2">
+            <button type="button" onclick="toggleChapterSummary()" class="w-full flex items-center justify-between gap-2 text-left text-xs font-bold text-navy-900 dark:text-gold-400">
+              <span id="chapter-summary-heading">💡 ఈ అధ్యాయం సారాంశం (30 సె.)</span>
+              <span id="chapter-summary-arrow" class="shrink-0">▾</span>
+            </button>
+            <p id="chapter-summary-text" class="text-xs text-slate-700 dark:text-slate-200 mt-1 leading-relaxed"></p>
+          </div>
           <p id="chapter-subheading" class="text-xs text-slate-500 pb-2 border-b border-slate-200 dark:border-slate-800" data-te="వాక్యమును తాకి హైలైట్ చేయండి, సేవ్ చేయండి లేదా WhatsApp Status కార్డుగా షేర్ చేయండి." data-en="Tap any verse to highlight, save, or share as a WhatsApp Status card.">
             వాక్యమును తాకి హైలైట్ చేయండి, సేవ్ చేయండి లేదా WhatsApp Status కార్డుగా షేర్ చేయండి.
           </p>
           <div id="verses-list" class="space-y-0.5 pt-1"></div>
+          <!-- Why This Matters Today Reflection -->
+          <div id="chapter-reflection-card" class="hidden mt-3 rounded-2xl bg-ivory dark:bg-navy-950 border border-gold-500/40 p-3 space-y-1">
+            <p id="chapter-reflection-heading" class="text-[11px] font-bold text-gold-600 dark:text-gold-400">🔥 ఈ రోజుకు ఒక చిన్న ధ్యానం</p>
+            <p id="chapter-reflection-text" class="text-xs sm:text-sm text-navy-900 dark:text-slate-200 leading-relaxed"></p>
+          </div>
         </div>
       </div>
 
@@ -920,10 +943,10 @@
           data-placeholder-en="Type in English or Tenglish (e.g., love, Yesu, Prema, peace)..."
           class="min-w-0 flex-1 px-4 py-3.5 rounded-2xl bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 focus:outline-none focus:border-gold-500 text-base"
         />
-        <button onclick="toggleVoiceSearch()" id="btn-voice-search" aria-label="వాయిస్ సెర్చ్ (Voice Search)" title="వాయిస్ సెర్చ్ (Voice Search)" class="px-3.5 py-3 rounded-2xl bg-navy-900 hover:bg-navy-800 text-gold-400 font-bold text-base shrink-0 flex items-center justify-center shadow-sm transition">
+        <button onclick="toggleVoiceSearch()" id="btn-voice-search" aria-label="వాయిస్ సెర్చ్" data-aria-te="వాయిస్ సెర్చ్" data-aria-en="Voice Search" title="వాయిస్ సెర్చ్" data-title-te="వాయిస్ సెర్చ్" data-title-en="Voice Search" class="px-3.5 py-3 rounded-2xl bg-navy-900 hover:bg-navy-800 text-gold-400 font-bold text-base shrink-0 flex items-center justify-center shadow-sm transition">
           🎤
         </button>
-        <button onclick="openTeluguOCRModal()" id="btn-ocr-search" aria-label="తెలుగు స్కాన్ (OCR Scan)" title="తెలుగు స్కాన్ (OCR Scan)" class="px-3.5 py-3 rounded-2xl bg-gold-500 hover:bg-gold-400 text-navy-900 font-bold text-base shrink-0 flex items-center justify-center shadow-sm transition">
+        <button onclick="openTeluguOCRModal()" id="btn-ocr-search" aria-label="తెలుగు స్కాన్" data-aria-te="తెలుగు స్కాన్" data-aria-en="OCR Photo Scan" title="తెలుగు స్కాన్" data-title-te="తెలుగు స్కాన్" data-title-en="OCR Photo Scan" class="px-3.5 py-3 rounded-2xl bg-gold-500 hover:bg-gold-400 text-navy-900 font-bold text-base shrink-0 flex items-center justify-center shadow-sm transition">
           📷
         </button>
         <button onclick="clearSearch()" data-te="క్లియర్" data-en="Clear" class="px-3.5 py-3 rounded-2xl bg-slate-200 dark:bg-navy-800 font-bold text-sm shrink-0">
@@ -1662,6 +1685,13 @@
       <div class="flex items-center justify-between">
         <h3 class="font-bold text-base text-navy-900 dark:text-gold-400">🖼️ WhatsApp Status Verse Card</h3>
         <button onclick="closeModal('modal-status-card')" aria-label="మూసివేయండి" data-aria-te="మూసివేయండి" data-aria-en="Close" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-navy-800 font-bold">✕</button>
+      </div>
+      <!-- Quick Occasion Verse Packs -->
+      <div class="flex flex-wrap gap-1.5 justify-center">
+        <button type="button" onclick="applyStatusOccasion('morning')" data-te="🌅 ఉదయం" data-en="🌅 Morning" class="px-2.5 py-1 rounded-full bg-amber-100 dark:bg-navy-800 text-navy-900 dark:text-gold-400 text-[11px] font-bold border border-gold-500/40">🌅 ఉదయం</button>
+        <button type="button" onclick="applyStatusOccasion('birthday')" data-te="🎂 పుట్టినరోజు" data-en="🎂 Birthday" class="px-2.5 py-1 rounded-full bg-pink-100 dark:bg-navy-800 text-navy-900 dark:text-gold-400 text-[11px] font-bold border border-pink-400/40">🎂 పుట్టినరోజు</button>
+        <button type="button" onclick="applyStatusOccasion('exams')" data-te="🎓 పరీక్షలు" data-en="🎓 Exams" class="px-2.5 py-1 rounded-full bg-blue-100 dark:bg-navy-800 text-navy-900 dark:text-gold-400 text-[11px] font-bold border border-blue-400/40">🎓 పరీక్షలు</button>
+        <button type="button" onclick="applyStatusOccasion('comfort')" data-te="🕊️ ఓదార్పు" data-en="🕊️ Comfort" class="px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-navy-800 text-navy-900 dark:text-gold-400 text-[11px] font-bold border border-emerald-400/40">🕊️ ఓదార్పు</button>
       </div>
       <!-- Theme Selector (Solid Gradients + 13 Biblical Photo Backdrops) -->
       <div class="space-y-2">

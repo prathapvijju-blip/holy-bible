@@ -995,8 +995,9 @@
       const bar = document.getElementById('offline-download-bar');
       const pctEl = document.getElementById('offline-download-pct');
 
+      const isEn = STATE.lang === 'en';
       btn.disabled = true;
-      btn.textContent = 'డౌన్‌లోడ్ అవుతోంది...';
+      btn.textContent = isEn ? 'Downloading...' : 'డౌన్‌లోడ్ అవుతోంది...';
       wrap.classList.remove('hidden');
 
       let completed = 0;
@@ -1022,11 +1023,17 @@
 
       await updateOfflineBooksStatus();
       btn.disabled = false;
-      btn.textContent = failed === 0 ? '✓ అన్నీ సిద్ధం' : 'మళ్ళీ ప్రయత్నించండి';
+      btn.textContent = failed === 0
+        ? (isEn ? '✓ All Ready' : '✓ అన్నీ సిద్ధం')
+        : (isEn ? 'Retry' : 'మళ్ళీ ప్రయత్నించండి');
       isDownloadingAllBooks = false;
-      showToast(failed === 0
-        ? 'అన్ని 66 పుస్తకములు ఆఫ్‌లైన్ కోసం సేవ్ చేయబడ్డాయి 🎉'
-        : `${66 - failed} పుస్తకములు సేవ్ అయ్యాయి (${failed} విఫలమయ్యాయి)`);
+      showToast(isEn
+        ? (failed === 0
+          ? 'All 66 books saved for offline reading 🎉'
+          : `${66 - failed} books saved (${failed} failed)`)
+        : (failed === 0
+          ? 'అన్ని 66 పుస్తకములు ఆఫ్‌లైన్ కోసం సేవ్ చేయబడ్డాయి 🎉'
+          : `${66 - failed} పుస్తకములు సేవ్ అయ్యాయి (${failed} విఫలమయ్యాయి)`));
     }
 
     function fixTeluguUnicodeOrder(text) {
@@ -1270,6 +1277,7 @@
 
         updateBilingualButtonUI();
         updateMarkChapterReadBtn();
+        if (typeof updateChapterInsightCards === 'function') updateChapterInsightCards(STATE.bookId, STATE.chapter);
         loader.classList.add('hidden');
         container.classList.remove('hidden');
         renderVersesList(targetVerse ? parseInt(targetVerse, 10) : null);
@@ -2286,7 +2294,9 @@
       const activeAudioLang = getActiveReaderAudioLang();
       const bestVoice = getBestSpeechVoice(activeAudioLang);
       if (activeAudioLang === 'te' && !bestVoice && cachedVoices.length > 0) {
-        showToast('తెలుగు వాయిస్ దొరకలేదు — ఉత్తమ తెలుగు ఉచ్చారణ కోసం Google Chrome లేదా Windows Telugu Speech ప్యాక్ ఉపయోగించండి');
+        showToast(STATE.lang === 'en'
+          ? 'Telugu voice not found — use Google Chrome or install the Telugu speech pack for best pronunciation'
+          : 'తెలుగు వాయిస్ దొరకలేదు — ఉత్తమ తెలుగు ఉచ్చారణ కోసం Google Chrome లేదా Windows Telugu Speech ప్యాక్ ఉపయోగించండి');
       }
 
       audioIsChapterMode = !!announceChapter;
@@ -3000,7 +3010,9 @@
       safeStorageSet('tb_highlights', JSON.stringify(STATE.highlights));
       if (window.CloudSync) window.CloudSync.saveUserPrefs({ highlights: STATE.highlights });
       clearVerseSelection();
-      showToast(hexColor ? 'వాక్యము హైలైట్ చేయబడింది' : 'హైలైట్ తొలగించబడింది');
+      showToast(STATE.lang === 'en'
+        ? (hexColor ? 'Verse highlighted' : 'Highlight removed')
+        : (hexColor ? 'వాక్యము హైలైట్ చేయబడింది' : 'హైలైట్ తొలగించబడింది'));
     }
 
     function copySelectedVerses() {
@@ -4122,6 +4134,316 @@
       return Array.isArray(list) && list.includes(STATE.chapter);
     }
 
+    const CHAPTER_INSIGHTS = {
+      '1:1': {
+        te: 'దేవుడు తన మాట ద్వారా ఆకాశమును, భూమిని, సమస్త జీవులను సృష్టించాడు.',
+        en: 'God speaks creation into being and declares everything He made good.',
+        rTe: 'ఈ రోజు సృష్టికర్త అయిన దేవుని గొప్పతనాన్ని గుర్తుచేసుకుని కృతజ్ఞత చెప్పండి.',
+        rEn: 'Today: Pause and thank the Creator for one gift in His world.'
+      },
+      '2:20': {
+        te: 'దేవుడు తన ప్రజలను ప్రేమ మరియు న్యాయంతో జీవించడానికి పది ఆజ్ఞలను ఇచ్చాడు.',
+        en: 'God gives the Ten Commandments to guide His people in love and faithfulness.',
+        rTe: 'ఈ రోజు దేవునికి మరియు ఇతరులకు ప్రేమ చూపే ఒక మార్గాన్ని ఎంచుకోండి.',
+        rEn: 'Today: Choose one way to honor God and show love to someone.'
+      },
+      '19:1': {
+        te: 'దేవుని వాక్యాన్ని ధ్యానించే వ్యక్తి నదీతీరమున నాటబడిన చెట్టువలె వర్ధిల్లుతాడు.',
+        en: 'The one who delights in God’s Word flourishes like a tree planted by streams of water.',
+        rTe: 'రోజుకు కనీసం 5 నిమిషాలు దేవుని వాక్యాన్ని శాంతంగా ధ్యానించండి.',
+        rEn: 'Today: Spend 5 quiet minutes reflecting on a verse that spoke to you.'
+      },
+      '19:23': {
+        te: 'యెహోవా మన మంచి కాపరి; చీకటి లోయలో కూడా ఆయన మనతో ఉంటాడు.',
+        en: 'The LORD is our Shepherd who restores our soul and stays with us in every valley.',
+        rTe: 'ఈ రోజు ఏ భయాన్ని అయినా మీ కాపరి అయిన దేవుని చేతులలో ఉంచండి.',
+        rEn: 'Today: Surrender one worry to the Good Shepherd who walks beside you.'
+      },
+      '19:91': {
+        te: 'దేవుని ఆశ్రయంలో ఉండేవారికి ఆయన సురక్షితమైన కోట మరియు రక్షణ.',
+        en: 'Those who dwell in God’s shelter rest safely under the shadow of the Almighty.',
+        rTe: 'మీ కుటుంబాన్ని దేవుని రక్షణకు అప్పగించి చిన్న ప్రార్థన చేయండి.',
+        rEn: 'Today: Pray Psalm 91 protection over yourself and your family.'
+      },
+      '19:121': {
+        te: 'నిద్రపోకుండా కాపాడే దేవుని యొద్ద నుండే మన సహాయం వస్తుంది.',
+        en: 'Our help comes from the Maker of heaven and earth, who never slumbers.',
+        rTe: 'సహాయం అవసరమైన ప్రతి విషయాన్ని ఈ రోజు దేవుని వైపు చూడండి.',
+        rEn: 'Today: Lift your eyes to God for help instead of carrying stress alone.'
+      },
+      '20:3': {
+        te: 'పూర్ణహృదయముతో దేవుని నమ్ముకున్నప్పుడు ఆయన మన మార్గాలను సరాళము చేస్తాడు.',
+        en: 'Trusting the LORD with all your heart invites Him to make your paths straight.',
+        rTe: 'ఈ రోజు ఒక నిర్ణయంలో మీ సొంత ఆలోచనకంటే దేవుని జ్ఞానాన్ని అడగండి.',
+        rEn: 'Today: Ask God for wisdom before making one important decision.'
+      },
+      '23:40': {
+        te: 'అలసిపోయినవారికి దేవుడు నూతన బలాన్ని ఇస్తాడు; వారు పక్షిరాజులవలె ఎగురుతారు.',
+        en: 'God renews the strength of those who hope in Him so they soar on wings like eagles.',
+        rTe: 'మీరు అలసిపోతే దేవునిపై నమ్మకముంచి ఆయన బలం కోసం ప్రార్థించండి.',
+        rEn: 'Today: Rest in God’s promise to renew your strength when you feel tired.'
+      },
+      '23:41': {
+        te: 'భయపడకుము, నేను నీకు తోడైయున్నాను అని దేవుడు తన ప్రజలను బలపరుస్తాడు.',
+        en: 'God reassures us: “Do not fear, for I am with you and will uphold you.”',
+        rTe: 'ఈ రోజు “దేవుడు నాతో ఉన్నాడు” అని మూడుసార్లు గుర్తుచేసుకోండి.',
+        rEn: 'Today: Whenever fear rises, repeat: “God is with me right now.”'
+      },
+      '23:53': {
+        te: 'మన పాపముల కొరకు బాధపడి మనకు స్వస్థతను తెచ్చే రక్షకుని గురించిన ప్రవచనం.',
+        en: 'A prophetic portrait of Jesus, wounded for our sins to bring us healing and peace.',
+        rTe: 'సిలువలో యేసు చూపిన ప్రేమకు ఈ రోజు హృదయపూర్వక కృతజ్ఞత చెప్పండి.',
+        rEn: 'Today: Thank Jesus for the healing and forgiveness won on the cross.'
+      },
+      '40:5': {
+        te: 'పర్వత ప్రసంగం: దీనులకు, శాంతిపరులకు దేవుని రాజ్యపు ఆశీర్వాదాలు.',
+        en: 'The Sermon on the Mount: Jesus reveals the blessed life of mercy, purity, and peace.',
+        rTe: 'ఈ రోజు ఒకరితో దయగా మరియు ఓర్పుగా వ్యవహరించండి.',
+        rEn: 'Today: Practice gentleness and kindness toward someone who tests your patience.'
+      },
+      '40:6': {
+        te: 'యేసు పరలోకపు ప్రార్థనను నేర్పి, ముందుగా దేవుని రాజ్యాన్ని వెదకమన్నాడు.',
+        en: 'Jesus teaches the Lord’s Prayer and calls us to seek God’s kingdom above worry.',
+        rTe: 'ఈ రోజు పరలోకపు ప్రార్థనను నెమ్మదిగా అర్థం చేసుకుంటూ చేయండి.',
+        rEn: 'Today: Pray the Lord’s Prayer slowly, pausing on each line.'
+      },
+      '40:7': {
+        te: 'దేవుని వాక్యం అనే బండపై జీవితాన్ని కట్టుకున్నవారు తుఫానులలో కూడా నిలబడతారు.',
+        en: 'Building life on Jesus’ teachings gives unshakeable strength during life’s storms.',
+        rTe: 'విన్న వాక్యాన్ని ఈ రోజు ఒక చిన్న పనిలో ఆచరించండి.',
+        rEn: 'Today: Put one teaching of Jesus into action today.'
+      },
+      '40:28': {
+        te: 'యేసు మరణాన్ని జయించి తిరిగి లేచాడు; యుగసమాప్తి వరకు మనతో ఉంటాడు.',
+        en: 'Jesus is risen! He commissions His followers with the promise to be with us always.',
+        rTe: 'ఈ రోజు ఒకరికి ఆశను, ప్రోత్సాహాన్ని ఇచ్చే మాట చెప్పండి.',
+        rEn: 'Today: Share a word of encouragement and hope with one person.'
+      },
+      '42:15': {
+        te: 'తప్పిపోయిన ప్రతి వ్యక్తిని దేవుడు ఎంత ప్రేమతో వెతికి ఆహ్వానిస్తాడో చెప్పే ఉపమానాలు.',
+        en: 'Three parables showing God’s extravagant joy whenever the lost return home.',
+        rTe: 'దేవుని కృప ప్రతి ఒక్కరికీ తెరిచి ఉందని గుర్తుచేసుకోండి.',
+        rEn: 'Today: Remember that God’s arms are always open — no one is too far.'
+      },
+      '43:1': {
+        te: 'ఆదియందు ఉన్న వాక్యమైన యేసు మన మధ్యకు కృపాసత్యములతో వచ్చాడు.',
+        en: 'The eternal Word, Jesus Christ, became flesh to bring light and grace to humanity.',
+        rTe: 'మీ జీవితంలోని చీకటి ప్రాంతాలలో యేసు వెలుగును ఆహ్వానించండి.',
+        rEn: 'Today: Invite the Light of Christ into one area that feels uncertain.'
+      },
+      '43:3': {
+        te: 'దేవుడు లోకమును ఎంతో ప్రేమించి తన కుమారుని ద్వారా నిత్యజీవమును అనుగ్రహించాడు.',
+        en: 'God loved the world so deeply that He gave His Son for eternal life and new birth.',
+        rTe: 'దేవుడు మిమ్మల్ని ఎంతగా ప్రేమిస్తున్నాడో మర్చిపోకండి.',
+        rEn: 'Today: Rest in John 3:16 — God’s love is personal and meant for you.'
+      },
+      '43:10': {
+        te: 'యేసు మంచి కాపరి; ఆయన గొర్రెలు ఆయన స్వరాన్ని విని అనుసరిస్తాయి.',
+        en: 'Jesus is the Good Shepherd who knows His sheep by name and offers abundant life.',
+        rTe: 'నిశ్శబ్దంగా ఉండి యేసు నడిపింపు కోసం ప్రార్థించండి.',
+        rEn: 'Today: Take a quiet moment to listen for God’s gentle leading.'
+      },
+      '43:14': {
+        te: 'యేసు మార్గము, సత్యము, జీవము — మనకు తన సమాధానమును అనుగ్రహించాడు.',
+        en: 'Jesus comforts troubled hearts as the Way, the Truth, and the Life, promising peace.',
+        rTe: 'ఈ రోజు మీ హృదయ కలవరాన్ని యేసు సమాధానంతో మార్చుకోండి.',
+        rEn: 'Today: Let not your heart be troubled — receive Christ’s peace.'
+      },
+      '43:15': {
+        te: 'ద్రాక్షావల్లియైన యేసులో నిలిచియున్నవారు బహుగా ఫలిస్తారు.',
+        en: 'Staying connected to Jesus the True Vine produces lasting spiritual fruit and joy.',
+        rTe: 'రోజు మధ్యలో ఒక్క నిమిషం యేసుతో సంభాషించండి.',
+        rEn: 'Today: Pause midway through the day just to stay close to Jesus.'
+      },
+      '45:8': {
+        te: 'క్రీస్తు యేసునందు మనకు ఏ శిక్షావిధి లేదు; ఆయన ప్రేమ నుండి ఏదీ మనలను వేరుచేయలేదు.',
+        en: 'No condemnation in Christ, and nothing in all creation can separate us from God’s love.',
+        rTe: 'ఈ రోజు “దేవుని ప్రేమ నుండి నన్ను ఏదీ వేరుచేయలేదు” అని గుర్తుంచుకోండి.',
+        rEn: 'Today: Walk confidently knowing nothing can separate you from God’s love.'
+      },
+      '45:12': {
+        te: 'దేవుని కృపను బట్టి మన జీవితాన్ని సజీవయాగముగా సమర్పించి ప్రేమతో జీవించాలి.',
+        en: 'A practical guide to transformed minds, sincere love, and overcoming evil with good.',
+        rTe: 'చెడును మంచితో జయించే ఒక చిన్న ప్రయత్నం ఈ రోజు చేయండి.',
+        rEn: 'Today: Overcome one frustrating moment with kindness and grace.'
+      },
+      '46:13': {
+        te: 'విశ్వాసము, నిరీక్షణ, ప్రేమ — వీటిలో శ్రేష్ఠమైనది ప్రేమ.',
+        en: 'The love chapter: patient, kind, humble, and enduring — the greatest gift of all.',
+        rTe: 'ఈ రోజు మీ కుటుంబ సభ్యులతో మరింత ఓర్పుగా మరియు ప్రేమగా మాట్లాడండి.',
+        rEn: 'Today: Show patient love to someone close to you.'
+      },
+      '48:5': {
+        te: 'ఆత్మ ఫలములు: ప్రేమ, సంతోషము, సమాధానము, దీర్ఘశాంతము, దయాళుత్వము.',
+        en: 'Freedom in Christ empowers us to walk by the Spirit and grow lasting inner fruit.',
+        rTe: 'ఈ రోజు ఆత్మ ఫలములో ఒకదానిని (శాంతం / దయ) ఆచరించండి.',
+        rEn: 'Today: Focus on growing one fruit of the Spirit — patience, joy, or kindness.'
+      },
+      '49:6': {
+        te: 'దేవుని సర్వాంగకవచమును ధరించుకుని ప్రార్థనలో స్థిరంగా నిలబడాలి.',
+        en: 'Stand strong by putting on the full armor of God — truth, faith, peace, and His Word.',
+        rTe: 'మీ మనస్సును విశ్వాసంతో మరియు ప్రార్థనతో బలపరచుకోండి.',
+        rEn: 'Today: Protect your peace with truth, faith, and steady prayer.'
+      },
+      '50:4': {
+        te: 'దేనిని గూర్చి చింతపడకుండా ప్రార్థన చేయండి; క్రీస్తు మనలను బలపరుస్తాడు.',
+        en: 'Pray instead of worrying, think on what is good, and rely on Christ who strengthens you.',
+        rTe: 'ఈ రోజు చింతకు బదులు కృతజ్ఞతతో కూడిన ప్రార్థన చేయండి.',
+        rEn: 'Today: Trade one worry for a prayer of thanksgiving.'
+      },
+      '58:11': {
+        te: 'విశ్వాసం ద్వారా కష్టాలను జయించిన బైబిల్ వీరుల స్ఫూర్తిదాయక గాథలు.',
+        en: 'The Hall of Faith: ordinary people who trusted God’s promises even before seeing them.',
+        rTe: 'దేవుని వాగ్దానాలను ఈ రోజు విశ్వాసంతో నమ్మండి.',
+        rEn: 'Today: Take one small step of faith trusting God’s unseen plan.'
+      },
+      '59:1': {
+        te: 'జ్ఞానము కొదువగా ఉంటే దేవుని అడగండి; వాక్యాన్ని వినడమే కాదు, ఆచరించండి.',
+        en: 'Ask God for wisdom in trials, and be a doer of the Word — not just a hearer.',
+        rTe: 'ఈ రోజు విన్న వాక్యాన్ని ఒక చిన్న క్రియలో చూపించండి.',
+        rEn: 'Today: Put one verse you read into practical action.'
+      },
+      '66:21': {
+        te: 'క్రొత్త ఆకాశము, క్రొత్త భూమి — దేవుడు ప్రతి కన్నీటిని తుడిచివేస్తాడు.',
+        en: 'God makes all things new and promises to wipe away every tear forever.',
+        rTe: 'మన భవిష్యత్తు దేవుని చేతులలో నిరీక్షణతో ఉందని సంతోషించండి.',
+        rEn: 'Today: Hold onto hope — God’s story ends in joy and peace.'
+      }
+    };
+
+    const BOOK_SUMMARIES = {
+      1: { en: 'Creation, humanity’s beginning, the fall, the flood, and God’s covenant promises to Abraham, Isaac, Jacob, and Joseph.', te: 'సృష్టి, మానవ ఆరంభం, పాపపతనం, జలప్రళయం మరియు అబ్రాహాము, ఇస్సాకు, యాకోబు, యోసేపులతో దేవుని నిబంధన వాగ్దానాలు.' },
+      2: { en: 'God rescues Israel from slavery in Egypt through Moses, gives the Ten Commandments, and dwells among His people.', te: 'మోషే ద్వారా ఐగుప్తు బానిసత్వం నుండి ఇశ్రాయేలు విడుదల, పది ఆజ్ఞలు మరియు దేవుని సన్నిధి గురించిన పుస్తకం.' },
+      3: { en: 'God’s instructions for worship, sacrifices, holiness, and living set apart as His people.', te: 'దేవుని ఆరాధన, బలులు మరియు పరిశుద్ధ జీవితం గురించిన దేవుని నియమాలు.' },
+      4: { en: 'Israel’s 40-year wilderness journey — testing their faith while showing God’s patient provision.', te: 'అరణ్యంలో ఇశ్రాయేలు 40 ఏళ్ల ప్రయాణం — విశ్వాస పరీక్షలు మరియు దేవుని నమ్మకమైన పోషణ.' },
+      5: { en: 'Moses’ final speeches reminding a new generation to love, remember, and obey God in the Promised Land.', te: 'వాగ్దాన దేశంలో ప్రవేశించేముందు దేవుని ప్రేమించి విధేయత చూపాలని మోషే చేసిన తుది ఉపదేశాలు.' },
+      6: { en: 'Joshua leads Israel into the Promised Land, witnessing Jericho fall and God’s promises fulfilled.', te: 'యెహోషువ నాయకత్వంలో వాగ్దాన దేశ ప్రవేశం, యెరికో విజయం మరియు దేవుని వాగ్దానాల నెరవేర్పు.' },
+      7: { en: 'A cycle of disobedience, oppression, repentance, and deliverance through leaders like Deborah, Gideon, and Samson.', te: 'దెబోరా, గిద్యోను, సంసోను వంటి న్యాయాధిపతుల ద్వారా దేవుడు ఇశ్రాయేలును రక్షించిన చరిత్ర.' },
+      8: { en: 'A touching story of loyalty, kindness, and redemption showing Ruth welcomed into King David’s family line.', te: 'విశ్వాసం, ప్రేమ మరియు విమోచనకు నిదర్శనమైన రూతు మరియు బోయజుల హృదయస్పర్శి కథ.' },
+      9: { en: 'Israel’s transition from judges to kings — the calling of Samuel, Saul’s rise and fall, and young David’s faith.', te: 'సమూయేలు పిలుపు, సౌలు పాలన మరియు యవ్వన దావీదు విశ్వాస విజయాల చరిత్ర.' },
+      10: { en: 'King David’s reign, his victories, honest repentance after failure, and God’s eternal covenant promise.', te: 'రాజు దావీదు పాలన, విజయాలు, పశ్చాత్తాపం మరియు దేవుని నిత్య నిబంధన వాగ్దానం.' },
+      11: { en: 'Solomon’s wisdom and temple, followed by the kingdom dividing into Israel and Judah and Elijah’s bold stand.', te: 'సొలొమోను జ్ఞానం, దేవాలయ నిర్మాణం, రాజ్య విభజన మరియు ఏలీయా ప్రవక్త ధైర్యమైన సేవ.' },
+      12: { en: 'Elisha’s miracles, the prophets’ warnings, and the eventual exile of both Israel and Judah.', te: 'ఎలీషా అద్భుతాలు, ప్రవక్తల హెచ్చరికలు మరియు ఇశ్రాయేలు–యూదా రాజ్యాల చెర చరిత్ర.' },
+      13: { en: 'A priestly retelling of David’s lineage, temple worship preparations, and covenant hope.', te: 'దావీదు వంశావళి మరియు దేవుని ఆరాధన ఏర్పాట్లపై దృష్టి సారించే చరిత్ర గ్రంథం.' },
+      14: { en: 'Solomon’s temple dedication and the spiritual highs and lows of Judah’s kings calling hearts back to God.', te: 'సొలొమోను దేవాలయ ప్రతిష్ఠ మరియు యూదా రాజుల ఆత్మీయ ఉజ్జీవం–పతనాల చరిత్ర.' },
+      15: { en: 'God moves exiles back to Jerusalem to rebuild the temple and restore faithful worship.', te: 'చెర నుండి తిరిగి వచ్చి యెరూషలేము దేవాలయాన్ని పునర్నిర్మించిన ఎజ్రా చరిత్ర.' },
+      16: { en: 'Nehemiah leads the rebuilding of Jerusalem’s walls in 52 days through prayer, courage, and teamwork.', te: 'ప్రార్థన, ధైర్యం మరియు ఐక్యతతో 52 రోజుల్లో యెరూషలేము ప్రాకారాన్ని నిర్మించిన నెహెమ్యా కథ.' },
+      17: { en: 'Queen Esther risks her life to save her people, revealing God’s unseen providence at the perfect time.', te: 'తన ప్రజలను రక్షించడానికి ప్రాణాలకు తెగించిన రాణి ఎస్తేరు — దేవుని అదృశ్య నడిపింపు కథ.' },
+      18: { en: 'A deep look at suffering, honesty in pain, and trusting God’s wisdom when life makes no sense.', te: 'కష్టాలలో నమ్మకత్వం, దుఃఖంలో నిజాయితీ మరియు దేవుని జ్ఞానంపై విశ్వాసం నేర్పే యోబు గ్రంథం.' },
+      19: { en: '150 inspired prayers and songs covering every human emotion — praise, fear, grief, gratitude, and hope.', te: 'స్తుతి, భయం, దుఃఖం, కృతజ్ఞత మరియు నిరీక్షణను తెలిపే 150 ఆత్మీయ ప్రార్థన గీతాలు.' },
+      20: { en: 'Short, timeless sayings offering practical wisdom for family, work, words, money, and faithful living.', te: 'కుటుంబం, పని, మాటలు మరియు నిజాయితీతో కూడిన జీవితానికి ఆచరణాత్మక జ్ఞానోపదేశాలు.' },
+      21: { en: 'A candid reflection showing that lasting meaning and joy are found only in honoring God.', te: 'నిజమైన సంతోషం మరియు జీవిత అర్థం దేవుని యందు భయభక్తులు కలిగి ఉండటంలోనే ఉందని తెలిపే గ్రంథం.' },
+      22: { en: 'A poetic celebration of faithful love, beauty, and devotion between bride and bridegroom.', te: 'పవిత్ర ప్రేమ మరియు నిబద్ధతను అందంగా వర్ణించే కావ్య గ్రంథం.' },
+      23: { en: 'Warnings against pride alongside soaring promises of comfort, strength, and the coming Messiah.', te: 'గమ్యాన్ని చూపే ప్రవచనాలు, ఓదార్పు వాగ్దానాలు మరియు రాబోయే రక్షకుని (మెస్సీయ) ప్రకటన.' },
+      24: { en: 'The weeping prophet’s urgent plea for Judah to return to God, crowned by the promise of a New Covenant.', te: 'యూదా పశ్చాత్తాపం కోసం ప్రవక్త యిర్మీయా పిలుపు మరియు క్రొత్త నిబంధన వాగ్దానం.' },
+      25: { en: 'Grief poured out over fallen Jerusalem, anchored by the mercy of God that is new every morning.', te: 'యెరూషలేము పతనంపై విలాపం మధ్యలో ప్రతి ఉదయం నూతనమయ్యే దేవుని కృపపై నిరీక్షణ.' },
+      26: { en: 'Dramatic visions assuring exiles that God has not abandoned them and will breathe new life into dry bones.', te: 'చెరలో ఉన్న ప్రజలను దేవుడు విడవలేదని, ఎండిన ఎముకలకు జీవం పోస్తాడని చూపే దర్శనాలు.' },
+      27: { en: 'Daniel and his friends stand firm in Babylon — from the fiery furnace and lions’ den to end-times visions.', te: 'బబులోనులో దానియేలు ధైర్యమైన విశ్వాసం — అగ్నిగుండం, సింహాల గుహ మరియు అంత్యకాల దర్శనాలు.' },
+      28: { en: 'A striking picture of God’s relentless, forgiving love pursuing His people even when they wander.', te: 'తప్పిపోయిన ప్రజలను సైతం క్షమించి ప్రేమించే దేవుని అంతులేని ప్రేమకు చిత్రణ.' },
+      29: { en: 'A call to heartfelt repentance accompanied by the promise that God will pour out His Spirit on all people.', te: 'పశ్చాత్తాపానికి పిలుపు మరియు సర్వశరీరుల మీద దేవుని ఆత్మను కుమ్మరించే వాగ్దానం.' },
+      30: { en: 'A shepherd-prophet calls for genuine justice, mercy, and integrity over empty religion.', te: 'ఖాళీ ఆచారాలకంటే న్యాయం, దయ మరియు నిజాయితీని కోరే ఆమోసు ప్రవక్త సందేశం.' },
+      31: { en: 'The shortest OT book: pride falls, justice prevails, and God’s kingdom triumphs.', te: 'పాత నిబంధనలో అతి చిన్న పుస్తకం — అహంకారం కూలి దేవుని రాజ్యం జయిస్తుంది.' },
+      32: { en: 'A runaway prophet inside a great fish discovers that God’s compassion reaches even his enemies.', te: 'చేప కడుపు నుండి ప్రార్థించిన యోనా — శత్రువులపై కూడా దేవుని అపార కనికరం.' },
+      33: { en: 'God calls us to act justly, love mercy, and walk humbly — foretelling Bethlehem as the Messiah’s birthplace.', te: 'న్యాయం, దయ మరియు వినయంతో నడవమని పిలుపు; బేత్లెహేములో క్రీస్తు జనన ప్రవచనం.' },
+      34: { en: 'Comfort for the oppressed: God sees every injustice and holds evil empires accountable.', te: 'అణగారిన వారికి ఓదార్పు — దేవుడు ప్రతి అన్యాయాన్ని గమనించి న్యాయం చేస్తాడు.' },
+      35: { en: 'Honest questions about why evil seems to win, ending in fearless joy: “Yet I will rejoice in the LORD!”', te: '“ఎందుకు?” అనే ప్రశ్నల నుండి “అయినను నేను యెహోవాయందు ఆనందింతును” అనే విశ్వాస గీతం.' },
+      36: { en: 'A sober warning of judgment giving way to a tender song of God rejoicing over His restored people.', te: 'తీర్పు హెచ్చరికతో పాటు తన ప్రజలను బట్టి ఆనందించే దేవుని ప్రేమ గీతం.' },
+      37: { en: 'An urging to stop putting personal comfort first and rebuild God’s house with courage.', te: 'స్వలాభం కంటే దేవుని మందిరాన్ని ముందుంచాలని ప్రోత్సహించే హగ్గయి సందేశం.' },
+      38: { en: 'Hopeful visions of Jerusalem’s future peace and the coming humble King riding on a donkey.', te: 'యెరూషలేము సమాధానం మరియు దీనుడైన రక్షకుని (క్రీస్తు) రాకడను చూపే దర్శనాలు.' },
+      39: { en: 'The closing OT book calling for sincere worship and announcing the dawn of the Sun of Righteousness.', te: 'పాత నిబంధన చివరి పుస్తకం — నిజమైన ఆరాధనకు పిలుపు మరియు క్రీస్తు రాకడ వాగ్దానం.' },
+      40: { en: 'Presents Jesus as the promised King and Messiah — featuring the Sermon on the Mount and the Great Commission.', te: 'వాగ్దానం చేయబడిన రాజుగా యేసు క్రీస్తు — పర్వత ప్రసంగం మరియు మహా ఆదేశం.' },
+      41: { en: 'A fast-paced, action-filled Gospel showing Jesus as the powerful Servant who came to serve and save.', te: 'వేగవంతమైన, అద్భుతాలతో నిండిన సువార్త — సేవకుడైన రక్షకునిగా యేసు.' },
+      42: { en: 'A compassionate portrait of Jesus welcoming the poor, outcast, and lost — full of beloved parables.', te: 'దరిద్రులు, రోగులు మరియు తప్పిపోయినవారిని ప్రేమించే కరుణామయుడైన యేసు చిత్రణ.' },
+      43: { en: 'Focuses on Jesus’ divine identity, seven miraculous signs, and eternal life through believing in Him.', te: 'యేసు దైవత్వం, ఏడు అద్భుతాలు మరియు ఆయనను నమ్మడం ద్వారా లభించే నిత్యజీవం.' },
+      44: { en: 'The thrilling birth of the early Church after Pentecost as the Gospel spreads from Jerusalem to Rome.', te: 'పెంతెకొస్తు తర్వాత ఆదిమ సంఘం ఎదుగుదల మరియు ప్రపంచవ్యాప్తంగా సువార్త వ్యాప్తి.' },
+      45: { en: 'Paul’s masterpiece explaining the Gospel: grace through faith, life in the Spirit, and unbreakable love.', te: 'విశ్వాసం ద్వారా కృప, ఆత్మలో జీవితం మరియు దేవుని విడదీయరాని ప్రేమను వివరించే గ్రంథం.' },
+      46: { en: 'Practical wisdom for a divided church — unity, spiritual gifts, the Love Chapter, and resurrection hope.', te: 'సంఘ ఐక్యత, ఆత్మ వరాలు, ప్రేమ అధ్యాయం (13) మరియు పునరుత్థాన నిరీక్షణ.' },
+      47: { en: 'Paul’s heartfelt letter on comfort in suffering, generous giving, and God’s strength in our weakness.', te: 'శ్రమలలో ఓదార్పు, ఉదార దానం మరియు బలహీనతలో పరిపూర్ణమయ్యే దేవుని బలం.' },
+      48: { en: 'A passionate defense of true freedom in Christ — saved by grace, walking by the Spirit.', te: 'క్రీస్తులో నిజమైన స్వాతంత్ర్యం — కృప ద్వారా రక్షణ మరియు ఆత్మ ఫలములు.' },
+      49: { en: 'Reveals our rich identity in Christ, unity in the Church, loving relationships, and the armor of God.', te: 'క్రీస్తులో మన గుర్తింపు, కుటుంబ ప్రేమ మరియు దేవుని సర్వాంగకవచం.' },
+      50: { en: 'Written from prison, overflowing with joy, humility, peace over anxiety, and strength in Christ.', te: 'చెరసాల నుండి వ్రాయబడినా ఆనందం, వినయం మరియు క్రీస్తులో బలంతో నిండిన పత్రిక.' },
+      51: { en: 'Celebrates the supremacy of Jesus above all things and calls believers to live wholeheartedly for Him.', te: 'సమస్తానికి పైన ఉన్న యేసు క్రీస్తు ఔన్నత్యాన్ని చాటిచెప్పే పత్రిక.' },
+      52: { en: 'Warm encouragement for young believers to grow in hope, purity, and readiness for Christ’s return.', te: 'క్రొత్త విశ్వాసులకు ప్రోత్సాహం, పరిశుద్ధత మరియు క్రీస్తు రాకడపై నిరీక్షణ.' },
+      53: { en: 'Steadies anxious hearts during hardship with clarity about Christ’s victory and steady faithful work.', te: 'శ్రమలలో స్థిరత్వం, క్రీస్తు విజయం మరియు నమ్మకమైన పరిచర్యపై ధైర్యం.' },
+      54: { en: 'Mentoring guidance for young leader Timothy on sound teaching, character, prayer, and caring for others.', te: 'సరైన బోధ, ప్రార్థన మరియు సత్ప్రవర్తనపై యవ్వన నాయకుడైన తిమోతికి పౌలు ఉపదేశాలు.' },
+      55: { en: 'Paul’s final letter passing the torch of faith: stand bold, guard the Gospel, and finish the race.', te: 'పౌలు చివరి పత్రిక — ధైర్యంగా విశ్వాసాన్ని కాపాడుకుని పరుగును పూర్తిచేయాలని పిలుపు.' },
+      56: { en: 'Practical advice on healthy church leadership and letting God’s grace train us to do good.', te: 'మంచి నాయకత్వం మరియు సత్క్రియలతో కూడిన క్రైస్తవ జీవితంపై సూచనలు.' },
+      57: { en: 'A short personal appeal for forgiveness and reconciliation in Christ as brothers.', te: 'క్రీస్తులో క్షమాపణ మరియు సమాధానానికి ఒక అందమైన వ్యక్తిగత లేఖ.' },
+      58: { en: 'Shows how Jesus is greater than every old shadow — our perfect High Priest, anchor, and Hall of Faith.', te: 'యేసు అందరికంటే శ్రేష్ఠుడు — మన ప్రధానయాజకుడు మరియు విశ్వాస వీరుల గాథలు.' },
+      59: { en: 'Down-to-earth wisdom on faith in action, taming the tongue, patience in trials, and praying boldly.', te: 'క్రియలతో కూడిన విశ్వాసం, నాలుకను అదుపులో ఉంచడం మరియు ఆచరణాత్మక జ్ఞానం.' },
+      60: { en: 'Gives living hope and steady grace to believers facing unfair suffering and misunderstanding.', te: 'కష్టాలు మరియు నిందల మధ్య సజీవ నిరీక్షణను అందించే పేతురు పత్రిక.' },
+      61: { en: 'Encourages growing in knowledge of Christ and standing firm against false teaching.', te: 'క్రీస్తు జ్ఞానంలో ఎదుగుతూ అబద్ధ బోధలకు దూరంగా స్థిరంగా ఉండమని హెచ్చరిక.' },
+      62: { en: 'A tender letter emphasizing fellowship with God, walking in the light, and genuine love for one another.', te: 'దేవునితో సహవాసం, వెలుగులో నడవడం మరియు ఒకరినొకరు ప్రేమించుకోవడం గురించిన లేఖ.' },
+      63: { en: 'A brief note balancing warm Christian love with standing firmly in the truth of Christ.', te: 'సత్యంలో నడుస్తూ ప్రేమను చూపించమని ఒక చిన్న ప్రోత్సాహ లేఖ.' },
+      64: { en: 'Commends generous hospitality toward faithful believers and warns against selfish pride.', te: 'విశ్వాసులకు ఆతిథ్యం మరియు మంచి నడతను ప్రోత్సహించే పత్రిక.' },
+      65: { en: 'A short, urgent call to contend for the true faith while keeping yourself in God’s love.', te: 'నిజమైన విశ్వాసాన్ని కాపాడుకుంటూ దేవుని ప్రేమలో నిలవమని హెచ్చరిక.' },
+      66: { en: 'A grand vision of Jesus’ final triumph over evil, wiping away every tear, and making all things new.', te: 'చెడుపై క్రీస్తు అంతిమ విజయం, ప్రతి కన్నీటిని తుడిచివేసే క్రొత్త ఆకాశం–క్రొత్త భూమి దర్శనం.' }
+    };
+
+    function getChapterInsight(bookId, ch) {
+      const key = `${bookId}:${ch}`;
+      return CHAPTER_INSIGHTS[key] || null;
+    }
+
+    function toggleBookOverview() {
+      const txt = document.getElementById('book-overview-text');
+      const arrow = document.getElementById('book-overview-arrow');
+      if (!txt) return;
+      const isHidden = txt.classList.toggle('hidden');
+      if (arrow) arrow.textContent = isHidden ? '▸' : '▾';
+    }
+
+    function toggleChapterSummary() {
+      const txt = document.getElementById('chapter-summary-text');
+      const arrow = document.getElementById('chapter-summary-arrow');
+      if (!txt) return;
+      const isHidden = txt.classList.toggle('hidden');
+      if (arrow) arrow.textContent = isHidden ? '▸' : '▾';
+    }
+
+    function updateChapterInsightCards(bookId, ch) {
+      const isEn = STATE.lang === 'en';
+      const bookCard = document.getElementById('book-overview-card');
+      const bookHead = document.getElementById('book-overview-heading');
+      const bookTxt = document.getElementById('book-overview-text');
+      const bookMeta = BOOKS_66.find((b) => b.id === Number(bookId));
+      const bookSum = BOOK_SUMMARIES[Number(bookId)];
+      if (bookCard && bookHead && bookTxt) {
+        if (Number(ch) === 1 && bookMeta && bookSum) {
+          bookHead.textContent = isEn
+            ? `📘 About ${bookMeta.en} (${bookMeta.ch} Chapters)`
+            : `📘 ${bookMeta.te} గురించి (${bookMeta.ch} అధ్యాయాలు)`;
+          bookTxt.textContent = isEn ? bookSum.en : bookSum.te;
+          bookCard.classList.remove('hidden');
+        } else {
+          bookCard.classList.add('hidden');
+        }
+      }
+
+      const sumCard = document.getElementById('chapter-summary-card');
+      const sumHead = document.getElementById('chapter-summary-heading');
+      const sumTxt = document.getElementById('chapter-summary-text');
+      const refCard = document.getElementById('chapter-reflection-card');
+      const refHead = document.getElementById('chapter-reflection-heading');
+      const refTxt = document.getElementById('chapter-reflection-text');
+      const insight = getChapterInsight(bookId, ch);
+      if (!insight) {
+        if (sumCard) sumCard.classList.add('hidden');
+        if (refCard) refCard.classList.add('hidden');
+        return;
+      }
+      if (sumCard && sumHead && sumTxt) {
+        sumHead.textContent = isEn ? '💡 What This Chapter Is About (30s)' : '💡 ఈ అధ్యాయం సారాంశం (30 సె.)';
+        sumTxt.textContent = isEn ? insight.en : insight.te;
+        sumCard.classList.remove('hidden');
+      }
+      if (refCard && refHead && refTxt) {
+        refHead.textContent = isEn ? '🔥 Why This Matters Today' : '🔥 ఈ రోజుకు ఒక చిన్న ధ్యానం';
+        refTxt.textContent = isEn ? insight.rEn : insight.rTe;
+        refCard.classList.remove('hidden');
+      }
+    }
+
     function updateMarkChapterReadBtn() {
       const btn = document.getElementById('btn-mark-chapter-read');
       if (!btn) return;
@@ -4182,7 +4504,40 @@
         };
         saveReadChapterMeta(meta);
         recordReadingStreak();
-        showToast(isEn ? 'Chapter marked as read 🎉' : 'అధ్యాయము పూర్తయిందిగా గుర్తించబడింది 🎉');
+        STATE.readChapters[bKey] = list;
+        const bookMeta = BOOKS_66.find((b) => b.id === STATE.bookId);
+        let totalReadNow = 0;
+        Object.values(STATE.readChapters).forEach((arr) => { if (Array.isArray(arr)) totalReadNow += arr.length; });
+        const finishedBook = bookMeta && list.length >= bookMeta.ch;
+        const milestones = new Set([1, 5, 10, 25, 50, 100, 200, 300, 500, 1189]);
+        if (finishedBook) {
+          showToast(isEn
+            ? `🏆 Praise God! You completed ${bookMeta.en}!`
+            : `🏆 దేవునికి స్తోత్రం! ${bookMeta.te} పుస్తకము పూర్తయింది!`);
+        } else if (milestones.has(totalReadNow)) {
+          showToast(isEn
+            ? `🌟 Milestone! ${totalReadNow} chapters read — keep shining in His Word!`
+            : `🌟 అభినందనలు! ${totalReadNow} అధ్యాయాలు పూర్తయ్యాయి — దేవుని వాక్యంలో కొనసాగండి!`);
+        } else {
+          const msgsEn = [
+            '✨ Well done! His Word is a lamp to your feet.',
+            '🙏 Blessed time in Scripture — keep going!',
+            '📖 Faith comes by hearing His Word. Great reading!',
+            '💛 Stay rooted in His promises today.',
+            '🌿 Great consistency! Your spirit is growing stronger.',
+            '🕊️ May this chapter bring you peace today.'
+          ];
+          const msgsTe = [
+            '✨ చాలా బాగుంది! ఆయన వాక్యము మీ పాదములకు దీపము.',
+            '🙏 దేవుని వాక్యంలో ఆశీర్వదించబడిన సమయం — కొనసాగండి!',
+            '📖 విశ్వాసము వాక్యమును వినుట వలన కలుగును. అభినందనలు!',
+            '💛 ఈ రోజు ఆయన వాగ్దానాలలో స్థిరంగా ఉండండి.',
+            '🌿 అద్భుతమైన నిరంతరత! ఆత్మలో బలపడుతున్నారు.',
+            '🕊️ ఈ అధ్యాయం మీకు సమాధానం కలిగించును గాక.'
+          ];
+          const pool = isEn ? msgsEn : msgsTe;
+          showToast(pool[totalReadNow % pool.length]);
+        }
       }
       STATE.readChapters[bKey] = list;
       safeStorageSet('tb_read_chapters', JSON.stringify(STATE.readChapters));
@@ -4533,6 +4888,33 @@
           </button>
         </div>
         ${todayDone > 0 ? `<div style="padding: 4px 10px;" class="rounded-xl bg-emerald-100/70 dark:bg-emerald-900/30 border border-emerald-400/40 text-[11px] font-bold text-emerald-800 dark:text-emerald-300 text-center">🎉 ${isEn ? `Today: ${todayDone} chapter${todayDone === 1 ? '' : 's'} completed` : `ఈ రోజు: ${todayDone} అధ్యాయం${todayDone === 1 ? '' : 'లు'} పూర్తి`}</div>` : ''}
+        ${(() => {
+          const curStreak = typeof getReadingStreak === 'function' ? getReadingStreak() : 0;
+          const completedBooksCnt = startedBooks.filter((sb) => sb.completed.length >= sb.book.ch).length;
+          const streakMsg = curStreak >= 7
+            ? (isEn ? `🔥 ${curStreak} days in a row! Praise God for your faithfulness!` : `🔥 వరుసగా ${curStreak} రోజులు! మీ నమ్మకత్వానికి దేవునికి స్తోత్రం!`)
+            : curStreak >= 3
+              ? (isEn ? `🔥 ${curStreak}-day streak — His Word is a lamp to your feet!` : `🔥 వరుసగా ${curStreak} రోజులు — ఆయన వాక్యము మీ పాదములకు దీపము!`)
+              : curStreak >= 1
+                ? (isEn ? `🌱 Great start! Keep coming back tomorrow.` : `🌱 మంచి ప్రారంభం! రేపు కూడా కొనసాగండి.`)
+                : (isEn ? `📖 Begin today — even one chapter brings peace.` : `📖 ఈ రోజే ప్రారంభించండి — ఒక్క అధ్యాయమైనా శాంతినిస్తుంది.`);
+          const badges = [
+            { ok: totalCompleted >= 1, label: isEn ? 'First Step' : 'మొదటి అడుగు', icon: '🌱' },
+            { ok: curStreak >= 7, label: isEn ? '7d Streak' : '7 రోజులు', icon: '🔥' },
+            { ok: totalCompleted >= 25, label: isEn ? '25 Ch' : '25 అధ్య.', icon: '📖' },
+            { ok: completedBooksCnt >= 1, label: isEn ? '1 Book Done' : '1 పుస్తకం', icon: '🏆' },
+            { ok: totalCompleted >= 100, label: isEn ? '100 Ch' : '100 అధ్య.', icon: '🌟' },
+            { ok: ntDone >= ntTotal && ntTotal > 0, label: isEn ? 'NT Done' : 'క్రొ.ని. పూర్తి', icon: '👑' }
+          ];
+          return `
+            <div style="padding: 7px 10px; border: 1px solid #e2e8f0;" class="rounded-xl bg-white dark:bg-navy-950 space-y-1.5">
+              <p class="text-[11px] font-bold text-navy-900 dark:text-gold-400 text-center">${streakMsg}</p>
+              <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 4px;">
+                ${badges.map((bd) => `<span style="padding: 2px 7px; opacity: ${bd.ok ? '1' : '0.42'};" class="rounded-full text-[10px] font-bold border ${bd.ok ? 'bg-gold-100 dark:bg-navy-800 border-gold-500 text-navy-900 dark:text-gold-400' : 'bg-slate-100 dark:bg-navy-900 border-slate-300 dark:border-slate-700 text-slate-500'}">${bd.icon} ${bd.label}</span>`).join('')}
+              </div>
+            </div>
+          `;
+        })()}
         <div style="padding: 5px 10px; border: 1px solid #e2e8f0;" class="rounded-xl bg-ivory dark:bg-navy-950 text-[11px] font-bold text-navy-800 dark:text-gold-400 text-center">
           ${isEn
             ? `This week: ${stats.weekDone} ch • This month: ${stats.monthDone} ch${avgLabel ? ` • Avg: ~${avgLabel}` : ''}`
@@ -4925,6 +5307,58 @@
       return lines;
     }
 
+    const STATUS_OCCASIONS = {
+      morning: {
+        theme: 'gold',
+        header: '🌅 శుభోదయం • Morning Blessing',
+        textTe: 'యెహోవా కృప ప్రతి ఉదయమున నూతనముగా పుట్టుచున్నది; ఆయన వాత్సల్యము ఎడతెగక నిలుచును.',
+        textEn: 'The steadfast love of the LORD never ceases; His mercies are new every morning.',
+        refTe: 'విలాపవాక్యములు 3:22-23',
+        refEn: 'Lamentations 3:22-23'
+      },
+      birthday: {
+        theme: 'navy',
+        header: '🎂 పుట్టినరోజు ఆశీర్వాదం • Birthday Blessing',
+        textTe: 'యెహోవా నిన్ను ఆశీర్వదించి నిన్ను కాపాడునుగాక; యెహోవా తన సన్నిధిని నీ మీద ప్రకాశింపజేసి నీకు సమాధానము అనుగ్రహించునుగాక.',
+        textEn: 'The LORD bless you and keep you; the LORD make His face shine upon you and give you peace.',
+        refTe: 'సంఖ్యాకాండము 6:24-26',
+        refEn: 'Numbers 6:24-26'
+      },
+      exams: {
+        theme: 'night',
+        header: '🎓 పరీక్షల విజయం • Strength & Wisdom',
+        textTe: 'మీలో ఎవనికైనను జ్ఞానము కొదువగా ఉన్నయెడల అతడు దేవుని అడుగవలెను; ఆయన ధారాళముగా దయచేయును.',
+        textEn: 'If any of you lacks wisdom, let him ask God, who gives generously to all.',
+        refTe: 'యాకోబు 1:5',
+        refEn: 'James 1:5'
+      },
+      comfort: {
+        theme: 'emerald',
+        header: '🕊️ ఓదార్పు & శాంతి • Peace & Comfort',
+        textTe: 'ప్రయాసపడి భారము మోసికొనుచున్న సమస్త జనులారా, నా యొద్దకు రండి; నేను మీకు విశ్రాంతి కలుగజేతును.',
+        textEn: 'Come to me, all who labor and are heavy laden, and I will give you rest.',
+        refTe: 'మత్తయి 11:28',
+        refEn: 'Matthew 11:28'
+      }
+    };
+
+    function applyStatusOccasion(key) {
+      const occ = STATUS_OCCASIONS[key];
+      if (!occ) return;
+      const isEn = STATE.lang === 'en';
+      STATE.statusCardPayload = {
+        header: occ.header,
+        date: new Date().toLocaleDateString(isEn ? 'en-IN' : 'te-IN', { day: 'numeric', month: 'long', year: 'numeric' }),
+        textTe: occ.textTe,
+        textEn: occ.textEn,
+        refTe: occ.refTe,
+        refEn: occ.refEn,
+        text: isEn ? occ.textEn : occ.textTe,
+        ref: isEn ? occ.refEn : occ.refTe
+      };
+      renderStatusCanvas(occ.theme);
+    }
+
     async function renderStatusCanvas(themeName) {
       if (document.fonts && document.fonts.ready) {
         try { await document.fonts.ready; } catch (e) {}
@@ -5247,7 +5681,9 @@
       STATE.redLetterMode = enabled;
       safeStorageSet('tb_red_letter', enabled);
       if (STATE.currentVerses.length > 0) renderVersesList();
-      showToast(enabled ? 'యేసు క్రీస్తు మాటలు (Red Letter) ఆన్ చేయబడింది' : 'Red Letter మోడ్ ఆఫ్ చేయబడింది');
+      showToast(STATE.lang === 'en'
+        ? (enabled ? 'Red Letter mode enabled' : 'Red Letter mode disabled')
+        : (enabled ? 'యేసు క్రీస్తు మాటలు (Red Letter) ఆన్ చేయబడింది' : 'Red Letter మోడ్ ఆఫ్ చేయబడింది'));
     }
 
     function getDailyReminderConfig() {
@@ -6098,6 +6534,32 @@
       }
     }
 
+    let personalPrayerFilter = 'all';
+
+    function setPersonalPrayerFilter(filter) {
+      personalPrayerFilter = (filter === 'pending' || filter === 'answered') ? filter : 'all';
+      renderPersonalPrayers();
+    }
+
+    function sharePersonalPrayer(id) {
+      const item = STATE.personalPrayers.find((p) => p.id === id);
+      if (!item) return;
+      const isEn = STATE.lang === 'en';
+      const status = item.answered
+        ? (isEn ? `\n✅ Answered${item.answeredDate ? ` (${item.answeredDate})` : ''}` : `\n✅ జవాబు పొందింది${item.answeredDate ? ` (${item.answeredDate})` : ''}`)
+        : '';
+      const text = `🙏 ${item.title}${item.body ? `\n\n${item.body}` : ''}${status}`;
+      if (navigator.share) {
+        navigator.share({ title: item.title, text }).catch(() => {});
+        return;
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast(isEn ? 'Prayer copied! 📋' : 'ప్రార్థన కాపీ చేయబడింది! 📋'))
+          .catch(() => showToast(isEn ? 'Unable to share' : 'షేర్ చేయలేకపోయాము'));
+      }
+    }
+
     function renderPersonalPrayers() {
       const listEl = document.getElementById('personal-prayers-list');
       const countEl = document.getElementById('prayer-personal-count');
@@ -6110,10 +6572,30 @@
         return;
       }
       const answeredCount = list.filter((x) => x.answered).length;
-      const summaryHtml = answeredCount > 0
-        ? `<div style="padding: 5px 10px;" class="rounded-xl bg-emerald-100/70 dark:bg-emerald-900/30 border border-emerald-400/40 text-xs font-bold text-emerald-800 dark:text-emerald-300 text-center">✅ ${isEn ? `${answeredCount} of ${list.length} prayers answered` : `${list.length} ప్రార్థనలలో ${answeredCount} జవాబు పొందాయి`}</div>`
-        : '';
-      listEl.innerHTML = summaryHtml + list.map((item) => `
+      const pendingCount = list.length - answeredCount;
+      const filtered = personalPrayerFilter === 'answered'
+        ? list.filter((x) => x.answered)
+        : (personalPrayerFilter === 'pending' ? list.filter((x) => !x.answered) : list);
+
+      const mkPill = (key, label) => {
+        const active = personalPrayerFilter === key;
+        const cls = active
+          ? 'bg-navy-900 text-white border-navy-900'
+          : 'bg-white dark:bg-navy-900 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-700';
+        return `<button type="button" onclick="setPersonalPrayerFilter('${key}')" style="padding: 4px 10px;" class="rounded-full text-[11px] font-bold border whitespace-nowrap ${cls}">${label}</button>`;
+      };
+      const filterBarHtml = `
+        <div class="flex items-center gap-1.5 flex-wrap">
+          ${mkPill('all', isEn ? `All (${list.length})` : `అన్నీ (${list.length})`)}
+          ${mkPill('pending', isEn ? `Pending (${pendingCount})` : `ప్రార్థనలో (${pendingCount})`)}
+          ${mkPill('answered', isEn ? `✅ Answered (${answeredCount})` : `✅ జవాబు పొందినవి (${answeredCount})`)}
+        </div>
+      `;
+      const cardsHtml = filtered.length === 0
+        ? `<div class="p-5 text-center rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 text-xs text-slate-500">${personalPrayerFilter === 'answered'
+          ? (isEn ? 'No answered prayers yet.' : 'ఇంకా జవాబు పొందిన ప్రార్థనలు లేవు.')
+          : (isEn ? 'No pending prayers! Praise God! 🙌' : 'పెండింగ్ ప్రార్థనలు లేవు! దేవునికి స్తోత్రం! 🙌')}</div>`
+        : filtered.map((item) => `
         <div class="rounded-2xl bg-white dark:bg-navy-900 p-4 border ${item.answered ? 'border-emerald-500/60 bg-emerald-50/40 dark:bg-emerald-950/20' : 'border-slate-200 dark:border-slate-800'} space-y-2">
           <div class="flex items-start justify-between gap-2">
             <div class="min-w-0">
@@ -6127,12 +6609,15 @@
               <button type="button" onclick="togglePersonalPrayerAnswered(${item.id})" class="px-2.5 py-1 rounded-lg text-xs font-bold border ${item.answered ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-ivory dark:bg-navy-950 text-navy-900 dark:text-gold-400 border-slate-300 dark:border-slate-700'}">
                 ${item.answered ? '✓' : (isEn ? 'Answered?' : 'జవాబు?')}
               </button>
-              <button type="button" onclick="deletePersonalPrayer(${item.id})" class="px-2 py-1 rounded-lg bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-300 text-xs font-bold">🗑️</button>
+              <button type="button" onclick="editPersonalPrayer(${item.id})" aria-label="${isEn ? 'Edit prayer' : 'ప్రార్థన మార్చండి'}" title="${isEn ? 'Edit prayer' : 'ప్రార్థన మార్చండి'}" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-navy-800 text-navy-900 dark:text-gold-400 text-xs font-bold">✏️</button>
+              <button type="button" onclick="sharePersonalPrayer(${item.id})" aria-label="${isEn ? 'Share prayer' : 'ప్రార్థన షేర్ చేయండి'}" title="${isEn ? 'Share prayer' : 'ప్రార్థన షేర్ చేయండి'}" class="px-2 py-1 rounded-lg bg-gold-100 dark:bg-navy-800 text-navy-900 dark:text-gold-400 text-xs font-bold">📤</button>
+              <button type="button" onclick="deletePersonalPrayer(${item.id})" aria-label="${isEn ? 'Delete prayer' : 'ప్రార్థన తొలగించండి'}" title="${isEn ? 'Delete prayer' : 'ప్రార్థన తొలగించండి'}" class="px-2 py-1 rounded-lg bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-300 text-xs font-bold">🗑️</button>
             </div>
           </div>
           ${item.body ? `<p class="telugu-scripture text-xs sm:text-sm text-slate-700 dark:text-slate-200">${escapeHtml(item.body)}</p>` : ''}
         </div>
       `).join('');
+      listEl.innerHTML = filterBarHtml + cardsHtml;
     }
 
     function addPersonalPrayer() {
@@ -6172,11 +6657,47 @@
       if (item.answered) showToast(isEn ? 'Praise God! Marked as answered ✅' : 'దేవునికి స్తోత్రం! జవాబు పొందిన ప్రార్థనగా గుర్తించబడింది ✅');
     }
 
+    function editPersonalPrayer(id) {
+      const item = STATE.personalPrayers.find((p) => p.id === id);
+      if (!item) return;
+      const isEn = STATE.lang === 'en';
+      const newTitle = window.prompt(
+        isEn ? 'Edit prayer title:' : 'ప్రార్థన శీర్షిక మార్చండి:',
+        item.title || ''
+      );
+      if (newTitle === null) return;
+      const newBody = window.prompt(
+        isEn ? 'Edit prayer details:' : 'ప్రార్థన వివరాలు మార్చండి:',
+        item.body || ''
+      );
+      if (newBody === null) return;
+      const trimmedTitle = newTitle.trim();
+      const trimmedBody = newBody.trim();
+      if (!trimmedTitle && !trimmedBody) {
+        showToast(isEn ? 'Prayer cannot be empty' : 'ప్రార్థన ఖాళీగా ఉండకూడదు');
+        return;
+      }
+      item.title = trimmedTitle || (isEn ? 'Personal Prayer' : 'వ్యక్తిగత ప్రార్థన');
+      item.body = trimmedBody;
+      safeStorageSet('tb_personal_prayers', JSON.stringify(STATE.personalPrayers));
+      if (window.CloudSync) window.CloudSync.saveUserPrefs({ personalPrayers: STATE.personalPrayers });
+      renderPersonalPrayers();
+      showToast(isEn ? 'Prayer updated ✅' : 'ప్రార్థన అప్‌డేట్ చేయబడింది ✅');
+    }
+
     function deletePersonalPrayer(id) {
+      const item = STATE.personalPrayers.find((p) => p.id === id);
+      if (!item) return;
+      const isEn = STATE.lang === 'en';
+      const label = item.title || (isEn ? 'this prayer' : 'ఈ ప్రార్థన');
+      if (!window.confirm(isEn
+        ? `Delete "${label}"? This cannot be undone.`
+        : `"${label}" ప్రార్థనను తొలగించాలా?`)) return;
       STATE.personalPrayers = STATE.personalPrayers.filter((p) => p.id !== id);
       safeStorageSet('tb_personal_prayers', JSON.stringify(STATE.personalPrayers));
       if (window.CloudSync) window.CloudSync.saveUserPrefs({ personalPrayers: STATE.personalPrayers });
       renderPersonalPrayers();
+      showToast(isEn ? 'Prayer deleted' : 'ప్రార్థన తొలగించబడింది');
     }
 
     function openPrayerCategory(catId, fromPopstate = false) {
@@ -6342,7 +6863,9 @@
         const isEn = STATE.prayerLang === 'en';
         document.getElementById('detail-fav-btn').textContent = idx < 0 ? (isEn ? '❤️ Saved' : '❤️ సేవ్ అయింది') : (isEn ? '🤍 Save' : '🤍 సేవ్');
       }
-      showToast(idx < 0 ? 'ప్రార్థన సేవ్ చేయబడింది ❤️' : 'సేవ్ నుండి తొలగించబడింది');
+      showToast(STATE.lang === 'en'
+        ? (idx < 0 ? 'Prayer saved ❤️' : 'Removed from saved')
+        : (idx < 0 ? 'ప్రార్థన సేవ్ చేయబడింది ❤️' : 'సేవ్ నుండి తొలగించబడింది'));
     }
 
     function sharePrayerById(prayerId) {
@@ -7792,15 +8315,6 @@
       }).join('');
     }
 
-    function selectTeachingCategory(catId) {
-      STATE.activeTeachingCategory = catId;
-      STATE.showSavedTeachingsOnly = false;
-      renderTeachingsCategories();
-      renderTeachingsGrid();
-      const pill = document.getElementById('teachings-saved-pill');
-      if (pill) pill.className = 'px-3 py-1.5 rounded-full bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 text-xs font-bold flex items-center gap-1 shrink-0';
-    }
-
     function toggleSavedTeachingsFilter() {
       STATE.showSavedTeachingsOnly = !STATE.showSavedTeachingsOnly;
       const pill = document.getElementById('teachings-saved-pill');
@@ -7872,7 +8386,9 @@
         const btn = document.getElementById('teaching-detail-save-btn');
         if (btn) btn.textContent = idx < 0 ? (isEn ? '🔖 Saved' : '🔖 సేవ్ అయింది') : (isEn ? '🤍 Save' : '🤍 సేవ్');
       }
-      showToast(idx < 0 ? 'బోధ సేవ్ చేయబడింది 🔖' : 'సేవ్ నుండి తొలగించబడింది');
+      showToast(STATE.lang === 'en'
+        ? (idx < 0 ? 'Teaching saved 🔖' : 'Removed from saved')
+        : (idx < 0 ? 'బోధ సేవ్ చేయబడింది 🔖' : 'సేవ్ నుండి తొలగించబడింది'));
     }
 
     function setTeachingLang(lang) {
@@ -8125,6 +8641,12 @@
       document.querySelectorAll('[data-placeholder-te]').forEach((el) => {
         el.placeholder = isEn ? el.getAttribute('data-placeholder-en') : el.getAttribute('data-placeholder-te');
       });
+      document.querySelectorAll('[data-alt-te]').forEach((el) => {
+        el.setAttribute('alt', isEn ? el.getAttribute('data-alt-en') : el.getAttribute('data-alt-te'));
+      });
+      if (typeof updateChapterInsightCards === 'function' && STATE.currentVerses && STATE.currentVerses.length) {
+        updateChapterInsightCards(STATE.bookId, STATE.chapter);
+      }
     }
 
     function openModal(id) {
