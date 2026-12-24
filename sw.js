@@ -1,4 +1,4 @@
-const CACHE_NAME = 'telugu-bible-v85';
+const CACHE_NAME = 'telugu-bible-v87';
 const AUDIO_CACHE_NAME = 'telugu-bible-audio-v1';
 const APP_SHELL = [
   './',
@@ -9,7 +9,8 @@ const APP_SHELL = [
   './icon-192.png',
   './icon-512.png',
   './styles.css',
-  './daily-verses.json'
+  './daily-verses.json',
+  './chapter-summaries.json'
 ];
 
 self.addEventListener('message', (event) => {

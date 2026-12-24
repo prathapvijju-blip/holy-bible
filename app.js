@@ -2608,20 +2608,32 @@
         : `${book.te} (${book.en}) - అధ్యాయము ఎంచుకోండి`;
       document.getElementById('picker-testament-tabs').classList.add('hidden');
 
+      if (!EXTERNAL_CHAPTER_INSIGHTS && typeof loadChapterSummariesJson === 'function') {
+        loadChapterSummariesJson().then(() => {
+          const m = document.getElementById('modal-picker');
+          if (m && !m.classList.contains('hidden')) openChapterGrid(book.id);
+        });
+      }
+
+      let hasAnySummary = false;
       let buttonsHtml = '';
       for (let i = 1; i <= book.ch; i++) {
+        const key = `${book.id}:${i}`;
+        const hasSum = Boolean((EXTERNAL_CHAPTER_INSIGHTS && EXTERNAL_CHAPTER_INSIGHTS[key]) || (typeof CHAPTER_INSIGHTS !== 'undefined' && CHAPTER_INSIGHTS[key]));
+        if (hasSum) hasAnySummary = true;
         buttonsHtml += `
-          <button onclick="openVerseGrid(${book.id}, ${i})" class="py-3 rounded-xl font-bold text-base ${
+          <button onclick="openVerseGrid(${book.id}, ${i})" style="position: relative;" class="py-3 rounded-xl font-bold text-base ${
             book.id === STATE.bookId && i === STATE.chapter
               ? 'bg-gold-500 text-navy-900'
               : 'bg-ivory dark:bg-navy-950 border border-slate-200 dark:border-slate-800 hover:border-gold-500'
-          }">${i}</button>
+          }" ${hasSum ? `title="${isEn ? 'Chapter summary available' : 'అధ్యాయం సారాంశం ఉంది'}"` : ''}>${i}${hasSum ? `<span style="position: absolute; top: 2px; right: 4px; font-size: 9px; line-height: 1;" aria-hidden="true">✨</span>` : ''}</button>
         `;
       }
 
       document.getElementById('picker-body').innerHTML = `
-        <div class="mb-3">
-          <button onclick="openBookSelector('${book.t}')" class="text-xs font-bold text-gold-600 dark:text-gold-400">← అన్ని పుస్తకములు</button>
+        <div class="mb-3 flex items-center justify-between gap-2">
+          <button onclick="openBookSelector('${book.t}')" class="text-xs font-bold text-gold-600 dark:text-gold-400">${isEn ? '← All Books' : '← అన్ని పుస్తకములు'}</button>
+          ${hasAnySummary ? `<span class="text-[10.5px] font-semibold text-slate-500 dark:text-slate-400">✨ ${isEn ? 'Summary' : 'సారాంశం'}</span>` : ''}
         </div>
         <div class="grid grid-cols-5 gap-2.5">${buttonsHtml}</div>
       `;
@@ -4474,16 +4486,37 @@
       66: { en: 'A grand vision of Jesus’ final triumph over evil, wiping away every tear, and making all things new.', te: 'చెడుపై క్రీస్తు అంతిమ విజయం, ప్రతి కన్నీటిని తుడిచివేసే క్రొత్త ఆకాశం–క్రొత్త భూమి దర్శనం.' }
     };
 
+    let EXTERNAL_CHAPTER_INSIGHTS = null;
+    let _chapterSummariesPromise = null;
+    function loadChapterSummariesJson() {
+      if (_chapterSummariesPromise) return _chapterSummariesPromise;
+      _chapterSummariesPromise = fetch('./chapter-summaries.json')
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          if (data && typeof data === 'object') {
+            EXTERNAL_CHAPTER_INSIGHTS = data;
+            if (typeof updateChapterInsightCards === 'function' && STATE.currentVerses && STATE.currentVerses.length) {
+              updateChapterInsightCards(STATE.bookId, STATE.chapter);
+            }
+          }
+          return data;
+        })
+        .catch(() => null);
+      return _chapterSummariesPromise;
+    }
+
     function getChapterInsight(bookId, ch) {
       const key = `${bookId}:${ch}`;
+      if (EXTERNAL_CHAPTER_INSIGHTS && EXTERNAL_CHAPTER_INSIGHTS[key]) return EXTERNAL_CHAPTER_INSIGHTS[key];
+      if (!EXTERNAL_CHAPTER_INSIGHTS) loadChapterSummariesJson();
       return CHAPTER_INSIGHTS[key] || null;
     }
 
     function toggleBookOverview() {
-      const txt = document.getElementById('book-overview-text');
+      const body = document.getElementById('book-overview-body');
       const arrow = document.getElementById('book-overview-arrow');
-      if (!txt) return;
-      const isHidden = txt.classList.toggle('hidden');
+      if (!body) return;
+      const isHidden = body.classList.toggle('hidden');
       if (arrow) arrow.textContent = isHidden ? '▸' : '▾';
     }
 
@@ -4499,15 +4532,39 @@
       const isEn = STATE.lang === 'en';
       const bookCard = document.getElementById('book-overview-card');
       const bookHead = document.getElementById('book-overview-heading');
-      const bookTxt = document.getElementById('book-overview-text');
+      const bookBody = document.getElementById('book-overview-body');
       const bookMeta = BOOKS_66.find((b) => b.id === Number(bookId));
       const bookSum = BOOK_SUMMARIES[Number(bookId)];
-      if (bookCard && bookHead && bookTxt) {
+      const introMeta = typeof BOOK_INTRO_META !== 'undefined' ? BOOK_INTRO_META[Number(bookId)] : null;
+      if (bookCard && bookHead && bookBody) {
         if (Number(ch) === 1 && bookMeta && bookSum) {
           bookHead.textContent = isEn
             ? `📘 About ${bookMeta.en} (${bookMeta.ch} Chapters)`
             : `📘 ${bookMeta.te} గురించి (${bookMeta.ch} అధ్యాయాలు)`;
-          bookTxt.textContent = isEn ? bookSum.en : bookSum.te;
+          const metaGrid = introMeta ? `
+            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px;">
+              <div style="padding: 6px 8px;" class="rounded-xl bg-white dark:bg-navy-950 border border-slate-200 dark:border-slate-800">
+                <p class="text-[10px] font-bold text-slate-500">${isEn ? 'Author' : 'రచయిత'}</p>
+                <p class="text-xs font-bold text-navy-900 dark:text-gold-400">${escapeHtml(isEn ? introMeta.aEn : introMeta.aTe)}</p>
+              </div>
+              <div style="padding: 6px 8px;" class="rounded-xl bg-white dark:bg-navy-950 border border-slate-200 dark:border-slate-800">
+                <p class="text-[10px] font-bold text-slate-500">${isEn ? 'Date Written' : 'వ్రాసిన కాలం'}</p>
+                <p class="text-xs font-bold text-navy-900 dark:text-gold-400">${escapeHtml(isEn ? introMeta.dEn : introMeta.dTe)}</p>
+              </div>
+              <div style="grid-column: 1 / -1; padding: 6px 8px;" class="rounded-xl bg-gold-100/60 dark:bg-navy-900 border border-gold-500/40">
+                <p class="text-[10px] font-bold text-navy-800 dark:text-gold-300">${isEn ? 'Main Theme' : 'ముఖ్యాంశం'}</p>
+                <p class="text-xs font-bold text-navy-900 dark:text-white">${escapeHtml(isEn ? introMeta.tEn : introMeta.tTe)}</p>
+              </div>
+            </div>
+          ` : '';
+          bookBody.innerHTML = `${metaGrid}
+            <div style="padding: 7px 9px;" class="rounded-xl bg-white dark:bg-navy-950 border border-slate-200 dark:border-slate-800">
+              <p class="text-[10px] font-bold text-slate-500 mb-0.5">📝 ${isEn ? 'Overview' : 'పరిచయం'}</p>
+              <p class="text-xs text-slate-700 dark:text-slate-200 leading-relaxed">${escapeHtml(isEn ? bookSum.en : bookSum.te)}</p>
+            </div>`;
+          bookBody.classList.remove('hidden');
+          const arrow = document.getElementById('book-overview-arrow');
+          if (arrow) arrow.textContent = '▾';
           bookCard.classList.remove('hidden');
         } else {
           bookCard.classList.add('hidden');
@@ -4527,7 +4584,7 @@
         return;
       }
       if (sumCard && sumHead && sumTxt) {
-        sumHead.textContent = isEn ? '💡 What This Chapter Is About (30s)' : '💡 ఈ అధ్యాయం సారాంశం (30 సె.)';
+        sumHead.textContent = isEn ? '💡 Chapter Summary' : '💡 ఈ అధ్యాయం సారాంశం';
         sumTxt.textContent = isEn ? insight.en : insight.te;
         sumCard.classList.remove('hidden');
       }
@@ -4537,6 +4594,75 @@
         refCard.classList.remove('hidden');
       }
     }
+
+    const BOOK_INTRO_META = {
+      1: { aEn: 'Moses', aTe: 'మోషే', dEn: '~1446–1406 BC', dTe: 'క్రీ.పూ. 1446–1406', tEn: 'Beginnings & Covenant Promises', tTe: 'ఆరంభాలు & నిబంధన వాగ్దానాలు' },
+      2: { aEn: 'Moses', aTe: 'మోషే', dEn: '~1446–1406 BC', dTe: 'క్రీ.పూ. 1446–1406', tEn: 'Redemption & God’s Law', tTe: 'విమోచన & దేవుని ధర్మశాస్త్రం' },
+      3: { aEn: 'Moses', aTe: 'మోషే', dEn: '~1445 BC', dTe: 'క్రీ.పూ. 1445', tEn: 'Holiness & Worship', tTe: 'పరిశుద్ధత & ఆరాధన' },
+      4: { aEn: 'Moses', aTe: 'మోషే', dEn: '~1445–1406 BC', dTe: 'క్రీ.పూ. 1445–1406', tEn: 'Wilderness Journey & Faithfulness', tTe: 'అరణ్య ప్రయాణం & దేవుని నమ్మకత్వం' },
+      5: { aEn: 'Moses', aTe: 'మోషే', dEn: '~1406 BC', dTe: 'క్రీ.పూ. 1406', tEn: 'Remember & Obey God', tTe: 'జ్ఞాపకం ఉంచుకుని విధేయత చూపడం' },
+      6: { aEn: 'Joshua', aTe: 'యెహోషువ', dEn: '~1400–1375 BC', dTe: 'క్రీ.పూ. 1400–1375', tEn: 'Entering the Promised Land', tTe: 'వాగ్దాన దేశ ప్రవేశం' },
+      7: { aEn: 'Samuel (trad.)', aTe: 'సమూయేలు (సంప్రదాయం)', dEn: '~1050–1000 BC', dTe: 'క్రీ.పూ. 1050–1000', tEn: 'Deliverance Through Mercy', tTe: 'పశ్చాత్తాపం & దైవ రక్షణ' },
+      8: { aEn: 'Unknown / Samuel', aTe: 'సమూయేలు (సంప్రదాయం)', dEn: '~1010 BC', dTe: 'క్రీ.పూ. 1010', tEn: 'Loyalty & Redemption', tTe: 'విశ్వాసం & విమోచన' },
+      9: { aEn: 'Samuel, Nathan & Gad', aTe: 'సమూయేలు, నాతాను, గాదు', dEn: '~930 BC', dTe: 'క్రీ.పూ. 930', tEn: 'Israel’s First Kings', tTe: 'ఇశ్రాయేలు మొదటి రాజులు' },
+      10: { aEn: 'Nathan & Gad (trad.)', aTe: 'నాతాను & గాదు (సంప్రదాయం)', dEn: '~930 BC', dTe: 'క్రీ.పూ. 930', tEn: 'King David’s Reign & Covenant', tTe: 'దావీదు పాలన & నిత్య నిబంధన' },
+      11: { aEn: 'Jeremiah (trad.)', aTe: 'యిర్మీయా (సంప్రదాయం)', dEn: '~560 BC', dTe: 'క్రీ.పూ. 560', tEn: 'Temple & Divided Kingdom', tTe: 'దేవాలయం & విభజించబడిన రాజ్యం' },
+      12: { aEn: 'Jeremiah (trad.)', aTe: 'యిర్మీయా (సంప్రదాయం)', dEn: '~560 BC', dTe: 'క్రీ.పూ. 560', tEn: 'Prophets’ Warnings & Exile', tTe: 'ప్రవక్తల హెచ్చరికలు & చెర' },
+      13: { aEn: 'Ezra (trad.)', aTe: 'ఎజ్రా (సంప్రదాయం)', dEn: '~450–425 BC', dTe: 'క్రీ.పూ. 450–425', tEn: 'David’s Line & Worship', tTe: 'దావీదు వంశం & ఆరాధన' },
+      14: { aEn: 'Ezra (trad.)', aTe: 'ఎజ్రా (సంప్రదాయం)', dEn: '~450–425 BC', dTe: 'క్రీ.పూ. 450–425', tEn: 'Seeking God in Revival', tTe: 'ఆత్మీయ ఉజ్జీవం & పునరుద్ధరణ' },
+      15: { aEn: 'Ezra', aTe: 'ఎజ్రా', dEn: '~450 BC', dTe: 'క్రీ.పూ. 450', tEn: 'Rebuilding the Temple', tTe: 'దేవాలయ పునర్నిర్మాణం' },
+      16: { aEn: 'Nehemiah', aTe: 'నెహెమ్యా', dEn: '~430 BC', dTe: 'క్రీ.పూ. 430', tEn: 'Prayerful Leadership & Restoration', tTe: 'ప్రార్థనతో కూడిన నాయకత్వం' },
+      17: { aEn: 'Mordecai (trad.)', aTe: 'మొర్దెకై (సంప్రదాయం)', dEn: '~460 BC', dTe: 'క్రీ.పూ. 460', tEn: 'God’s Hidden Providence', tTe: 'దేవుని అదృశ్య నడిపింపు' },
+      18: { aEn: 'Unknown', aTe: 'తెలియదు', dEn: 'Patriarchal era', dTe: 'పురాతన కాలం', tEn: 'Trusting God in Suffering', tTe: 'శ్రమలలో దేవునిపై నమ్మకం' },
+      19: { aEn: 'David, Asaph, Moses & others', aTe: 'దావీదు, ఆసాపు, మోషే & ఇతరులు', dEn: '~1400–450 BC', dTe: 'క్రీ.పూ. 1400–450', tEn: 'Songs of Prayer & Praise', tTe: 'ప్రార్థన & స్తుతి గీతాలు' },
+      20: { aEn: 'Solomon, Agur & Lemuel', aTe: 'సొలొమోను, ఆగూరు, లెమూయేలు', dEn: '~950–700 BC', dTe: 'క్రీ.పూ. 950–700', tEn: 'Wisdom for Daily Life', tTe: 'అనుదిన జీవిత జ్ఞానం' },
+      21: { aEn: 'Solomon (trad.)', aTe: 'సొలొమోను (సంప్రదాయం)', dEn: '~935 BC', dTe: 'క్రీ.పూ. 935', tEn: 'Finding Meaning in God', tTe: 'దేవునిలో నిజమైన అర్థం' },
+      22: { aEn: 'Solomon', aTe: 'సొలొమోను', dEn: '~960 BC', dTe: 'క్రీ.పూ. 960', tEn: 'Faithful Love & Devotion', tTe: 'పవిత్ర ప్రేమ & నిబద్ధత' },
+      23: { aEn: 'Isaiah', aTe: 'యెషయా', dEn: '~740–680 BC', dTe: 'క్రీ.పూ. 740–680', tEn: 'Salvation & Coming Messiah', tTe: 'రక్షణ & రాబోయే మెస్సీయ' },
+      24: { aEn: 'Jeremiah', aTe: 'యిర్మీయా', dEn: '~627–585 BC', dTe: 'క్రీ.పూ. 627–585', tEn: 'Repentance & New Covenant', tTe: 'పశ్చాత్తాపం & క్రొత్త నిబంధన' },
+      25: { aEn: 'Jeremiah', aTe: 'యిర్మీయా', dEn: '~586 BC', dTe: 'క్రీ.పూ. 586', tEn: 'Grief & Morning Mercies', tTe: 'దుఃఖంలో నూతన కృప' },
+      26: { aEn: 'Ezekiel', aTe: 'యెహెజ్కేలు', dEn: '~593–571 BC', dTe: 'క్రీ.పూ. 593–571', tEn: 'God’s Glory & New Life', tTe: 'దేవుని మహిమ & నూతన జీవం' },
+      27: { aEn: 'Daniel', aTe: 'దానియేలు', dEn: '~535 BC', dTe: 'క్రీ.పూ. 535', tEn: 'Faithful Stand & God’s Kingdom', tTe: 'ధైర్యమైన విశ్వాసం & దైవ రాజ్యం' },
+      28: { aEn: 'Hosea', aTe: 'హోషేయ', dEn: '~715 BC', dTe: 'క్రీ.పూ. 715', tEn: 'God’s Forgiving Love', tTe: 'క్షమించే దేవుని ప్రేమ' },
+      29: { aEn: 'Joel', aTe: 'యోవేలు', dEn: '~835–500 BC', dTe: 'క్రీ.పూ. 835–500', tEn: 'Repentance & the Spirit', tTe: 'పశ్చాత్తాపం & పవిత్రాత్మ' },
+      30: { aEn: 'Amos', aTe: 'ఆమోసు', dEn: '~760 BC', dTe: 'క్రీ.పూ. 760', tEn: 'Justice & True Worship', tTe: 'న్యాయం & నిజమైన ఆరాధన' },
+      31: { aEn: 'Obadiah', aTe: 'ఓబద్యా', dEn: '~586 BC', dTe: 'క్రీ.పూ. 586', tEn: 'Pride Falls, God Reigns', tTe: 'అహంకార పతనం, దేవుని విజయం' },
+      32: { aEn: 'Jonah', aTe: 'యోనా', dEn: '~760 BC', dTe: 'క్రీ.పూ. 760', tEn: 'Mercy for All Nations', tTe: 'అన్ని జాతులపై దేవుని కనికరం' },
+      33: { aEn: 'Micah', aTe: 'మీకా', dEn: '~735–700 BC', dTe: 'క్రీ.పూ. 735–700', tEn: 'Justice, Mercy & Humility', tTe: 'న్యాయం, దయ & వినయం' },
+      34: { aEn: 'Nahum', aTe: 'నహూము', dEn: '~650 BC', dTe: 'క్రీ.పూ. 650', tEn: 'God Defends the Oppressed', tTe: 'అణగారిన వారికి న్యాయం' },
+      35: { aEn: 'Habakkuk', aTe: 'హబక్కూకు', dEn: '~607 BC', dTe: 'క్రీ.పూ. 607', tEn: 'Joyful Faith in Hard Times', tTe: 'కష్టాలలో విశ్వాస ఆనందం' },
+      36: { aEn: 'Zephaniah', aTe: 'జెఫన్యా', dEn: '~630 BC', dTe: 'క్రీ.పూ. 630', tEn: 'Day of the Lord & Restoration', tTe: 'ప్రభువు దినం & పునరుద్ధరణ' },
+      37: { aEn: 'Haggai', aTe: 'హగ్గయి', dEn: '520 BC', dTe: 'క్రీ.పూ. 520', tEn: 'Put God First', tTe: 'దేవుని మొదటి స్థానంలో ఉంచడం' },
+      38: { aEn: 'Zechariah', aTe: 'జెకర్యా', dEn: '~520–480 BC', dTe: 'క్రీ.పూ. 520–480', tEn: 'Hope of the Coming King', tTe: 'రాబోయే రక్షకుని నిరీక్షణ' },
+      39: { aEn: 'Malachi', aTe: 'మలాకీ', dEn: '~430 BC', dTe: 'క్రీ.పూ. 430', tEn: 'Sincere Hearts & Honor', tTe: 'నిజాయితీ హృదయంతో ఆరాధన' },
+      40: { aEn: 'Matthew', aTe: 'మత్తయి', dEn: '~AD 55–65', dTe: 'క్రీ.శ. 55–65', tEn: 'Jesus the Promised King', tTe: 'వాగ్దాన రాజు అయిన యేసు' },
+      41: { aEn: 'John Mark', aTe: 'మార్కు', dEn: '~AD 55–65', dTe: 'క్రీ.శ. 55–65', tEn: 'Jesus the Servant Savior', tTe: 'సేవకుడైన రక్షకుడు యేసు' },
+      42: { aEn: 'Luke', aTe: 'లూకా', dEn: '~AD 60–62', dTe: 'క్రీ.శ. 60–62', tEn: 'Jesus’ Compassion for All', tTe: 'అందరిపై యేసు కనికరం' },
+      43: { aEn: 'Apostle John', aTe: 'అపొ. యోహాను', dEn: '~AD 85–90', dTe: 'క్రీ.శ. 85–90', tEn: 'Believe & Have Eternal Life', tTe: 'విశ్వాసం ద్వారా నిత్యజీవం' },
+      44: { aEn: 'Luke', aTe: 'లూకా', dEn: '~AD 62–64', dTe: 'క్రీ.శ. 62–64', tEn: 'Spirit-Empowered Church', tTe: 'ఆత్మ శక్తితో సంఘ వ్యాప్తి' },
+      45: { aEn: 'Apostle Paul', aTe: 'అపొ. పౌలు', dEn: '~AD 57', dTe: 'క్రీ.శ. 57', tEn: 'Righteousness by Faith', tTe: 'విశ్వాసం ద్వారా నీతి' },
+      46: { aEn: 'Apostle Paul', aTe: 'అపొ. పౌలు', dEn: '~AD 55', dTe: 'క్రీ.శ. 55', tEn: 'Unity, Love & Resurrection', tTe: 'ఐక్యత, ప్రేమ & పునరుత్థానం' },
+      47: { aEn: 'Apostle Paul', aTe: 'అపొ. పౌలు', dEn: '~AD 55–56', dTe: 'క్రీ.శ. 55–56', tEn: 'Strength in Weakness', tTe: 'బలహీనతలో దేవుని బలం' },
+      48: { aEn: 'Apostle Paul', aTe: 'అపొ. పౌలు', dEn: '~AD 49', dTe: 'క్రీ.శ. 49', tEn: 'Freedom by Grace in Christ', tTe: 'కృప ద్వారా స్వాతంత్ర్యం' },
+      49: { aEn: 'Apostle Paul', aTe: 'అపొ. పౌలు', dEn: '~AD 60–62', dTe: 'క్రీ.శ. 60–62', tEn: 'Identity & Armor in Christ', tTe: 'క్రీస్తులో గుర్తింపు & కవచం' },
+      50: { aEn: 'Apostle Paul', aTe: 'అపొ. పౌలు', dEn: '~AD 61', dTe: 'క్రీ.శ. 61', tEn: 'Unshakable Joy in Christ', tTe: 'క్రీస్తులో నిత్య ఆనందం' },
+      51: { aEn: 'Apostle Paul', aTe: 'అపొ. పౌలు', dEn: '~AD 60–62', dTe: 'క్రీ.శ. 60–62', tEn: 'Jesus Above All Things', tTe: 'సమస్తానికి పైన ఉన్న యేసు' },
+      52: { aEn: 'Apostle Paul', aTe: 'అపొ. పౌలు', dEn: '~AD 51', dTe: 'క్రీ.శ. 51', tEn: 'Hope in Christ’s Return', tTe: 'క్రీస్తు రాకడపై నిరీక్షణ' },
+      53: { aEn: 'Apostle Paul', aTe: 'అపొ. పౌలు', dEn: '~AD 51–52', dTe: 'క్రీ.శ. 51–52', tEn: 'Stand Firm in Trials', tTe: 'శ్రమలలో స్థిరంగా నిలబడండి' },
+      54: { aEn: 'Apostle Paul', aTe: 'అపొ. పౌలు', dEn: '~AD 63–65', dTe: 'క్రీ.శ. 63–65', tEn: 'Sound Teaching & Leadership', tTe: 'సరైన బోధ & నాయకత్వం' },
+      55: { aEn: 'Apostle Paul', aTe: 'అపొ. పౌలు', dEn: '~AD 66–67', dTe: 'క్రీ.శ. 66–67', tEn: 'Finish the Race Faithfully', tTe: 'విశ్వాస పరుగును పూర్తిచేయడం' },
+      56: { aEn: 'Apostle Paul', aTe: 'అపొ. పౌలు', dEn: '~AD 63–65', dTe: 'క్రీ.శ. 63–65', tEn: 'Grace That Shapes Good Deeds', tTe: 'సత్క్రియలకు ప్రేరేపించే కృప' },
+      57: { aEn: 'Apostle Paul', aTe: 'అపొ. పౌలు', dEn: '~AD 60–62', dTe: 'క్రీ.శ. 60–62', tEn: 'Forgiveness & Reconciliation', tTe: 'క్షమాపణ & సమాధానం' },
+      58: { aEn: 'Unknown', aTe: 'తెలియదు', dEn: '~AD 64–69', dTe: 'క్రీ.శ. 64–69', tEn: 'Jesus Our Greater High Priest', tTe: 'శ్రేష్ఠుడైన ప్రధానయాజకుడు యేసు' },
+      59: { aEn: 'James (Jesus’ brother)', aTe: 'యాకోబు', dEn: '~AD 45–49', dTe: 'క్రీ.శ. 45–49', tEn: 'Living Faith in Action', tTe: 'క్రియలతో కూడిన విశ్వాసం' },
+      60: { aEn: 'Apostle Peter', aTe: 'అపొ. పేతురు', dEn: '~AD 62–64', dTe: 'క్రీ.శ. 62–64', tEn: 'Living Hope Through Suffering', tTe: 'శ్రమల మధ్య సజీవ నిరీక్షణ' },
+      61: { aEn: 'Apostle Peter', aTe: 'అపొ. పేతురు', dEn: '~AD 65–68', dTe: 'క్రీ.శ. 65–68', tEn: 'Grow in Truth & Guard Faith', tTe: 'సత్యంలో ఎదుగుదల' },
+      62: { aEn: 'Apostle John', aTe: 'అపొ. యోహాను', dEn: '~AD 85–95', dTe: 'క్రీ.శ. 85–95', tEn: 'Walk in Light & Love', tTe: 'వెలుగులో & ప్రేమలో నడవడం' },
+      63: { aEn: 'Apostle John', aTe: 'అపొ. యోహాను', dEn: '~AD 85–95', dTe: 'క్రీ.శ. 85–95', tEn: 'Truth Joined with Love', tTe: 'సత్యం & ప్రేమ సమతుల్యత' },
+      64: { aEn: 'Apostle John', aTe: 'అపొ. యోహాను', dEn: '~AD 85–95', dTe: 'క్రీ.శ. 85–95', tEn: 'Generous Hospitality', tTe: 'ఉదార ఆతిథ్యం & మంచి నడత' },
+      65: { aEn: 'Jude (Jesus’ brother)', aTe: 'యూదా', dEn: '~AD 65–80', dTe: 'క్రీ.శ. 65–80', tEn: 'Stand for the True Faith', tTe: 'నిజ విశ్వాసాన్ని కాపాడుకోవడం' },
+      66: { aEn: 'Apostle John', aTe: 'అపొ. యోహాను', dEn: '~AD 95', dTe: 'క్రీ.శ. 95', tEn: 'Christ’s Final Victory', tTe: 'క్రీస్తు అంతిమ విజయం' }
+    };
 
     function updateMarkChapterReadBtn() {
       const btn = document.getElementById('btn-mark-chapter-read');
@@ -9955,7 +10081,46 @@
         refTe: 'సామెతలు 9:10',
         refEn: 'Proverbs 9:10',
         bookId: 20, ch: 9
-      }
+      },
+      { qTe: 'దేవుడు భూమిని మరియు ఆకాశాన్ని ఎన్ని రోజులలో సృష్టించాడు?', qEn: 'In how many days did God create the heavens and the earth?', optsTe: ['5 రోజులు', '6 రోజులు', '7 రోజులు', '10 రోజులు'], optsEn: ['5 days', '6 days', '7 days', '10 days'], ans: 1, refTe: 'ఆదికాండము 1:31', refEn: 'Genesis 1:31', bookId: 1, ch: 1 },
+      { qTe: 'నోవహు ఓడలో ఎంతకాలం వర్షం కురిసింది?', qEn: 'For how many days and nights did it rain during Noah’s flood?', optsTe: ['7 రోజులు', '30 రోజులు', '40 రోజులు', '100 రోజులు'], optsEn: ['7 days', '30 days', '40 days', '100 days'], ans: 2, refTe: 'ఆదికాండము 7:12', refEn: 'Genesis 7:12', bookId: 1, ch: 7 },
+      { qTe: 'జలప్రళయం తర్వాత దేవుడు నిబంధన గుర్తుగా ఆకాశంలో ఏమి ఉంచాడు?', qEn: 'What sign did God put in the sky as His covenant after the flood?', optsTe: ['నక్షత్రం', 'ఇంద్రధనుస్సు', 'మేఘం', 'చంద్రుడు'], optsEn: ['A star', 'A rainbow', 'A cloud', 'The moon'], ans: 1, refTe: 'ఆదికాండము 9:13', refEn: 'Genesis 9:13', bookId: 1, ch: 9 },
+      { qTe: 'అబ్రాహాముకు వృద్ధాప్యంలో పుట్టిన వాగ్దాన కుమారుడి పేరు ఏమిటి?', qEn: 'Who was the promised son born to Abraham in his old age?', optsTe: ['ఇస్సాకు', 'యాకోబు', 'యోసేపు', 'లోతు'], optsEn: ['Isaac', 'Jacob', 'Joseph', 'Lot'], ans: 0, refTe: 'ఆదికాండము 21:3', refEn: 'Genesis 21:3', bookId: 1, ch: 21 },
+      { qTe: 'తనకు నిచ్చెన కల వచ్చినప్పుడు యాకోబు ఏ స్థలానికి బేతేలు అని పేరు పెట్టాడు?', qEn: 'What did Jacob name the place where he dreamed of a ladder to heaven?', optsTe: ['హెబ్రోను', 'బేతేలు', 'షెకెము', 'గిబియోను'], optsEn: ['Hebron', 'Bethel', 'Shechem', 'Gibeon'], ans: 1, refTe: 'ఆదికాండము 28:19', refEn: 'Genesis 28:19', bookId: 1, ch: 28 },
+      { qTe: 'రంగురంగుల వస్త్రం పొందిన యోసేపును అతని సోదరులు ఏ దేశానికి అమ్మేశారు?', qEn: 'To which country did Joseph’s brothers sell him as a slave?', optsTe: ['బబులోను', 'ఐగుప్తు', 'అష్షూరు', 'సిరియా'], optsEn: ['Babylon', 'Egypt', 'Assyria', 'Syria'], ans: 1, refTe: 'ఆదికాండము 37:28', refEn: 'Genesis 37:28', bookId: 1, ch: 37 },
+      { qTe: 'మండుతున్న పొద యొద్ద దేవుడు ఎవరిని పిలిచాడు?', qEn: 'Whom did God call at the burning bush?', optsTe: ['అహరోను', 'యెహోషువ', 'మోషే', 'గిద్యోను'], optsEn: ['Aaron', 'Joshua', 'Moses', 'Gideon'], ans: 2, refTe: 'నిర్గమకాండము 3:4', refEn: 'Exodus 3:4', bookId: 2, ch: 3 },
+      { qTe: 'ఐగుప్తుపై దేవుడు ఎన్ని తెగుళ్ళను పంపించాడు?', qEn: 'How many plagues did God send upon Egypt?', optsTe: ['7', '10', '12', '3'], optsEn: ['7', '10', '12', '3'], ans: 1, refTe: 'నిర్గమకాండము 11:1', refEn: 'Exodus 11:1', bookId: 2, ch: 11 },
+      { qTe: 'ఏ సముద్రాన్ని దేవుడు రెండుగా పాయలు చేసి ఇశ్రాయేలీయులను నడిపించాడు?', qEn: 'Which sea did God part for the Israelites to cross on dry ground?', optsTe: ['మృత సముద్రం', 'గలిలయ సముద్రం', 'ఎర్ర సముద్రం', 'మధ్యధరా సముద్రం'], optsEn: ['Dead Sea', 'Sea of Galilee', 'Red Sea', 'Mediterranean Sea'], ans: 2, refTe: 'నిర్గమకాండము 14:21', refEn: 'Exodus 14:21', bookId: 2, ch: 14 },
+      { qTe: 'అరణ్యంలో ఆకాశం నుండి దేవుడు పంపిన ఆహారం పేరు ఏమిటి?', qEn: 'What food did God send from heaven to feed Israel in the wilderness?', optsTe: ['అత్తిపండ్లు', 'మన్నా', 'గోధుమలు', 'ద్రాక్షారసం'], optsEn: ['Figs', 'Manna', 'Wheat', 'Grapes'], ans: 1, refTe: 'నిర్గమకాండము 16:31', refEn: 'Exodus 16:31', bookId: 2, ch: 16 },
+      { qTe: 'యెరికో గోడలు కూలిపోయే ముందు ఇశ్రాయేలీయులు ఏడవ రోజు ఎన్నిసార్లు చుట్టూ తిరిగారు?', qEn: 'How many times did Israel march around Jericho on the seventh day?', optsTe: ['3 సార్లు', '5 సార్లు', '7 సార్లు', '12 సార్లు'], optsEn: ['3 times', '5 times', '7 times', '12 times'], ans: 2, refTe: 'యెహోషువ 6:4', refEn: 'Joshua 6:4', bookId: 6, ch: 6 },
+      { qTe: 'దేవుడు గిద్యోను సైన్యాన్ని ఎంత మందికి తగ్గించి విజయం ఇచ్చాడు?', qEn: 'To how many men did God reduce Gideon’s army before victory?', optsTe: ['300 మంది', '1,000 మంది', '500 మంది', '100 మంది'], optsEn: ['300 men', '1,000 men', '500 men', '100 men'], ans: 0, refTe: 'న్యాయాధిపతులు 7:7', refEn: 'Judges 7:7', bookId: 7, ch: 7 },
+      { qTe: '"నీ దేవుడే నా దేవుడు" అని నయోమితో చెప్పిన కోడలు ఎవరు?', qEn: 'Which daughter-in-law told Naomi, "Your God will be my God"?', optsTe: ['ఓర్పా', 'రూతు', 'ఎస్తేరు', 'శారా'], optsEn: ['Orpah', 'Ruth', 'Esther', 'Sarah'], ans: 1, refTe: 'రూతు 1:16', refEn: 'Ruth 1:16', bookId: 8, ch: 1 },
+      { qTe: 'తన కన్నీటి ప్రార్థన ద్వారా సమూయేలును పొందిన తల్లి ఎవరు?', qEn: 'Which mother prayed earnestly and was blessed with Samuel?', optsTe: ['ఎలీషబెతు', 'హన్నా', 'రిబ్కా', 'రాహేలు'], optsEn: ['Elizabeth', 'Hannah', 'Rebekah', 'Rachel'], ans: 1, refTe: '1 సమూయేలు 1:20', refEn: '1 Samuel 1:20', bookId: 9, ch: 1 },
+      { qTe: 'సొలొమోను రాజు దేవుని దగ్గర ఏ గుణాన్ని పొందడానికి ప్రార్థించాడు?', qEn: 'What did Solomon ask God for when offered any wish?', optsTe: ['దీర్ఘాయుష్షు', 'ఐశ్వర్యం', 'జ్ఞానముగల హృదయం', 'గొప్ప సైన్యం'], optsEn: ['Long life', 'Riches', 'A wise & discerning heart', 'A huge army'], ans: 2, refTe: '1 రాజులు 3:9', refEn: '1 Kings 3:9', bookId: 11, ch: 3 },
+      { qTe: 'కర్మెలు పర్వతంపై ఆకాశం నుండి అగ్ని దింపమని ప్రార్థించిన ప్రవక్త ఎవరు?', qEn: 'Which prophet prayed for fire from heaven on Mount Carmel?', optsTe: ['ఎలీషా', 'ఏలీయా', 'యెషయా', 'యిర్మీయా'], optsEn: ['Elisha', 'Elijah', 'Isaiah', 'Jeremiah'], ans: 1, refTe: '1 రాజులు 18:38', refEn: '1 Kings 18:38', bookId: 11, ch: 18 },
+      { qTe: 'కుష్ఠరోగం నుండి స్వస్థత పొందడానికి యొర్దాను నదిలో 7 సార్లు మునిగిన సేనాధిపతి ఎవరు?', qEn: 'Which commander dipped seven times in the Jordan to be healed of leprosy?', optsTe: ['నయమాను', 'గొల్యాతు', 'సిసెరా', 'గెహజీ'], optsEn: ['Naaman', 'Goliath', 'Sisera', 'Gehazi'], ans: 0, refTe: '2 రాజులు 5:14', refEn: '2 Kings 5:14', bookId: 12, ch: 5 },
+      { qTe: '52 రోజులలో యెరూషలేము ప్రాకారాన్ని పునర్నిర్మించిన నాయకుడు ఎవరు?', qEn: 'Who rebuilt Jerusalem’s walls in just 52 days?', optsTe: ['ఎజ్రా', 'నెహెమ్యా', 'దానియేలు', 'జెరుబ్బాబెలు'], optsEn: ['Ezra', 'Nehemiah', 'Daniel', 'Zerubbabel'], ans: 1, refTe: 'నెహెమ్యా 6:15', refEn: 'Nehemiah 6:15', bookId: 16, ch: 6 },
+      { qTe: 'తన ప్రజలను రక్షించడానికి రాజు ముందు ధైర్యంగా వెళ్ళిన రాణి ఎవరు?', qEn: 'Which queen risked her life to save her people?', optsTe: ['వష్తి', 'ఎస్తేరు', 'దెబోరా', 'మిర్యాము'], optsEn: ['Vashti', 'Esther', 'Deborah', 'Miriam'], ans: 1, refTe: 'ఎస్తేరు 4:16', refEn: 'Esther 4:16', bookId: 17, ch: 4 },
+      { qTe: 'సింహాల గుహలో నుండి దేవుడు ఎవరిని కాపాడాడు?', qEn: 'Whom did God rescue safely from the lions’ den?', optsTe: ['దావీదు', 'దానియేలు', 'యెహెజ్కేలు', 'యోనా'], optsEn: ['David', 'Daniel', 'Ezekiel', 'Jonah'], ans: 1, refTe: 'దానియేలు 6:22', refEn: 'Daniel 6:22', bookId: 27, ch: 6 },
+      { qTe: 'పెద్ద చేప కడుపులో మూడు రోజులు ఉన్న ప్రవక్త ఎవరు?', qEn: 'Which prophet spent three days inside a great fish?', optsTe: ['మీకా', 'ఆమోసు', 'యోనా', 'హోషేయ'], optsEn: ['Micah', 'Amos', 'Jonah', 'Hosea'], ans: 2, refTe: 'యోనా 1:17', refEn: 'Jonah 1:17', bookId: 32, ch: 1 },
+      { qTe: 'బైబిలులో అతి పొడవైన అధ్యాయం ఏది?', qEn: 'Which chapter is the longest in the entire Bible?', optsTe: ['కీర్తన 23', 'కీర్తన 119', 'యెషయా 53', 'ఆదికాండము 1'], optsEn: ['Psalm 23', 'Psalm 119', 'Isaiah 53', 'Genesis 1'], ans: 1, refTe: 'కీర్తన 119', refEn: 'Psalm 119', bookId: 19, ch: 119 },
+      { qTe: 'బైబిలులో అతి చిన్న అధ్యాయం ఏది?', qEn: 'Which chapter is the shortest in the entire Bible?', optsTe: ['కీర్తన 117', 'కీర్తన 1', 'కీర్తన 100', 'ఓబద్యా 1'], optsEn: ['Psalm 117', 'Psalm 1', 'Psalm 100', 'Obadiah 1'], ans: 0, refTe: 'కీర్తన 117', refEn: 'Psalm 117', bookId: 19, ch: 117 },
+      { qTe: 'యేసు తన మొదటి అద్భుతాన్ని ఎక్కడ చేశాడు?', qEn: 'Where did Jesus perform His first miracle (water to wine)?', optsTe: ['నజరేతు', 'కానా', 'యెరూషలేము', 'బేత్లెహేము'], optsEn: ['Nazareth', 'Cana', 'Jerusalem', 'Bethlehem'], ans: 1, refTe: 'యోహాను 2:11', refEn: 'John 2:11', bookId: 43, ch: 2 },
+      { qTe: 'రాత్రివేళ యేసును కలవడానికి వచ్చిన పరిసయ్యుడు ఎవరు?', qEn: 'Which Pharisee came to visit Jesus at night?', optsTe: ['నికొదేము', 'గమలీయేలు', 'కయఫా', 'జక్కయ్య'], optsEn: ['Nicodemus', 'Gamaliel', 'Caiaphas', 'Zacchaeus'], ans: 0, refTe: 'యోహాను 3:1-2', refEn: 'John 3:1-2', bookId: 43, ch: 3 },
+      { qTe: 'యేసును చూడటానికి మేడిచెట్టు ఎక్కిన సుంకరి ఎవరు?', qEn: 'Who climbed a sycamore tree to see Jesus?', optsTe: ['మత్తయి', 'జక్కయ్య', 'పేతురు', 'బర్తిమయి'], optsEn: ['Matthew', 'Zacchaeus', 'Peter', 'Bartimaeus'], ans: 1, refTe: 'లూకా 19:4', refEn: 'Luke 19:4', bookId: 42, ch: 19 },
+      { qTe: 'పది మంది కుష్ఠరోగులలో ఎంత మంది తిరిగి వచ్చి యేసుకు కృతజ్ఞత చెప్పారు?', qEn: 'How many of the ten healed lepers returned to thank Jesus?', optsTe: ['ఒక్కడు', 'ముగ్గురు', 'ఐదుగురు', 'అందరూ'], optsEn: ['One', 'Three', 'Five', 'All ten'], ans: 0, refTe: 'లూకా 17:17', refEn: 'Luke 17:17', bookId: 42, ch: 17 },
+      { qTe: 'నాలుగు రోజులు సమాధిలో ఉన్న ఏ స్నేహితుడిని యేసు బ్రతికించాడు?', qEn: 'Which friend did Jesus raise after four days in the tomb?', optsTe: ['లాజరు', 'స్తెఫను', 'బర్నబా', 'యాకోబు'], optsEn: ['Lazarus', 'Stephen', 'Barnabas', 'James'], ans: 0, refTe: 'యోహాను 11:43', refEn: 'John 11:43', bookId: 43, ch: 11 },
+      { qTe: 'నీటిపై యేసు వైపు నడిచిన శిష్యుడు ఎవరు?', qEn: 'Which disciple stepped out and walked on water toward Jesus?', optsTe: ['యోహాను', 'అంద్రెయ', 'పేతురు', 'ఫిలిప్పు'], optsEn: ['John', 'Andrew', 'Peter', 'Philip'], ans: 2, refTe: 'మత్తయి 14:29', refEn: 'Matthew 14:29', bookId: 40, ch: 14 },
+      { qTe: 'పునరుత్థానుడైన యేసును చూసి "నా ప్రభువా, నా దేవా!" అన్న శిష్యుడు ఎవరు?', qEn: 'Which disciple confessed "My Lord and my God!" to the risen Jesus?', optsTe: ['తోమా', 'పేతురు', 'మత్తయి', 'యాకోబు'], optsEn: ['Thomas', 'Peter', 'Matthew', 'James'], ans: 0, refTe: 'యోహాను 20:28', refEn: 'John 20:28', bookId: 43, ch: 20 },
+      { qTe: 'మొదటి క్రైస్తవ హతసాక్షి ఎవరు?', qEn: 'Who was the first Christian martyr in Acts?', optsTe: ['ఫిలిప్పు', 'స్తెఫను', 'పౌలు', 'తిమోతి'], optsEn: ['Philip', 'Stephen', 'Paul', 'Timothy'], ans: 1, refTe: 'అపొ. కార్యములు 7:59', refEn: 'Acts 7:59', bookId: 44, ch: 7 },
+      { qTe: 'ఏ నగరంలో శిష్యులు మొదటిసారిగా "క్రైస్తవులు" అని పిలువబడ్డారు?', qEn: 'In which city were the disciples first called "Christians"?', optsTe: ['యెరూషలేము', 'అంతియొకయ', 'కొరింథు', 'రోమా'], optsEn: ['Jerusalem', 'Antioch', 'Corinth', 'Rome'], ans: 1, refTe: 'అపొ. కార్యములు 11:26', refEn: 'Acts 11:26', bookId: 44, ch: 11 },
+      { qTe: 'అర్ధరాత్రి చెరసాలలో పౌలుతో కలిసి పాటలు పాడిన సహచరుడు ఎవరు?', qEn: 'Who sang hymns with Paul in prison at midnight?', optsTe: ['బర్నబా', 'సీల', 'లూకా', 'తీతు'], optsEn: ['Barnabas', 'Silas', 'Luke', 'Titus'], ans: 1, refTe: 'అపొ. కార్యములు 16:25', refEn: 'Acts 16:25', bookId: 44, ch: 16 },
+      { qTe: 'అపోస్తలుల కార్యములు పుస్తకాన్ని వ్రాసిన రచయిత ఎవరు?', qEn: 'Who wrote the Book of Acts?', optsTe: ['పౌలు', 'లూకా', 'పేతురు', 'యోహాను'], optsEn: ['Paul', 'Luke', 'Peter', 'John'], ans: 1, refTe: 'అపొ. కార్యములు 1:1', refEn: 'Acts 1:1', bookId: 44, ch: 1 },
+      { qTe: 'ప్రేమ అధ్యాయంగా ప్రసిద్ధి చెందిన అధ్యాయం ఏది?', qEn: 'Which chapter is known as the "Love Chapter"?', optsTe: ['రోమీయులకు 8', '1 కొరింథీయులకు 13', 'గలతీయులకు 5', 'ఫిలిప్పీయులకు 4'], optsEn: ['Romans 8', '1 Corinthians 13', 'Galatians 5', 'Philippians 4'], ans: 1, refTe: '1 కొరింథీయులకు 13', refEn: '1 Corinthians 13', bookId: 46, ch: 13 },
+      { qTe: '"నన్ను బలపరచు క్రీస్తులో నేను సమస్తము చేయగలను" అనే వచనం ఏ పత్రికలో ఉంది?', qEn: 'In which letter is "I can do all things through Christ who strengthens me"?', optsTe: ['ఎఫెసీయులకు', 'ఫిలిప్పీయులకు', 'కొలొస్సయులకు', 'హెబ్రీయులకు'], optsEn: ['Ephesians', 'Philippians', 'Colossians', 'Hebrews'], ans: 1, refTe: 'ఫిలిప్పీయులకు 4:13', refEn: 'Philippians 4:13', bookId: 50, ch: 4 },
+      { qTe: 'గలతీయులకు 5 ప్రకారం ఆత్మ ఫలములలో మొదటిది ఏది?', qEn: 'Which is the first fruit of the Spirit listed in Galatians 5:22?', optsTe: ['సంతోషము', 'సమాధానము', 'ప్రేమ', 'దీర్ఘశాంతము'], optsEn: ['Joy', 'Peace', 'Love', 'Patience'], ans: 2, refTe: 'గలతీయులకు 5:22', refEn: 'Galatians 5:22', bookId: 48, ch: 5 },
+      { qTe: 'పౌలు కొత్త నిబంధనలో ఎన్ని పత్రికలు వ్రాశాడు?', qEn: 'How many New Testament letters are traditionally attributed to Paul?', optsTe: ['7', '10', '13', '21'], optsEn: ['7', '10', '13', '21'], ans: 2, refTe: 'రోమీయులకు 1:1', refEn: 'Romans 1:1', bookId: 45, ch: 1 },
+      { qTe: 'ప్రకటన గ్రంథాన్ని వ్రాసిన అపొస్తలుడు ఎవరు?', qEn: 'Which apostle wrote the Book of Revelation?', optsTe: ['పేతురు', 'పౌలు', 'యోహాను', 'యాకోబు'], optsEn: ['Peter', 'Paul', 'John', 'James'], ans: 2, refTe: 'ప్రకటన 1:1', refEn: 'Revelation 1:1', bookId: 66, ch: 1 }
     ];
 
     const QUIZ_STATE = {
@@ -9998,6 +10163,7 @@
         hub.classList.remove('hidden');
       }
       setQuizLength(QUIZ_HUB_STATE.length || 10);
+      if (typeof setQuizDifficulty === 'function') setQuizDifficulty(quizDifficulty);
       populateQuizBookSelect();
       renderQuizHubBestBadge();
     }
@@ -10067,34 +10233,190 @@
       return a;
     }
 
-    function startHubCuratedQuiz() {
+    let quizDifficulty = 'easy';
+    try {
+      const savedDiff = localStorage.getItem('tb_quiz_diff');
+      if (savedDiff && ['easy', 'medium', 'hard'].includes(savedDiff)) quizDifficulty = savedDiff;
+    } catch (e) {}
+
+    function setQuizDifficulty(diff) {
+      quizDifficulty = ['easy', 'medium', 'hard'].includes(diff) ? diff : 'easy';
+      safeStorageSet('tb_quiz_diff', quizDifficulty);
+      ['easy', 'medium', 'hard'].forEach((d) => {
+        const btn = document.getElementById(`quiz-diff-${d}`);
+        if (!btn) return;
+        btn.className = d === quizDifficulty
+          ? 'py-1.5 rounded-xl bg-gold-500 text-navy-900 text-xs font-bold border border-gold-500 transition'
+          : 'py-1.5 rounded-xl bg-white/10 text-white text-xs font-bold border border-white/20 transition';
+      });
+    }
+
+    async function startHubCuratedQuiz() {
       const targetLen = QUIZ_HUB_STATE.length || 10;
       const isEn = STATE.lang === 'en';
-      const total = BIBLE_QUIZ_QUESTIONS.length;
-      let seen = safeJsonParse(localStorage.getItem('tb_quiz_seen'), []);
-      if (!Array.isArray(seen)) seen = [];
-      let remaining = Array.from({ length: total }, (_, i) => i).filter((i) => !seen.includes(i));
-      if (remaining.length < Math.min(targetLen, total)) {
-        seen = [];
-        remaining = Array.from({ length: total }, (_, i) => i);
+      const diff = quizDifficulty || 'easy';
+      setQuizDifficulty(diff);
+
+      if (diff === 'easy') {
+        // Combine all 59 classic Trivia questions + all 1,189 chapter-summary Easy "Which book?" questions = 1,248 unique questions!
+        const sumData = EXTERNAL_CHAPTER_INSIGHTS || await loadChapterSummariesJson();
+        const curatedPoolKeys = BIBLE_QUIZ_QUESTIONS.map((_, i) => `c:${i}`);
+        const sumPoolKeys = (sumData && typeof sumData === 'object') ? Object.keys(sumData).map((k) => `s:${k}`) : [];
+        const allEasyKeys = [...curatedPoolKeys, ...sumPoolKeys];
+
+        let seenEasy = safeJsonParse(localStorage.getItem('tb_quiz_seen_easy_all'), []);
+        let lastRound = safeJsonParse(localStorage.getItem('tb_quiz_last'), []);
+        if (!Array.isArray(seenEasy)) seenEasy = [];
+        if (!Array.isArray(lastRound)) lastRound = [];
+        const validSet = new Set(allEasyKeys);
+        seenEasy = seenEasy.filter((k) => validSet.has(k));
+
+        let remaining = allEasyKeys.filter((k) => !seenEasy.includes(k));
+        if (remaining.length < Math.min(targetLen, allEasyKeys.length)) {
+          seenEasy = lastRound.filter((k) => validSet.has(k));
+          remaining = allEasyKeys.filter((k) => !seenEasy.includes(k));
+          if (remaining.length < Math.min(targetLen, allEasyKeys.length)) {
+            seenEasy = [];
+            remaining = [...allEasyKeys];
+          }
+        }
+        const chosenKeys = shuffleArray(remaining).slice(0, Math.min(targetLen, remaining.length));
+        seenEasy.push(...chosenKeys);
+        safeStorageSet('tb_quiz_seen_easy_all', JSON.stringify(seenEasy));
+        safeStorageSet('tb_quiz_last', JSON.stringify(chosenKeys));
+
+        const questions = chosenKeys.map((token) => {
+          if (token.startsWith('c:')) {
+            const idx = parseInt(token.slice(2), 10);
+            const q = BIBLE_QUIZ_QUESTIONS[idx];
+            return {
+              rawIdx: idx,
+              prompt: isEn ? q.qEn : q.qTe,
+              opts: isEn ? q.optsEn : q.optsTe,
+              ans: q.ans,
+              ref: isEn ? q.refEn : q.refTe,
+              bookId: q.bookId,
+              ch: q.ch,
+              v: 1
+            };
+          }
+          const key = token.slice(2);
+          const [bStr, cStr] = key.split(':');
+          const bId = parseInt(bStr, 10);
+          const chNum = parseInt(cStr, 10);
+          const correctBook = BOOKS_66.find((b) => b.id === bId) || BOOKS_66[0];
+          const entry = sumData[key];
+          const summaryLine = isEn ? entry.en : entry.te;
+          const correctBookLabel = isEn ? correctBook.en : correctBook.te;
+          const fullRef = isEn ? `${correctBook.en} ${chNum}` : `${correctBook.te} ${chNum}`;
+
+          // Easy distractors: 3 very different books (opposite testament preferred first)
+          const distractors = [];
+          const usedBooks = new Set([correctBook.id]);
+          const otherTestamentBooks = BOOKS_66.filter((b) => b.t !== correctBook.t);
+          for (let tries = 0; tries < 50 && distractors.length < 3; tries++) {
+            const src = distractors.length < 2 ? otherTestamentBooks : BOOKS_66;
+            const dBook = src[Math.floor(Math.random() * src.length)];
+            if (!usedBooks.has(dBook.id)) {
+              usedBooks.add(dBook.id);
+              distractors.push(isEn ? dBook.en : dBook.te);
+            }
+          }
+          const opts = shuffleArray([correctBookLabel, ...distractors]);
+          return {
+            prompt: isEn
+              ? `Which Bible book includes this?\n“${summaryLine}”`
+              : `ఈ సారాంశం ఏ బైబిల్ పుస్తకంలో ఉంది?\n“${summaryLine}”`,
+            opts,
+            ans: opts.indexOf(correctBookLabel),
+            ref: fullRef,
+            bookId: bId,
+            ch: chNum,
+            v: 1
+          };
+        });
+        launchHubQuiz('curated', isEn ? '🟢 Trivia • Easy' : '🟢 ట్రివియా • సులభం', questions);
+        return;
       }
-      const chosen = shuffleArray(remaining).slice(0, Math.min(targetLen, remaining.length));
-      seen.push(...chosen);
-      safeStorageSet('tb_quiz_seen', JSON.stringify(seen));
-      const questions = chosen.map((idx) => {
-        const q = BIBLE_QUIZ_QUESTIONS[idx];
+
+      // Medium & Hard: draw from ALL 1,189 chapters in chapter-summaries.json
+      const sumData = EXTERNAL_CHAPTER_INSIGHTS || await loadChapterSummariesJson();
+      if (!sumData || typeof sumData !== 'object') {
+        showToast(isEn ? 'Unable to load chapter questions right now' : 'ప్రశ్నలు లోడ్ చేయలేకపోయాము');
+        return;
+      }
+      const allKeys = Object.keys(sumData);
+      const storageSeenKey = diff === 'hard' ? 'tb_quiz_seen_hard' : 'tb_quiz_seen_med';
+      let seenKeys = safeJsonParse(localStorage.getItem(storageSeenKey), []);
+      if (!Array.isArray(seenKeys)) seenKeys = [];
+      let pool = allKeys.filter((k) => !seenKeys.includes(k));
+      if (pool.length < targetLen) {
+        seenKeys = [];
+        pool = [...allKeys];
+      }
+      const chosenKeys = shuffleArray(pool).slice(0, Math.min(targetLen, pool.length));
+      seenKeys.push(...chosenKeys);
+      safeStorageSet(storageSeenKey, JSON.stringify(seenKeys));
+
+      const formatRef = (bObj, chNum) => (isEn ? `${bObj.en} ${chNum}` : `${bObj.te} ${chNum}`);
+      const questions = chosenKeys.map((key) => {
+        const [bStr, cStr] = key.split(':');
+        const bId = parseInt(bStr, 10);
+        const chNum = parseInt(cStr, 10);
+        const correctBook = BOOKS_66.find((b) => b.id === bId) || BOOKS_66[0];
+        const entry = sumData[key];
+        const summaryLine = isEn ? entry.en : entry.te;
+        const correctRef = formatRef(correctBook, chNum);
+
+        // Build 3 distractors
+        const distractors = [];
+        const usedLabels = new Set([correctRef]);
+        if (diff === 'hard') {
+          // Harder: prefer same book different chapter, or same testament nearby books
+          const candidateBooks = BOOKS_66.filter((b) => b.t === correctBook.t);
+          for (let tries = 0; tries < 40 && distractors.length < 3; tries++) {
+            const pickSameBook = correctBook.ch > 1 && Math.random() < 0.55;
+            const dBook = pickSameBook ? correctBook : candidateBooks[Math.floor(Math.random() * candidateBooks.length)];
+            const dCh = pickSameBook
+              ? Math.max(1, Math.min(correctBook.ch, chNum + (Math.random() < 0.5 ? 1 : -1) * (1 + Math.floor(Math.random() * 4))))
+              : (1 + Math.floor(Math.random() * dBook.ch));
+            const label = formatRef(dBook, dCh);
+            if (!usedLabels.has(label)) {
+              usedLabels.add(label);
+              distractors.push(label);
+            }
+          }
+        } else {
+          // Medium: distinct books across the Bible
+          for (let tries = 0; tries < 40 && distractors.length < 3; tries++) {
+            const dBook = BOOKS_66[Math.floor(Math.random() * BOOKS_66.length)];
+            const dCh = 1 + Math.floor(Math.random() * dBook.ch);
+            const label = formatRef(dBook, dCh);
+            if (!usedLabels.has(label)) {
+              usedLabels.add(label);
+              distractors.push(label);
+            }
+          }
+        }
+        const opts = shuffleArray([correctRef, ...distractors]);
+        const ans = opts.indexOf(correctRef);
         return {
-          rawIdx: idx,
-          prompt: isEn ? q.qEn : q.qTe,
-          opts: isEn ? q.optsEn : q.optsTe,
-          ans: q.ans,
-          ref: isEn ? q.refEn : q.refTe,
-          bookId: q.bookId,
-          ch: q.ch,
+          prompt: isEn
+            ? `Which chapter matches this summary?\n“${summaryLine}”`
+            : `ఈ సారాంశం ఏ అధ్యాయానికి చెందినది?\n“${summaryLine}”`,
+          opts,
+          ans,
+          ref: correctRef,
+          bookId: bId,
+          ch: chNum,
           v: 1
         };
       });
-      launchHubQuiz('curated', isEn ? '🔀 Trivia Mix' : '🔀 ట్రివియా మిక్స్', questions);
+
+      const modeTitle = diff === 'hard'
+        ? (isEn ? '🔴 Trivia • Hard' : '🔴 ట్రివియా • కఠినం')
+        : (isEn ? '🟡 Trivia • Medium' : '🟡 ట్రివియా • మధ్యస్థం');
+      launchHubQuiz('curated', modeTitle, questions);
     }
 
     function openChapterQuizFromReader() {

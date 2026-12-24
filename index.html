@@ -879,18 +879,18 @@
         </div>
 
         <div class="p-4 sm:p-6 space-y-1.5">
-          <!-- Whole Book Overview Card (shown on Chapter 1 of every book) -->
-          <div id="book-overview-card" class="hidden mb-2 rounded-2xl bg-navy-900/5 dark:bg-navy-800/70 border border-navy-900/20 dark:border-gold-500/30 px-3 py-2.5 space-y-1">
+          <!-- Whole Book Overview Card (shown inline before verse 1 on Chapter 1 of every book) -->
+          <div id="book-overview-card" style="border: 1px solid #cbd5e1;" class="hidden mb-2 rounded-2xl bg-ivory dark:bg-navy-800/70 px-3 py-2.5 space-y-2">
             <button type="button" onclick="toggleBookOverview()" class="w-full flex items-center justify-between gap-2 text-left text-xs font-bold text-navy-900 dark:text-gold-400">
               <span id="book-overview-heading">📘 ఈ పుస్తకం గురించి</span>
               <span id="book-overview-arrow" class="shrink-0">▾</span>
             </button>
-            <p id="book-overview-text" class="text-xs text-slate-700 dark:text-slate-200 leading-relaxed"></p>
+            <div id="book-overview-body" class="space-y-1.5"></div>
           </div>
           <!-- 30-Second Chapter Summary (Collapsible — shown only for curated chapter summaries) -->
           <div id="chapter-summary-card" class="hidden mb-2 rounded-2xl bg-gold-100/55 dark:bg-navy-800/80 border border-gold-500/40 px-3 py-2">
             <button type="button" onclick="toggleChapterSummary()" class="w-full flex items-center justify-between gap-2 text-left text-xs font-bold text-navy-900 dark:text-gold-400">
-              <span id="chapter-summary-heading">💡 ఈ అధ్యాయం సారాంశం (30 సె.)</span>
+              <span id="chapter-summary-heading">💡 ఈ అధ్యాయం సారాంశం</span>
               <span id="chapter-summary-arrow" class="shrink-0">▾</span>
             </button>
             <p id="chapter-summary-text" class="text-xs text-slate-700 dark:text-slate-200 mt-1 leading-relaxed"></p>
@@ -1430,13 +1430,20 @@
           </div>
         </div>
 
-        <!-- Mode 1: Jumbled Curated Trivia -->
-        <div role="button" tabindex="0" onclick="startHubCuratedQuiz()" style="background: linear-gradient(135deg, #0F2544 0%, #1B3B6B 100%);" class="cursor-pointer rounded-2xl bg-navy-900 text-white p-4 border border-gold-500/40 shadow-sm hover:border-gold-400 transition flex items-center justify-between gap-3">
-          <div class="min-w-0">
-            <h3 class="font-bold text-sm sm:text-base text-gold-400" data-te="🔀 జంబుల్డ్ ట్రివియా క్విజ్" data-en="🔀 Jumbled Trivia Quiz">🔀 జంబుల్డ్ ట్రివియా క్విజ్</h3>
-            <p class="text-xs text-slate-200 mt-0.5" data-te="బైబిల్ కథలు, వ్యక్తులు & అద్భుతాలపై పునరావృతం లేని ప్రశ్నలు" data-en="Non-repeating bilingual questions on Bible stories & facts">బైబిల్ కథలు, వ్యక్తులు & అద్భుతాలపై పునరావృతం లేని ప్రశ్నలు</p>
+        <!-- Mode 1: Trivia Quiz (Easy / Medium / Hard — All 1,189 Chapters) -->
+        <div style="background: linear-gradient(135deg, #0F2544 0%, #1B3B6B 100%);" class="rounded-2xl bg-navy-900 text-white p-4 border border-gold-500/40 shadow-sm space-y-3">
+          <div class="flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <h3 class="font-bold text-sm sm:text-base text-gold-400" data-te="🔀 ట్రివియా క్విజ్ (1,189 అధ్యాయాలు)" data-en="🔀 Trivia Quiz (All 1,189 Chapters)">🔀 ట్రివియా క్విజ్ (1,189 అధ్యాయాలు)</h3>
+              <p class="text-xs text-slate-200 mt-0.5" data-te="సులభం • మధ్యస్థం • కఠినం — పునరావృతం లేని ప్రశ్నలు" data-en="Easy • Medium • Hard — non-repeating questions">సులభం • మధ్యస్థం • కఠినం — పునరావృతం లేని ప్రశ్నలు</p>
+            </div>
+            <button type="button" onclick="startHubCuratedQuiz()" data-te="ఆడండి →" data-en="Play →" class="shrink-0 px-3 py-1.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-900 text-xs font-bold shadow">ఆడండి →</button>
           </div>
-          <span class="shrink-0 px-3 py-1.5 rounded-xl bg-gold-500 text-navy-900 text-xs font-bold">Play →</span>
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;">
+            <button type="button" onclick="setQuizDifficulty('easy')" id="quiz-diff-easy" data-te="🟢 సులభం" data-en="🟢 Easy" class="py-1.5 rounded-xl bg-gold-500 text-navy-900 text-xs font-bold border border-gold-500 transition">🟢 సులభం</button>
+            <button type="button" onclick="setQuizDifficulty('medium')" id="quiz-diff-medium" data-te="🟡 మధ్యస్థం" data-en="🟡 Medium" class="py-1.5 rounded-xl bg-white/10 text-white text-xs font-bold border border-white/20 transition">🟡 మధ్యస్థం</button>
+            <button type="button" onclick="setQuizDifficulty('hard')" id="quiz-diff-hard" data-te="🔴 కఠినం" data-en="🔴 Hard" class="py-1.5 rounded-xl bg-white/10 text-white text-xs font-bold border border-white/20 transition">🔴 కఠినం</button>
+          </div>
         </div>
 
         <!-- Mode 2: Chapter Quiz (All 1,189 Chapters) -->
