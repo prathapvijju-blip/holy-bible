@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "తెలుగు పరిశుద్ధ బైబిల్ (Telugu & English Holy Bible)",
-  "short_name": "Holy Bible",
+  "name": "పరిశుద్ధ బైబిల్",
+  "short_name": "పరిశుద్ధ బైబిల్",
   "description": "Offline-ready Telugu & English Holy Bible Web App & PWA with Audio, Daily Verses, and Reading Plans",
   "lang": "te",
   "categories": ["books", "education", "lifestyle"],

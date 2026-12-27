@@ -450,6 +450,18 @@
      * Highlights spoken words of God (OT/NT) and Jesus Christ (Gospels, Acts, Revelation)
      * in crimson red & serif font by default.
      */
+    const BSI_TELUGU_GLUED_ENDINGS_RE = /(చున్నాడు|చున్నది|చున్నారు|చున్నాను|చున్నాము|చున్నావు|యున్నాడు|యున్నది|యున్నారు|యున్నాను|యున్నాము|యున్నావు|యుండును|భయపడను|పరచుదువు|వచ్చును|కలుగును|అనెను|చెప్పెను|చేసెను|పోయెను|ఇచ్చెను|చూచెను|ఉండెను)(?=[\u0C05-\u0C39])/g;
+
+    function normalizeBsiTeluguSpacing(text) {
+      if (!text || typeof text !== 'string') return text;
+      let t = text;
+      t = t.replace(/[ \t]{2,}/g, ' ');
+      t = t.replace(/\s+([,.;:!?])/g, '$1');
+      t = t.replace(/([,.;:!?])([^\s\d"'’”)\]])/g, '$1 $2');
+      t = t.replace(BSI_TELUGU_GLUED_ENDINGS_RE, '$1 ');
+      return t.replace(/[ \t]{2,}/g, ' ').trim();
+    }
+
     function formatGodsWords(text, bookId, chapter, verse) {
       const safeText = escapeHtml(text);
       if (!STATE.redLetterMode) return safeText;
@@ -745,7 +757,7 @@
       }
       if (tabName === 'search') renderSearchHistory();
       if (tabName !== 'bible' && STATE.selectedVerses && STATE.selectedVerses.size > 0) {
-        clearVerseSelection();
+        clearVerseSelection(true);
       }
 
       if (tabName === 'bible' && STATE.currentVerses.length === 0) {
@@ -776,19 +788,21 @@
     }
 
     window.addEventListener('popstate', (e) => {
-      const topModal = getTopOpenModalId();
-      if (topModal) {
-        isClosingModalFromPopstate = true;
-        if (topModal === 'modal-story-reader' && typeof closeStoryModal === 'function') {
-          closeStoryModal();
-        } else {
-          closeModal(topModal);
-        }
+      if (isClosingModalFromPopstate) {
         isClosingModalFromPopstate = false;
         return;
       }
+      const topModal = getTopOpenModalId();
+      if (topModal) {
+        if (topModal === 'modal-story-reader' && typeof closeStoryModal === 'function') {
+          closeStoryModal(true);
+        } else {
+          closeModal(topModal, true);
+        }
+        return;
+      }
       if (STATE.selectedVerses && STATE.selectedVerses.size > 0) {
-        clearVerseSelection();
+        clearVerseSelection(true);
         return;
       }
       const rawHash = (location.hash || '').replace('#', '');
@@ -882,30 +896,39 @@
       return null;
     }
 
+    let _lastSavedVerseKey = '';
     function saveLastReadVerse(bookId, ch, v) {
       if (!bookId || !ch || !v || v < 1) return;
+      const nextKey = `${bookId}:${ch}:${v}`;
+      if (_lastSavedVerseKey === nextKey) return;
+      _lastSavedVerseKey = nextKey;
       safeStorageSet('tb_last_verse', JSON.stringify({ bookId: Number(bookId), ch: Number(ch), v: Number(v) }));
     }
 
     let _resumeScrollTimer = null;
+    let _resumeScrollRaf = null;
     window.addEventListener('scroll', () => {
       if (currentActiveTab !== 'bible' || !STATE.currentVerses || !STATE.currentVerses.length) return;
       clearTimeout(_resumeScrollTimer);
       _resumeScrollTimer = setTimeout(() => {
-        const listEl = document.getElementById('verses-list');
-        if (!listEl) return;
-        const rows = listEl.children;
-        for (let i = 0; i < rows.length; i++) {
-          const el = rows[i];
-          if (!el.id || !el.id.startsWith('verse-')) continue;
-          const rect = el.getBoundingClientRect();
-          if (rect.bottom > 140) {
-            const vNum = parseInt(el.id.slice(6), 10);
-            if (!isNaN(vNum)) saveLastReadVerse(STATE.bookId, STATE.chapter, vNum);
-            break;
+        if (_resumeScrollRaf) cancelAnimationFrame(_resumeScrollRaf);
+        _resumeScrollRaf = requestAnimationFrame(() => {
+          _resumeScrollRaf = null;
+          const listEl = document.getElementById('verses-list');
+          if (!listEl) return;
+          const rows = listEl.children;
+          for (let i = 0; i < rows.length; i++) {
+            const el = rows[i];
+            if (!el.id || !el.id.startsWith('verse-')) continue;
+            const rect = el.getBoundingClientRect();
+            if (rect.bottom > 140) {
+              const vNum = parseInt(el.id.slice(6), 10);
+              if (!isNaN(vNum)) saveLastReadVerse(STATE.bookId, STATE.chapter, vNum);
+              break;
+            }
           }
-        }
-      }, 280);
+        });
+      }, 320);
     }, { passive: true });
 
     function continueReading() {
@@ -1293,20 +1316,29 @@
           }
         }
 
+        const cachedOverrides = getCachedVerseOverrides(STATE.lang, bookMeta.id, validCh);
         STATE.currentVerses = verses.map((v, idx) => {
           const vNum = parseInt(v.verse, 10);
           const autoPatched = !useIrv && activeVer === 'bsi' && patchIrvMap && patchIrvMap[vNum] && isLikelyTruncatedBsi(v.text, idx === verses.length - 1);
+          const rawBaseText = (useIrv && irvMap && irvMap[vNum]) ? irvMap[vNum] : (autoPatched ? patchIrvMap[vNum] : v.text);
+          const baseText = (STATE.lang === 'te' && activeVer === 'bsi' && !autoPatched)
+            ? normalizeBsiTeluguSpacing(rawBaseText)
+            : rawBaseText;
+          const overrideText = cachedOverrides[String(vNum)];
           return {
             bookId: bookMeta.id,
             bookTe: bookMeta.te,
             bookEn: bookMeta.en,
             chapter: validCh,
             verse: vNum,
-            text: (useIrv && irvMap && irvMap[vNum]) ? irvMap[vNum] : (autoPatched ? patchIrvMap[vNum] : v.text),
+            origText: baseText,
+            text: overrideText || baseText,
+            adminEdited: Boolean(overrideText),
             irvFallback: Boolean(autoPatched),
             altText: altVerseMap.get(vNum) || ''
           };
         });
+        syncChapterVerseOverridesFromCloud(STATE.lang, bookMeta.id, validCh);
         updateIrvButtonUI();
 
         updateBilingualButtonUI();
@@ -1365,9 +1397,11 @@
 
         const noteBm = STATE.bookmarks.find((bm) => bm.bookId === v.bookId && bm.chapter === v.chapter && bm.note && String(bm.verseRange).split(/[-,]/).map((n) => parseInt(n, 10)).includes(v.verse));
         const hasRefs = typeof VERSE_CROSS_REFS !== 'undefined' && Array.isArray(VERSE_CROSS_REFS[key]) && VERSE_CROSS_REFS[key].length > 0;
+        const isAdminMode = sessionStorage.getItem('tb_dev_mode') === 'true';
         div.innerHTML = `
           <span class="font-bold text-navy-900 dark:text-gold-400 mr-2 text-sm align-top ${hlColor && !isSelected ? '!text-navy-900' : ''}">${v.verse}</span>
           <span>${formatGodsWords(v.text, v.bookId, v.chapter, v.verse)}</span>
+          ${isAdminMode ? `<button type="button" onclick="event.stopPropagation(); openEditVerseModal(${v.bookId}, ${v.chapter}, ${v.verse})" aria-label="Edit verse" title="Edit verse (Admin)" class="inline-block ml-1.5 text-[11px] px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-400/60 align-middle hover:bg-amber-200 transition">✏️</button>` : ''}
           ${hasRefs ? `<button type="button" onclick="event.stopPropagation(); openCrossRefListModal(${v.bookId}, ${v.chapter}, ${v.verse})" aria-label="${STATE.lang === 'en' ? 'Cross references' : 'సంబంధిత వాక్యాలు'}" title="${STATE.lang === 'en' ? 'Cross-references' : 'సంబంధిత వాక్యాలు'}" class="inline-block ml-1.5 text-[11px] px-1.5 py-0.5 rounded-full bg-gold-100 dark:bg-navy-800 text-navy-900 dark:text-gold-400 border border-gold-500/40 align-middle hover:bg-gold-200 transition">🔗</button>` : ''}
           ${v.irvFallback ? `<span class="inline-block ml-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded bg-gold-100 dark:bg-navy-800 text-navy-900 dark:text-gold-400 align-middle" title="BSI verse was incomplete upstream; showing complete IRV text">IRV</span>` : ''}
           ${noteBm ? `<span class="inline-block ml-1.5 text-xs align-middle" title="${escapeHtml(noteBm.note)}">📝</span>` : ''}
@@ -2609,9 +2643,14 @@
       document.getElementById('picker-testament-tabs').classList.add('hidden');
 
       if (!EXTERNAL_CHAPTER_INSIGHTS && typeof loadChapterSummariesJson === 'function') {
-        loadChapterSummariesJson().then(() => {
+        const expectedBookId = book.id;
+        loadChapterSummariesJson().then((loadedData) => {
+          if (!loadedData) return;
           const m = document.getElementById('modal-picker');
-          if (m && !m.classList.contains('hidden')) openChapterGrid(book.id);
+          const titleEl = document.getElementById('picker-modal-title');
+          if (m && !m.classList.contains('hidden') && titleEl && titleEl.textContent.includes(isEn ? 'Select Chapter' : 'అధ్యాయము ఎంచుకోండి')) {
+            openChapterGrid(expectedBookId);
+          }
         });
       }
 
@@ -2630,10 +2669,14 @@
         `;
       }
 
+      const quickCh = book.id === STATE.bookId ? STATE.chapter : 1;
       document.getElementById('picker-body').innerHTML = `
-        <div class="mb-3 flex items-center justify-between gap-2">
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
           <button onclick="openBookSelector('${book.t}')" class="text-xs font-bold text-gold-600 dark:text-gold-400">${isEn ? '← All Books' : '← అన్ని పుస్తకములు'}</button>
-          ${hasAnySummary ? `<span class="text-[10.5px] font-semibold text-slate-500 dark:text-slate-400">✨ ${isEn ? 'Summary' : 'సారాంశం'}</span>` : ''}
+          <div class="flex items-center gap-2">
+            ${hasAnySummary ? `<span class="text-[10.5px] font-semibold text-slate-500 dark:text-slate-400">✨ ${isEn ? 'Summary' : 'సారాంశం'}</span>` : ''}
+            <button onclick="chooseChapterFromPicker(${book.id}, ${quickCh})" class="px-2.5 py-1.5 rounded-xl bg-navy-900 text-gold-400 text-xs font-bold whitespace-nowrap">${isEn ? `📖 Whole Chapter (${quickCh})` : `📖 పూర్తి అధ్యాయం (${quickCh})`}</button>
+          </div>
         </div>
         <div class="grid grid-cols-5 gap-2.5">${buttonsHtml}</div>
       `;
@@ -2708,10 +2751,15 @@
       updateActionBar();
     }
 
-    function clearVerseSelection() {
+    function clearVerseSelection(fromPopstate = false) {
       STATE.selectedVerses.clear();
       renderVersesList();
       updateActionBar();
+      if (!fromPopstate && !isClosingModalFromPopstate && history && history.state && history.state.verseActionBar) {
+        isClosingModalFromPopstate = true;
+        history.back();
+        setTimeout(() => { isClosingModalFromPopstate = false; }, 120);
+      }
     }
 
     // Curated Cross-Reference Verses (bookId:chapter:verse -> related verse targets)
@@ -7762,11 +7810,6 @@
             headingEn: '1. All Have Sinned and Need a Savior',
             explanationTe: 'మానవులందరూ పాపము వలన దేవునికి దూరమైరి; మన స్వంత మంచి క్రియలు పాపపు రుణమును తీర్చలేవు.',
             explanationEn: 'Every human being has fallen short of God’s standard and cannot earn heaven by good deeds alone.',
-            verses: [{ bookId: 45, ch: 3, v: 23, refTe: 'రోమీయులకు 3:23' }, { bookId: 45, ch: 6, v: 23, refTe: 'రోమీయులకు 6:23' }]
-          },
-          {
-            headingTe: '2. యేసు క్రీస్తు ఒక్కడే మార్గము',
-            headingEn: '2. Jesus Christ is the Only Way',
             explanationTe: 'యేసు క్రీస్తు మన పాపముల కొరకు సిలువపై రక్తము కార్చి మరణించి, మూడవ దినమున తిరిగి లేచెను.',
             explanationEn: 'Jesus paid the full penalty for our sins on the cross and rose victorious over death.',
             verses: [{ bookId: 43, ch: 14, v: 6, refTe: 'యోహాను 14:6' }, { bookId: 44, ch: 4, v: 12, refTe: 'అపొస్తలుల కార్యములు 4:12' }]
@@ -8835,6 +8878,15 @@
       const isEn = STATE.lang === 'en';
       document.documentElement.lang = isEn ? 'en' : 'te';
       document.title = isEn ? 'Holy Bible' : 'పరిశుద్ధ బైబిల్';
+      const manifestLink = document.querySelector('link[rel="manifest"]');
+      const nextManifest = isEn ? './manifest-en.json' : './manifest.json';
+      if (manifestLink && manifestLink.getAttribute('href') !== nextManifest) {
+        manifestLink.setAttribute('href', nextManifest);
+      }
+      const appleTitle = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+      if (appleTitle) {
+        appleTitle.setAttribute('content', isEn ? 'Holy Bible' : 'పరిశుద్ధ బైబిల్');
+      }
       const sub = document.getElementById('header-subtitle');
       if (sub) sub.classList.add('hidden');
       const bmNoteEl = document.getElementById('bm-note');
@@ -8896,7 +8948,7 @@
       if (!skipHistoryBack && wasOpen && !isClosingModalFromPopstate && history && history.state && history.state.modal === id) {
         isClosingModalFromPopstate = true;
         history.back();
-        setTimeout(() => { isClosingModalFromPopstate = false; }, 50);
+        setTimeout(() => { isClosingModalFromPopstate = false; }, 120);
       }
     }
 
@@ -9828,9 +9880,9 @@
       }
     }
 
-    function closeStoryModal() {
+    function closeStoryModal(skipHistoryBack = false) {
       stopStoryAudio();
-      closeModal('modal-story-reader');
+      closeModal('modal-story-reader', skipHistoryBack);
     }
 
     function listenCurrentStory() {
@@ -10249,6 +10301,22 @@
           ? 'py-1.5 rounded-xl bg-gold-500 text-navy-900 text-xs font-bold border border-gold-500 transition'
           : 'py-1.5 rounded-xl bg-white/10 text-white text-xs font-bold border border-white/20 transition';
       });
+      const descEl = document.getElementById('quiz-diff-desc');
+      if (descEl) {
+        const isEn = STATE.lang === 'en';
+        const labels = {
+          easy: isEn
+            ? '🟢 Classic trivia + book name (with Testament hint)'
+            : '🟢 క్లాసిక్ ట్రివియా + పుస్తకం పేరు (నిబంధన సూచనతో)',
+          medium: isEn
+            ? '🟡 Exact book & chapter (same-Testament choices + reflections)'
+            : '🟡 పుస్తకం & అధ్యాయం (ఒకే నిబంధన ఎంపికలు + ఆత్మీయ పాఠాలు)',
+          hard: isEn
+            ? '🔴 Expert: same-book chapters & reverse summary match'
+            : '🔴 నిపుణుడు: అదే పుస్తకంలోని అధ్యాయాలు & సారాంశ ఎంపిక'
+        };
+        descEl.textContent = labels[quizDifficulty] || labels.easy;
+      }
     }
 
     async function startHubCuratedQuiz() {
@@ -10258,29 +10326,37 @@
       setQuizDifficulty(diff);
 
       if (diff === 'easy') {
-        // Combine all 59 classic Trivia questions + all 1,189 chapter-summary Easy "Which book?" questions = 1,248 unique questions!
+        // Easy: balanced mix of classic Bible Trivia (up to 50% of each round) + book-level chapter summary Qs with Testament hint (1,248 total unique Qs!)
         const sumData = EXTERNAL_CHAPTER_INSIGHTS || await loadChapterSummariesJson();
         const curatedPoolKeys = BIBLE_QUIZ_QUESTIONS.map((_, i) => `c:${i}`);
         const sumPoolKeys = (sumData && typeof sumData === 'object') ? Object.keys(sumData).map((k) => `s:${k}`) : [];
-        const allEasyKeys = [...curatedPoolKeys, ...sumPoolKeys];
+        const validSet = new Set([...curatedPoolKeys, ...sumPoolKeys]);
 
         let seenEasy = safeJsonParse(localStorage.getItem('tb_quiz_seen_easy_all'), []);
         let lastRound = safeJsonParse(localStorage.getItem('tb_quiz_last'), []);
         if (!Array.isArray(seenEasy)) seenEasy = [];
         if (!Array.isArray(lastRound)) lastRound = [];
-        const validSet = new Set(allEasyKeys);
         seenEasy = seenEasy.filter((k) => validSet.has(k));
 
-        let remaining = allEasyKeys.filter((k) => !seenEasy.includes(k));
-        if (remaining.length < Math.min(targetLen, allEasyKeys.length)) {
-          seenEasy = lastRound.filter((k) => validSet.has(k));
-          remaining = allEasyKeys.filter((k) => !seenEasy.includes(k));
-          if (remaining.length < Math.min(targetLen, allEasyKeys.length)) {
-            seenEasy = [];
-            remaining = [...allEasyKeys];
-          }
+        let remCurated = curatedPoolKeys.filter((k) => !seenEasy.includes(k));
+        let remSum = sumPoolKeys.filter((k) => !seenEasy.includes(k));
+        if (remCurated.length === 0) {
+          seenEasy = seenEasy.filter((k) => !k.startsWith('c:') || lastRound.includes(k));
+          remCurated = curatedPoolKeys.filter((k) => !seenEasy.includes(k));
+          if (remCurated.length === 0) remCurated = [...curatedPoolKeys];
         }
-        const chosenKeys = shuffleArray(remaining).slice(0, Math.min(targetLen, remaining.length));
+        if (remSum.length < targetLen) {
+          seenEasy = seenEasy.filter((k) => !k.startsWith('s:') || lastRound.includes(k));
+          remSum = sumPoolKeys.filter((k) => !seenEasy.includes(k));
+          if (remSum.length < targetLen) remSum = [...sumPoolKeys];
+        }
+
+        const curatedTake = Math.min(Math.ceil(targetLen * 0.5), remCurated.length);
+        const sumTake = Math.min(Math.max(0, targetLen - curatedTake), remSum.length);
+        const chosenKeys = shuffleArray([
+          ...shuffleArray(remCurated).slice(0, curatedTake),
+          ...shuffleArray(remSum).slice(0, sumTake)
+        ]);
         seenEasy.push(...chosenKeys);
         safeStorageSet('tb_quiz_seen_easy_all', JSON.stringify(seenEasy));
         safeStorageSet('tb_quiz_last', JSON.stringify(chosenKeys));
@@ -10309,8 +10385,11 @@
           const summaryLine = isEn ? entry.en : entry.te;
           const correctBookLabel = isEn ? correctBook.en : correctBook.te;
           const fullRef = isEn ? `${correctBook.en} ${chNum}` : `${correctBook.te} ${chNum}`;
+          const testamentHint = correctBook.t === 'OT'
+            ? (isEn ? 'Hint: Old Testament' : 'సూచన: పాత నిబంధన')
+            : (isEn ? 'Hint: New Testament' : 'సూచన: కొత్త నిబంధన');
 
-          // Easy distractors: 3 very different books (opposite testament preferred first)
+          // Easy distractors: 3 very different books (opposite testament preferred)
           const distractors = [];
           const usedBooks = new Set([correctBook.id]);
           const otherTestamentBooks = BOOKS_66.filter((b) => b.t !== correctBook.t);
@@ -10325,8 +10404,8 @@
           const opts = shuffleArray([correctBookLabel, ...distractors]);
           return {
             prompt: isEn
-              ? `Which Bible book includes this?\n“${summaryLine}”`
-              : `ఈ సారాంశం ఏ బైబిల్ పుస్తకంలో ఉంది?\n“${summaryLine}”`,
+              ? `Which Bible book includes this? (${testamentHint})\n“${summaryLine}”`
+              : `ఈ సారాంశం ఏ బైబిల్ పుస్తకంలో ఉంది? (${testamentHint})\n“${summaryLine}”`,
             opts,
             ans: opts.indexOf(correctBookLabel),
             ref: fullRef,
@@ -10359,53 +10438,131 @@
       safeStorageSet(storageSeenKey, JSON.stringify(seenKeys));
 
       const formatRef = (bObj, chNum) => (isEn ? `${bObj.en} ${chNum}` : `${bObj.te} ${chNum}`);
-      const questions = chosenKeys.map((key) => {
+      const shortSum = (txt) => {
+        const s = String(txt || '').trim();
+        return s.length > 92 ? `${s.slice(0, 89).trim()}…` : s;
+      };
+
+      const questions = chosenKeys.map((key, qIdx) => {
         const [bStr, cStr] = key.split(':');
         const bId = parseInt(bStr, 10);
         const chNum = parseInt(cStr, 10);
         const correctBook = BOOKS_66.find((b) => b.id === bId) || BOOKS_66[0];
         const entry = sumData[key];
         const summaryLine = isEn ? entry.en : entry.te;
+        const reflectionLine = isEn ? entry.rEn : entry.rTe;
         const correctRef = formatRef(correctBook, chNum);
 
-        // Build 3 distractors
-        const distractors = [];
-        const usedLabels = new Set([correctRef]);
         if (diff === 'hard') {
-          // Harder: prefer same book different chapter, or same testament nearby books
           const candidateBooks = BOOKS_66.filter((b) => b.t === correctBook.t);
-          for (let tries = 0; tries < 40 && distractors.length < 3; tries++) {
-            const pickSameBook = correctBook.ch > 1 && Math.random() < 0.55;
-            const dBook = pickSameBook ? correctBook : candidateBooks[Math.floor(Math.random() * candidateBooks.length)];
-            const dCh = pickSameBook
-              ? Math.max(1, Math.min(correctBook.ch, chNum + (Math.random() < 0.5 ? 1 : -1) * (1 + Math.floor(Math.random() * 4))))
-              : (1 + Math.floor(Math.random() * dBook.ch));
-            const label = formatRef(dBook, dCh);
-            if (!usedLabels.has(label)) {
-              usedLabels.add(label);
-              distractors.push(label);
+          const pickAltKeys = () => {
+            const alts = [];
+            const used = new Set([key]);
+            // Strongly prefer OTHER chapters in the exact same book!
+            if (correctBook.ch >= 4) {
+              for (let tries = 0; tries < 50 && alts.length < 3; tries++) {
+                const offset = (Math.random() < 0.5 ? 1 : -1) * (1 + Math.floor(Math.random() * Math.min(8, correctBook.ch - 1)));
+                const dCh = ((chNum - 1 + offset + correctBook.ch) % correctBook.ch) + 1;
+                const dKey = `${correctBook.id}:${dCh}`;
+                if (!used.has(dKey) && sumData[dKey]) {
+                  used.add(dKey);
+                  alts.push(dKey);
+                }
+              }
+            }
+            // Fallback for 1–3 chapter books: nearby books in the same testament
+            for (let tries = 0; tries < 60 && alts.length < 3; tries++) {
+              const dBook = candidateBooks[Math.floor(Math.random() * candidateBooks.length)];
+              const dCh = 1 + Math.floor(Math.random() * dBook.ch);
+              const dKey = `${dBook.id}:${dCh}`;
+              if (!used.has(dKey) && sumData[dKey]) {
+                used.add(dKey);
+                alts.push(dKey);
+              }
+            }
+            return alts;
+          };
+
+          const altKeys = pickAltKeys();
+          if (qIdx % 2 === 0) {
+            // Hard Format A: Reverse summary match (pick the right summary out of 4 same-book chapters!)
+            const correctOpt = shortSum(summaryLine);
+            const usedTexts = new Set([correctOpt]);
+            const distTexts = [];
+            altKeys.forEach((ak) => {
+              const t = shortSum(isEn ? sumData[ak].en : sumData[ak].te);
+              if (t && !usedTexts.has(t)) {
+                usedTexts.add(t);
+                distTexts.push(t);
+              }
+            });
+            if (distTexts.length === 3) {
+              const opts = shuffleArray([correctOpt, ...distTexts]);
+              return {
+                prompt: isEn
+                  ? `What happens in ${correctRef}?`
+                  : `${correctRef} లో ఏమి జరుగుతుంది?`,
+                opts,
+                ans: opts.indexOf(correctOpt),
+                ref: correctRef,
+                bookId: bId,
+                ch: chNum,
+                v: 1
+              };
             }
           }
-        } else {
-          // Medium: distinct books across the Bible
-          for (let tries = 0; tries < 40 && distractors.length < 3; tries++) {
-            const dBook = BOOKS_66[Math.floor(Math.random() * BOOKS_66.length)];
-            const dCh = 1 + Math.floor(Math.random() * dBook.ch);
-            const label = formatRef(dBook, dCh);
-            if (!usedLabels.has(label)) {
-              usedLabels.add(label);
-              distractors.push(label);
-            }
+
+          // Hard Format B: Pinpoint exact chapter among same-book chapters
+          const opts = shuffleArray([
+            correctRef,
+            ...altKeys.map((ak) => {
+              const [ab, ac] = ak.split(':');
+              const bObj = BOOKS_66.find((b) => b.id === parseInt(ab, 10)) || correctBook;
+              return formatRef(bObj, parseInt(ac, 10));
+            })
+          ]);
+          return {
+            prompt: isEn
+              ? (correctBook.ch >= 4
+                ? `Which chapter in ${correctBook.en} matches this?\n“${summaryLine}”`
+                : `Which chapter matches this summary?\n“${summaryLine}”`)
+              : (correctBook.ch >= 4
+                ? `${correctBook.te} లో ఈ సారాంశం ఏ అధ్యాయానికి చెందినది?\n“${summaryLine}”`
+                : `ఈ సారాంశం ఏ అధ్యాయానికి చెందినది?\n“${summaryLine}”`),
+            opts,
+            ans: opts.indexOf(correctRef),
+            ref: correctRef,
+            bookId: bId,
+            ch: chNum,
+            v: 1
+          };
+        }
+
+        // Medium: same-testament distinct books (no Testament hint!) + ~35% reflection-based prompts
+        const sameTestamentBooks = BOOKS_66.filter((b) => b.t === correctBook.t && b.id !== correctBook.id);
+        const distractors = [];
+        const usedLabels = new Set([correctRef]);
+        for (let tries = 0; tries < 50 && distractors.length < 3; tries++) {
+          const dBook = sameTestamentBooks[Math.floor(Math.random() * sameTestamentBooks.length)];
+          const dCh = 1 + Math.floor(Math.random() * dBook.ch);
+          const label = formatRef(dBook, dCh);
+          if (!usedLabels.has(label)) {
+            usedLabels.add(label);
+            distractors.push(label);
           }
         }
         const opts = shuffleArray([correctRef, ...distractors]);
-        const ans = opts.indexOf(correctRef);
+        const useReflection = Boolean(reflectionLine) && (qIdx % 3 === 1);
         return {
-          prompt: isEn
-            ? `Which chapter matches this summary?\n“${summaryLine}”`
-            : `ఈ సారాంశం ఏ అధ్యాయానికి చెందినది?\n“${summaryLine}”`,
+          prompt: useReflection
+            ? (isEn
+              ? `Which chapter teaches this reflection?\n“${reflectionLine}”`
+              : `ఈ ఆత్మీయ పాఠం ఏ అధ్యాయానికి చెందినది?\n“${reflectionLine}”`)
+            : (isEn
+              ? `Which chapter matches this summary?\n“${summaryLine}”`
+              : `ఈ సారాంశం ఏ అధ్యాయానికి చెందినది?\n“${summaryLine}”`),
           opts,
-          ans,
+          ans: opts.indexOf(correctRef),
           ref: correctRef,
           bookId: bId,
           ch: chNum,
@@ -11231,6 +11388,152 @@
       const panel = document.getElementById('dev-panel');
       if (panel) panel.classList.toggle('hidden', !isDev);
       if (isDev) refreshDevDiagnostics();
+      if (STATE.currentVerses && STATE.currentVerses.length > 0) renderVersesList();
+    }
+
+    // ==================== ADMIN INLINE VERSE EDITOR (FIRESTORE OVERRIDES) ====================
+    let _activeEditVerse = null;
+
+    function _readAllVerseOverridesCache() {
+      const parsed = safeJsonParse(localStorage.getItem('tb_verse_overrides_cache'), {});
+      return (parsed && typeof parsed === 'object') ? parsed : {};
+    }
+
+    function getCachedVerseOverrides(lang, bookId, chapter) {
+      const key = `${lang}_${bookId}_${chapter}`;
+      const all = _readAllVerseOverridesCache();
+      return (all[key] && typeof all[key] === 'object') ? all[key] : {};
+    }
+
+    function saveCachedVerseOverrides(lang, bookId, chapter, mapObj) {
+      const key = `${lang}_${bookId}_${chapter}`;
+      const all = _readAllVerseOverridesCache();
+      if (mapObj && Object.keys(mapObj).length > 0) {
+        all[key] = mapObj;
+      } else {
+        delete all[key];
+      }
+      safeStorageSet('tb_verse_overrides_cache', JSON.stringify(all));
+    }
+
+    async function syncChapterVerseOverridesFromCloud(lang, bookId, chapter) {
+      if (!navigator.onLine || !window.CloudSync || typeof window.CloudSync.fetchVerseOverrides !== 'function') return;
+      const cloudMap = await window.CloudSync.fetchVerseOverrides(lang, bookId, chapter);
+      if (!cloudMap) return;
+      saveCachedVerseOverrides(lang, bookId, chapter, cloudMap);
+      if (STATE.lang !== lang || STATE.bookId !== bookId || STATE.chapter !== chapter) return;
+      let changed = false;
+      STATE.currentVerses.forEach((v) => {
+        const nextText = cloudMap[String(v.verse)] || v.origText || v.text;
+        const nextEdited = Boolean(cloudMap[String(v.verse)]);
+        if (v.text !== nextText || v.adminEdited !== nextEdited) {
+          v.text = nextText;
+          v.adminEdited = nextEdited;
+          changed = true;
+        }
+      });
+      if (changed) renderVersesList();
+    }
+
+    function openEditVerseModal(bookId, chapter, verseNum) {
+      if (sessionStorage.getItem('tb_dev_mode') !== 'true') return;
+      const v = STATE.currentVerses.find((x) => x.bookId === bookId && x.chapter === chapter && x.verse === verseNum);
+      if (!v) return;
+      _activeEditVerse = { lang: STATE.lang, bookId, chapter, verseNum };
+      const titleEl = document.getElementById('edit-verse-title');
+      const areaEl = document.getElementById('edit-verse-textarea');
+      const statusEl = document.getElementById('edit-verse-status');
+      const revertBtn = document.getElementById('btn-revert-verse');
+      if (titleEl) {
+        const bName = STATE.lang === 'en' ? v.bookEn : v.bookTe;
+        titleEl.textContent = `✏️ ${bName} ${chapter}:${verseNum} (${STATE.lang.toUpperCase()})`;
+      }
+      if (areaEl) areaEl.value = v.text || '';
+      if (statusEl) statusEl.classList.add('hidden');
+      if (revertBtn) revertBtn.classList.toggle('hidden', !v.adminEdited);
+      openModal('modal-edit-verse');
+    }
+
+    function autoFixEditVerseSpacing() {
+      const areaEl = document.getElementById('edit-verse-textarea');
+      if (!areaEl) return;
+      let txt = String(areaEl.value || '');
+      txt = txt.replace(/[ \t]{2,}/g, ' ');
+      txt = txt.replace(/\s+([,.;:!?])/g, '$1');
+      txt = txt.replace(/([,.;:!?])([^\s\d"'’”)\]])/g, '$1 $2');
+      // Common Telugu sentence-ending verb suffixes glued directly to the next word in BSI upstream
+      txt = txt.replace(/(చున్నాడు|చున్నది|చున్నారు|యున్నావు|యున్నాడు|యున్నది|భయపడను|పరచుదువు|వచ్చును|యుండును|కలుగును|అనెను|చెప్పెను|చేసెను|పోయెను)(?=[\u0C05-\u0C39])/g, '$1. ');
+      txt = txt.replace(/[ \t]{2,}/g, ' ').trim();
+      areaEl.value = txt;
+      showToast('Spacing cleaned ✨ — review & click Save to Cloud');
+    }
+
+    async function saveAdminVerseEdit() {
+      if (!_activeEditVerse) return;
+      const { lang, bookId, chapter, verseNum } = _activeEditVerse;
+      const areaEl = document.getElementById('edit-verse-textarea');
+      const statusEl = document.getElementById('edit-verse-status');
+      const saveBtn = document.getElementById('btn-save-verse-edit');
+      const newText = String(areaEl ? areaEl.value : '').trim();
+      if (!newText) {
+        showToast('Verse text cannot be empty');
+        return;
+      }
+      if (!window.CloudSync || typeof window.CloudSync.saveVerseOverride !== 'function') {
+        showToast('Firebase not ready');
+        return;
+      }
+      if (saveBtn) saveBtn.disabled = true;
+      if (statusEl) {
+        statusEl.textContent = 'Saving to Firestore...';
+        statusEl.className = 'text-[11px] text-slate-500 dark:text-slate-400';
+      }
+      try {
+        await window.CloudSync.saveVerseOverride(lang, bookId, chapter, verseNum, newText);
+        const curMap = Object.assign({}, getCachedVerseOverrides(lang, bookId, chapter));
+        curMap[String(verseNum)] = newText;
+        saveCachedVerseOverrides(lang, bookId, chapter, curMap);
+        const vObj = STATE.currentVerses.find((x) => x.bookId === bookId && x.chapter === chapter && x.verse === verseNum);
+        if (vObj) {
+          vObj.text = newText;
+          vObj.adminEdited = true;
+        }
+        renderVersesList();
+        closeModal('modal-edit-verse');
+        showToast('Verse updated across all devices ☁️✅');
+      } catch (e) {
+        const who = (window.CloudSync && window.CloudSync.user && !window.CloudSync.user.isAnonymous)
+          ? (window.CloudSync.user.email || 'Google user')
+          : 'Anonymous / Not signed in';
+        const reason = (e && e.message) ? e.message : String(e || 'Permission denied');
+        if (statusEl) {
+          statusEl.textContent = `Save failed (${who}): ${reason}. Check Settings → Google Sign-In & Firestore verse_overrides rules.`;
+          statusEl.className = 'text-[11px] text-red-600 dark:text-red-400 font-semibold';
+        }
+      } finally {
+        if (saveBtn) saveBtn.disabled = false;
+      }
+    }
+
+    async function revertAdminVerseEdit() {
+      if (!_activeEditVerse) return;
+      const { lang, bookId, chapter, verseNum } = _activeEditVerse;
+      try {
+        await window.CloudSync.deleteVerseOverride(lang, bookId, chapter, verseNum);
+        const curMap = Object.assign({}, getCachedVerseOverrides(lang, bookId, chapter));
+        delete curMap[String(verseNum)];
+        saveCachedVerseOverrides(lang, bookId, chapter, curMap);
+        const vObj = STATE.currentVerses.find((x) => x.bookId === bookId && x.chapter === chapter && x.verse === verseNum);
+        if (vObj) {
+          vObj.text = vObj.origText || vObj.text;
+          vObj.adminEdited = false;
+        }
+        renderVersesList();
+        closeModal('modal-edit-verse');
+        showToast('Reverted to original verse text ↩');
+      } catch (e) {
+        showToast('Revert failed — check admin sign-in & Firestore rules');
+      }
     }
 
     function exportUserData() {

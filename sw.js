@@ -1,10 +1,11 @@
-const CACHE_NAME = 'telugu-bible-v87';
+const CACHE_NAME = 'telugu-bible-v88';
 const AUDIO_CACHE_NAME = 'telugu-bible-audio-v1';
 const APP_SHELL = [
   './',
   './index.html',
   './app.js',
   './manifest.json',
+  './manifest-en.json',
   './icon.svg',
   './icon-192.png',
   './icon-512.png',

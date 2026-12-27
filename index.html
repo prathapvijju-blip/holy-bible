@@ -11,7 +11,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Holy Bible" />
+  <meta name="apple-mobile-web-app-title" content="పరిశుద్ధ బైబిల్" />
   <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png" />
 
@@ -67,7 +67,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, deleteDoc, collection, onSnapshot, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getFirestore, doc, setDoc, deleteDoc, collection, onSnapshot, getDocs, getDoc, deleteField } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
     import { getMessaging, getToken, isSupported as isMessagingSupported } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-messaging.js";
 
     /**
@@ -411,6 +411,40 @@
           platforms,
           recent: installs.slice(0, 15)
         };
+      },
+      fetchVerseOverrides: async function (lang, bookId, chapter) {
+        if (!this.db) return null;
+        try {
+          const docId = `${lang}_${bookId}_${chapter}`;
+          const snap = await getDoc(doc(this.db, 'verse_overrides', docId));
+          if (!snap.exists()) return {};
+          const data = snap.data() || {};
+          const out = {};
+          Object.keys(data).forEach((k) => {
+            if (/^\d+$/.test(k) && typeof data[k] === 'string') out[k] = data[k];
+          });
+          return out;
+        } catch (e) {
+          console.warn('Verse override fetch note:', e && e.message ? e.message : e);
+          return null;
+        }
+      },
+      saveVerseOverride: async function (lang, bookId, chapter, verseNum, text) {
+        if (!this.db) throw new Error('Firestore not initialized');
+        const docId = `${lang}_${bookId}_${chapter}`;
+        await setDoc(doc(this.db, 'verse_overrides', docId), {
+          [String(verseNum)]: text,
+          updatedAt: new Date().toISOString(),
+          updatedBy: (this.user && this.user.email) || 'admin'
+        }, { merge: true });
+      },
+      deleteVerseOverride: async function (lang, bookId, chapter, verseNum) {
+        if (!this.db) throw new Error('Firestore not initialized');
+        const docId = `${lang}_${bookId}_${chapter}`;
+        await setDoc(doc(this.db, 'verse_overrides', docId), {
+          [String(verseNum)]: deleteField(),
+          updatedAt: new Date().toISOString()
+        }, { merge: true });
       }
     };
 
@@ -1444,6 +1478,7 @@
             <button type="button" onclick="setQuizDifficulty('medium')" id="quiz-diff-medium" data-te="🟡 మధ్యస్థం" data-en="🟡 Medium" class="py-1.5 rounded-xl bg-white/10 text-white text-xs font-bold border border-white/20 transition">🟡 మధ్యస్థం</button>
             <button type="button" onclick="setQuizDifficulty('hard')" id="quiz-diff-hard" data-te="🔴 కఠినం" data-en="🔴 Hard" class="py-1.5 rounded-xl bg-white/10 text-white text-xs font-bold border border-white/20 transition">🔴 కఠినం</button>
           </div>
+          <p id="quiz-diff-desc" class="text-[11px] text-gold-300/90 text-center font-medium"></p>
         </div>
 
         <!-- Mode 2: Chapter Quiz (All 1,189 Chapters) -->
@@ -1956,6 +1991,39 @@
               <span data-te="క్లియర్" data-en="Clear">క్లియర్</span>
             </button>
           </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADMIN EDIT VERSE (CLOUD SYNC) ==================== -->
+  <div id="modal-edit-verse" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="w-full max-w-lg rounded-3xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+      <div class="bg-navy-900 text-white px-5 py-3.5 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <h3 id="edit-verse-title" class="font-bold text-sm sm:text-base text-gold-400 truncate">✏️ Edit Verse</h3>
+          <p class="text-[11px] text-slate-300">Saves to Cloud (Firestore) &amp; syncs to all devices</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-edit-verse')" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold shrink-0">✕</button>
+      </div>
+      <div class="p-5 space-y-3">
+        <textarea id="edit-verse-textarea" rows="5" class="telugu-scripture w-full p-3 rounded-xl bg-ivory dark:bg-navy-950 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:border-gold-500"></textarea>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <button type="button" onclick="autoFixEditVerseSpacing()" class="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold">
+            ✨ Fix Spacing
+          </button>
+          <button type="button" id="btn-revert-verse" onclick="revertAdminVerseEdit()" class="hidden px-3 py-1.5 rounded-xl bg-red-100 hover:bg-red-200 text-red-800 text-xs font-bold">
+            ↩ Revert to Original
+          </button>
+        </div>
+        <p id="edit-verse-status" class="text-[11px] text-slate-500 dark:text-slate-400 hidden"></p>
+        <div class="flex gap-2 pt-1">
+          <button type="button" onclick="closeModal('modal-edit-verse')" class="px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-navy-800 text-xs font-bold">
+            Cancel
+          </button>
+          <button type="button" id="btn-save-verse-edit" onclick="saveAdminVerseEdit()" class="flex-1 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-900 text-xs font-bold shadow">
+            ☁️ Save to Cloud
+          </button>
         </div>
       </div>
     </div>
