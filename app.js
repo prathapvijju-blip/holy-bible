@@ -5869,7 +5869,11 @@
 
         ctx.fillStyle = 'rgba(255,255,255,0.65)';
         ctx.font = '30px "Noto Sans Telugu", sans-serif';
-        ctx.fillText('తెలుగు పరిశుద్ధ బైబిల్ • Telugu Holy Bible', W / 2, H - 145);
+        ctx.fillText('తెలుగు పరిశుద్ధ బైబిల్ • Telugu Holy Bible', W / 2, H - 150);
+
+        ctx.fillStyle = '#FACC15';
+        ctx.font = 'bold 28px sans-serif';
+        ctx.fillText('etholybible.vercel.app', W / 2, H - 102);
       };
 
       if (themeName && themeName.startsWith('photo:')) {
@@ -7269,7 +7273,7 @@
       const isEn = STATE.prayerLang === 'en';
       const title = isEn ? p.titleEn : `${p.titleTe} (${p.titleEn})`;
       const body = isEn ? p.prayerEn : p.prayerTe;
-      const appOrigin = (window.location && window.location.origin && window.location.origin.startsWith('http')) ? window.location.origin : 'https://holy-bible-umber.vercel.app';
+      const appOrigin = (window.location && window.location.origin && window.location.origin.startsWith('http')) ? window.location.origin : 'https://etholybible.vercel.app';
       const msg = `🙏 ${title}\n\n${body}\n\n${appOrigin}/`;
       openShareChoiceModal({
         header: isEn ? '🙏 Daily Prayer' : '🙏 అనుదిన ప్రార్థన',
@@ -7450,8 +7454,7 @@
 
         ctx.fillStyle = '#FACC15';
         ctx.font = 'bold 26px "Noto Sans Telugu", sans-serif';
-        const hostLabel = (window.location && window.location.host && window.location.origin.startsWith('http')) ? window.location.host : 'holy-bible-umber.vercel.app';
-      ctx.fillText(hostLabel, W / 2, 520);
+        ctx.fillText('etholybible.vercel.app', W / 2, 520);
       };
 
       const grad = ctx.createLinearGradient(0, 0, W, H);
@@ -7479,7 +7482,7 @@
     }
 
     async function shareAppLink() {
-      const appUrl = (window.location && window.location.origin && window.location.origin.startsWith('http')) ? `${window.location.origin}/` : 'https://holy-bible-umber.vercel.app/';
+      const appUrl = (window.location && window.location.origin && window.location.origin.startsWith('http')) ? `${window.location.origin}/` : 'https://etholybible.vercel.app/';
       const msg = `✝️ తెలుగు పరిశుద్ధ బైబిల్ • Telugu Holy Bible\n\nRead & listen in Telugu & English with Daily Verses & Offline mode:\n${appUrl}`;
 
       try {
@@ -8962,7 +8965,7 @@
       if (!t) return;
       const isEn = STATE.teachingLang === 'en';
       const body = t.points.map((pt) => `${isEn ? pt.headingEn : pt.headingTe}\n${isEn ? pt.explanationEn : pt.explanationTe}`).join('\n\n');
-      const teachOrigin = (window.location && window.location.origin && window.location.origin.startsWith('http')) ? window.location.origin : 'https://holy-bible-umber.vercel.app';
+      const teachOrigin = (window.location && window.location.origin && window.location.origin.startsWith('http')) ? window.location.origin : 'https://etholybible.vercel.app';
       const msg = `📚 ${isEn ? t.questionEn : t.questionTe}\n\n${body}\n\n🎯 ${isEn ? t.actionStepEn : t.actionStepTe}\n\n🙏 ${isEn ? t.prayerEn : t.prayerTe}\n\n${teachOrigin}/#teachings`;
       shareTextSafely(msg);
     }
@@ -10026,7 +10029,7 @@
       const scenes = getStoryScenes(activeStoryObj);
       const body = scenes.map((s) => (isEn ? s.textEn : s.textTe)).join('\n\n');
       const moral = isEn ? activeStoryObj.moralEn : activeStoryObj.moralTe;
-      const storyOrigin = (window.location && window.location.origin && window.location.origin.startsWith('http')) ? window.location.origin : 'https://holy-bible-umber.vercel.app';
+      const storyOrigin = (window.location && window.location.origin && window.location.origin.startsWith('http')) ? window.location.origin : 'https://etholybible.vercel.app';
       const msg = `🧒 ${title}\n📖 ${ref}\n\n${body}\n\n${moral}\n\n${storyOrigin}/#home`;
       shareTextSafely(msg);
     }
@@ -11038,7 +11041,7 @@
       const label = QUIZ_HUB_STATE.modeLabel || (isEn ? 'Bible Quiz' : 'బైబిల్ క్విజ్');
       const appUrl = (window.location && window.location.origin && window.location.origin.startsWith('http'))
         ? `${window.location.origin}/#quiz`
-        : 'https://holy-bible-umber.vercel.app/#quiz';
+        : 'https://etholybible.vercel.app/#quiz';
       const text = isEn
         ? `🧠 I scored ${score}/${total} (${pct}%) on ${label}!\nCan you beat my score? Try it now:\n${appUrl}`
         : `🧠 ${label} లో నేను ${score}/${total} (${pct}%) మార్కులు సాధించాను!\nమీరు కూడా ఆడి మీ స్కోర్ చూడండి:\n${appUrl}`;

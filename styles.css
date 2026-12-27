@@ -12,3 +12,5 @@
 .bg-emerald-900{background-color:rgb(6 78 59 / 1)}
 .bg-red-100{background-color:rgb(254 226 226 / 1)}
 .bg-red-800{background-color:rgb(153 27 27 / 1)}
+
+.max-w-xs{max-width:20rem}
