@@ -763,6 +763,7 @@
       if (tabName === 'bible' && STATE.currentVerses.length === 0) {
         loadChapter(STATE.bookId, STATE.chapter);
       }
+      if (typeof syncReadingWakeLock === 'function') syncReadingWakeLock();
       if (smoothScroll) window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -1470,10 +1471,29 @@
       }
     }
 
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible' && isAudioPlaying && !isAudioPaused) {
+    function shouldKeepScreenAwake() {
+      const playingAudio = typeof isAudioPlaying !== 'undefined' && isAudioPlaying && !isAudioPaused;
+      const readingBible = typeof currentActiveTab !== 'undefined' && currentActiveTab === 'bible';
+      return document.visibilityState === 'visible' && (playingAudio || readingBible);
+    }
+
+    function syncReadingWakeLock() {
+      if (shouldKeepScreenAwake()) {
         acquireWakeLock();
+      } else {
+        releaseWakeLock();
       }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      syncReadingWakeLock();
+    });
+
+    // Mobile browsers sometimes require a user gesture before granting Screen Wake Lock
+    ['pointerdown', 'touchstart'].forEach((evt) => {
+      document.addEventListener(evt, () => {
+        if (shouldKeepScreenAwake() && !audioWakeLock) acquireWakeLock();
+      }, { passive: true });
     });
 
     function updateMediaSession(bookName, chapter, verse) {
