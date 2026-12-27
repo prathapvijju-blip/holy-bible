@@ -3162,6 +3162,56 @@
       }
     }
 
+    let _pendingSharePayload = null;
+
+    function openShareChoiceModal(payload) {
+      if (!payload || !payload.text) return;
+      _pendingSharePayload = payload;
+      openModal('modal-share-choice');
+    }
+
+    function confirmShareAsText() {
+      const p = _pendingSharePayload;
+      closeModal('modal-share-choice', true);
+      if (p && p.text) shareTextSafely(p.text);
+    }
+
+    async function confirmShareAsImage() {
+      const p = _pendingSharePayload;
+      closeModal('modal-share-choice', true);
+      if (!p) return;
+      const isEn = STATE.lang === 'en';
+      STATE.statusCardPayload = {
+        header: p.header || (isEn ? '✝ Holy Bible' : '✝ పరిశుద్ధ బైబిల్'),
+        date: p.date || '',
+        textTe: p.textTe || p.imgText || p.text,
+        textEn: p.textEn || '',
+        refTe: p.refTe || p.ref || '',
+        refEn: p.refEn || '',
+        text: p.imgText || p.text,
+        ref: p.ref || ''
+      };
+      try {
+        await renderStatusCanvas(p.theme || 'photo:sunrise');
+        const canvas = document.getElementById('verse-canvas');
+        const blob = await new Promise((res) => canvas.toBlob(res, 'image/png'));
+        if (blob) {
+          const file = new File([blob], p.fileName || 'holy_bible_share.png', { type: 'image/png' });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: isEn ? 'Holy Bible' : 'పరిశుద్ధ బైబిల్', text: p.caption || p.text });
+            return;
+          }
+          // Fallback: open Status Card preview modal so user can download/share PNG
+          openModal('modal-status-card');
+          showToast(isEn ? 'Image ready — tap Download or Share' : 'చిత్రం సిద్ధంగా ఉంది — డౌన్‌లోడ్ లేదా షేర్ చేయండి');
+          return;
+        }
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+      }
+      shareTextSafely(p.text);
+    }
+
     async function shareTextSafely(text) {
       if (navigator.share) {
         try {
@@ -3196,9 +3246,25 @@
     }
 
     function shareSelectedVerses() {
-      const text = formatVersesForShare(getSelectedVerseObjects());
-      clearVerseSelection();
-      shareTextSafely(text);
+      const selected = getSelectedVerseObjects();
+      if (!selected.length) return;
+      const text = formatVersesForShare(selected);
+      const first = selected[0];
+      const range = formatVerseRange(selected);
+      const ref = STATE.lang === 'en' ? `${first.bookEn} ${first.chapter}:${range}` : `${first.bookTe} ${first.chapter}:${range}`;
+      const bodyOnly = selected.map((v) => v.text).join(' ');
+      clearVerseSelection(true);
+      openShareChoiceModal({
+        header: STATE.lang === 'en' ? '✝ Holy Bible' : '✝ పరిశుద్ధ బైబిల్',
+        text,
+        imgText: bodyOnly,
+        textTe: STATE.lang === 'en' ? '' : bodyOnly,
+        textEn: STATE.lang === 'en' ? bodyOnly : '',
+        ref,
+        refTe: ref,
+        theme: 'photo:sunrise',
+        fileName: 'bible_verse.png'
+      });
     }
 
     function openBookmarkModal() {
@@ -5063,10 +5129,17 @@
       const text = isEn
         ? `📖 Holy Bible Reading Progress\n✅ ${totalCompleted} / ${totalChaptersAll} chapters (${pct}%)\n🔥 ${streak}-day streak\n📅 This week: ${stats.weekDone} • This month: ${stats.monthDone}\n✨ Keep reading daily!`
         : `📖 పరిశుద్ధ బైబిల్ పఠన పురోగతి\n✅ ${totalCompleted} / ${totalChaptersAll} అధ్యాయాలు (${pct}%)\n🔥 ${streak} రోజుల వరుస\n📅 ఈ వారం: ${stats.weekDone} • ఈ నెల: ${stats.monthDone}\n✨ ప్రతిరోజూ వాక్యం చదువుదాం!`;
-      if (navigator.share) {
-        navigator.share({ title: isEn ? 'Holy Bible Progress' : 'బైబిల్ పఠన పురోగతి', text }).catch(() => {});
-        return;
-      }
+      openShareChoiceModal({
+        header: isEn ? '📖 Reading Progress' : '📖 పఠన పురోగతి',
+        text,
+        imgText: isEn
+          ? `${totalCompleted} / ${totalChaptersAll} chapters (${pct}%)\n🔥 ${streak}-day streak • Week: ${stats.weekDone} • Month: ${stats.monthDone}`
+          : `${totalCompleted} / ${totalChaptersAll} అధ్యాయాలు (${pct}%)\n🔥 ${streak} రోజుల వరుస • ఈ వారం: ${stats.weekDone} • ఈ నెల: ${stats.monthDone}`,
+        ref: isEn ? 'Holy Bible App' : 'పరిశుద్ధ బైబిల్ యాప్',
+        theme: 'photo:sunrise',
+        fileName: 'bible_progress.png'
+      });
+      return;
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text)
           .then(() => showToast(isEn ? 'Progress summary copied! 📋' : 'పురోగతి వివరాలు కాపీ చేయబడ్డాయి! 📋'))
@@ -5467,10 +5540,15 @@
       const header = isEn ? '🌅 Good Morning • Daily Verse & Prayer' : '🌅 శుభోదయం • నేటి వాక్యము & ప్రార్థన';
       const footer = isEn ? '✝ Holy Bible App' : '✝ పరిశుద్ధ బైబిల్ యాప్';
       const text = [header, versePart, prayerPart, footer].filter(Boolean).join('\n\n');
-      if (navigator.share) {
-        navigator.share({ title: isEn ? 'Morning Verse & Prayer' : 'ఉదయ వాక్యము & ప్రార్థన', text }).catch(() => {});
-        return;
-      }
+      openShareChoiceModal({
+        header,
+        text,
+        imgText: d ? (isEn ? d.en : d.text) : prayerPart,
+        ref: d ? (isEn ? d.refEn : d.ref) : (p ? (isEn ? p.titleEn : p.titleTe) : ''),
+        theme: d && d.img ? `photo:${d.img}` : 'photo:sunrise',
+        fileName: 'morning_blessing.png'
+      });
+      return;
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text)
           .then(() => showToast(isEn ? 'Morning blessing copied! 🌅' : 'ఉదయ సందేశం కాపీ చేయబడింది! 🌅'))
@@ -5487,35 +5565,23 @@
       );
     }
 
-    async function shareDailyVerseText() {
+    function shareDailyVerseText() {
       const d = STATE.dailyVerseObj;
       const dateStr = document.getElementById('daily-date-badge')?.textContent || '';
       const caption = `✨ నేటి వాక్యము (${dateStr})\n\n"${d.text}"\n\n"${d.en}"\n\n— ${d.ref} (${d.refEn})`;
-      STATE.statusCardPayload = {
+      openShareChoiceModal({
         header: '✨ నేటి వాక్యము • Verse of the Day',
         date: dateStr,
+        text: caption,
+        caption,
         textTe: d.text,
         textEn: d.en,
         refTe: d.ref,
         refEn: d.refEn,
-        text: d.text,
-        ref: d.ref
-      };
-      try {
-        await renderStatusCanvas(`photo:${d.img || 'sunrise'}`);
-        const canvas = document.getElementById('verse-canvas');
-        const blob = await new Promise((res) => canvas.toBlob(res, 'image/png'));
-        if (blob) {
-          const file = new File([blob], 'daily_bible_verse.png', { type: 'image/png' });
-          if (navigator.canShare && navigator.canShare({ files: [file] })) {
-            await navigator.share({ files: [file], title: 'తెలుగు పరిశుద్ధ బైబిల్', text: caption });
-            return;
-          }
-        }
-      } catch (e) {
-        if (e && e.name === 'AbortError') return;
-      }
-      shareTextSafely(caption);
+        ref: d.ref,
+        theme: `photo:${d.img || 'sunrise'}`,
+        fileName: 'daily_bible_verse.png'
+      });
     }
 
     const STATUS_PHOTO_OPTIONS = [
@@ -6869,6 +6935,15 @@
         ? (isEn ? `\n✅ Answered${item.answeredDate ? ` (${item.answeredDate})` : ''}` : `\n✅ జవాబు పొందింది${item.answeredDate ? ` (${item.answeredDate})` : ''}`)
         : '';
       const text = `🙏 ${item.title}${item.body ? `\n\n${item.body}` : ''}${status}`;
+      openShareChoiceModal({
+        header: isEn ? '🙏 Personal Prayer' : '🙏 వ్యక్తిగత ప్రార్థన',
+        text,
+        imgText: item.body || item.title,
+        ref: item.title,
+        theme: 'photo:cross',
+        fileName: 'personal_prayer.png'
+      });
+      return;
       if (navigator.share) {
         navigator.share({ title: item.title, text }).catch(() => {});
         return;
@@ -7194,8 +7269,16 @@
       const isEn = STATE.prayerLang === 'en';
       const title = isEn ? p.titleEn : `${p.titleTe} (${p.titleEn})`;
       const body = isEn ? p.prayerEn : p.prayerTe;
-      const msg = `🙏 ${title}\n\n${body}\n\nhttps://holy-bible-umber.vercel.app/`;
-      shareTextSafely(msg);
+      const appOrigin = (window.location && window.location.origin && window.location.origin.startsWith('http')) ? window.location.origin : 'https://holy-bible-umber.vercel.app';
+      const msg = `🙏 ${title}\n\n${body}\n\n${appOrigin}/`;
+      openShareChoiceModal({
+        header: isEn ? '🙏 Daily Prayer' : '🙏 అనుదిన ప్రార్థన',
+        text: msg,
+        imgText: body,
+        ref: title,
+        theme: 'photo:cross',
+        fileName: 'daily_prayer.png'
+      });
     }
 
     let prayerAudioToken = 0;
@@ -7367,7 +7450,8 @@
 
         ctx.fillStyle = '#FACC15';
         ctx.font = 'bold 26px "Noto Sans Telugu", sans-serif';
-        ctx.fillText('holy-bible-umber.vercel.app', W / 2, 520);
+        const hostLabel = (window.location && window.location.host && window.location.origin.startsWith('http')) ? window.location.host : 'holy-bible-umber.vercel.app';
+      ctx.fillText(hostLabel, W / 2, 520);
       };
 
       const grad = ctx.createLinearGradient(0, 0, W, H);
@@ -7395,7 +7479,7 @@
     }
 
     async function shareAppLink() {
-      const appUrl = 'https://holy-bible-umber.vercel.app/';
+      const appUrl = (window.location && window.location.origin && window.location.origin.startsWith('http')) ? `${window.location.origin}/` : 'https://holy-bible-umber.vercel.app/';
       const msg = `✝️ తెలుగు పరిశుద్ధ బైబిల్ • Telugu Holy Bible\n\nRead & listen in Telugu & English with Daily Verses & Offline mode:\n${appUrl}`;
 
       try {
@@ -8878,7 +8962,8 @@
       if (!t) return;
       const isEn = STATE.teachingLang === 'en';
       const body = t.points.map((pt) => `${isEn ? pt.headingEn : pt.headingTe}\n${isEn ? pt.explanationEn : pt.explanationTe}`).join('\n\n');
-      const msg = `📚 ${isEn ? t.questionEn : t.questionTe}\n\n${body}\n\n🎯 ${isEn ? t.actionStepEn : t.actionStepTe}\n\n🙏 ${isEn ? t.prayerEn : t.prayerTe}\n\nhttps://holy-bible-umber.vercel.app/#teachings`;
+      const teachOrigin = (window.location && window.location.origin && window.location.origin.startsWith('http')) ? window.location.origin : 'https://holy-bible-umber.vercel.app';
+      const msg = `📚 ${isEn ? t.questionEn : t.questionTe}\n\n${body}\n\n🎯 ${isEn ? t.actionStepEn : t.actionStepTe}\n\n🙏 ${isEn ? t.prayerEn : t.prayerTe}\n\n${teachOrigin}/#teachings`;
       shareTextSafely(msg);
     }
 
@@ -9941,7 +10026,8 @@
       const scenes = getStoryScenes(activeStoryObj);
       const body = scenes.map((s) => (isEn ? s.textEn : s.textTe)).join('\n\n');
       const moral = isEn ? activeStoryObj.moralEn : activeStoryObj.moralTe;
-      const msg = `🧒 ${title}\n📖 ${ref}\n\n${body}\n\n${moral}\n\nhttps://holy-bible-umber.vercel.app/#home`;
+      const storyOrigin = (window.location && window.location.origin && window.location.origin.startsWith('http')) ? window.location.origin : 'https://holy-bible-umber.vercel.app';
+      const msg = `🧒 ${title}\n📖 ${ref}\n\n${body}\n\n${moral}\n\n${storyOrigin}/#home`;
       shareTextSafely(msg);
     }
 
@@ -10952,10 +11038,21 @@
       const label = QUIZ_HUB_STATE.modeLabel || (isEn ? 'Bible Quiz' : 'బైబిల్ క్విజ్');
       const appUrl = (window.location && window.location.origin && window.location.origin.startsWith('http'))
         ? `${window.location.origin}/#quiz`
-        : 'https://holy-bible-pwa.vercel.app/#quiz';
+        : 'https://holy-bible-umber.vercel.app/#quiz';
       const text = isEn
         ? `🧠 I scored ${score}/${total} (${pct}%) on ${label}!\nCan you beat my score? Try it now:\n${appUrl}`
         : `🧠 ${label} లో నేను ${score}/${total} (${pct}%) మార్కులు సాధించాను!\nమీరు కూడా ఆడి మీ స్కోర్ చూడండి:\n${appUrl}`;
+      openShareChoiceModal({
+        header: isEn ? '🧠 Bible Quiz Challenge' : '🧠 బైబిల్ క్విజ్ ఛాలెంజ్',
+        text,
+        imgText: isEn
+          ? `I scored ${score}/${total} (${pct}%)\non ${label}!\nCan you beat my score?`
+          : `${label} లో నేను ${score}/${total} (${pct}%)\nమార్కులు సాధించాను!`,
+        ref: isEn ? 'Holy Bible Quiz' : 'పరిశుద్ధ బైబిల్ క్విజ్',
+        theme: 'photo:sunrise',
+        fileName: 'quiz_score.png'
+      });
+      return;
       if (navigator.share) {
         navigator.share({ title: isEn ? 'Bible Quiz Challenge' : 'బైబిల్ క్విజ్ ఛాలెంజ్', text }).catch(() => {});
         return;
