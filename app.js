@@ -335,52 +335,77 @@
     const BOOK_CACHE = { te: {}, en: {} };
 
     // ==================== INITIALIZATION ====================
+    function _safeInit(fn) {
+      try { fn(); } catch (e) { console.warn('Init step skipped:', e && e.message ? e.message : e); }
+    }
+
+    window.addEventListener('error', (ev) => {
+      if (!ev || !ev.message || String(ev.message).includes('ResizeObserver')) return;
+      try {
+        const box = document.getElementById('toast-box');
+        const txt = document.getElementById('toast-text');
+        if (box && txt && box.classList.contains('hidden')) {
+          txt.textContent = `App error: ${ev.message}${ev.lineno ? ` (L${ev.lineno})` : ''}`;
+          box.classList.remove('hidden');
+          setTimeout(() => box.classList.add('hidden'), 5000);
+        }
+      } catch (e) {}
+    });
+
     window.addEventListener('DOMContentLoaded', () => {
-      initTheme();
+      _safeInit(() => initTheme());
       // Instant render from built-in pool, then upgrade to full 365-day pool
-      initDailyVerse();
-      renderDailyReminderUI();
-      if (typeof renderBibleQuizBestBadge === 'function') renderBibleQuizBestBadge();
-      STATE.prayerLang = STATE.lang === 'en' ? 'en' : 'te';
-      initDailyPrayersModule();
-      if (typeof initTeachingsModule === 'function') initTeachingsModule();
-      if (typeof updateIrvButtonUI === 'function') updateIrvButtonUI();
-      if (typeof populateQuizBookSelect === 'function') populateQuizBookSelect();
-      if (typeof populateSettingsAudioSelects === 'function') populateSettingsAudioSelects();
-      if (typeof updateOfflineAudioStatus === 'function') updateOfflineAudioStatus();
-      if (typeof renderQuizHubBestBadge === 'function') renderQuizHubBestBadge();
-      if (typeof renderPersonalPrayers === 'function') renderPersonalPrayers();
-      const prayerDetailEl = document.getElementById('prayer-screen-detail');
-      const prayerTopicsEl = document.getElementById('prayer-screen-topics');
-      if (prayerDetailEl && !prayerDetailEl.classList.contains('hidden') && STATE.activePrayerId) {
-        openPrayerDetail(STATE.activePrayerId, true);
-      } else if (prayerTopicsEl && !prayerTopicsEl.classList.contains('hidden')) {
-        if (STATE.previousPrayerScreen === 'favorites') {
-          setPrayerSubView('favorites', true);
-        } else if (STATE.activePrayerCategory) {
-          openPrayerCategory(STATE.activePrayerCategory, true);
+      _safeInit(() => initDailyVerse());
+      _safeInit(() => renderDailyReminderUI());
+      _safeInit(() => { if (typeof renderBibleQuizBestBadge === 'function') renderBibleQuizBestBadge(); });
+      _safeInit(() => { STATE.prayerLang = STATE.lang === 'en' ? 'en' : 'te'; });
+      _safeInit(() => initDailyPrayersModule());
+      _safeInit(() => { if (typeof initTeachingsModule === 'function') initTeachingsModule(); });
+      _safeInit(() => { if (typeof updateIrvButtonUI === 'function') updateIrvButtonUI(); });
+      _safeInit(() => { if (typeof populateQuizBookSelect === 'function') populateQuizBookSelect(); });
+      _safeInit(() => { if (typeof populateSettingsAudioSelects === 'function') populateSettingsAudioSelects(); });
+      _safeInit(() => { if (typeof updateOfflineAudioStatus === 'function') updateOfflineAudioStatus(); });
+      _safeInit(() => { if (typeof renderQuizHubBestBadge === 'function') renderQuizHubBestBadge(); });
+      _safeInit(() => { if (typeof renderPersonalPrayers === 'function') renderPersonalPrayers(); });
+      _safeInit(() => {
+        const prayerDetailEl = document.getElementById('prayer-screen-detail');
+        const prayerTopicsEl = document.getElementById('prayer-screen-topics');
+        if (prayerDetailEl && !prayerDetailEl.classList.contains('hidden') && STATE.activePrayerId) {
+          openPrayerDetail(STATE.activePrayerId, true);
+        } else if (prayerTopicsEl && !prayerTopicsEl.classList.contains('hidden')) {
+          if (STATE.previousPrayerScreen === 'favorites') {
+            setPrayerSubView('favorites', true);
+          } else if (STATE.activePrayerCategory) {
+            openPrayerCategory(STATE.activePrayerCategory, true);
+          }
         }
-      }
-      scheduleDailyReminderCheck();
-      load365DailyVerses();
-      updateContinueReadingCard();
-      renderRecentHistory();
-      renderBookmarksList();
-      setFontSize(STATE.fontSize, false);
-      registerDynamicPWA();
-      updateOfflineBooksStatus();
-      const speedSel = document.getElementById('audio-speed-select');
-      if (speedSel) speedSel.value = String(STATE.audioSpeed);
-      updateAudioAutoNextUI();
-      applyDevModeVisibility();
-      startLiveClock();
-      if (!localStorage.getItem('tb_lang') && localStorage.getItem('tb_english') === null) {
-        const langModal = document.getElementById('modal-first-lang');
-        if (langModal) {
-          langModal.classList.remove('hidden');
-          langModal.classList.add('flex');
+      });
+      _safeInit(() => scheduleDailyReminderCheck());
+      _safeInit(() => load365DailyVerses());
+      _safeInit(() => updateContinueReadingCard());
+      _safeInit(() => renderRecentHistory());
+      _safeInit(() => renderBookmarksList());
+      _safeInit(() => setFontSize(STATE.fontSize, false));
+      _safeInit(() => registerDynamicPWA());
+      _safeInit(() => updateOfflineBooksStatus());
+      _safeInit(() => {
+        const speedSel = document.getElementById('audio-speed-select');
+        if (speedSel) speedSel.value = String(STATE.audioSpeed);
+      });
+      _safeInit(() => updateAudioAutoNextUI());
+      _safeInit(() => applyDevModeVisibility());
+      _safeInit(() => startLiveClock());
+      _safeInit(() => {
+        let hasLangPref = false;
+        try { hasLangPref = Boolean(localStorage.getItem('tb_lang') || localStorage.getItem('tb_english') !== null); } catch (e) {}
+        if (!hasLangPref) {
+          const langModal = document.getElementById('modal-first-lang');
+          if (langModal) {
+            langModal.classList.remove('hidden');
+            langModal.classList.add('flex');
+          }
         }
-      }
+      });
       const validTabs = ['home', 'bible', 'prayers', 'teachings', 'quiz', 'search', 'bookmarks', 'settings'];
       const rawHash = location.hash ? location.hash.slice(1) : '';
       const bibleDeep = parseBibleHash(rawHash);
